@@ -63,6 +63,7 @@ If implementation or merge becomes blocked:
 - Every Ticket Inventory ticket is `Done`.
 - Every corresponding Jira issue is `Done`.
 - Every ticket has a verified merged pull request and merge commit recorded in `tasks/plan.md`.
+- All ticket changes are deployed to AWS, with the exact deployed revision verified.
 - All required unit, build, frontend-unit, and Playwright gates have passed where applicable.
 - The final target branch is synchronized locally and verified against the remote.
 - Report the ticket-to-Jira-to-pull-request-to-merge mapping and any work that was not run.

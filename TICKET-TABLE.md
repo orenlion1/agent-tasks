@@ -40,6 +40,7 @@ Start the appended `## Ticket Inventory` section with a compact Markdown table c
 | --- | --- |
 | Ticket ID | Stable, unique identifier |
 | Title | Concise, outcome-oriented title |
+| Specification reference | Path or link to the governing specification, or an explicit missing-specification note |
 | Jira Project | Value inherited from `TASK.md`, or `Unspecified` |
 | Epic | Epic name or ticket ID inherited from `TASK.md`, or `Unspecified` |
 | Release | Release name inherited from `TASK.md`, or `Unspecified` |
@@ -57,6 +58,8 @@ Order the rows by dependency, then by recommended execution order within each pa
 After the inventory, add a section for each ticket containing:
 
 - Ticket ID and title
+- Specification reference: path or link to the governing specification; explicitly state when it
+  is missing
 - Jira Project, Epic, and Release inherited from `TASK.md`
 - Goal and scope boundary
 - Acceptance criteria expressed as verifiable outcomes
