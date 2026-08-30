@@ -4,7 +4,7 @@
 #
 # Codex prompt:
 # Poll a Markdown file in the current working directory every 5 seconds and
-# post its most recent changes in this same session until stopped.
+# print a visible snapshot of its last 50 lines in this same session until stopped.
 #
 # Usage:
 #   `sh TURN-WATCHER.md FILE`
@@ -35,13 +35,15 @@ while true; do
   fi
 
   current_mtime=$(stat -f %m "$file") || exit 1
+  absolute_file=$(cd "$(dirname "$file")" && pwd -P)/$(basename "$file") || exit 1
+  snapshot_status=unchanged
   if [ "$current_mtime" != "$last_mtime" ]; then
-    absolute_file=$(cd "$(dirname "$file")" && pwd -P)/$(basename "$file") || exit 1
-    clear
-    printf '%s\n\n' "$absolute_file"
-    tail -n 60 "$file" || exit 1
+    snapshot_status=changed
     last_mtime="$current_mtime"
   fi
+  printf '\n=== TURN-WATCHER snapshot: %s ===\n' "$snapshot_status"
+  printf '%s\n\n' "$absolute_file"
+  tail -n 50 "$file" || exit 1
 
   sleep 5
 done
