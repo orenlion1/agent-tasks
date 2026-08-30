@@ -6,6 +6,8 @@ Review the current specification and implementation plan, then produce a depende
 
 Use only evidence from the current specification, plan, and repository. State material gaps or assumptions explicitly instead of inventing requirements.
 
+Before producing the ticket inventory, explicitly invoke `$agent-skills:using-agent-skills` to route ticket-planning work. Every generated ticket must carry the router invocations required to execute and finalize that ticket without hard-coding downstream skill names.
+
 ## Required Output
 
 ### 1. Ticket Inventory
@@ -19,6 +21,7 @@ Start with a compact Markdown table containing one row per ticket:
 | Dependencies | Ticket IDs that must complete first, or `None` |
 | Blocks | Ticket IDs that cannot start until this ticket completes, or `None` |
 | Parallel group | Execution group name or number, or `Sequential` |
+| Required router invocations | `$agent-skills:using-agent-skills` invocation for every applicable ticket gate |
 | Files likely touched | Specific paths or bounded path patterns |
 | Estimated size | `S`, `M`, or `L`, calibrated for one focused session |
 
@@ -34,12 +37,24 @@ After the inventory, add a section for each ticket containing:
 - Exact verification commands or runtime evidence required
 - Dependencies and blocked tickets
 - Parallel group and coordination constraints
+- Required router invocations in lifecycle order
 - Files likely touched
 - Estimated size and the reason for it
 
 Keep acceptance criteria specific enough to determine whether the ticket is complete. Distinguish focused checks from broader repository-required gates.
 
-### 3. Execution Analysis
+### 3. Ticket Execution Routing Gates
+
+For every ticket, require these explicit router invocations in order:
+
+1. Invoke `$agent-skills:using-agent-skills` to route implementation and testing work.
+2. Invoke `$agent-skills:using-agent-skills` again to route any frontend, API, public-interface, or module-contract work.
+3. Invoke `$agent-skills:using-agent-skills` to route review work before the ticket is eligible to merge.
+4. Invoke `$agent-skills:using-agent-skills` to route commits, pushes, pull requests, merges, or other Git finalization.
+
+Repeat the router invocation at each gate so changes to `$agent-skills:using-agent-skills` routing apply without requiring ticket-template updates.
+
+### 4. Execution Analysis
 
 Conclude with:
 
@@ -64,4 +79,5 @@ When uncertain, keep the tickets sequential and explain the constraint.
 - Keep each ticket small enough for one focused implementation session.
 - Limit each ticket to approximately five files unless the specification or repository structure makes that impractical; explain every exception.
 - Preserve the lifecycle, testing, review, security, deployment, and repository policies already in force.
+- Use the exact `$agent-skills:using-agent-skills` router invocation instead of the prose “Agent Skills” or a hard-coded downstream skill.
 - Do not create external tracker issues, implement code, edit configuration, or modify repository files.
