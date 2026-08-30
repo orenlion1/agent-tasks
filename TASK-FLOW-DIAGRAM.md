@@ -1,4 +1,4 @@
-# Task Workflow Diagram
+# Task Flow Diagram
 
 ```mermaid
 flowchart LR
