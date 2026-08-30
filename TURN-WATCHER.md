@@ -5,10 +5,10 @@
 # Poll a file every 5 seconds and re-render the latest snapshot only when it changes.
 #
 # Usage:
-#   <small>sh TURN-WATCHER.md FILE</small>
+#   `sh TURN-WATCHER.md FILE`
 #
 # Example:
-#   <small>sh TURN-WATCHER.md TURN-AUDIT-003.md</small>
+#   `sh TURN-WATCHER.md TURN-AUDIT-003.md`
 #
 # This keeps polling in the same terminal session and refreshes the display
 # whenever the watched file changes.
