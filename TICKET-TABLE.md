@@ -1,18 +1,32 @@
-# Ticket Table
+# Ticket Table Template
 
 ## Objective
 
-Review the current specification and implementation plan, then produce a dependency-ordered set of implementation tickets. Do not implement the tickets or modify repository files.
+Review the current specification and implementation plan, then produce a dependency-ordered set of implementation tickets. Do not implement the tickets.
 
 Use only evidence from the current specification, plan, and repository. State material gaps or assumptions explicitly instead of inventing requirements.
 
 Before producing the ticket inventory, explicitly invoke `$agent-skills:using-agent-skills` to route ticket-planning work. Every generated ticket must carry the router invocations required to execute and finalize that ticket without hard-coding downstream skill names.
 
+## Template and Output Contract
+
+This shared `~/dev/adlc/TICKET-TABLE.md` file is a reusable template only. Never append generated tickets, task-specific evidence, or execution results to this file, and never modify it while running a target repository's task workflow.
+
+Append the complete generated output to the target repository's existing `tasks/plan.md` after the implementation-plan content. Use this boundary and heading:
+
+```markdown
+---
+
+## Ticket Inventory
+```
+
+The appended section must contain the inventory table, ticket details, routing gates, and execution analysis defined below. Do not replace, truncate, or rewrite the implementation-plan content above it. On a rerun for the same task, update that task's existing appended `## Ticket Inventory` section instead of appending a duplicate.
+
 ## Required Output
 
 ### 1. Ticket Inventory
 
-Start with a compact Markdown table containing one row per ticket:
+Start the appended `## Ticket Inventory` section with a compact Markdown table containing one row per ticket:
 
 | Column | Required content |
 | --- | --- |
@@ -80,4 +94,6 @@ When uncertain, keep the tickets sequential and explain the constraint.
 - Limit each ticket to approximately five files unless the specification or repository structure makes that impractical; explain every exception.
 - Preserve the lifecycle, testing, review, security, deployment, and repository policies already in force.
 - Use the exact `$agent-skills:using-agent-skills` router invocation instead of the prose “Agent Skills” or a hard-coded downstream skill.
-- Do not create external tracker issues, implement code, edit configuration, or modify repository files.
+- Do not create external tracker issues, implement code, or edit source/configuration files.
+- The only target-repository mutation authorized by this template is appending or updating the task-specific `## Ticket Inventory` section in `tasks/plan.md`.
+- Never modify `~/dev/adlc/TICKET-TABLE.md` during task execution; changes to this template require a separate explicit request.
