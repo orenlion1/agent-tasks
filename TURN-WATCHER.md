@@ -17,6 +17,7 @@
 
 file="${1:?usage: sh TURN-WATCHER.md FILE}"
 last_mtime=""
+startup_pending=true
 CDPATH=
 export CDPATH
 
@@ -28,16 +29,26 @@ case "$file" in
     ;;
 esac
 
+absolute_file=$(cd "$(dirname "$file")" && pwd -P)/$(basename "$file") || exit 1
+
 while true; do
   if [ ! -e "$file" ]; then
+    if [ "$startup_pending" = true ]; then
+      printf '\n=== TURN-WATCHER startup: waiting for file ===\n'
+      printf '%s\n\n' "$absolute_file"
+      startup_pending=false
+    fi
     sleep 5
     continue
   fi
 
   current_mtime=$(stat -f %m "$file") || exit 1
-  absolute_file=$(cd "$(dirname "$file")" && pwd -P)/$(basename "$file") || exit 1
   snapshot_status=unchanged
-  if [ "$current_mtime" != "$last_mtime" ]; then
+  if [ "$startup_pending" = true ]; then
+    snapshot_status=startup
+    startup_pending=false
+    last_mtime="$current_mtime"
+  elif [ "$current_mtime" != "$last_mtime" ]; then
     snapshot_status=changed
     last_mtime="$current_mtime"
   fi
