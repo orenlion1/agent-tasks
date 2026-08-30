@@ -3,17 +3,17 @@
 # Turn Watcher
 #
 # Codex prompt:
-# Poll `TURN-AUDIT-003.md` every 5 seconds and post the most recent changes
-# in this same session until stopped.
+# Poll a file in the current working directory every 5 seconds and post the
+# most recent changes in this same session until stopped.
 #
 # Usage:
 #   `sh TURN-WATCHER.md FILE`
 #
 # Example:
-#   `sh TURN-WATCHER.md TURN-AUDIT-003.md`
+#   `sh TURN-WATCHER.md TURN-AUDIT-001.md`
 #
-# This keeps polling in the same terminal session and refreshes the display
-# whenever the watched file changes.
+# The FILE argument is read relative to the directory where you run the
+# command, not from `~/dev/adlc`.
 
 file="${1:?usage: sh TURN-WATCHER.md FILE}"
 last_mtime=""
