@@ -8,6 +8,14 @@ Read the `Turn Auditing` switch passed by the invoking task file. Accept `Enable
 
 On every turn in which one or more skills or hooks execute, append a new Markdown section to the highest-numbered audit file matching `TURN-AUDIT-NNN.md`, where `NNN` is a zero-padded sequence beginning with `001`.
 
+### Immediate Initialization
+
+As soon as `Enabled` is known, resolve the active audit file and create or append the turn's in-progress entry before task investigation, repository mutation, or any later workflow step. Do not defer audit-file creation until validation, result drafting, or turn completion.
+
+If a skill or hook executed before the switch could be read, initialize the audit immediately after resolving `Enabled` and include that earlier invocation in execution order. Continue the task only after the audit entry exists.
+
+The initial entry may contain pending delivery and verification fields. Append actual progress, failures, corrections, the result summary, and the final result as they become available; never delay initialization merely to make the first entry complete.
+
 - Create `TURN-AUDIT-001.md` when no numbered audit exists.
 - If the active audit already contains 2000 or more lines before the turn, create the next sequential version and write the new entry there.
 - Treat every audit version as append-only: never overwrite, truncate, replace, or rewrite earlier entries.
