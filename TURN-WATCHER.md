@@ -2,15 +2,19 @@
 #
 # Turn Watcher
 #
-# Follow a file continuously and refresh the read interval every 5 seconds.
+# Poll a file every 5 seconds and re-render the latest snapshot in the same format.
 #
 # Usage:
 #   sh TURN-WATCHER.md FILE
 
 file="${1:?usage: sh TURN-WATCHER.md FILE}"
 
-clear
-echo "Following: $file"
-echo "Press Ctrl+C to stop."
-echo
-tail -n 60 -f "$file"
+while true; do
+  clear
+  echo "Following: $file"
+  echo "Last checked: $(date '+%Y-%m-%d %H:%M:%S')"
+  echo "Press Ctrl+C to stop."
+  echo
+  tail -n 60 "$file" || exit 1
+  sleep 5
+done
