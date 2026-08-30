@@ -8,4 +8,6 @@ In the final response, concisely report invoked skills and hooks, completed work
 
 Do not expose hidden reasoning, secrets, credentials, or sensitive hook payloads.
 
+Before task work, read `Affected Repos` from [TASK.md](~/dev/adlc/TASK.md). For each listed repository, find and use an existing local clone; if none exists, clone it under `~/dev`. When no repository is listed, use the current repository.
+
 For task work, follow [TASK-WORKFLOW.md](TASK-WORKFLOW.md).
