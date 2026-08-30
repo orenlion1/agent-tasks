@@ -2,7 +2,9 @@
 #
 # Turn Watcher
 #
-# Poll a file every 5 seconds and re-render the latest snapshot only when it changes.
+# Codex prompt:
+# Poll `TURN-AUDIT-003.md` every 5 seconds and post the most recent changes
+# in this same session until stopped.
 #
 # Usage:
 #   `sh TURN-WATCHER.md FILE`
