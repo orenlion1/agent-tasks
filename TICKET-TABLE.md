@@ -8,11 +8,19 @@ Use only evidence from the current specification, plan, and repository. State ma
 
 Before producing the ticket inventory, explicitly invoke `$agent-skills:using-agent-skills` to route ticket-planning work. Every generated ticket must carry the router invocations required to execute and finalize that ticket without hard-coding downstream skill names.
 
+## Ticketing and Approval
+
+Read `Jira Project`, `Epic`, and `Release` from the `Ticketing` section of the invoking `TASK.md`. Inherit those values on every generated ticket, and leave missing values explicitly unspecified instead of inferring them.
+
+Resolve the exact Ticket Inventory file in the user's affected repository, defaulting to `<target-repo>/tasks/plan.md` when the user has not specified another file. Before generating tickets or changing that file, prompt the user: `Generate tickets and update the Ticket Inventory in <target-file> using Jira Project <value>, Epic <value>, and Release <value>?`
+
+Proceed only after explicit approval. If approval is not provided, stop without generating tickets or modifying any Ticket Inventory.
+
 ## Template and Output Contract
 
 This shared `~/dev/adlc/TICKET-TABLE.md` file is a reusable template only. Never append generated tickets, task-specific evidence, or execution results to this file, and never modify it while running a target repository's task workflow.
 
-Append the complete generated output to the target repository's existing `tasks/plan.md` after the implementation-plan content. Use this boundary and heading:
+After approval, append the complete generated output to the approved file in the user's affected repository after the implementation-plan content. Default to the target repository's `tasks/plan.md`. Use this boundary and heading:
 
 ```markdown
 ---
@@ -32,6 +40,9 @@ Start the appended `## Ticket Inventory` section with a compact Markdown table c
 | --- | --- |
 | Ticket ID | Stable, unique identifier |
 | Title | Concise, outcome-oriented title |
+| Jira Project | Value inherited from `TASK.md`, or `Unspecified` |
+| Epic | Epic name or ticket ID inherited from `TASK.md`, or `Unspecified` |
+| Release | Release name inherited from `TASK.md`, or `Unspecified` |
 | Dependencies | Ticket IDs that must complete first, or `None` |
 | Blocks | Ticket IDs that cannot start until this ticket completes, or `None` |
 | Parallel group | Execution group name or number, or `Sequential` |
@@ -46,6 +57,7 @@ Order the rows by dependency, then by recommended execution order within each pa
 After the inventory, add a section for each ticket containing:
 
 - Ticket ID and title
+- Jira Project, Epic, and Release inherited from `TASK.md`
 - Goal and scope boundary
 - Acceptance criteria expressed as verifiable outcomes
 - Exact verification commands or runtime evidence required
@@ -95,5 +107,5 @@ When uncertain, keep the tickets sequential and explain the constraint.
 - Preserve the lifecycle, testing, review, security, deployment, and repository policies already in force.
 - Use the exact `$agent-skills:using-agent-skills` router invocation instead of the prose “Agent Skills” or a hard-coded downstream skill.
 - Do not create external tracker issues, implement code, or edit source/configuration files.
-- The only target-repository mutation authorized by this template is appending or updating the task-specific `## Ticket Inventory` section in `tasks/plan.md`.
-- Never modify `~/dev/adlc/TICKET-TABLE.md` during task execution; changes to this template require a separate explicit request.
+- The only target-repository mutation authorized by this template is appending or updating the task-specific `## Ticket Inventory` section in the user-approved target file after ticket-generation approval.
+- Never modify template files under `~/dev/adlc` during task execution, including `TASK.md`, `TASK-WORKFLOW.md`, and `TICKET-TABLE.md`; changes to those templates require a separate explicit request.
