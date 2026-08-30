@@ -20,6 +20,20 @@ Optional URL.
 
 Use the current repository when no other repositories are specified.
 
+## Ticketing
+
+### Jira Project
+
+Enter project name
+
+### Epic
+
+Enter epic name or ticket ID
+
+### Release
+
+Enter release name
+
 ## Turn Auditing
 
 `Enabled`
