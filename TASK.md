@@ -4,6 +4,12 @@
 
 Enter problem statement.
 
+## Acceptance Tests
+
+At least one acceptance test is required.
+
+- [ ] Enter an observable, testable condition.
+
 ## Root Cause
 
 Optional.
