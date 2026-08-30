@@ -17,6 +17,8 @@
 
 file="${1:?usage: sh TURN-WATCHER.md FILE}"
 last_mtime=""
+CDPATH=
+export CDPATH
 
 case "$file" in
   *.md) ;;
@@ -34,7 +36,9 @@ while true; do
 
   current_mtime=$(stat -f %m "$file") || exit 1
   if [ "$current_mtime" != "$last_mtime" ]; then
+    absolute_file=$(cd "$(dirname "$file")" && pwd -P)/$(basename "$file") || exit 1
     clear
+    printf '%s\n\n' "$absolute_file"
     tail -n 60 "$file" || exit 1
     last_mtime="$current_mtime"
   fi
