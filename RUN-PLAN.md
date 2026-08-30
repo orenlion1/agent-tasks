@@ -4,7 +4,8 @@ Implement `tasks/plan.md` ticket by ticket in dependency order.
 
 Treat this instruction as explicit `merge` authority for every ticket in the current Ticket
 Inventory. Follow `AGENTS.md`, all repository quality gates, branch protection, and the required
-skill lifecycle. Do not deploy or ship unless separately authorized.
+skill lifecycle. Do not deploy or ship unless separately authorized. For a ticket that requires a
+push to AWS, a green CI result authorizes that push as needed.
 
 ## Status Tracking
 
@@ -14,7 +15,8 @@ skill lifecycle. Do not deploy or ship unless separately authorized.
 4. Work on only one ticket at a time unless the inventory explicitly identifies independently
    mergeable parallel tickets.
 5. Never mark a ticket `Done` until its pull request has been merged and the merge is verified from
-   the remote.
+   the remote. If the ticket requires a push to AWS, do not mark it `Done` until the push has
+   completed and the deployed revision has been verified.
 
 ## Per-Ticket Workflow
 
@@ -36,13 +38,15 @@ For each ticket:
 9. Create focused, bisectable commits; push the branch; create or update its pull request; monitor
    required checks; fix in-scope failures; and merge through the repository's normal protected path.
 10. Read back the remote pull request and target branch to verify the merge commit.
-11. From the refreshed target branch, create a narrow status-follow-up branch:
+11. After CI is green, any ticket changes that need to be deployed to AWS are authorized for
+    deployment through the configured path; verify the exact deployed revision.
+12. From the refreshed target branch, create a narrow status-follow-up branch:
     - Transition the Jira issue to `Done`.
     - Change the corresponding Ticket Inventory row in `tasks/plan.md` from `In Progress` to `Done`.
     - Add the verified pull request and merge-commit reference to the ticket's plan details.
-12. Commit the status update, push it, open a status-only pull request, satisfy required checks,
+13. Commit the status update, push it, open a status-only pull request, satisfy required checks,
     merge it, and verify the updated target branch.
-13. Continue with the next dependency-eligible ticket.
+14. Continue with the next dependency-eligible ticket.
 
 ## Blocked Work
 
