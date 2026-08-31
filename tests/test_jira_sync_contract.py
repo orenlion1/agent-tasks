@@ -16,7 +16,8 @@ def normalized(path: str) -> str:
 class JiraSynchronizationContractTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.guard = normalized("ACTION_ITEMS-jira.md")
+        cls.guard = normalized("RUN-PLAN.md")
+        cls.planning = normalized("TICKET-TABLE.md")
         cls.task_workflow = normalized("TASK-WORKFLOW.md")
         cls.task_flow = normalized("TASK-FLOW-DIAGRAM.md")
         cls.task_template = normalized("TASK.md")
@@ -30,94 +31,89 @@ class JiraSynchronizationContractTest(unittest.TestCase):
             "RUN-PLAN.md": self.run_plan,
         }.items():
             with self.subTest(document=name):
-                self.assertIn("ACTION_ITEMS-jira.md", document)
-        self.assertIn("planning-only path", self.task_workflow)
-        self.assertIn("planning-only path", self.ticket_table)
-        self.assertIn("execution/synchronization path", self.run_plan)
+                self.assertNotIn("ACTION_ITEMS-jira.md", document)
+        self.assertIn("planning-only Jira rules", self.task_workflow)
+        self.assertIn("planning-only Jira rules", self.ticket_table)
+        self.assertIn("execution/synchronization contract", self.run_plan)
         self.assertIn("batch-wide duplicate", self.run_plan)
 
-    def test_task_flow_routes_ticket_planning_through_the_guard(self) -> None:
+    def test_task_and_workflow_diagrams_route_ticket_planning_directly(self) -> None:
         for name, document in {
             "TASK.md": self.task_template,
             "TASK-WORKFLOW.md": self.task_workflow,
-            "TASK-FLOW-DIAGRAM.md": self.task_flow,
         }.items():
             with self.subTest(document=name):
-                self.assertIn('jira["ACTION_ITEMS-jira.md', document)
-                self.assertIn("workflow --> jira", document)
-                self.assertIn("jira --> tickets", document)
+                self.assertIn("workflow --> tickets", document)
+                self.assertNotIn("ACTION_ITEMS-jira.md<br/>", document)
+        self.assertIn("workflow --> tickets", self.task_flow)
+        self.assertNotIn("ACTION_ITEMS-jira.md", self.task_flow)
 
     def test_planning_inventory_is_sync_ready_without_authorizing_jira_writes(self) -> None:
         self.assertIn("| Jira Key |", self.ticket_table)
         self.assertIn("| Status |", self.ticket_table)
         self.assertIn("Pending Jira sync", self.ticket_table)
         self.assertIn("Do not create external tracker issues", self.ticket_table)
-        self.assertIn("do not create or transition Jira issues", self.guard)
+        self.assertIn("does not authorize external Jira creation or transitions", self.planning)
 
     def test_terminal_authority_is_bounded_to_ticket_execution(self) -> None:
         self.assertIn(
-            "authorizes Jira writes only when the requested scope executes or synchronizes "
-            "the current Ticket Inventory",
+            "authorizes only the Jira writes described here",
             self.guard,
         )
-        self.assertIn("Merging planning artifacts alone remains planning only", self.guard)
+        self.assertIn("Planning changes remain local and never create or transition Jira issues", self.guard)
 
     def test_complete_duplicate_preflight_precedes_every_jira_write(self) -> None:
-        preflight = "Complete this preflight for the entire inventory before the first Jira write"
-        creation = "For every unmapped ticket, create exactly one child"
+        preflight = "Complete the entire read-only preflight before the first Jira write"
+        creation = "create exactly one child under the verified parent"
         self.assertIn(preflight, self.guard)
-        self.assertIn("project-wide", self.guard)
-        self.assertIn("parent-wide", self.guard)
-        self.assertIn("stable local Ticket ID is the primary identity", self.guard)
-        self.assertIn("ID and normalized summary resolve to different issues", self.guard)
+        self.assertIn("project-wide stable-ID searches", self.guard)
+        self.assertIn("parent-wide child-ID", self.guard)
+        self.assertIn("stable local ID is the primary identity", self.guard)
+        self.assertIn("If candidates disagree, multiply, or have the wrong", self.guard)
         self.assertLess(self.guard.index(preflight), self.guard.index(creation))
 
     def test_verified_jira_key_is_the_first_lookup_on_rerun(self) -> None:
         self.assertIn(
-            "A non-placeholder Jira Key already stored in the local inventory is the first lookup",
+            "Look up each non-placeholder Jira Key already stored in the inventory first",
             self.guard,
         )
-        self.assertIn("stored key conflicts with the local ID or verified parent", self.guard)
+        self.assertIn("If it conflicts with the local ID or verified parent", self.guard)
 
     def test_create_map_transition_and_inventory_updates_are_read_back(self) -> None:
         for required in (
             "Map one unambiguous existing child instead of creating a duplicate",
-            "verify its Jira key, parent, issue type, summary, and status",
-            "Persist that verified key and status to the local Ticket Inventory immediately",
-            "Use only transitions returned as available by the live Jira workflow",
-            "read the status back, and update the local row",
+            "read back and verify key, parent, issue type, summary, and status",
+            "persist the verified key, status, and mapping evidence",
+            "Use only live-available transitions",
+            "read it back before implementation",
         ):
             with self.subTest(required=required):
                 self.assertIn(required, self.guard)
 
     def test_parent_epic_tracks_execution_and_completion(self) -> None:
-        self.assertIn("Transition the verified parent epic to `In Progress`", self.guard)
+        self.assertIn("verify or transition the parent to `In Progress`", self.guard)
         self.assertIn(
-            "Do not transition the parent epic to `Done` until every child is verified `Done`",
+            "Do not mark the parent `Done` until every child",
             self.guard,
         )
 
     def test_release_metadata_never_creates_a_fake_jira_version(self) -> None:
-        self.assertIn("Never invent or create a version", self.guard)
+        self.assertIn("never invent a version, key,", self.guard)
         self.assertIn(
-            "Only an explicit requirement that the Release be a Jira fixVersion makes it required",
+            "If an explicitly required fixVersion is absent, stop before",
             self.guard,
         )
 
     def test_late_reconciliation_preserves_truthful_transition_history(self) -> None:
-        self.assertIn("If work began before Jira synchronization", self.guard)
-        self.assertIn("do not backdate or fabricate transition evidence", self.guard)
-        self.assertIn(
-            "Never move an existing Jira issue backward solely to synthesize history",
-            self.guard,
-        )
+        self.assertIn("If work began before synchronization", self.guard)
+        self.assertIn("Never backdate, fabricate, or move an issue backward", self.guard)
 
     def test_partial_failure_and_local_divergence_fail_closed(self) -> None:
         for required in (
-            "Validate that every local row is uniquely identified and writable before Jira mutation",
-            "stop the batch before further mutation",
-            "Report success and failure counts, all partial failures",
-            "never describe a partially completed batch as synchronized or complete",
+            "Verify every local row has a unique stable Ticket ID and that the inventory is writable",
+            "stop before further mutation",
+            "Report every local ID as mapped or created",
+            "A partial batch is never synchronized or complete",
         ):
             with self.subTest(required=required):
                 self.assertIn(required, self.guard)
@@ -125,7 +121,7 @@ class JiraSynchronizationContractTest(unittest.TestCase):
     def test_done_requires_remote_merge_and_deployment_evidence_when_applicable(self) -> None:
         self.assertIn("pull request is merged through the protected path", self.guard)
         self.assertIn("exact deployed-revision", self.guard)
-        self.assertIn("applicable live read-back evidence", self.guard)
+        self.assertIn("live read-back evidence", self.guard)
 
 
 if __name__ == "__main__":

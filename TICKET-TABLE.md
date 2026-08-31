@@ -8,10 +8,15 @@ Use only evidence from the current specification, plan, and repository. State ma
 
 Before producing the ticket inventory, explicitly invoke `$agent-skills:using-agent-skills` to route ticket-planning work. Every generated ticket must carry the router invocations required to execute and finalize that ticket without hard-coding downstream skill names.
 
-Read and apply the planning-only path in
-[ACTION_ITEMS-jira.md](~/dev/adlc/ACTION_ITEMS-jira.md), and run
+Read and apply the planning-only Jira rules in this document, and run
 `python3 ~/dev/adlc/tests/test_jira_sync_contract.py` before changing the inventory. This template
 still does not authorize external Jira creation or transitions.
+
+Planning authorizes only the approved local Ticket Inventory change. Require non-placeholder Jira
+Project and Epic values from `TASK.md`; Release remains optional. Initialize each planned row with
+`Jira Key: Pending Jira sync` and `Status: To Do`; never invent a Jira key, status, URL, or remote
+evidence. External Jira creation and transitions require the execution/synchronization authority
+in `RUN-PLAN.md`.
 
 ## Ticketing and Approval
 
@@ -145,6 +150,6 @@ When uncertain, keep the tickets sequential and explain the constraint.
 - Use the exact `$agent-skills:using-agent-skills` router invocation instead of the prose “Agent Skills” or a hard-coded downstream skill.
 - Do not create external tracker issues, implement code, or edit source/configuration files.
 - Do not create or transition Jira issues while using this planning-only template. A later
-  execution/synchronization instruction must follow `RUN-PLAN.md` and `ACTION_ITEMS-jira.md`.
+  execution/synchronization instruction must follow `RUN-PLAN.md`.
 - The only target-repository mutation authorized by this template is appending or updating the task-specific `## Ticket Inventory` section in the user-approved target file after ticket-generation approval.
 - Never modify template files under `~/dev/adlc` during task execution, including `TASK.md`, `TASK-WORKFLOW.md`, and `TICKET-TABLE.md`; changes to those templates require a separate explicit request.

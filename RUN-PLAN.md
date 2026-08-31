@@ -2,11 +2,11 @@
 
 Implement `tasks/plan.md` ticket by ticket in dependency order.
 
-Before any Jira or local status mutation, read and apply the execution/synchronization path in
-[ACTION_ITEMS-jira.md](~/dev/adlc/ACTION_ITEMS-jira.md) and run
-`python3 ~/dev/adlc/tests/test_jira_sync_contract.py`. Complete its batch-wide duplicate,
-project/parent, issue-type, release, local-inventory, and transition preflight before the first Jira
-write. Persist and read back every mapping and state change; a partial batch is not synchronized.
+Before any Jira or local status mutation, read and apply the Jira execution/synchronization contract
+in this document and run `python3 ~/dev/adlc/tests/test_jira_sync_contract.py`. Complete the
+batch-wide duplicate, project/parent, issue-type, release, local-inventory, and transition preflight
+before the first Jira write. Persist and read back every mapping and state change; a partial batch is
+not synchronized.
 
 Treat this instruction as explicit `merge` authority for every ticket in the current Ticket
 Inventory. Follow `AGENTS.md`, all repository quality gates, branch protection, and the required
@@ -26,6 +26,69 @@ AWS deployment, use the repository's configured deployment path only after separ
 5. Never mark a ticket `Done` until its pull request has been merged and the merge is verified from
    the remote. If the ticket requires a push to AWS, do not mark it `Done` until the push has
    completed and the deployed revision has been verified.
+
+## Jira Execution and Synchronization Contract
+
+Jira authority is limited to the configured project, verified parent, and current Ticket Inventory.
+Planning changes remain local and never create or transition Jira issues. A request to execute or
+synchronize the current inventory, including an explicit `merge` or `ship` request for that scope,
+authorizes only the Jira writes described here. It does not authorize unrelated edits, permission
+bypasses, fabricated metadata, or bulk mutation selected only by a broad project query.
+Merging planning artifacts alone remains planning only; do not reopen an approval already supplied
+for the same execution scope.
+
+Complete the entire read-only preflight before the first Jira write:
+
+1. Verify every local row has a unique stable Ticket ID and that the inventory is writable. Reject
+   duplicate IDs, placeholder Jira Project or Epic values, missing Jira configuration, ambiguous
+   target files, or unrelated local changes that make a safe update impossible. Repeated titles are
+   valid only when stable IDs make local rows and live matches unambiguous.
+2. Resolve live Jira access, the configured project, verified parent, planned issue type, and any
+   explicitly required Release/fixVersion. Confirm the parent belongs to the project and accepts
+   the issue type. Release is otherwise optional.
+3. Look up each non-placeholder Jira Key already stored in the inventory first. Read it directly
+   and verify project, parent, issue type, stable local ID, summary, and status. If it conflicts
+   with the local ID or verified parent, stop rather than falling through to creation.
+4. Query every result page, including closed issues, with both project-wide stable-ID searches and
+   parent-wide child-ID and normalized-summary searches. For an unmapped row, the stable local ID
+   is the primary identity; a normalized summary is secondary corroboration (trim, collapse
+   whitespace, compare case-insensitively, and retain punctuation). Map one unambiguous existing
+   child instead of creating a duplicate. If candidates disagree, multiply, or have the wrong
+   project or parent, stop and report every candidate.
+5. Build and verify the complete local-ID-to-Jira-key operation map and every proposed create before
+   executing any create. One preflight failure stops the whole batch and prevents an avoidable
+   partial prefix.
+
+For each mapped row, read back and verify key, parent, issue type, summary, and status before
+updating the local row. For each unmapped row, create exactly one child under the verified parent,
+carrying its stable ID, goal, acceptance criteria, dependencies, and release text in non-invented
+fields or the description. Read it back and immediately persist the verified key, status, and
+mapping evidence. Resolve Release/fixVersion from live metadata; never invent a version, key,
+status, URL, or completion evidence. If an explicitly required fixVersion is absent, stop before
+mutation; otherwise leave it unset and retain the release text in the description or inventory.
+
+If a Jira write, read-back, or local update fails, stop before further mutation and preserve the
+returned key and last verified remote state. On retry, repeat the full preflight and map by stable
+local ID; never create a replacement because a local row is stale. Use only live-available
+transitions. At execution start, verify or transition the parent to `In Progress`; leave queued
+children `To Do`; transition each child to `In Progress` at pickup and read it back before
+implementation. If work began before synchronization, reconcile only to evidence-backed state,
+preserve real transition history. For a newly created `To Do` child, preserve a real `To Do` to
+`In Progress` history before any later `Done` transition and add a reconciliation note when
+supported. For a mapped issue, read current status and available history first. Never backdate,
+fabricate, or move an issue backward solely to synthesize history. If Jira is ahead of
+merge/deployment evidence, leave it unchanged and stop.
+
+Do not mark a child `Done` until its pull request is merged through the protected path and read back
+from the remote. When applicable, require exact deployed-revision and live read-back evidence. Then
+read back key, parent, issue type, summary, status, and resolution, update the local row, and record
+the pull request, merge revision, and deployment evidence. Do not mark the parent `Done` until every
+child and every scope-wide gate is verified. Report every local ID as mapped or created, all
+transitions and read-backs, local updates, success and failure counts, partial failures, divergences,
+and the next safe action. A partial batch is never synchronized or complete.
+If a required transition or connector operation is unavailable, fail closed: keep the last verified
+status, do not claim completion, and report the exact ticket, attempted operation, observed state,
+and next safe action.
 
 ## Jira Batch Preflight
 
