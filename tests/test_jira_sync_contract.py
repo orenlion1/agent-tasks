@@ -58,9 +58,10 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         self.assertIn("Fully deployed", self.task_flow)
         self.assertIn("docs/specs/{epic-or-ticket-id}-{slug}.md", self.task_flow)
         self.assertIn("docs/plan/{epic-or-ticket-id}-{slug}.md", self.task_flow)
-        self.assertIn('create_spec -->|"using-agent-skills<br/>routes"| spec_skills', self.task_flow)
-        self.assertIn('spec_driven -->|"using-agent-skills<br/>routes"| docs_adrs', self.task_flow)
-        self.assertIn('spec_skills -->|"creates"| spec', self.task_flow)
+        self.assertIn('create_spec -->|"invokes"| using_skills', self.task_flow)
+        self.assertIn('using_skills -->|"routes"| spec_driven', self.task_flow)
+        self.assertIn('using_skills -->|"routes"| docs_adrs', self.task_flow)
+        self.assertIn('spec_driven -->|"creates"| spec', self.task_flow)
         self.assertNotIn("ACTION_ITEMS-jira.md", self.task_flow)
 
     def test_planning_inventory_is_sync_ready_without_authorizing_jira_writes(self) -> None:

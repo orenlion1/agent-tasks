@@ -30,11 +30,13 @@ flowchart LR
         implement(["Fully deployed"])
     end
 
-    subgraph spec_skills["Skill calls"]
+    subgraph spec_skills["Completed Create spec routing"]
         direction TB
+        using_skills["using-agent-skills"]
         spec_driven["spec-driven-development"]
         docs_adrs["documentation-and-adrs"]
-        spec_driven -->|"calls"| docs_adrs
+        using_skills -->|"routes"| spec_driven
+        using_skills -->|"routes"| docs_adrs
     end
 
     task[/"TASK.md"/]
@@ -43,8 +45,9 @@ flowchart LR
 
     initialize -->|"creates"| task
     task -->|"input"| create_spec
-    create_spec -->|"calls"| spec_skills
-    spec_skills -->|"creates"| spec
+    create_spec -->|"invokes"| using_skills
+    spec_driven -->|"creates"| spec
+    docs_adrs -->|"informs"| spec
     spec -->|"input"| revise_spec
     revise_spec -->|"creates or updates"| plan
     plan -->|"input"| revise_plan
