@@ -45,7 +45,13 @@ class JiraSynchronizationContractTest(unittest.TestCase):
             with self.subTest(document=name):
                 self.assertIn("workflow --> tickets", document)
                 self.assertNotIn("ACTION_ITEMS-jira.md<br/>", document)
-        self.assertIn("workflow --> tickets", self.task_flow)
+        self.assertIn("Team activities", self.task_flow)
+        self.assertIn("Initialize Task - Defect/Enhancement", self.task_flow)
+        self.assertIn("Create spec", self.task_flow)
+        self.assertIn("Revise plan and tickets", self.task_flow)
+        self.assertIn("Implement plan", self.task_flow)
+        self.assertIn("docs/specs/{epic-or-ticket-id}-{slug}.md", self.task_flow)
+        self.assertIn("docs/plan/{epic-or-ticket-id}-{slug}.md", self.task_flow)
         self.assertNotIn("ACTION_ITEMS-jira.md", self.task_flow)
 
     def test_planning_inventory_is_sync_ready_without_authorizing_jira_writes(self) -> None:
