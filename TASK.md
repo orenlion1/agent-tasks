@@ -40,7 +40,7 @@ Enter epic name or ticket ID
 
 Enter blocking ticket IDs, one per line, or `None`
 
-Enter Initiative for Epic
+### Initiative for Epic
 
 ### Release
 
