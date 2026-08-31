@@ -30,10 +30,11 @@ AWS deployment, use the repository's configured deployment path only after separ
 
 ## Jira Execution and Synchronization Contract
 
-Jira authority is limited to the configured project, verified parent, and current Ticket Inventory.
-Ticket planning and implementation may create, modify, and transition the corresponding Jira issues
-under this contract. This does not authorize unrelated edits, permission bypasses, fabricated metadata,
-or bulk mutation selected only by a broad project query.
+Jira authority is limited to the configured project, the Epic value in `TASK.md`, and the current
+Ticket Inventory. Ticket planning and implementation may create the configured parent Epic when it is
+missing, create or modify its corresponding child issues, and transition those issues under this
+contract. This does not authorize unrelated edits, permission bypasses, fabricated metadata, or bulk
+mutation selected only by a broad project query.
 
 Complete the entire read-only preflight before the first Jira write:
 
@@ -41,9 +42,12 @@ Complete the entire read-only preflight before the first Jira write:
    duplicate IDs, placeholder Jira Project or Epic values, missing Jira configuration, ambiguous
    target files, or unrelated local changes that make a safe update impossible. Repeated titles are
    valid only when stable IDs make local rows and live matches unambiguous.
-2. Resolve live Jira access, the configured project, verified parent, planned issue type, and any
-   explicitly required Release/fixVersion. Confirm the parent belongs to the project and accepts
-   the issue type. Release is otherwise optional.
+2. Resolve live Jira access, the configured project, planned issue types, and any explicitly required
+   Release/fixVersion. Search all pages for the configured Epic. If exactly one matching Epic exists,
+   read it back and verify that it belongs to the project. If no matching Epic exists, create exactly
+   one parent Epic from the non-placeholder Epic value in `TASK.md`, read it back, and verify its key,
+   project, summary, and status before proceeding. If multiple or conflicting parent candidates exist,
+   stop and report every candidate. Release is otherwise optional.
 3. Look up each non-placeholder Jira Key already stored in the inventory first. Read it directly
    and verify project, parent, issue type, stable local ID, summary, and status. If it conflicts
    with the local ID or verified parent, stop rather than falling through to creation.
@@ -53,9 +57,9 @@ Complete the entire read-only preflight before the first Jira write:
    whitespace, compare case-insensitively, and retain punctuation). Map one unambiguous existing
    child instead of creating a duplicate. If candidates disagree, multiply, or have the wrong
    project or parent, stop and report every candidate.
-5. Build and verify the complete local-ID-to-Jira-key operation map and every proposed create before
-   executing any create. One preflight failure stops the whole batch and prevents an avoidable
-   partial prefix.
+5. Build and verify the complete parent-and-child Jira operation map and every proposed create before
+   executing any create. Include the missing parent Epic creation when the duplicate search found no
+   matching Epic. One preflight failure stops the whole batch and prevents an avoidable partial prefix.
 
 For each mapped row, read back and verify key, parent, issue type, summary, and status before
 updating the local row. For each unmapped row, create exactly one child under the verified parent,
@@ -95,8 +99,9 @@ Before selecting the first ticket:
 1. Refresh the protected target branch, verify a clean task-owned baseline, and create a focused
    Jira-synchronization branch before any Jira write.
 2. Confirm the Jira Project and Epic are present, non-placeholder values inherited from `TASK.md`.
-   Resolve and verify both live before continuing; Release remains optional unless explicitly
-   required as a Jira fixVersion.
+   Search all pages for the configured parent Epic. Reuse and verify one match, or create exactly one
+   parent Epic when no match exists, then read back its key, project, summary, and status before
+   continuing. Release remains optional unless explicitly required as a Jira fixVersion.
 3. Complete the read-only preflight for the entire inventory. Resolve the stored Jira keys first,
    then build the complete local-ID-to-Jira-key operation map using all-page, project-wide and
    parent-wide searches, including closed issues. Verify every proposed create before executing
@@ -105,7 +110,8 @@ Before selecting the first ticket:
    unsupported issue type, unavailable connector/transition, unsafe local inventory, or missing
    explicitly required Jira fixVersion.
 5. Map each unambiguous existing child and create exactly one child for each verified missing row.
-   After each operation, read back the key, parent, issue type, summary, and status; immediately
+   When the parent Epic was missing, create it exactly once before creating children. After each
+   operation, read back the key, parent, issue type, summary, and status; immediately
    persist the verified values and mapping evidence in the Ticket Inventory. If a remote write,
    read-back, or local update fails, stop before the next mutation and preserve the partial evidence.
 6. Transition the verified parent epic to `In Progress` using an available live transition, read it

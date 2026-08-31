@@ -33,7 +33,9 @@ Require non-placeholder Jira
 Project and Epic values from `TASK.md`; Release remains optional. Initialize each planned row with
 `Jira Key: Pending Jira sync` and `Status: To Do`; never invent a Jira key, status, URL, or remote
 evidence. Create or modify Jira tickets only for the current Ticket Inventory and persist live
-read-back evidence in the plan.
+read-back evidence in the plan. If the configured Epic does not exist, create that single parent Epic
+from the non-placeholder Epic value before creating or modifying its child tickets, then read back and
+record its Jira key, project, summary, and status.
 
 ## Ticketing and Synchronization
 
@@ -41,7 +43,8 @@ Read `Jira Project`, `Epic`, and `Release` from the `Ticketing` section of the i
 `Jira Project` and `Epic` are mandatory: if either is missing or still contains placeholder text,
 stop before generating or modifying the Ticket Inventory and ask for that exact value. `Release` is
 optional; leave it explicitly `Unspecified` when absent rather than inferring it. Inherit the
-validated values on every generated ticket.
+validated values on every generated ticket. A non-placeholder Epic value is sufficient authority to
+create the configured parent when an all-page duplicate search finds no matching Epic.
 
 Resolve the exact Ticket Inventory file in the user's affected repository as
 `<target-repo>/docs/plan/{epic-or-ticket-id}-{slug}.md`, using the same filesystem-safe identity
@@ -169,8 +172,8 @@ When uncertain, keep the tickets sequential and explain the constraint.
 - Use the exact `$agent-skills:using-agent-skills` router invocation instead of the prose “Agent Skills” or a hard-coded downstream skill.
 - Do not create external tracker issues other than the corresponding Jira tickets, implement code,
   or edit source/configuration files.
-- Jira ticket creation, modification, and transitions are permitted for the current Ticket Inventory
-  when the verified project, epic, and target plan are available.
+- Jira ticket creation, modification, parent-Epic creation, and transitions are permitted for the
+  current Ticket Inventory when the verified project, Epic value, and target plan are available.
 - The target-repository mutation authorized by this template is appending or updating the task-specific
   `## Ticket Inventory` section in the target plan.
 - Never modify template files under `~/dev/adlc` during task execution, including `TASK.md`, `TASK-WORKFLOW.md`, and `TICKET-TABLE.md`; changes to those templates require a separate explicit request.

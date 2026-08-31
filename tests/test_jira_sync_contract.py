@@ -77,12 +77,12 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         self.assertIn('security --> performance["performance"]', self.task_flow)
         self.assertIn('code_review -->|"routes"| git_workflow', self.task_flow)
 
-    def test_planning_inventory_is_sync_ready_without_authorizing_jira_writes(self) -> None:
+    def test_planning_inventory_is_sync_ready_with_jira_write_authorization(self) -> None:
         self.assertIn("| Jira Key |", self.ticket_table)
         self.assertIn("| Status |", self.ticket_table)
         self.assertIn("Pending Jira sync", self.ticket_table)
         self.assertIn("supports creating and modifying the corresponding Jira tickets", self.ticket_table)
-        self.assertIn("Jira ticket creation, modification, and transitions are permitted", self.ticket_table)
+        self.assertIn("Jira ticket creation, modification, parent-Epic creation, and transitions are permitted", self.ticket_table)
 
     def test_task_workflow_names_spec_and_plan_after_epic_or_ticket_identity(self) -> None:
         self.assertIn("docs/specs/{epic-or-ticket-id}-{slug}.md", self.task_workflow)
@@ -118,7 +118,16 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         self.assertNotIn("tasks/plan.md", self.run_plan)
 
     def test_terminal_authority_is_bounded_to_ticket_execution(self) -> None:
-        self.assertIn("Ticket planning and implementation may create, modify, and transition", self.guard)
+        self.assertIn("may create the configured parent Epic when it is missing", self.guard)
+
+    def test_missing_parent_epic_is_created_once_and_read_back(self) -> None:
+        for required in (
+            "If no matching Epic exists, create exactly one parent Epic",
+            "read it back, and verify its key, project, summary, and status",
+            "When the parent Epic was missing, create it exactly once before creating children",
+        ):
+            with self.subTest(required=required):
+                self.assertIn(required, self.guard)
 
     def test_complete_duplicate_preflight_precedes_every_jira_write(self) -> None:
         preflight = "Complete the entire read-only preflight before the first Jira write"
