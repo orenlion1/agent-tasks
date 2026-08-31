@@ -92,6 +92,27 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         self.assertIn("live read-back Jira IDs and statuses", self.task_workflow)
         self.assertIn("docs/plan/{epic-or-ticket-id}-{slug}.md", self.planning)
 
+    def test_task_md_routes_planning_and_implementation_from_canonical_targets(self) -> None:
+        for required in (
+            "TASK.md: create plan from SPEC.md",
+            "TASK.md: implement plan from docs/plan/{epic-or-ticket-id}-{slug}.md",
+            "Read `TASK.md` first",
+            "do not search for or create `tasks/plan.md` or",
+            "do not substitute generic `tasks/plan.md` or",
+        ):
+            with self.subTest(required=required):
+                self.assertIn(required, self.task_template)
+        self.assertIn("TASK.md: create plan from SPEC.md", self.task_flow)
+        self.assertIn(
+            "TASK.md: implement plan from docs/plan/{epic-or-ticket-id}-{slug}.md",
+            self.task_flow,
+        )
+        self.assertIn("TASK.md: create plan from SPEC.md", self.task_workflow)
+        self.assertIn(
+            "TASK.md: implement plan from docs/plan/{epic-or-ticket-id}-{slug}.md",
+            self.task_workflow,
+        )
+
     def test_run_plan_reads_and_writes_the_identity_bearing_plan(self) -> None:
         self.assertIn("docs/plan/{epic-or-ticket-id}-{slug}.md", self.run_plan)
         self.assertNotIn("tasks/plan.md", self.run_plan)

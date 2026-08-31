@@ -62,6 +62,17 @@ Before ticket planning, apply the planning-only Jira rules in
 [TICKET-TABLE.md](~/dev/adlc/TICKET-TABLE.md). Jira writes require the separate, scope-bounded
 execution/synchronization authority defined in [RUN-PLAN.md](~/dev/adlc/RUN-PLAN.md).
 
+After `/clear` for `[Create plan/tickets]`, prompt `TASK.md: create plan from SPEC.md`.
+Read `TASK.md` first, then read the identity-matched specification at
+`docs/specs/{epic-or-ticket-id}-{slug}.md`. Create or update only
+`docs/plan/{epic-or-ticket-id}-{slug}.md`; do not search for or create `tasks/plan.md` or
+`tasks/todo.md`.
+
+After `/clear` for `[Implement Plan]`, prompt
+`TASK.md: implement plan from docs/plan/{epic-or-ticket-id}-{slug}.md`.
+Read `TASK.md` first, then read that identity-matched plan. Implement only the plan's scoped work;
+do not substitute generic `tasks/plan.md` or `tasks/todo.md` targets.
+
 At every workflow-diagram step, invoke `$agent-skills:using-agent-skills` and follow its current routing decision. Do not hard-code downstream skill calls in this task file.
 
 ## Task Workflow
@@ -119,11 +130,11 @@ flowchart LR
    - Prompt: `Push and merge PRs`
 3. `[Create plan/tickets]` Create or update `docs/plan/{epic-or-ticket-id}-{slug}.md` from the specification.
    - Prompt:`/clear`
-   - Prompt: `SPEC.md: create plan`
+   - Prompt: `TASK.md: create plan from SPEC.md`
    - Prompt: `Push and merge PRs`
 4. `[Implement Plan]` Implement the plan.
    - Prompt:`/clear`
-   - Prompt: `PLAN.md: implement plan`
+   - Prompt: `TASK.md: implement plan from docs/plan/{epic-or-ticket-id}-{slug}.md`
    - Prompt: `Push and merge PRs`
 5. `[Fully deployed]`
 

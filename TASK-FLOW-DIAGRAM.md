@@ -53,11 +53,11 @@ flowchart LR
    - Prompt: `Push and merge PRs`
 3. `[Create plan/tickets]` Create or update `docs/plan/{epic-or-ticket-id}-{slug}.md` from the specification.
    - Prompt:`/clear`
-   - Prompt: `SPEC.md: create plan`
+   - Prompt: `TASK.md: create plan from SPEC.md`
    - Prompt: `Push and merge PRs`
 4. `[Implement Plan]` Implement the plan.
    - Prompt:`/clear`
-   - Prompt: `PLAN.md: implement plan`
+   - Prompt: `TASK.md: implement plan from docs/plan/{epic-or-ticket-id}-{slug}.md`
    - Prompt: `Push and merge PRs`
 5. `[Fully deployed]`
 
