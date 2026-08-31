@@ -15,7 +15,11 @@ still does not authorize external Jira creation or transitions.
 
 ## Ticketing and Approval
 
-Read `Jira Project`, `Epic`, and `Release` from the `Ticketing` section of the invoking `TASK.md`. Inherit those values on every generated ticket, and leave missing values explicitly unspecified instead of inferring them.
+Read `Jira Project`, `Epic`, and `Release` from the `Ticketing` section of the invoking `TASK.md`.
+`Jira Project` and `Epic` are mandatory: if either is missing or still contains placeholder text,
+stop before generating or modifying the Ticket Inventory and ask for that exact value. `Release` is
+optional; leave it explicitly `Unspecified` when absent rather than inferring it. Inherit the
+validated values on every generated ticket.
 
 Resolve the exact Ticket Inventory file in the user's affected repository, defaulting to `<target-repo>/tasks/plan.md` when the user has not specified another file. Before generating tickets or changing that file, prompt the user: `Generate tickets and update the Ticket Inventory in <target-file> using Jira Project <value>, Epic <value>, and Release <value>?`
 
@@ -48,8 +52,9 @@ Start the appended `## Ticket Inventory` section with a compact Markdown table c
 | Specification reference | Path or link to the governing specification, or an explicit missing-specification note |
 | Jira Key | `Pending Jira sync` during planning; only a live, read-back-verified key afterward |
 | Status | `To Do` during planning; afterward, only the live, read-back-verified Jira status |
-| Jira Project | Value inherited from `TASK.md`, or `Unspecified` |
-| Epic | Epic name or ticket ID inherited from `TASK.md`, or `Unspecified` |
+| Jira evidence | `Pending Jira sync` during planning; afterward, a link or concise reference to the ticket's verified mapping and latest transition read-back |
+| Jira Project | Mandatory non-placeholder value inherited from `TASK.md` |
+| Epic | Mandatory non-placeholder epic name or ticket ID inherited from `TASK.md` |
 | Release | Release name inherited from `TASK.md`, or `Unspecified` |
 | Dependencies | Ticket IDs that must complete first, or `None` |
 | Blocks | Ticket IDs that cannot start until this ticket completes, or `None` |
@@ -68,6 +73,9 @@ After the inventory, add a section for each ticket containing:
 - Specification reference: path or link to the governing specification; explicitly state when it
   is missing
 - Jira Key (`Pending Jira sync` during planning) and Status (`To Do` during planning)
+- Jira evidence (`Pending Jira sync` during planning); execution must replace it with the mapping
+  outcome (`Mapped` or `Created`), verified project, parent, issue type, summary, status, latest
+  transition/read-back evidence, local inventory update, and any divergence or partial failure
 - Jira Project, Epic, and Release inherited from `TASK.md`
 - Goal and scope boundary
 - Acceptance criteria expressed as verifiable outcomes
@@ -80,7 +88,25 @@ After the inventory, add a section for each ticket containing:
 
 Keep acceptance criteria specific enough to determine whether the ticket is complete. Distinguish focused checks from broader repository-required gates.
 
-### 3. Ticket Execution Routing Gates
+### 3. Jira Synchronization Evidence
+
+Add a batch-level evidence section after the ticket details. During planning, initialize its state
+as `Pending Jira sync` and do not invent remote evidence. During execution, `RUN-PLAN.md` updates it
+with:
+
+- The configured project, verified parent, planned child issue type, and Release/fixVersion result
+- The all-page project-wide and parent-wide duplicate-search evidence
+- The complete stable-local-ID-to-Jira-key operation map and whether each child was mapped or
+  created
+- Each child's read-back-verified key, parent, issue type, summary, status, and local-row update
+- The parent epic's start and completion transitions and read-backs
+- Pull request, merge revision, required deployment revision, and applicable live-read-back evidence
+- Success and failure counts, partial failures, Jira/local divergence, and the next safe action
+
+Keep the section concise by linking to durable remote evidence where available. Never substitute a
+command exit status, an intended transition, or an unverified URL for a read-back result.
+
+### 4. Ticket Execution Routing Gates
 
 For every ticket, require these explicit router invocations in order:
 
@@ -91,7 +117,7 @@ For every ticket, require these explicit router invocations in order:
 
 Repeat the router invocation at each gate so changes to `$agent-skills:using-agent-skills` routing apply without requiring ticket-template updates.
 
-### 4. Execution Analysis
+### 5. Execution Analysis
 
 Conclude with:
 

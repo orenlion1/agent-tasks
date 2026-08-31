@@ -4,9 +4,29 @@ Treat this document as a required, evidence-backed gate for every workflow that 
 executes a Ticket Inventory. `TASK-WORKFLOW.md`, `TICKET-TABLE.md`, and `RUN-PLAN.md` must load it;
 the contract test is `python3 ~/dev/adlc/tests/test_jira_sync_contract.py`.
 
+## Resolution status
+
+The Jira omission-prevention action items are resolved by the durable workflow contract below and
+these repository entry points. The filename remains stable so existing task files and copied
+workflows continue to resolve it; this document is a maintained guard, not a temporary backlog.
+
+| Requirement | Durable enforcement | Status |
+| --- | --- | --- |
+| Planning never implies Jira mutation | `TASK-WORKFLOW.md` and `TICKET-TABLE.md` | Resolved |
+| Every planned row is ready for later Jira reconciliation | `TICKET-TABLE.md` inventory and evidence fields | Resolved |
+| Duplicate detection completes before the first write | `RUN-PLAN.md` read-only batch preflight | Resolved |
+| Jira mappings and parent-start evidence reach the protected target branch before implementation | `RUN-PLAN.md` synchronization branch and pull request | Resolved |
+| Each child transition is read back and recorded | `RUN-PLAN.md` per-ticket status commits | Resolved |
+| Parent completion is separately verified and recorded | `RUN-PLAN.md` batch-closure pull request | Resolved |
+| Partial failure remains visible and recoverable | This contract and `RUN-PLAN.md` blocked-work rules | Resolved |
+
+Future changes must keep this table, the detailed contract, the entry points, and the contract test
+consistent. A passing test is necessary but does not replace review of the complete Markdown flow.
+
 ## Classify authority before acting
 
 - **Planning only:** `TICKET-TABLE.md` authorizes only the approved local Ticket Inventory change.
+  Require non-placeholder Jira Project and Epic values from `TASK.md`; Release remains optional.
   Add `Jira Key` and `Status` columns, use `Pending Jira sync` rather than inventing a key,
   initialize the local status as `To Do`, and do not create or transition Jira issues.
 - **Execution/synchronization:** a request to run `RUN-PLAN.md`, execute the tickets, synchronize
@@ -25,9 +45,10 @@ and does not weaken `TICKET-TABLE.md`'s planning-only mutation boundary.
 Complete this preflight for the entire inventory before the first Jira write:
 
 1. Validate that every local row is uniquely identified and writable before Jira mutation. Reject
-   duplicate local Ticket IDs, missing Jira configuration, an ambiguous target file, or unrelated
-   local changes that prevent a safe inventory update. Repeated titles are permitted only when
-   their distinct stable IDs make both the local rows and live Jira matches unambiguous.
+   duplicate local Ticket IDs, a missing or placeholder Jira Project or Epic, other missing Jira
+   configuration, an ambiguous target file, or unrelated local changes that prevent a safe
+   inventory update. Repeated titles are permitted only when their distinct stable IDs make both
+   the local rows and live Jira matches unambiguous.
 2. Resolve live Jira access, the configured project, verified parent, and the planned issue type.
    Confirm that the parent belongs to the configured project and can accept that issue type.
 3. A non-placeholder Jira Key already stored in the local inventory is the first lookup. Read that
