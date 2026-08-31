@@ -71,7 +71,9 @@ Read `docs/task/{epic-or-ticket-id}-{slug}.md` first, then read the identity-mat
 After `/clear` for `[Implement Plan]`, prompt
 `docs/task/{epic-or-ticket-id}-{slug}.md: implement plan from docs/plan/{epic-or-ticket-id}-{slug}.md`.
 Read `docs/task/{epic-or-ticket-id}-{slug}.md` first, then read that identity-matched plan. Implement only the plan's scoped work;
-do not substitute generic `tasks/plan.md` or `tasks/todo.md` targets.
+do not substitute generic `tasks/plan.md` or `tasks/todo.md` targets. Execute
+[RUN-PLAN.md](~/dev/adlc/RUN-PLAN.md) against that identity-matched plan to synchronize its Jira
+Ticket Inventory and implement each ticket in dependency order.
 
 At every workflow-diagram step, invoke `$agent-skills:using-agent-skills` and follow its current routing decision. Do not hard-code downstream skill calls in this task file.
 
@@ -135,6 +137,7 @@ flowchart LR
 4. `[Implement Plan]` Implement the plan.
    - Prompt:`/clear`
    - Prompt: `docs/task/{epic-or-ticket-id}-{slug}.md: implement plan from docs/plan/{epic-or-ticket-id}-{slug}.md`
+   - Execute [RUN-PLAN.md](~/dev/adlc/RUN-PLAN.md) for the identity-matched plan's Ticket Inventory.
    - Prompt: `Push and merge PRs`
 5. `[Fully deployed]`
 

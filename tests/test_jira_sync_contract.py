@@ -97,6 +97,7 @@ class JiraSynchronizationContractTest(unittest.TestCase):
             "docs/task/{epic-or-ticket-id}-{slug}.md: create plan from SPEC.md",
             "docs/task/{epic-or-ticket-id}-{slug}.md: implement plan from docs/plan/{epic-or-ticket-id}-{slug}.md",
             "Read `docs/task/{epic-or-ticket-id}-{slug}.md` first",
+            "Execute [RUN-PLAN.md](~/dev/adlc/RUN-PLAN.md) against that identity-matched plan",
             "do not search for or create `tasks/plan.md` or",
             "do not substitute generic `tasks/plan.md` or",
         ):
