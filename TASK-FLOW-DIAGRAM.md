@@ -10,13 +10,21 @@ flowchart LR
         implement(["Fully deployed"])
     end
 
+    subgraph spec_skills["Skill calls"]
+        direction TB
+        spec_driven["spec-driven-development"]
+        docs_adrs["documentation-and-adrs"]
+        spec_driven -->|"calls"| docs_adrs
+    end
+
     task[/"TASK.md"/]
     spec[/"docs/specs/{epic-or-ticket-id}-{slug}.md"/]
     plan[/"docs/plan/{epic-or-ticket-id}-{slug}.md"/]
 
     initialize -->|"creates"| task
     task -->|"input"| create_spec
-    create_spec -->|"creates"| spec
+    create_spec -->|"calls"| spec_skills
+    spec_skills -->|"creates"| spec
     spec -->|"input"| revise_spec
     revise_spec -->|"creates or updates"| plan
     plan -->|"input"| revise_plan

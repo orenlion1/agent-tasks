@@ -25,9 +25,16 @@ flowchart LR
     subgraph team["Team activities"]
         initialize(["Initialize Task - Defect/Enhancement"])
         create_spec(["Create spec"])
-        create_plan(["Create plan/tickets"])
-        implement_plan(["Implement Plan"])
-        deployed(["Fully deployed"])
+        revise_spec(["Create plan/tickets"])
+        revise_plan(["Implement Plan"])
+        implement(["Fully deployed"])
+    end
+
+    subgraph spec_skills["Skill calls"]
+        direction TB
+        spec_driven["spec-driven-development"]
+        docs_adrs["documentation-and-adrs"]
+        spec_driven -->|"calls"| docs_adrs
     end
 
     task[/"TASK.md"/]
@@ -36,11 +43,12 @@ flowchart LR
 
     initialize -->|"creates"| task
     task -->|"input"| create_spec
-    create_spec -->|"creates"| spec
-    spec -->|"input"| create_plan
-    create_plan -->|"creates or updates"| plan
-    plan -->|"input"| implement_plan
-    implement_plan --> deployed
+    create_spec -->|"calls"| spec_skills
+    spec_skills -->|"creates"| spec
+    spec -->|"input"| revise_spec
+    revise_spec -->|"creates or updates"| plan
+    plan -->|"input"| revise_plan
+    revise_plan --> implement
 
     click task "~/dev/adlc/TASK.md" "Open TASK.md"
     click spec "~/dev/adlc/docs/specs" "Open specification directory"
