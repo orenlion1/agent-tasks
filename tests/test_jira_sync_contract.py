@@ -55,6 +55,18 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         self.assertIn("Do not create external tracker issues", self.ticket_table)
         self.assertIn("does not authorize external Jira creation or transitions", self.planning)
 
+    def test_task_workflow_names_spec_and_plan_after_epic_or_ticket_identity(self) -> None:
+        self.assertIn("docs/specs/{epic-or-ticket-id}-{slug}.md", self.task_workflow)
+        self.assertIn("docs/plan/{epic-or-ticket-id}-{slug}.md", self.task_workflow)
+        self.assertIn("same identity prefix", self.task_workflow)
+        self.assertIn("append or update the `## Ticket Inventory` section", self.task_workflow)
+        self.assertIn("live read-back Jira IDs and statuses", self.task_workflow)
+        self.assertIn("docs/plan/{epic-or-ticket-id}-{slug}.md", self.planning)
+
+    def test_run_plan_reads_and_writes_the_identity_bearing_plan(self) -> None:
+        self.assertIn("docs/plan/{epic-or-ticket-id}-{slug}.md", self.run_plan)
+        self.assertNotIn("tasks/plan.md", self.run_plan)
+
     def test_terminal_authority_is_bounded_to_ticket_execution(self) -> None:
         self.assertIn(
             "authorizes only the Jira writes described here",

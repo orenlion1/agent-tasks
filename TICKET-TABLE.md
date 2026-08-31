@@ -6,6 +6,23 @@ Review the current specification and implementation plan, then produce a depende
 
 Use only evidence from the current specification, plan, and repository. State material gaps or assumptions explicitly instead of inventing requirements.
 
+## Artifact Filename Convention
+
+Every task specification and implementation plan must embed the Epic identity from `TASK.md` in
+its filename. Use the Epic ticket ID when one is provided; otherwise use a filesystem-safe slug of
+the Epic name. Preserve the same `{epic-or-ticket-id}` prefix and task slug across both artifacts:
+
+```text
+docs/specs/{epic-or-ticket-id}-{slug}.md
+docs/plan/{epic-or-ticket-id}-{slug}.md
+```
+
+Normalize the embedded identity and slug by lowercasing, replacing runs of non-alphanumeric
+characters with single hyphens, trimming hyphens, and retaining the ticket ID's letters and digits
+(for example, `SAMPLE-0623` becomes `adlc-123`). Do not create a generic `spec.md`, `plan.md`, or
+unidentified `tasks/plan.md` when the Epic value is available. If the Epic is missing or is still a
+placeholder, stop and request it before creating either artifact.
+
 Before producing the ticket inventory, explicitly invoke `$agent-skills:using-agent-skills` to route ticket-planning work. Every generated ticket must carry the router invocations required to execute and finalize that ticket without hard-coding downstream skill names.
 
 Read and apply the planning-only Jira rules in this document, and run
@@ -26,7 +43,10 @@ stop before generating or modifying the Ticket Inventory and ask for that exact 
 optional; leave it explicitly `Unspecified` when absent rather than inferring it. Inherit the
 validated values on every generated ticket.
 
-Resolve the exact Ticket Inventory file in the user's affected repository, defaulting to `<target-repo>/tasks/plan.md` when the user has not specified another file. Before generating tickets or changing that file, prompt the user: `Generate tickets and update the Ticket Inventory in <target-file> using Jira Project <value>, Epic <value>, and Release <value>?`
+Resolve the exact Ticket Inventory file in the user's affected repository as
+`<target-repo>/docs/plan/{epic-or-ticket-id}-{slug}.md`, using the same filesystem-safe identity
+prefix and slug as the specification. Before generating tickets or changing that file, prompt the
+user: `Generate tickets and update the Ticket Inventory in <target-file> using Jira Project <value>, Epic <value>, and Release <value>?`
 
 Proceed only after explicit approval. If approval is not provided, stop without generating tickets or modifying any Ticket Inventory.
 
@@ -34,7 +54,7 @@ Proceed only after explicit approval. If approval is not provided, stop without 
 
 This shared `~/dev/adlc/TICKET-TABLE.md` file is a reusable template only. Never append generated tickets, task-specific evidence, or execution results to this file, and never modify it while running a target repository's task workflow.
 
-After approval, append the complete generated output to the approved file in the user's affected repository after the implementation-plan content. Default to the target repository's `tasks/plan.md`. Use this boundary and heading:
+After approval, append the complete generated output to the approved `docs/plan/{epic-or-ticket-id}-{slug}.md` file in the user's affected repository after the implementation-plan content. Use this boundary and heading:
 
 ```markdown
 ---
