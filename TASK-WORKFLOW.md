@@ -35,8 +35,12 @@ flowchart LR
         using_skills["using-agent-skills"]
         spec_driven["spec-driven-development"]
         docs_adrs["documentation-and-adrs"]
+        browser_testing["browser-testing-with-devtools"]
+        api_design["api-and-interface-design"]
         using_skills -->|"routes"| spec_driven
         using_skills -->|"routes"| docs_adrs
+        using_skills -->|"routes"| browser_testing
+        using_skills -->|"routes"| api_design
     end
 
     task[/"TASK.md"/]

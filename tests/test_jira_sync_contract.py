@@ -61,8 +61,21 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         self.assertIn('create_spec -->|"invokes"| using_skills', self.task_flow)
         self.assertIn('using_skills -->|"routes"| spec_driven', self.task_flow)
         self.assertIn('using_skills -->|"routes"| docs_adrs', self.task_flow)
+        self.assertIn('using_skills -->|"routes"| browser_testing', self.task_flow)
+        self.assertIn('using_skills -->|"routes"| api_design', self.task_flow)
         self.assertIn('spec_driven -->|"creates"| spec', self.task_flow)
         self.assertNotIn("ACTION_ITEMS-jira.md", self.task_flow)
+
+    def test_push_and_merge_routes_review_before_git_workflow(self) -> None:
+        self.assertIn('push_merge -->|"invokes"| using_skills', self.task_flow)
+        self.assertIn('using_skills -->|"routes"| code_review', self.task_flow)
+        self.assertIn('code_review -->|"invokes"| correctness', self.task_flow)
+        self.assertIn('subgraph axis_review["5 Axis code review"] direction LR', self.task_flow)
+        self.assertIn('correctness["correctness"] --> readability["readability"]', self.task_flow)
+        self.assertIn('readability --> architecture["architecture"]', self.task_flow)
+        self.assertIn('architecture --> security["security"]', self.task_flow)
+        self.assertIn('security --> performance["performance"]', self.task_flow)
+        self.assertIn('code_review -->|"routes"| git_workflow', self.task_flow)
 
     def test_planning_inventory_is_sync_ready_without_authorizing_jira_writes(self) -> None:
         self.assertIn("| Jira Key |", self.ticket_table)
