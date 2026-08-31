@@ -28,13 +28,15 @@ Use the current repository when no other repositories are specified.
 
 ## Ticketing
 
-### Jira Project
+### Jira Project (Mandatory)
 
 Enter project name
 
-### Epic
+### Epic (Mandatory)
 
 Enter epic name or ticket ID
+
+Enter Initiative for Epic
 
 ### Release
 
