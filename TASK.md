@@ -93,4 +93,16 @@ flowchart LR
     click plan "~/dev/adlc/docs/plan" "Open implementation plan directory"
 ```
 
+## Workflow Steps
+
+1. `[Initialize Task - Defect/Enhancement]` Create `docs/task/TASK.md`.
+   - `Create TASK.md`
+2. `[Create spec]` Create `docs/specs/{epic-or-ticket-id}-{slug}.md` from `docs/task/TASK.md`.
+   - Prompt:`TASK.md: create spec`
+3. `[Create plan/tickets]` Create or update `docs/plan/{epic-or-ticket-id}-{slug}.md` from the specification.
+   - Prompt: `SPEC.md: create plan`
+4. `[Implement Plan]` Implement the plan.
+   - Prompt: `PLAN.md: implement plan`
+5. `[Fully deployed]`
+
 Source: [TASK-FLOW-DIAGRAM.md](~/dev/adlc/TASK-FLOW-DIAGRAM.md)
