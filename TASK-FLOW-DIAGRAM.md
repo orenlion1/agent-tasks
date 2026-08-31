@@ -39,13 +39,17 @@ flowchart LR
 
 1. `[Initialize Task - Defect/Enhancement]` Create `docs/task/TASK.md`.
    - `Create TASK.md`
+   - Prompt: `Push and merge PRs`
 2. `[Create spec]` Create `docs/specs/{epic-or-ticket-id}-{slug}.md` from `docs/task/TASK.md`.
    - Prompt:`/clear`
    - Prompt:`TASK.md: create spec`
+   - Prompt: `Push and merge PRs`
 3. `[Create plan/tickets]` Create or update `docs/plan/{epic-or-ticket-id}-{slug}.md` from the specification.
    - Prompt:`/clear`
    - Prompt: `SPEC.md: create plan`
+   - Prompt: `Push and merge PRs`
 4. `[Implement Plan]` Implement the plan.
    - Prompt:`/clear`
    - Prompt: `PLAN.md: implement plan`
+   - Prompt: `Push and merge PRs`
 5. `[Fully deployed]`
