@@ -31,12 +31,9 @@ AWS deployment, use the repository's configured deployment path only after separ
 ## Jira Execution and Synchronization Contract
 
 Jira authority is limited to the configured project, verified parent, and current Ticket Inventory.
-Planning changes remain local and never create or transition Jira issues. A request to execute or
-synchronize the current inventory, including an explicit `merge` or `ship` request for that scope,
-authorizes only the Jira writes described here. It does not authorize unrelated edits, permission
-bypasses, fabricated metadata, or bulk mutation selected only by a broad project query.
-Merging planning artifacts alone remains planning only; do not reopen an approval already supplied
-for the same execution scope.
+Ticket planning and implementation may create, modify, and transition the corresponding Jira issues
+under this contract. This does not authorize unrelated edits, permission bypasses, fabricated metadata,
+or bulk mutation selected only by a broad project query.
 
 Complete the entire read-only preflight before the first Jira write:
 

@@ -32,8 +32,8 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         }.items():
             with self.subTest(document=name):
                 self.assertNotIn("ACTION_ITEMS-jira.md", document)
-        self.assertIn("planning-only Jira rules", self.task_workflow)
-        self.assertIn("planning-only Jira rules", self.ticket_table)
+        self.assertIn("Jira ticket creation and synchronization rules", self.task_workflow)
+        self.assertIn("Jira ticket creation and synchronization rules", self.ticket_table)
         self.assertIn("execution/synchronization contract", self.run_plan)
         self.assertIn("batch-wide duplicate", self.run_plan)
 
@@ -81,8 +81,8 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         self.assertIn("| Jira Key |", self.ticket_table)
         self.assertIn("| Status |", self.ticket_table)
         self.assertIn("Pending Jira sync", self.ticket_table)
-        self.assertIn("Do not create external tracker issues", self.ticket_table)
-        self.assertIn("does not authorize external Jira creation or transitions", self.planning)
+        self.assertIn("supports creating and modifying the corresponding Jira tickets", self.ticket_table)
+        self.assertIn("Jira ticket creation, modification, and transitions are permitted", self.ticket_table)
 
     def test_task_workflow_names_spec_and_plan_after_epic_or_ticket_identity(self) -> None:
         self.assertIn("docs/specs/{epic-or-ticket-id}-{slug}.md", self.task_workflow)
@@ -94,22 +94,22 @@ class JiraSynchronizationContractTest(unittest.TestCase):
 
     def test_task_md_routes_planning_and_implementation_from_canonical_targets(self) -> None:
         for required in (
-            "TASK.md: create plan from SPEC.md",
-            "TASK.md: implement plan from docs/plan/{epic-or-ticket-id}-{slug}.md",
-            "Read `TASK.md` first",
+            "docs/task/{epic-or-ticket-id}-{slug}.md: create plan from SPEC.md",
+            "docs/task/{epic-or-ticket-id}-{slug}.md: implement plan from docs/plan/{epic-or-ticket-id}-{slug}.md",
+            "Read `docs/task/{epic-or-ticket-id}-{slug}.md` first",
             "do not search for or create `tasks/plan.md` or",
             "do not substitute generic `tasks/plan.md` or",
         ):
             with self.subTest(required=required):
                 self.assertIn(required, self.task_template)
-        self.assertIn("TASK.md: create plan from SPEC.md", self.task_flow)
+        self.assertIn("docs/task/{epic-or-ticket-id}-{slug}.md: create plan from SPEC.md", self.task_flow)
         self.assertIn(
-            "TASK.md: implement plan from docs/plan/{epic-or-ticket-id}-{slug}.md",
+            "docs/task/{epic-or-ticket-id}-{slug}.md: implement plan from docs/plan/{epic-or-ticket-id}-{slug}.md",
             self.task_flow,
         )
-        self.assertIn("TASK.md: create plan from SPEC.md", self.task_workflow)
+        self.assertIn("docs/task/{epic-or-ticket-id}-{slug}.md: create plan from SPEC.md", self.task_workflow)
         self.assertIn(
-            "TASK.md: implement plan from docs/plan/{epic-or-ticket-id}-{slug}.md",
+            "docs/task/{epic-or-ticket-id}-{slug}.md: implement plan from docs/plan/{epic-or-ticket-id}-{slug}.md",
             self.task_workflow,
         )
 
@@ -118,11 +118,7 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         self.assertNotIn("tasks/plan.md", self.run_plan)
 
     def test_terminal_authority_is_bounded_to_ticket_execution(self) -> None:
-        self.assertIn(
-            "authorizes only the Jira writes described here",
-            self.guard,
-        )
-        self.assertIn("Planning changes remain local and never create or transition Jira issues", self.guard)
+        self.assertIn("Ticket planning and implementation may create, modify, and transition", self.guard)
 
     def test_complete_duplicate_preflight_precedes_every_jira_write(self) -> None:
         preflight = "Complete the entire read-only preflight before the first Jira write"

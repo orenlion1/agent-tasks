@@ -25,17 +25,17 @@ placeholder, stop and request it before creating either artifact.
 
 Before producing the ticket inventory, explicitly invoke `$agent-skills:using-agent-skills` to route ticket-planning work. Every generated ticket must carry the router invocations required to execute and finalize that ticket without hard-coding downstream skill names.
 
-Read and apply the planning-only Jira rules in this document, and run
+Read and apply the Jira ticket creation and synchronization rules in this document, and run
 `python3 ~/dev/adlc/tests/test_jira_sync_contract.py` before changing the inventory. This template
-still does not authorize external Jira creation or transitions.
+supports creating and modifying the corresponding Jira tickets during ticket planning.
 
-Planning authorizes only the approved local Ticket Inventory change. Require non-placeholder Jira
+Require non-placeholder Jira
 Project and Epic values from `TASK.md`; Release remains optional. Initialize each planned row with
 `Jira Key: Pending Jira sync` and `Status: To Do`; never invent a Jira key, status, URL, or remote
-evidence. External Jira creation and transitions require the execution/synchronization authority
-in `RUN-PLAN.md`.
+evidence. Create or modify Jira tickets only for the current Ticket Inventory and persist live
+read-back evidence in the plan.
 
-## Ticketing and Approval
+## Ticketing and Synchronization
 
 Read `Jira Project`, `Epic`, and `Release` from the `Ticketing` section of the invoking `TASK.md`.
 `Jira Project` and `Epic` are mandatory: if either is missing or still contains placeholder text,
@@ -45,10 +45,9 @@ validated values on every generated ticket.
 
 Resolve the exact Ticket Inventory file in the user's affected repository as
 `<target-repo>/docs/plan/{epic-or-ticket-id}-{slug}.md`, using the same filesystem-safe identity
-prefix and slug as the specification. Before generating tickets or changing that file, prompt the
-user: `Generate tickets and update the Ticket Inventory in <target-file> using Jira Project <value>, Epic <value>, and Release <value>?`
-
-Proceed only after explicit approval. If approval is not provided, stop without generating tickets or modifying any Ticket Inventory.
+prefix and slug as the specification. Generate or modify the corresponding Jira tickets and update
+the Ticket Inventory in `<target-file>` using the verified Jira Project, Epic, and Release values.
+Read back every remote change and persist its verified mapping and status in the plan.
 
 ## Template and Output Contract
 
@@ -168,8 +167,10 @@ When uncertain, keep the tickets sequential and explain the constraint.
 - Limit each ticket to approximately five files unless the specification or repository structure makes that impractical; explain every exception.
 - Preserve the lifecycle, testing, review, security, deployment, and repository policies already in force.
 - Use the exact `$agent-skills:using-agent-skills` router invocation instead of the prose “Agent Skills” or a hard-coded downstream skill.
-- Do not create external tracker issues, implement code, or edit source/configuration files.
-- Do not create or transition Jira issues while using this planning-only template. A later
-  execution/synchronization instruction must follow `RUN-PLAN.md`.
-- The only target-repository mutation authorized by this template is appending or updating the task-specific `## Ticket Inventory` section in the user-approved target file after ticket-generation approval.
+- Do not create external tracker issues other than the corresponding Jira tickets, implement code,
+  or edit source/configuration files.
+- Jira ticket creation, modification, and transitions are permitted for the current Ticket Inventory
+  when the verified project, epic, and target plan are available.
+- The target-repository mutation authorized by this template is appending or updating the task-specific
+  `## Ticket Inventory` section in the target plan.
 - Never modify template files under `~/dev/adlc` during task execution, including `TASK.md`, `TASK-WORKFLOW.md`, and `TICKET-TABLE.md`; changes to those templates require a separate explicit request.

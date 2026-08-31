@@ -58,19 +58,19 @@ Follow the shared workflow from left to right. All shared dependencies use home-
 
 Before any task work, pass the `Turn Auditing` value to [AGENT-WORKFLOW.md](~/dev/adlc/AGENT-WORKFLOW.md), then read and follow that workflow. [AGENT-WORKFLOW.md](~/dev/adlc/AGENT-WORKFLOW.md) must apply the value against [TURN-AUDITING.md](~/dev/adlc/TURN-AUDITING.md) before continuing to [TASK-WORKFLOW.md](~/dev/adlc/TASK-WORKFLOW.md).
 
-Before ticket planning, apply the planning-only Jira rules in
-[TICKET-TABLE.md](~/dev/adlc/TICKET-TABLE.md). Jira writes require the separate, scope-bounded
-execution/synchronization authority defined in [RUN-PLAN.md](~/dev/adlc/RUN-PLAN.md).
+Before ticket planning, apply the Jira ticket creation and synchronization rules in
+[TICKET-TABLE.md](~/dev/adlc/TICKET-TABLE.md) and [RUN-PLAN.md](~/dev/adlc/RUN-PLAN.md).
 
-After `/clear` for `[Create plan/tickets]`, prompt `TASK.md: create plan from SPEC.md`.
-Read `TASK.md` first, then read the identity-matched specification at
+After `/clear` for `[Create plan/tickets]`, prompt
+`docs/task/{epic-or-ticket-id}-{slug}.md: create plan from SPEC.md`.
+Read `docs/task/{epic-or-ticket-id}-{slug}.md` first, then read the identity-matched specification at
 `docs/specs/{epic-or-ticket-id}-{slug}.md`. Create or update only
 `docs/plan/{epic-or-ticket-id}-{slug}.md`; do not search for or create `tasks/plan.md` or
 `tasks/todo.md`.
 
 After `/clear` for `[Implement Plan]`, prompt
-`TASK.md: implement plan from docs/plan/{epic-or-ticket-id}-{slug}.md`.
-Read `TASK.md` first, then read that identity-matched plan. Implement only the plan's scoped work;
+`docs/task/{epic-or-ticket-id}-{slug}.md: implement plan from docs/plan/{epic-or-ticket-id}-{slug}.md`.
+Read `docs/task/{epic-or-ticket-id}-{slug}.md` first, then read that identity-matched plan. Implement only the plan's scoped work;
 do not substitute generic `tasks/plan.md` or `tasks/todo.md` targets.
 
 At every workflow-diagram step, invoke `$agent-skills:using-agent-skills` and follow its current routing decision. Do not hard-code downstream skill calls in this task file.
@@ -100,7 +100,7 @@ flowchart LR
         using_skills -->|"routes"| api_design
     end
 
-    task[/"TASK.md"/]
+    task[/"docs/task/{epic-or-ticket-id}-{slug}.md"/]
     spec[/"docs/specs/{epic-or-ticket-id}-{slug}.md"/]
     plan[/"docs/plan/{epic-or-ticket-id}-{slug}.md"/]
 
@@ -114,27 +114,27 @@ flowchart LR
     plan -->|"input"| revise_plan
     revise_plan --> implement
 
-    click task "~/dev/adlc/TASK.md" "Open TASK.md"
+    click task "~/dev/adlc/docs/task" "Open task directory"
     click spec "~/dev/adlc/docs/specs" "Open specification directory"
     click plan "~/dev/adlc/docs/plan" "Open implementation plan directory"
 ```
 
 ## Workflow Steps
 
-1. `[Initialize Task - Defect/Enhancement]` Create `docs/task/TASK.md`.
-   - `Create TASK.md`
+1. `[Initialize Task - Defect/Enhancement]` Create `docs/task/{epic-or-ticket-id}-{slug}.md`.
+   - `Create docs/task/{epic-or-ticket-id}-{slug}.md`
    - Prompt: `Push and merge PRs`
-2. `[Create spec]` Create `docs/specs/{epic-or-ticket-id}-{slug}.md` from `docs/task/TASK.md`.
+2. `[Create spec]` Create `docs/specs/{epic-or-ticket-id}-{slug}.md` from `docs/task/{epic-or-ticket-id}-{slug}.md`.
    - Prompt:`/clear`
-   - Prompt:`TASK.md: create spec`
+   - Prompt:`docs/task/{epic-or-ticket-id}-{slug}.md: create spec`
    - Prompt: `Push and merge PRs`
 3. `[Create plan/tickets]` Create or update `docs/plan/{epic-or-ticket-id}-{slug}.md` from the specification.
    - Prompt:`/clear`
-   - Prompt: `TASK.md: create plan from SPEC.md`
+   - Prompt: `docs/task/{epic-or-ticket-id}-{slug}.md: create plan from SPEC.md`
    - Prompt: `Push and merge PRs`
 4. `[Implement Plan]` Implement the plan.
    - Prompt:`/clear`
-   - Prompt: `TASK.md: implement plan from docs/plan/{epic-or-ticket-id}-{slug}.md`
+   - Prompt: `docs/task/{epic-or-ticket-id}-{slug}.md: implement plan from docs/plan/{epic-or-ticket-id}-{slug}.md`
    - Prompt: `Push and merge PRs`
 5. `[Fully deployed]`
 

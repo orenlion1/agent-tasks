@@ -5,18 +5,17 @@ For each numbered step, explicitly invoke `$agent-skills:using-agent-skills` and
 When a task arrives in a `prompt.txt` file, invoke `$agent-skills:using-agent-skills` to route the document conversion, then convert it to Markdown before analysis while preserving its meaning.
 
 1. Invoke `$agent-skills:using-agent-skills` to route specification work; investigate the task and create a repository-local specification under `docs/specs`. Derive a filesystem-safe `{epic-or-ticket-id}` from the required `TASK.md` `Ticketing.Epic` value and include it in the filename: `docs/specs/{epic-or-ticket-id}-{slug}.md`.
-2. Invoke `$agent-skills:using-agent-skills` to route implementation-planning work. After `/clear`, prompt `TASK.md: create plan from SPEC.md`; read `TASK.md` first, then the identity-matched specification at `docs/specs/{epic-or-ticket-id}-{slug}.md`, and create or update only `docs/plan/{epic-or-ticket-id}-{slug}.md`, using the same identity prefix. Do not search for or create `tasks/plan.md` or `tasks/todo.md`.
-3. Invoke `$agent-skills:using-agent-skills` to route ticket-planning work; read and apply the
-   planning-only Jira rules in [TICKET-TABLE.md](~/dev/adlc/TICKET-TABLE.md), run
+2. Invoke `$agent-skills:using-agent-skills` to route implementation-planning work. After `/clear`, prompt `docs/task/{epic-or-ticket-id}-{slug}.md: create plan from SPEC.md`; read `docs/task/{epic-or-ticket-id}-{slug}.md` first, then the identity-matched specification at `docs/specs/{epic-or-ticket-id}-{slug}.md`, and create or update only `docs/plan/{epic-or-ticket-id}-{slug}.md`, using the same identity prefix. Do not search for or create `tasks/plan.md` or `tasks/todo.md`.
+3. Invoke `$agent-skills:using-agent-skills` to route ticket-planning work; read and apply the Jira
+   ticket creation and synchronization rules in [TICKET-TABLE.md](~/dev/adlc/TICKET-TABLE.md) and
+   [RUN-PLAN.md](~/dev/adlc/RUN-PLAN.md), run
    `python3 ~/dev/adlc/tests/test_jira_sync_contract.py`, then use the
    [TICKET-TABLE.md](~/dev/adlc/TICKET-TABLE.md) template to append or update the `## Ticket
-   Inventory` section in `docs/plan/{epic-or-ticket-id}-{slug}.md`. Initialize planned rows with
-   `Jira Key: Pending Jira sync` and `Status: To Do`; when separate execution/synchronization
-   authority is present, replace those placeholders only with live read-back Jira IDs and statuses
-   and persist the verified evidence in the same plan. This planning step never authorizes Jira
-   creation or transitions.
+   Inventory` section in `docs/plan/{epic-or-ticket-id}-{slug}.md`. Create or modify the corresponding
+   Jira tickets as needed, persist live read-back Jira IDs and statuses, and record the verified
+   evidence in the same plan.
 4. Invoke `$agent-skills:using-agent-skills` to route implementation work. After `/clear`, prompt
-   `TASK.md: implement plan from docs/plan/{epic-or-ticket-id}-{slug}.md`; read `TASK.md` first,
+   `docs/task/{epic-or-ticket-id}-{slug}.md: implement plan from docs/plan/{epic-or-ticket-id}-{slug}.md`; read `docs/task/{epic-or-ticket-id}-{slug}.md` first,
    then read that identity-matched plan and implement only its scoped work. Do not substitute
    generic `tasks/plan.md` or `tasks/todo.md` targets.
 
