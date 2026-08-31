@@ -5,9 +5,9 @@ flowchart LR
     subgraph team["Team activities"]
         initialize(["Initialize Task - Defect/Enhancement"])
         create_spec(["Create spec"])
-        revise_spec(["Revise spec"])
-        revise_plan(["Revise plan and tickets"])
-        implement(["Implement plan"])
+        revise_spec(["Create plan/tickets"])
+        revise_plan(["Implement Plan"])
+        implement(["Fully deployed"])
     end
 
     task[/"TASK.md"/]
@@ -27,6 +27,14 @@ flowchart LR
     click plan "~/dev/adlc/docs/plan" "Open implementation plan directory"
 ```
 
-Bracketed entries in `diagram.txt` are team activities. Follow the workflow from left to right;
-the specification and plan filenames embed the Epic name or ticket ID as defined in
-[TICKET-TABLE.md](~/dev/adlc/TICKET-TABLE.md).
+## Workflow Steps
+
+1. `[Initialize Task - Defect/Enhancement]` Create `docs/task/TASK.md`.
+   - `Create TASK.md`
+2. `[Create spec]` Create `docs/specs/{epic-or-ticket-id}-{slug}.md` from `docs/task/TASK.md`.
+   - Prompt:`TASK.md: create spec`
+3. `[Create plan/tickets]` Create or update `docs/plan/{epic-or-ticket-id}-{slug}.md` from the specification.
+   - Prompt: `SPEC.md: create plan`
+4. `[Implement Plan]` Implement the plan.
+   - Prompt: `PLAN.md: implement plan`
+5. `[Fully deployed]`

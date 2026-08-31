@@ -43,13 +43,17 @@ class JiraSynchronizationContractTest(unittest.TestCase):
             "TASK-WORKFLOW.md": self.task_workflow,
         }.items():
             with self.subTest(document=name):
-                self.assertIn("workflow --> tickets", document)
+                self.assertIn("Team activities", document)
+                self.assertIn("Create plan/tickets", document)
+                self.assertIn("Implement Plan", document)
+                self.assertIn("Fully deployed", document)
                 self.assertNotIn("ACTION_ITEMS-jira.md<br/>", document)
         self.assertIn("Team activities", self.task_flow)
         self.assertIn("Initialize Task - Defect/Enhancement", self.task_flow)
         self.assertIn("Create spec", self.task_flow)
-        self.assertIn("Revise plan and tickets", self.task_flow)
-        self.assertIn("Implement plan", self.task_flow)
+        self.assertIn("Create plan/tickets", self.task_flow)
+        self.assertIn("Implement Plan", self.task_flow)
+        self.assertIn("Fully deployed", self.task_flow)
         self.assertIn("docs/specs/{epic-or-ticket-id}-{slug}.md", self.task_flow)
         self.assertIn("docs/plan/{epic-or-ticket-id}-{slug}.md", self.task_flow)
         self.assertNotIn("ACTION_ITEMS-jira.md", self.task_flow)
