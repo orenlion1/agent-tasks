@@ -36,6 +36,10 @@ Enter project name
 
 Enter epic name or ticket ID
 
+### Blocking Tickets
+
+Enter blocking ticket IDs, one per line, or `None`
+
 Enter Initiative for Epic
 
 ### Release
