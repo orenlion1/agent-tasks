@@ -8,6 +8,11 @@ Use only evidence from the current specification, plan, and repository. State ma
 
 Before producing the ticket inventory, explicitly invoke `$agent-skills:using-agent-skills` to route ticket-planning work. Every generated ticket must carry the router invocations required to execute and finalize that ticket without hard-coding downstream skill names.
 
+Read and apply the planning-only path in
+[ACTION_ITEMS-jira.md](~/dev/adlc/ACTION_ITEMS-jira.md), and run
+`python3 ~/dev/adlc/tests/test_jira_sync_contract.py` before changing the inventory. This template
+still does not authorize external Jira creation or transitions.
+
 ## Ticketing and Approval
 
 Read `Jira Project`, `Epic`, and `Release` from the `Ticketing` section of the invoking `TASK.md`. Inherit those values on every generated ticket, and leave missing values explicitly unspecified instead of inferring them.
@@ -41,6 +46,8 @@ Start the appended `## Ticket Inventory` section with a compact Markdown table c
 | Ticket ID | Stable, unique identifier |
 | Title | Concise, outcome-oriented title |
 | Specification reference | Path or link to the governing specification, or an explicit missing-specification note |
+| Jira Key | `Pending Jira sync` during planning; only a live, read-back-verified key afterward |
+| Status | `To Do` during planning; afterward, only the live, read-back-verified Jira status |
 | Jira Project | Value inherited from `TASK.md`, or `Unspecified` |
 | Epic | Epic name or ticket ID inherited from `TASK.md`, or `Unspecified` |
 | Release | Release name inherited from `TASK.md`, or `Unspecified` |
@@ -60,6 +67,7 @@ After the inventory, add a section for each ticket containing:
 - Ticket ID and title
 - Specification reference: path or link to the governing specification; explicitly state when it
   is missing
+- Jira Key (`Pending Jira sync` during planning) and Status (`To Do` during planning)
 - Jira Project, Epic, and Release inherited from `TASK.md`
 - Goal and scope boundary
 - Acceptance criteria expressed as verifiable outcomes
@@ -110,5 +118,7 @@ When uncertain, keep the tickets sequential and explain the constraint.
 - Preserve the lifecycle, testing, review, security, deployment, and repository policies already in force.
 - Use the exact `$agent-skills:using-agent-skills` router invocation instead of the prose “Agent Skills” or a hard-coded downstream skill.
 - Do not create external tracker issues, implement code, or edit source/configuration files.
+- Do not create or transition Jira issues while using this planning-only template. A later
+  execution/synchronization instruction must follow `RUN-PLAN.md` and `ACTION_ITEMS-jira.md`.
 - The only target-repository mutation authorized by this template is appending or updating the task-specific `## Ticket Inventory` section in the user-approved target file after ticket-generation approval.
 - Never modify template files under `~/dev/adlc` during task execution, including `TASK.md`, `TASK-WORKFLOW.md`, and `TICKET-TABLE.md`; changes to those templates require a separate explicit request.

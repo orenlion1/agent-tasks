@@ -2,6 +2,12 @@
 
 Implement `tasks/plan.md` ticket by ticket in dependency order.
 
+Before any Jira or local status mutation, read and apply the execution/synchronization path in
+[ACTION_ITEMS-jira.md](~/dev/adlc/ACTION_ITEMS-jira.md) and run
+`python3 ~/dev/adlc/tests/test_jira_sync_contract.py`. Complete its batch-wide duplicate,
+project/parent, issue-type, release, local-inventory, and transition preflight before the first Jira
+write. Persist and read back every mapping and state change; a partial batch is not synchronized.
+
 Treat this instruction as explicit `merge` authority for every ticket in the current Ticket
 Inventory. Follow `AGENTS.md`, all repository quality gates, branch protection, and the required
 skill lifecycle. Do not deploy or ship unless separately authorized. For a ticket that requires a
@@ -9,7 +15,9 @@ push to AWS, a green CI result authorizes that push as needed.
 
 ## Status Tracking
 
-1. Ensure the Ticket Inventory in `tasks/plan.md` has a `Status` column.
+1. Ensure the Ticket Inventory in `tasks/plan.md` has `Jira Key` and `Status` columns. Planning-only
+   rows begin as `Pending Jira sync` / `To Do`; execution replaces them only with verified live
+   values.
 2. Valid statuses are `To Do`, `In Progress`, `Blocked`, and `Done`.
 3. Keep the Ticket Inventory and the corresponding Jira issue synchronized.
 4. Work on only one ticket at a time unless the inventory explicitly identifies independently
@@ -17,6 +25,21 @@ push to AWS, a green CI result authorizes that push as needed.
 5. Never mark a ticket `Done` until its pull request has been merged and the merge is verified from
    the remote. If the ticket requires a push to AWS, do not mark it `Done` until the push has
    completed and the deployed revision has been verified.
+
+## Jira Batch Preflight
+
+Before selecting the first ticket:
+
+1. Resolve the complete local-ID-to-Jira-key map for every inventory row using all-page,
+   project-wide and parent-wide searches, including closed issues.
+2. Stop the entire batch before mutation on an ambiguous ID/title match, invalid project/parent,
+   unsupported issue type, unavailable connector/transition, unsafe local inventory, or missing
+   explicitly required Jira fixVersion.
+3. Map each unambiguous existing child and create exactly one child for each verified missing row.
+   Read back key, parent, issue type, summary, and status, and persist the verified values locally.
+4. Transition the verified parent epic to `In Progress` using an available live transition and read
+   it back. Do not mark the epic `Done` until every child and applicable deployment/live gate is
+   complete.
 
 ## Per-Ticket Workflow
 
