@@ -58,8 +58,8 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         self.assertIn("Fully deployed", self.task_flow)
         self.assertIn("docs/specs/{epic-or-ticket-id}-{slug}.md", self.task_flow)
         self.assertIn("docs/plan/{epic-or-ticket-id}-{slug}.md", self.task_flow)
-        self.assertIn('create_spec -->|"calls"| spec_skills', self.task_flow)
-        self.assertIn('spec_driven -->|"calls"| docs_adrs', self.task_flow)
+        self.assertIn('create_spec -->|"using-agent-skills<br/>routes"| spec_skills', self.task_flow)
+        self.assertIn('spec_driven -->|"using-agent-skills<br/>routes"| docs_adrs', self.task_flow)
         self.assertIn('spec_skills -->|"creates"| spec', self.task_flow)
         self.assertNotIn("ACTION_ITEMS-jira.md", self.task_flow)
 

@@ -14,7 +14,7 @@ flowchart LR
         direction TB
         spec_driven["spec-driven-development"]
         docs_adrs["documentation-and-adrs"]
-        spec_driven -->|"calls"| docs_adrs
+        spec_driven -->|"using-agent-skills<br/>routes"| docs_adrs
     end
 
     task[/"TASK.md"/]
@@ -23,7 +23,7 @@ flowchart LR
 
     initialize -->|"creates"| task
     task -->|"input"| create_spec
-    create_spec -->|"calls"| spec_skills
+    create_spec -->|"using-agent-skills<br/>routes"| spec_skills
     spec_skills -->|"creates"| spec
     spec -->|"input"| revise_spec
     revise_spec -->|"creates or updates"| plan
