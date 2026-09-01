@@ -62,13 +62,11 @@ Enter release name
 
     2.1. Prompt: `/clear`
 
-    2.2. Prompt: Create `docs/specs/SPEC-{epic-or-ticket-id}-{slug}.md` from `docs/task/TASK-{epic-or-ticket-id}-{slug}.md`; derive `{epic-or-ticket-id}` from its mandatory `Ticketing.Epic` value.
+    2.2. Prompt: Create `docs/specs/SPEC-{epic-or-ticket-id}-{slug}.md` as a requirements seed from `docs/task/TASK-{epic-or-ticket-id}-{slug}.md`; derive `{epic-or-ticket-id}` from its mandatory `Ticketing.Epic` value. Copy only the exact, unchanged block from `## Problem` through `### Release (Optional)`, including the Release heading and value. Do not analyze, rewrite, or add an H1 or specification content; Step 2.3 prepends the specification.
 
-    2.3. Prompt: Copy `## Problem` through `### Release (Optional)`, including the Release heading and value, into the specification.
+    2.3. Prompt: Invoke `$agent-skills:using-agent-skills` to route specification creation from the requirements already copied into the file. Prepend the generated specification to that file, preserving the copied requirements unchanged at the end for reference.
 
-    2.4. Prompt: Invoke `$agent-skills:using-agent-skills` to route specification creation from the requirements already copied into the file. Prepend the generated specification to that file, preserving the copied requirements unchanged at the end for reference.
-
-    2.5. Prompt: `commit and push`
+    2.4. Prompt: `commit and push`
 
 3. `[Create plan and tickets]`
 

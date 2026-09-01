@@ -24,6 +24,8 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         cls.task_template = normalized("TASK.md")
         cls.task_base = normalized("task-base.md")
         cls.workflow_steps = normalized("task-workflow-steps.md")
+        cls.raw_task_template = (ROOT / "TASK.md").read_text(encoding="utf-8")
+        cls.raw_workflow_steps = (ROOT / "task-workflow-steps.md").read_text(encoding="utf-8")
         cls.ticket_table = normalized("TICKET-TABLE.md")
         cls.run_plan = normalized("RUN-PLAN.md")
 
@@ -112,21 +114,32 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         self.assertIn("Use the task's `# Task Title` as `{slug}`.", self.ticket_table)
 
     def test_spec_creation_prepends_output_and_preserves_requirements(self) -> None:
+        prepare = (
+            "2.2. Prompt: Create `docs/specs/SPEC-{epic-or-ticket-id}-{slug}.md` as a "
+            "requirements seed from `docs/task/TASK-{epic-or-ticket-id}-{slug}.md`; derive "
+            "`{epic-or-ticket-id}` from its mandatory `Ticketing.Epic` value. Copy only the "
+            "exact, unchanged block from `## Problem` through `### Release (Optional)`, including "
+            "the Release heading and value. Do not analyze, rewrite, or add an H1 or specification "
+            "content; Step 2.3 prepends the specification."
+        )
         step = (
-            "2.4. Prompt: Invoke `$agent-skills:using-agent-skills` to route specification "
+            "2.3. Prompt: Invoke `$agent-skills:using-agent-skills` to route specification "
             "creation from the requirements already copied into the file. Prepend the generated "
             "specification to that file, preserving the copied requirements unchanged at the end "
             "for reference."
         )
-        commit = "2.5. Prompt: `commit and push`"
+        commit = "2.4. Prompt: `commit and push`"
         for name, document in {
             "TASK.md": self.task_template,
             "task-workflow-steps.md": self.workflow_steps,
         }.items():
             with self.subTest(document=name):
+                self.assertIn(prepare, document)
                 self.assertIn(step, document)
                 self.assertIn(commit, document)
+                self.assertLess(document.index(prepare), document.index(step))
                 self.assertLess(document.index(step), document.index(commit))
+                self.assertNotIn("2.3. Prompt: Copy `## Problem`", document)
 
     def test_plan_creation_reads_step_two_spec_after_clear(self) -> None:
         clear = "3.1. Prompt: `/clear`"
@@ -164,6 +177,30 @@ class JiraSynchronizationContractTest(unittest.TestCase):
                 self.assertIn(clear, document)
                 self.assertIn(step, document)
                 self.assertLess(document.index(clear), document.index(step))
+
+    def test_workflow_major_steps_are_leftmost_and_substeps_are_indented(self) -> None:
+        major_steps = (
+            "1. `[Initialize defect/enhancement task]`",
+            "2. `[Create specification]`",
+            "3. `[Create plan and tickets]`",
+            "4. `[Implement plan]`",
+            "5. `[Verify deployment]`",
+        )
+        substeps = (
+            "1.1.", "1.2.", "1.3.", "1.4.",
+            "2.1.", "2.2.", "2.3.", "2.4.",
+            "3.1.", "3.2.", "3.3.",
+            "4.1.", "4.2.", "4.3.",
+        )
+        for name, document in {
+            "TASK.md": self.raw_task_template,
+            "task-workflow-steps.md": self.raw_workflow_steps,
+        }.items():
+            with self.subTest(document=name):
+                for step in major_steps:
+                    self.assertRegex(document, rf"(?m)^{re.escape(step)}")
+                for step in substeps:
+                    self.assertRegex(document, rf"(?m)^    {re.escape(step)}")
 
     def test_push_and_merge_routes_review_before_git_workflow(self) -> None:
         self.assertIn('push_merge -->|"invokes"| using_skills', self.pr_flow)
