@@ -88,7 +88,21 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         self.assertIn(guidance, self.task_base)
         self.assertIn(guidance, self.task_template)
 
-    def test_task_placeholders_are_globally_hydrated_from_ticketing_before_commit(self) -> None:
+    def test_target_quarter_prompt_follows_initiative_and_precedes_release(self) -> None:
+        target_quarter = "### Target Quarter (Optional)"
+        guidance = "Default is current quarter, e.g. 26Q3, enter target quarter if known"
+        for name, document in {
+            "task-base.md": self.task_base,
+            "TASK.md": self.task_template,
+        }.items():
+            with self.subTest(document=name):
+                self.assertIn(target_quarter, document)
+                self.assertIn(guidance, document)
+                self.assertLess(document.index("Initiative for Epic"), document.index(target_quarter))
+                self.assertLess(document.index(target_quarter), document.index("Release (Optional)"))
+
+    def test_task_is_staged_then_hydrated_and_renamed_before_commit(self) -> None:
+        copy = "1.1. Copy `~/dev/adlc/TASK.md` to `docs/task/TASK.md`."
         hydrate = (
             "1.3. Treat this as mechanical template normalization. Limit analysis to the copied "
             "task file's `# Task Title` and mandatory `Ticketing.Epic` values plus "
@@ -96,11 +110,13 @@ class JiraSynchronizationContractTest(unittest.TestCase):
             "inspect application code, create an ADR, specification, or plan, or invoke the "
             "production-code lifecycle. Perform only repository checks required by higher-priority "
             "policy. Globally replace every `{epic-or-ticket-id}` and `{slug}` placeholder in the "
-            "copied task file's filename and contents. Derive `{epic-or-ticket-id}` from "
+            "copied task file's contents. Derive `{epic-or-ticket-id}` from "
             "`Ticketing.Epic` and `{slug}` from `# Task Title`; normalize both per "
-            "[TICKET-TABLE.md](~/dev/adlc/TICKET-TABLE.md). Verify neither placeholder remains. "
-            "Report only the resolved task path and verification result unless required metadata "
-            "is missing or conflicts."
+            "[TICKET-TABLE.md](~/dev/adlc/TICKET-TABLE.md). Rename `docs/task/TASK.md` to "
+            "`docs/task/TASK-{epic-or-ticket-id}-{slug}.md` using the resolved values. Verify "
+            "neither placeholder remains in the renamed file's path or contents. Report only the "
+            "resolved task path and verification result unless required metadata is missing or "
+            "conflicts."
         )
         commit = "1.4. Prompt: `commit and push`"
         for name, document in {
@@ -108,10 +124,29 @@ class JiraSynchronizationContractTest(unittest.TestCase):
             "task-workflow-steps.md": self.workflow_steps,
         }.items():
             with self.subTest(document=name):
+                self.assertIn(copy, document)
                 self.assertIn(hydrate, document)
                 self.assertIn(commit, document)
+                self.assertLess(document.index(copy), document.index(hydrate))
                 self.assertLess(document.index(hydrate), document.index(commit))
         self.assertIn("Use the task's `# Task Title` as `{slug}`.", self.ticket_table)
+
+    def test_clear_prompts_are_optional(self) -> None:
+        optional_clear_prompts = (
+            "2.1. Prompt (optional): `/clear`",
+            "3.1. Prompt (optional): `/clear`",
+            "4.1. Prompt (optional): `/clear`",
+        )
+        for name, document in {
+            "TASK.md": self.task_template,
+            "task-workflow-steps.md": self.workflow_steps,
+        }.items():
+            with self.subTest(document=name):
+                for prompt in optional_clear_prompts:
+                    self.assertIn(prompt, document)
+                self.assertNotIn("Prompt: `/clear`", document)
+        self.assertEqual(2, self.task_workflow.count("Optionally run `/clear`, then prompt"))
+        self.assertNotIn("After `/clear`", self.task_workflow)
 
     def test_spec_creation_prepends_output_and_preserves_requirements(self) -> None:
         prepare = (
@@ -142,7 +177,7 @@ class JiraSynchronizationContractTest(unittest.TestCase):
                 self.assertNotIn("2.3. Prompt: Copy `## Problem`", document)
 
     def test_plan_creation_reads_step_two_spec_after_clear(self) -> None:
-        clear = "3.1. Prompt: `/clear`"
+        clear = "3.1. Prompt (optional): `/clear`"
         step = (
             "3.2. Prompt: Invoke `$agent-skills:using-agent-skills` to route implementation "
             "planning. Read the Step 2 specification at "
@@ -162,7 +197,7 @@ class JiraSynchronizationContractTest(unittest.TestCase):
                 self.assertLess(document.index(clear), document.index(step))
 
     def test_plan_implementation_reads_step_three_plan_after_clear(self) -> None:
-        clear = "4.1. Prompt: `/clear`"
+        clear = "4.1. Prompt (optional): `/clear`"
         step = (
             "4.2. Prompt: Invoke `$agent-skills:using-agent-skills` to route implementation of "
             "the Step 3 plan. Read and implement "
@@ -239,12 +274,13 @@ class JiraSynchronizationContractTest(unittest.TestCase):
             with self.subTest(required=required):
                 self.assertIn(required, self.task_template)
                 self.assertIn(required, self.workflow_steps)
-        self.assertIn("docs/task/{epic-or-ticket-id}-{slug}.md: create plan from SPEC.md", self.task_workflow)
+        self.assertIn("docs/task/TASK-{epic-or-ticket-id}-{slug}.md: create plan from SPEC.md", self.task_workflow)
         self.assertIn(
-            "docs/task/{epic-or-ticket-id}-{slug}.md: implement plan from docs/plans/PLAN-{epic-or-ticket-id}-{slug}.md",
+            "docs/task/TASK-{epic-or-ticket-id}-{slug}.md: implement plan from docs/plans/PLAN-{epic-or-ticket-id}-{slug}.md",
             self.task_workflow,
         )
-        self.assertIn("read `docs/task/{epic-or-ticket-id}-{slug}.md` first", self.task_workflow)
+        self.assertIn("read `docs/task/TASK-{epic-or-ticket-id}-{slug}.md` first", self.task_workflow)
+        self.assertNotIn("docs/task/{epic-or-ticket-id}-{slug}.md", self.task_workflow)
         self.assertIn("Do not search for or create `tasks/plan.md` or", self.task_workflow)
         self.assertIn("Do not substitute generic `tasks/plan.md` or", self.task_workflow)
 

@@ -36,11 +36,16 @@ Enter project name
 
 Enter a unique Epic name or an existing Epic ticket ID. This workflow breaks the task into incremental tickets; a unique Epic name makes the tickets related to this task easier to identify.
 
-### Blocking Tickets
+### Blocking Tickets (Optional)
 
 Enter blocking ticket IDs, one per line, or `None`
 
-### Initiative for Epic
+### Initiative for Epic (Optional)
+Entering the Initiative is appreciated.
+
+### Target Quarter (Optional)
+
+Default is current quarter, e.g. 26Q3, enter target quarter if known
 
 ### Release (Optional)
 
