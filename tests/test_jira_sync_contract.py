@@ -151,7 +151,7 @@ class JiraSynchronizationContractTest(unittest.TestCase):
 
     def test_build_all_text_cue_runs_required_steps_two_through_five(self) -> None:
         shortcut = (
-            "Cue: `build_all`. "
+            "Cue: `build_all` "
             "**Optional build-all shortcut (alternative to manual Steps 2 through 5):** When "
             "prompted with `build_all`, run Steps 2 through 5 in "
             "`docs/tasks/TASK-{epic-or-ticket-id}-{slug}.md` as one continuous workflow, in "
@@ -169,7 +169,7 @@ class JiraSynchronizationContractTest(unittest.TestCase):
                 self.assertLess(document.index(shortcut), document.index("2. `[Create specification]`"))
                 self.assertNotIn("1.5.", document)
         separate_lines = (
-            "Cue: `build_all`.\n\n"
+            "Cue: `build_all`\n\n"
             "**Optional build-all shortcut (alternative to manual Steps 2 through 5):**"
         )
         for name, document in {

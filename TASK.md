@@ -63,7 +63,7 @@ Enter release name
 
     1.4. Prompt: `commit and push`
 
-Cue: `build_all`.
+Cue: `build_all`
 
 **Optional build-all shortcut (alternative to manual Steps 2 through 5):** When prompted with `build_all`, run Steps 2 through 5 in `docs/tasks/TASK-{epic-or-ticket-id}-{slug}.md` as one continuous workflow, in order, exactly once, skipping only substeps explicitly marked optional. Use either this shortcut or run Steps 2 through 5 manually, not both. Preserve every required prompt, gate, stop condition, and verification requirement.
 
