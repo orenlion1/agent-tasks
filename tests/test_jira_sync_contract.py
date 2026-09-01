@@ -149,10 +149,11 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         self.assertEqual(2, self.task_workflow.count("Optionally run `/clear`, then prompt"))
         self.assertNotIn("After `/clear`", self.task_workflow)
 
-    def test_build_all_shortcut_runs_required_steps_two_through_five(self) -> None:
+    def test_build_all_text_cue_runs_required_steps_two_through_five(self) -> None:
         shortcut = (
-            "**Optional build-all shortcut (alternative to manual Steps 2 through 5):** Prompt: "
-            "Run Steps 2 through 5 in "
+            "Cue: `build_all`. "
+            "**Optional build-all shortcut (alternative to manual Steps 2 through 5):** When "
+            "prompted with `build_all`, run Steps 2 through 5 in "
             "`docs/tasks/TASK-{epic-or-ticket-id}-{slug}.md` as one continuous workflow, in "
             "order, exactly once, skipping only substeps explicitly marked optional. Use either "
             "this shortcut or run Steps 2 through 5 manually, not both. Preserve every required "
@@ -167,6 +168,16 @@ class JiraSynchronizationContractTest(unittest.TestCase):
                 self.assertLess(document.index("1.4. Prompt: `commit and push`"), document.index(shortcut))
                 self.assertLess(document.index(shortcut), document.index("2. `[Create specification]`"))
                 self.assertNotIn("1.5.", document)
+        separate_lines = (
+            "Cue: `build_all`.\n\n"
+            "**Optional build-all shortcut (alternative to manual Steps 2 through 5):**"
+        )
+        for name, document in {
+            "TASK.md": self.raw_task_template,
+            "task-workflow-steps.md": self.raw_workflow_steps,
+        }.items():
+            with self.subTest(document=name):
+                self.assertIn(separate_lines, document)
 
     def test_spec_creation_prepends_output_and_preserves_requirements(self) -> None:
         prepare = (
