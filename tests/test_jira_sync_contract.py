@@ -88,11 +88,17 @@ class JiraSynchronizationContractTest(unittest.TestCase):
 
     def test_task_placeholders_are_globally_hydrated_from_ticketing_before_commit(self) -> None:
         hydrate = (
-            "1.3. Globally replace every `{epic-or-ticket-id}` and `{slug}` placeholder in the "
-            "copied task file's filename and contents. Derive `{epic-or-ticket-id}` from the "
-            "completed mandatory `Ticketing.Epic` value and `{slug}` from `# Task Title`; "
-            "normalize both per "
-            "[TICKET-TABLE.md](~/dev/adlc/TICKET-TABLE.md). Verify neither placeholder remains."
+            "1.3. Treat this as mechanical template normalization. Limit analysis to the copied "
+            "task file's `# Task Title` and mandatory `Ticketing.Epic` values plus "
+            "[TICKET-TABLE.md](~/dev/adlc/TICKET-TABLE.md) filename normalization rules; do not "
+            "inspect application code, create an ADR, specification, or plan, or invoke the "
+            "production-code lifecycle. Perform only repository checks required by higher-priority "
+            "policy. Globally replace every `{epic-or-ticket-id}` and `{slug}` placeholder in the "
+            "copied task file's filename and contents. Derive `{epic-or-ticket-id}` from "
+            "`Ticketing.Epic` and `{slug}` from `# Task Title`; normalize both per "
+            "[TICKET-TABLE.md](~/dev/adlc/TICKET-TABLE.md). Verify neither placeholder remains. "
+            "Report only the resolved task path and verification result unless required metadata "
+            "is missing or conflicts."
         )
         commit = "1.4. Prompt: `commit and push`"
         for name, document in {
