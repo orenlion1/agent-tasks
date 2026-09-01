@@ -3,6 +3,7 @@
 
 from pathlib import Path
 import re
+import subprocess
 import unittest
 
 
@@ -102,7 +103,7 @@ class JiraSynchronizationContractTest(unittest.TestCase):
                 self.assertLess(document.index(target_quarter), document.index("Release (Optional)"))
 
     def test_task_is_staged_then_hydrated_and_renamed_before_commit(self) -> None:
-        copy = "1.1. Copy `~/dev/adlc/TASK.md` to `docs/task/TASK.md`."
+        copy = "1.1. Copy `~/dev/adlc/TASK.md` to `docs/tasks/TASK.md`."
         hydrate = (
             "1.3. Treat this as mechanical template normalization. Limit analysis to the copied "
             "task file's `# Task Title` and mandatory `Ticketing.Epic` values plus "
@@ -112,8 +113,8 @@ class JiraSynchronizationContractTest(unittest.TestCase):
             "policy. Globally replace every `{epic-or-ticket-id}` and `{slug}` placeholder in the "
             "copied task file's contents. Derive `{epic-or-ticket-id}` from "
             "`Ticketing.Epic` and `{slug}` from `# Task Title`; normalize both per "
-            "[TICKET-TABLE.md](~/dev/adlc/TICKET-TABLE.md). Rename `docs/task/TASK.md` to "
-            "`docs/task/TASK-{epic-or-ticket-id}-{slug}.md` using the resolved values. Verify "
+            "[TICKET-TABLE.md](~/dev/adlc/TICKET-TABLE.md). Rename `docs/tasks/TASK.md` to "
+            "`docs/tasks/TASK-{epic-or-ticket-id}-{slug}.md` using the resolved values. Verify "
             "neither placeholder remains in the renamed file's path or contents. Report only the "
             "resolved task path and verification result unless required metadata is missing or "
             "conflicts."
@@ -148,10 +149,29 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         self.assertEqual(2, self.task_workflow.count("Optionally run `/clear`, then prompt"))
         self.assertNotIn("After `/clear`", self.task_workflow)
 
+    def test_build_all_shortcut_runs_required_steps_two_through_five(self) -> None:
+        shortcut = (
+            "**Optional build-all shortcut (alternative to manual Steps 2 through 5):** Prompt: "
+            "Run Steps 2 through 5 in "
+            "`docs/tasks/TASK-{epic-or-ticket-id}-{slug}.md` as one continuous workflow, in "
+            "order, exactly once, skipping only substeps explicitly marked optional. Use either "
+            "this shortcut or run Steps 2 through 5 manually, not both. Preserve every required "
+            "prompt, gate, stop condition, and verification requirement."
+        )
+        for name, document in {
+            "TASK.md": self.task_template,
+            "task-workflow-steps.md": self.workflow_steps,
+        }.items():
+            with self.subTest(document=name):
+                self.assertIn(shortcut, document)
+                self.assertLess(document.index("1.4. Prompt: `commit and push`"), document.index(shortcut))
+                self.assertLess(document.index(shortcut), document.index("2. `[Create specification]`"))
+                self.assertNotIn("1.5.", document)
+
     def test_spec_creation_prepends_output_and_preserves_requirements(self) -> None:
         prepare = (
             "2.2. Prompt: Create `docs/specs/SPEC-{epic-or-ticket-id}-{slug}.md` as a "
-            "requirements seed from `docs/task/TASK-{epic-or-ticket-id}-{slug}.md`; derive "
+            "requirements seed from `docs/tasks/TASK-{epic-or-ticket-id}-{slug}.md`; derive "
             "`{epic-or-ticket-id}` from its mandatory `Ticketing.Epic` value. Copy only the "
             "exact, unchanged block from `## Problem` through `### Release (Optional)`, including "
             "the Release heading and value. Do not analyze, rewrite, or add an H1 or specification "
@@ -265,7 +285,7 @@ class JiraSynchronizationContractTest(unittest.TestCase):
 
     def test_task_md_routes_planning_and_implementation_from_canonical_targets(self) -> None:
         for required in (
-            "docs/task/TASK-{epic-or-ticket-id}-{slug}.md",
+            "docs/tasks/TASK-{epic-or-ticket-id}-{slug}.md",
             "docs/specs/SPEC-{epic-or-ticket-id}-{slug}.md",
             "docs/plans/PLAN-{epic-or-ticket-id}-{slug}.md",
             "[TICKET-TABLE.md](~/dev/adlc/TICKET-TABLE.md)",
@@ -274,15 +294,26 @@ class JiraSynchronizationContractTest(unittest.TestCase):
             with self.subTest(required=required):
                 self.assertIn(required, self.task_template)
                 self.assertIn(required, self.workflow_steps)
-        self.assertIn("docs/task/TASK-{epic-or-ticket-id}-{slug}.md: create plan from SPEC.md", self.task_workflow)
+        self.assertIn("docs/tasks/TASK-{epic-or-ticket-id}-{slug}.md: create plan from SPEC.md", self.task_workflow)
         self.assertIn(
-            "docs/task/TASK-{epic-or-ticket-id}-{slug}.md: implement plan from docs/plans/PLAN-{epic-or-ticket-id}-{slug}.md",
+            "docs/tasks/TASK-{epic-or-ticket-id}-{slug}.md: implement plan from docs/plans/PLAN-{epic-or-ticket-id}-{slug}.md",
             self.task_workflow,
         )
-        self.assertIn("read `docs/task/TASK-{epic-or-ticket-id}-{slug}.md` first", self.task_workflow)
-        self.assertNotIn("docs/task/{epic-or-ticket-id}-{slug}.md", self.task_workflow)
+        self.assertIn("read `docs/tasks/TASK-{epic-or-ticket-id}-{slug}.md` first", self.task_workflow)
+        self.assertNotIn("docs/tasks/{epic-or-ticket-id}-{slug}.md", self.task_workflow)
         self.assertIn("Do not search for or create `tasks/plan.md` or", self.task_workflow)
         self.assertIn("Do not substitute generic `tasks/plan.md` or", self.task_workflow)
+
+    def test_tracked_text_uses_plural_task_directory(self) -> None:
+        legacy_directory = "docs/" + "task"
+        result = subprocess.run(
+            ["git", "grep", "-n", "-I", "-E", rf"{legacy_directory}([^s]|$)"],
+            cwd=ROOT,
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(1, result.returncode, result.stdout or result.stderr)
 
     def test_run_plan_reads_and_writes_the_identity_bearing_plan(self) -> None:
         self.assertIn("docs/plans/PLAN-{epic-or-ticket-id}-{slug}.md", self.run_plan)

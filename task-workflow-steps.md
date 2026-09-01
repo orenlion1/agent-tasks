@@ -2,19 +2,21 @@
 
 1. `[Initialize defect/enhancement task]`
 
-    1.1. Copy `~/dev/adlc/TASK.md` to `docs/task/TASK.md`.
+    1.1. Copy `~/dev/adlc/TASK.md` to `docs/tasks/TASK.md`.
 
     1.2. Complete the copied task file.
 
-    1.3. Treat this as mechanical template normalization. Limit analysis to the copied task file's `# Task Title` and mandatory `Ticketing.Epic` values plus [TICKET-TABLE.md](~/dev/adlc/TICKET-TABLE.md) filename normalization rules; do not inspect application code, create an ADR, specification, or plan, or invoke the production-code lifecycle. Perform only repository checks required by higher-priority policy. Globally replace every `{epic-or-ticket-id}` and `{slug}` placeholder in the copied task file's contents. Derive `{epic-or-ticket-id}` from `Ticketing.Epic` and `{slug}` from `# Task Title`; normalize both per [TICKET-TABLE.md](~/dev/adlc/TICKET-TABLE.md). Rename `docs/task/TASK.md` to `docs/task/TASK-{epic-or-ticket-id}-{slug}.md` using the resolved values. Verify neither placeholder remains in the renamed file's path or contents. Report only the resolved task path and verification result unless required metadata is missing or conflicts.
+    1.3. Treat this as mechanical template normalization. Limit analysis to the copied task file's `# Task Title` and mandatory `Ticketing.Epic` values plus [TICKET-TABLE.md](~/dev/adlc/TICKET-TABLE.md) filename normalization rules; do not inspect application code, create an ADR, specification, or plan, or invoke the production-code lifecycle. Perform only repository checks required by higher-priority policy. Globally replace every `{epic-or-ticket-id}` and `{slug}` placeholder in the copied task file's contents. Derive `{epic-or-ticket-id}` from `Ticketing.Epic` and `{slug}` from `# Task Title`; normalize both per [TICKET-TABLE.md](~/dev/adlc/TICKET-TABLE.md). Rename `docs/tasks/TASK.md` to `docs/tasks/TASK-{epic-or-ticket-id}-{slug}.md` using the resolved values. Verify neither placeholder remains in the renamed file's path or contents. Report only the resolved task path and verification result unless required metadata is missing or conflicts.
 
     1.4. Prompt: `commit and push`
+
+**Optional build-all shortcut (alternative to manual Steps 2 through 5):** Prompt: Run Steps 2 through 5 in `docs/tasks/TASK-{epic-or-ticket-id}-{slug}.md` as one continuous workflow, in order, exactly once, skipping only substeps explicitly marked optional. Use either this shortcut or run Steps 2 through 5 manually, not both. Preserve every required prompt, gate, stop condition, and verification requirement.
 
 2. `[Create specification]`
 
     2.1. Prompt (optional): `/clear`
 
-    2.2. Prompt: Create `docs/specs/SPEC-{epic-or-ticket-id}-{slug}.md` as a requirements seed from `docs/task/TASK-{epic-or-ticket-id}-{slug}.md`; derive `{epic-or-ticket-id}` from its mandatory `Ticketing.Epic` value. Copy only the exact, unchanged block from `## Problem` through `### Release (Optional)`, including the Release heading and value. Do not analyze, rewrite, or add an H1 or specification content; Step 2.3 prepends the specification.
+    2.2. Prompt: Create `docs/specs/SPEC-{epic-or-ticket-id}-{slug}.md` as a requirements seed from `docs/tasks/TASK-{epic-or-ticket-id}-{slug}.md`; derive `{epic-or-ticket-id}` from its mandatory `Ticketing.Epic` value. Copy only the exact, unchanged block from `## Problem` through `### Release (Optional)`, including the Release heading and value. Do not analyze, rewrite, or add an H1 or specification content; Step 2.3 prepends the specification.
 
     2.3. Prompt: Invoke `$agent-skills:using-agent-skills` to route specification creation from the requirements already copied into the file. Prepend the generated specification to that file, preserving the copied requirements unchanged at the end for reference.
 
