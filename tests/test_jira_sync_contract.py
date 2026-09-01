@@ -20,7 +20,10 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         cls.planning = normalized("TICKET-TABLE.md")
         cls.task_workflow = normalized("TASK-WORKFLOW.md")
         cls.task_flow = normalized("TASK-FLOW-DIAGRAM.md")
+        cls.pr_flow = normalized("pull-request-flow-diagram.md")
         cls.task_template = normalized("TASK.md")
+        cls.task_base = normalized("task-base.md")
+        cls.workflow_steps = normalized("task-workflow-steps.md")
         cls.ticket_table = normalized("TICKET-TABLE.md")
         cls.run_plan = normalized("RUN-PLAN.md")
 
@@ -38,26 +41,31 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         self.assertIn("batch-wide duplicate", self.run_plan)
 
     def test_task_and_workflow_diagrams_route_ticket_planning_directly(self) -> None:
-        for name, document in {
-            "TASK.md": self.task_template,
-            "TASK-WORKFLOW.md": self.task_workflow,
-        }.items():
-            with self.subTest(document=name):
-                self.assertIn("Team activities", document)
-                self.assertIn("Create plan/tickets", document)
-                self.assertIn("Implement Plan", document)
-                self.assertIn("Fully deployed", document)
-                self.assertIn("spec-driven-development", document)
-                self.assertIn("documentation-and-adrs", document)
-                self.assertNotIn("ACTION_ITEMS-jira.md<br/>", document)
+        for required in (
+            "[Initialize defect/enhancement task]",
+            "[Create specification]",
+            "[Create plan and tickets]",
+            "[Implement plan]",
+            "[Verify deployment]",
+        ):
+            with self.subTest(required=required):
+                self.assertIn(required, self.task_template)
+                self.assertIn(required, self.workflow_steps)
+        self.assertIn("Team activities", self.task_workflow)
+        self.assertIn("Create plan/tickets", self.task_workflow)
+        self.assertIn("Implement Plan", self.task_workflow)
+        self.assertIn("Fully deployed", self.task_workflow)
+        self.assertIn("spec-driven-development", self.task_workflow)
+        self.assertIn("documentation-and-adrs", self.task_workflow)
+        self.assertNotIn("ACTION_ITEMS-jira.md<br/>", self.task_workflow)
         self.assertIn("Team activities", self.task_flow)
         self.assertIn("Initialize Task - Defect/Enhancement", self.task_flow)
         self.assertIn("Create spec", self.task_flow)
         self.assertIn("Create plan/tickets", self.task_flow)
         self.assertIn("Implement Plan", self.task_flow)
         self.assertIn("Fully deployed", self.task_flow)
-        self.assertIn("docs/specs/{epic-or-ticket-id}-{slug}.md", self.task_flow)
-        self.assertIn("docs/plan/{epic-or-ticket-id}-{slug}.md", self.task_flow)
+        self.assertIn("docs/specs/SPEC-{epic-or-ticket-id}-{slug}.md", self.task_flow)
+        self.assertIn("docs/plans/PLAN-{epic-or-ticket-id}-{slug}.md", self.task_flow)
         self.assertIn('create_spec -->|"invokes"| using_skills', self.task_flow)
         self.assertIn('using_skills -->|"routes"| spec_driven', self.task_flow)
         self.assertIn('using_skills -->|"routes"| docs_adrs', self.task_flow)
@@ -66,16 +74,101 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         self.assertIn('spec_driven -->|"creates"| spec', self.task_flow)
         self.assertNotIn("ACTION_ITEMS-jira.md", self.task_flow)
 
+    def test_task_template_is_composed_from_split_sources(self) -> None:
+        self.assertEqual(f"{self.task_base} {self.workflow_steps}", self.task_template)
+
+    def test_epic_prompt_explains_incremental_ticket_grouping(self) -> None:
+        guidance = (
+            "Enter a unique Epic name or an existing Epic ticket ID. This workflow breaks the "
+            "task into incremental tickets; a unique Epic name makes the tickets related to this "
+            "task easier to identify."
+        )
+        self.assertIn(guidance, self.task_base)
+        self.assertIn(guidance, self.task_template)
+
+    def test_task_placeholders_are_globally_hydrated_from_ticketing_before_commit(self) -> None:
+        hydrate = (
+            "1.3. Globally replace every `{epic-or-ticket-id}` and `{slug}` placeholder in the "
+            "copied task file's filename and contents. Derive `{epic-or-ticket-id}` from the "
+            "completed mandatory `Ticketing.Epic` value and `{slug}` from `# Task Title`; "
+            "normalize both per "
+            "[TICKET-TABLE.md](~/dev/adlc/TICKET-TABLE.md). Verify neither placeholder remains."
+        )
+        commit = "1.4. Prompt: `commit and push`"
+        for name, document in {
+            "TASK.md": self.task_template,
+            "task-workflow-steps.md": self.workflow_steps,
+        }.items():
+            with self.subTest(document=name):
+                self.assertIn(hydrate, document)
+                self.assertIn(commit, document)
+                self.assertLess(document.index(hydrate), document.index(commit))
+        self.assertIn("Use the task's `# Task Title` as `{slug}`.", self.ticket_table)
+
+    def test_spec_creation_prepends_output_and_preserves_requirements(self) -> None:
+        step = (
+            "2.4. Prompt: Invoke `$agent-skills:using-agent-skills` to route specification "
+            "creation from the requirements already copied into the file. Prepend the generated "
+            "specification to that file, preserving the copied requirements unchanged at the end "
+            "for reference."
+        )
+        commit = "2.5. Prompt: `commit and push`"
+        for name, document in {
+            "TASK.md": self.task_template,
+            "task-workflow-steps.md": self.workflow_steps,
+        }.items():
+            with self.subTest(document=name):
+                self.assertIn(step, document)
+                self.assertIn(commit, document)
+                self.assertLess(document.index(step), document.index(commit))
+
+    def test_plan_creation_reads_step_two_spec_after_clear(self) -> None:
+        clear = "3.1. Prompt: `/clear`"
+        step = (
+            "3.2. Prompt: Invoke `$agent-skills:using-agent-skills` to route implementation "
+            "planning. Read the Step 2 specification at "
+            "`docs/specs/SPEC-{epic-or-ticket-id}-{slug}.md` and create "
+            "`docs/plans/PLAN-{epic-or-ticket-id}-{slug}.md` from it; derive "
+            "`{epic-or-ticket-id}` from the specification's mandatory `Ticketing.Epic` value. "
+            "Create or update Jira Epics and tickets per "
+            "[TICKET-TABLE.md](~/dev/adlc/TICKET-TABLE.md)."
+        )
+        for name, document in {
+            "TASK.md": self.task_template,
+            "task-workflow-steps.md": self.workflow_steps,
+        }.items():
+            with self.subTest(document=name):
+                self.assertIn(clear, document)
+                self.assertIn(step, document)
+                self.assertLess(document.index(clear), document.index(step))
+
+    def test_plan_implementation_reads_step_three_plan_after_clear(self) -> None:
+        clear = "4.1. Prompt: `/clear`"
+        step = (
+            "4.2. Prompt: Invoke `$agent-skills:using-agent-skills` to route implementation of "
+            "the Step 3 plan. Read and implement "
+            "`docs/plans/PLAN-{epic-or-ticket-id}-{slug}.md`; follow "
+            "[RUN-PLAN.md](~/dev/adlc/RUN-PLAN.md) for its identity-matched Ticket Inventory."
+        )
+        for name, document in {
+            "TASK.md": self.task_template,
+            "task-workflow-steps.md": self.workflow_steps,
+        }.items():
+            with self.subTest(document=name):
+                self.assertIn(clear, document)
+                self.assertIn(step, document)
+                self.assertLess(document.index(clear), document.index(step))
+
     def test_push_and_merge_routes_review_before_git_workflow(self) -> None:
-        self.assertIn('push_merge -->|"invokes"| using_skills', self.task_flow)
-        self.assertIn('using_skills -->|"routes"| code_review', self.task_flow)
-        self.assertIn('code_review -->|"invokes"| correctness', self.task_flow)
-        self.assertIn('subgraph axis_review["5 Axis code review"] direction LR', self.task_flow)
-        self.assertIn('correctness["correctness"] --> readability["readability"]', self.task_flow)
-        self.assertIn('readability --> architecture["architecture"]', self.task_flow)
-        self.assertIn('architecture --> security["security"]', self.task_flow)
-        self.assertIn('security --> performance["performance"]', self.task_flow)
-        self.assertIn('code_review -->|"routes"| git_workflow', self.task_flow)
+        self.assertIn('push_merge -->|"invokes"| using_skills', self.pr_flow)
+        self.assertIn('using_skills -->|"routes"| code_review', self.pr_flow)
+        self.assertIn('code_review -->|"invokes"| correctness', self.pr_flow)
+        self.assertIn('subgraph axis_review["5 Axis code review"] direction LR', self.pr_flow)
+        self.assertIn('correctness["correctness"] --> readability["readability"]', self.pr_flow)
+        self.assertIn('readability --> architecture["architecture"]', self.pr_flow)
+        self.assertIn('architecture --> security["security"]', self.pr_flow)
+        self.assertIn('security --> performance["performance"]', self.pr_flow)
+        self.assertIn('code_review -->|"routes"| git_workflow', self.pr_flow)
 
     def test_planning_inventory_is_sync_ready_with_jira_write_authorization(self) -> None:
         self.assertIn("| Jira Key |", self.ticket_table)
@@ -85,38 +178,65 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         self.assertIn("Jira ticket creation, modification, parent-Epic creation, and transitions are permitted", self.ticket_table)
 
     def test_task_workflow_names_spec_and_plan_after_epic_or_ticket_identity(self) -> None:
-        self.assertIn("docs/specs/{epic-or-ticket-id}-{slug}.md", self.task_workflow)
-        self.assertIn("docs/plan/{epic-or-ticket-id}-{slug}.md", self.task_workflow)
+        self.assertIn("docs/specs/SPEC-{epic-or-ticket-id}-{slug}.md", self.task_workflow)
+        self.assertIn("docs/plans/PLAN-{epic-or-ticket-id}-{slug}.md", self.task_workflow)
         self.assertIn("same identity prefix", self.task_workflow)
         self.assertIn("append or update the `## Ticket Inventory` section", self.task_workflow)
         self.assertIn("live read-back Jira IDs and statuses", self.task_workflow)
-        self.assertIn("docs/plan/{epic-or-ticket-id}-{slug}.md", self.planning)
+        self.assertIn("docs/plans/PLAN-{epic-or-ticket-id}-{slug}.md", self.planning)
 
     def test_task_md_routes_planning_and_implementation_from_canonical_targets(self) -> None:
         for required in (
-            "docs/task/{epic-or-ticket-id}-{slug}.md: create plan from SPEC.md",
-            "docs/task/{epic-or-ticket-id}-{slug}.md: implement plan from docs/plan/{epic-or-ticket-id}-{slug}.md",
-            "Read `docs/task/{epic-or-ticket-id}-{slug}.md` first",
-            "Execute [RUN-PLAN.md](~/dev/adlc/RUN-PLAN.md) against that identity-matched plan",
-            "do not search for or create `tasks/plan.md` or",
-            "do not substitute generic `tasks/plan.md` or",
+            "docs/task/TASK-{epic-or-ticket-id}-{slug}.md",
+            "docs/specs/SPEC-{epic-or-ticket-id}-{slug}.md",
+            "docs/plans/PLAN-{epic-or-ticket-id}-{slug}.md",
+            "[TICKET-TABLE.md](~/dev/adlc/TICKET-TABLE.md)",
+            "[RUN-PLAN.md](~/dev/adlc/RUN-PLAN.md)",
         ):
             with self.subTest(required=required):
                 self.assertIn(required, self.task_template)
-        self.assertIn("docs/task/{epic-or-ticket-id}-{slug}.md: create plan from SPEC.md", self.task_flow)
-        self.assertIn(
-            "docs/task/{epic-or-ticket-id}-{slug}.md: implement plan from docs/plan/{epic-or-ticket-id}-{slug}.md",
-            self.task_flow,
-        )
+                self.assertIn(required, self.workflow_steps)
         self.assertIn("docs/task/{epic-or-ticket-id}-{slug}.md: create plan from SPEC.md", self.task_workflow)
         self.assertIn(
-            "docs/task/{epic-or-ticket-id}-{slug}.md: implement plan from docs/plan/{epic-or-ticket-id}-{slug}.md",
+            "docs/task/{epic-or-ticket-id}-{slug}.md: implement plan from docs/plans/PLAN-{epic-or-ticket-id}-{slug}.md",
             self.task_workflow,
         )
+        self.assertIn("read `docs/task/{epic-or-ticket-id}-{slug}.md` first", self.task_workflow)
+        self.assertIn("Do not search for or create `tasks/plan.md` or", self.task_workflow)
+        self.assertIn("Do not substitute generic `tasks/plan.md` or", self.task_workflow)
 
     def test_run_plan_reads_and_writes_the_identity_bearing_plan(self) -> None:
-        self.assertIn("docs/plan/{epic-or-ticket-id}-{slug}.md", self.run_plan)
+        self.assertIn("docs/plans/PLAN-{epic-or-ticket-id}-{slug}.md", self.run_plan)
         self.assertNotIn("tasks/plan.md", self.run_plan)
+
+    def test_active_contract_uses_the_canonical_plan_path(self) -> None:
+        canonical = "docs/plans/PLAN-{epic-or-ticket-id}-{slug}.md"
+        legacy = "docs/plan/{epic-or-ticket-id}-{slug}.md"
+        for name, document in {
+            "TASK.md": self.task_template,
+            "TASK-WORKFLOW.md": self.task_workflow,
+            "TASK-FLOW-DIAGRAM.md": self.task_flow,
+            "task-workflow-steps.md": self.workflow_steps,
+            "TICKET-TABLE.md": self.ticket_table,
+            "RUN-PLAN.md": self.run_plan,
+        }.items():
+            with self.subTest(document=name):
+                self.assertIn(canonical, document)
+                self.assertNotIn(legacy, document)
+
+    def test_active_contract_uses_the_canonical_spec_path(self) -> None:
+        canonical = "docs/specs/SPEC-{epic-or-ticket-id}-{slug}.md"
+        legacy = "docs/specs/{epic-or-ticket-id}-{slug}.md"
+        for name, document in {
+            "TASK.md": self.task_template,
+            "TASK-WORKFLOW.md": self.task_workflow,
+            "TASK-FLOW-DIAGRAM.md": self.task_flow,
+            "task-workflow-steps.md": self.workflow_steps,
+            "TICKET-TABLE.md": self.ticket_table,
+        }.items():
+            with self.subTest(document=name):
+                self.assertIn(canonical, document)
+                self.assertNotIn(legacy, document)
 
     def test_terminal_authority_is_bounded_to_ticket_execution(self) -> None:
         self.assertIn("may create the configured parent Epic when it is missing", self.guard)

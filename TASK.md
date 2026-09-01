@@ -1,4 +1,4 @@
-# Task: Notification Settings Empty Editable State
+# Task Title:
 
 ## Problem
 
@@ -34,7 +34,7 @@ Enter project name
 
 ### Epic (Mandatory)
 
-Enter epic name or ticket ID
+Enter a unique Epic name or an existing Epic ticket ID. This workflow breaks the task into incremental tickets; a unique Epic name makes the tickets related to this task easier to identify.
 
 ### Blocking Tickets
 
@@ -42,103 +42,48 @@ Enter blocking ticket IDs, one per line, or `None`
 
 ### Initiative for Epic
 
-### Release
+### Release (Optional)
 
 Enter release name
 
-## Turn Auditing
-
-`Enabled`
-
-Set to `Enabled` or `Disabled`. Pass this value to [AGENT-WORKFLOW.md](~/dev/adlc/AGENT-WORKFLOW.md), which must apply it using [TURN-AUDITING.md](~/dev/adlc/TURN-AUDITING.md) before any other workflow step.
-
-## Required Work
-
-Follow the shared workflow from left to right. All shared dependencies use home-relative paths under `~/dev/adlc` so this task file can run from any target repository.
-
-Before any task work, pass the `Turn Auditing` value to [AGENT-WORKFLOW.md](~/dev/adlc/AGENT-WORKFLOW.md), then read and follow that workflow. [AGENT-WORKFLOW.md](~/dev/adlc/AGENT-WORKFLOW.md) must apply the value against [TURN-AUDITING.md](~/dev/adlc/TURN-AUDITING.md) before continuing to [TASK-WORKFLOW.md](~/dev/adlc/TASK-WORKFLOW.md).
-
-Before ticket planning, apply the Jira ticket creation and synchronization rules in
-[TICKET-TABLE.md](~/dev/adlc/TICKET-TABLE.md) and [RUN-PLAN.md](~/dev/adlc/RUN-PLAN.md).
-
-After `/clear` for `[Create plan/tickets]`, prompt
-`docs/task/{epic-or-ticket-id}-{slug}.md: create plan from SPEC.md`.
-Read `docs/task/{epic-or-ticket-id}-{slug}.md` first, then read the identity-matched specification at
-`docs/specs/{epic-or-ticket-id}-{slug}.md`. Create or update only
-`docs/plan/{epic-or-ticket-id}-{slug}.md`; do not search for or create `tasks/plan.md` or
-`tasks/todo.md`.
-
-After `/clear` for `[Implement Plan]`, prompt
-`docs/task/{epic-or-ticket-id}-{slug}.md: implement plan from docs/plan/{epic-or-ticket-id}-{slug}.md`.
-Read `docs/task/{epic-or-ticket-id}-{slug}.md` first, then read that identity-matched plan. Implement only the plan's scoped work;
-do not substitute generic `tasks/plan.md` or `tasks/todo.md` targets. Execute
-[RUN-PLAN.md](~/dev/adlc/RUN-PLAN.md) against that identity-matched plan to synchronize its Jira
-Ticket Inventory and implement each ticket in dependency order.
-
-At every workflow-diagram step, invoke `$agent-skills:using-agent-skills` and follow its current routing decision. Do not hard-code downstream skill calls in this task file.
-
-## Task Workflow
-
-```mermaid
-flowchart LR
-    subgraph team["Team activities"]
-        initialize(["Initialize Task - Defect/Enhancement"])
-        create_spec(["Create spec"])
-        revise_spec(["Create plan/tickets"])
-        revise_plan(["Implement Plan"])
-        implement(["Fully deployed"])
-    end
-
-    subgraph spec_skills["Completed Create spec routing"]
-        direction TB
-        using_skills["using-agent-skills"]
-        spec_driven["spec-driven-development"]
-        docs_adrs["documentation-and-adrs"]
-        browser_testing["browser-testing-with-devtools"]
-        api_design["api-and-interface-design"]
-        using_skills -->|"routes"| spec_driven
-        using_skills -->|"routes"| docs_adrs
-        using_skills -->|"routes"| browser_testing
-        using_skills -->|"routes"| api_design
-    end
-
-    task[/"docs/task/{epic-or-ticket-id}-{slug}.md"/]
-    spec[/"docs/specs/{epic-or-ticket-id}-{slug}.md"/]
-    plan[/"docs/plan/{epic-or-ticket-id}-{slug}.md"/]
-
-    initialize -->|"creates"| task
-    task -->|"input"| create_spec
-    create_spec -->|"invokes"| using_skills
-    spec_driven -->|"creates"| spec
-    docs_adrs -->|"informs"| spec
-    spec -->|"input"| revise_spec
-    revise_spec -->|"creates or updates"| plan
-    plan -->|"input"| revise_plan
-    revise_plan --> implement
-
-    click task "~/dev/adlc/docs/task" "Open task directory"
-    click spec "~/dev/adlc/docs/specs" "Open specification directory"
-    click plan "~/dev/adlc/docs/plan" "Open implementation plan directory"
-```
-
 ## Workflow Steps
 
-1. `[Initialize Task - Defect/Enhancement]` Create `docs/task/{epic-or-ticket-id}-{slug}.md`.
-   - `Create docs/task/{epic-or-ticket-id}-{slug}.md`
-   - Prompt: `Push and merge PRs`
-2. `[Create spec]` Create `docs/specs/{epic-or-ticket-id}-{slug}.md` from `docs/task/{epic-or-ticket-id}-{slug}.md`.
-   - Prompt:`/clear`
-   - Prompt:`docs/task/{epic-or-ticket-id}-{slug}.md: create spec`
-   - Prompt: `Push and merge PRs`
-3. `[Create plan/tickets]` Create or update `docs/plan/{epic-or-ticket-id}-{slug}.md` from the specification.
-   - Prompt:`/clear`
-   - Prompt: `docs/task/{epic-or-ticket-id}-{slug}.md: create plan from SPEC.md`
-   - Prompt: `Push and merge PRs`
-4. `[Implement Plan]` Implement the plan.
-   - Prompt:`/clear`
-   - Prompt: `docs/task/{epic-or-ticket-id}-{slug}.md: implement plan from docs/plan/{epic-or-ticket-id}-{slug}.md`
-   - Execute [RUN-PLAN.md](~/dev/adlc/RUN-PLAN.md) for the identity-matched plan's Ticket Inventory.
-   - Prompt: `Push and merge PRs`
-5. `[Fully deployed]`
+1. `[Initialize defect/enhancement task]`
 
-Source: [TASK-FLOW-DIAGRAM.md](~/dev/adlc/TASK-FLOW-DIAGRAM.md)
+    1.1. Copy `~/dev/adlc/TASK.md` to `docs/task/TASK-{epic-or-ticket-id}-{slug}.md`.
+
+    1.2. Complete the copied task file.
+
+    1.3. Globally replace every `{epic-or-ticket-id}` and `{slug}` placeholder in the copied task file's filename and contents. Derive `{epic-or-ticket-id}` from the completed mandatory `Ticketing.Epic` value and `{slug}` from `# Task Title`; normalize both per [TICKET-TABLE.md](~/dev/adlc/TICKET-TABLE.md). Verify neither placeholder remains.
+
+    1.4. Prompt: `commit and push`
+
+2. `[Create specification]`
+
+    2.1. Prompt: `/clear`
+
+    2.2. Prompt: Create `docs/specs/SPEC-{epic-or-ticket-id}-{slug}.md` from `docs/task/TASK-{epic-or-ticket-id}-{slug}.md`; derive `{epic-or-ticket-id}` from its mandatory `Ticketing.Epic` value.
+
+    2.3. Prompt: Copy `## Problem` through `### Release (Optional)`, including the Release heading and value, into the specification.
+
+    2.4. Prompt: Invoke `$agent-skills:using-agent-skills` to route specification creation from the requirements already copied into the file. Prepend the generated specification to that file, preserving the copied requirements unchanged at the end for reference.
+
+    2.5. Prompt: `commit and push`
+
+3. `[Create plan and tickets]`
+
+    3.1. Prompt: `/clear`
+
+    3.2. Prompt: Invoke `$agent-skills:using-agent-skills` to route implementation planning. Read the Step 2 specification at `docs/specs/SPEC-{epic-or-ticket-id}-{slug}.md` and create `docs/plans/PLAN-{epic-or-ticket-id}-{slug}.md` from it; derive `{epic-or-ticket-id}` from the specification's mandatory `Ticketing.Epic` value. Create or update Jira Epics and tickets per [TICKET-TABLE.md](~/dev/adlc/TICKET-TABLE.md).
+
+    3.3. Prompt: `commit and push`
+
+4. `[Implement plan]`
+
+    4.1. Prompt: `/clear`
+
+    4.2. Prompt: Invoke `$agent-skills:using-agent-skills` to route implementation of the Step 3 plan. Read and implement `docs/plans/PLAN-{epic-or-ticket-id}-{slug}.md`; follow [RUN-PLAN.md](~/dev/adlc/RUN-PLAN.md) for its identity-matched Ticket Inventory.
+
+    4.3. Prompt: `Push, merge PRs, and ship`
+
+5. `[Verify deployment]`

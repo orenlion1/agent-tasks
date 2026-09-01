@@ -1,5 +1,3 @@
-### Task Workflow
-
 ```mermaid
 flowchart LR
     subgraph team["Team activities"]
@@ -24,8 +22,8 @@ flowchart LR
     end
 
     task[/"TASK.md"/]
-    spec[/"docs/specs/{epic-or-ticket-id}-{slug}.md"/]
-    plan[/"docs/plan/{epic-or-ticket-id}-{slug}.md"/]
+    spec[/"docs/specs/SPEC-{epic-or-ticket-id}-{slug}.md"/]
+    plan[/"docs/plans/PLAN-{epic-or-ticket-id}-{slug}.md"/]
 
     initialize -->|"creates"| task
     task -->|"input"| create_spec
@@ -39,50 +37,5 @@ flowchart LR
 
     click task "~/dev/adlc/TASK.md" "Open TASK.md"
     click spec "~/dev/adlc/docs/specs" "Open specification directory"
-    click plan "~/dev/adlc/docs/plan" "Open implementation plan directory"
-```
-
-## Workflow Steps
-
-1. `[Initialize Task - Defect/Enhancement]` Create `docs/task/TASK.md`.
-   - `Create TASK.md`
-   - Prompt: `Push and merge PRs`
-2. `[Create spec]` Create `docs/specs/{epic-or-ticket-id}-{slug}.md` from `docs/task/TASK.md`.
-   - Prompt:`/clear`
-   - Prompt:`TASK.md: create spec`
-   - Prompt: `Push and merge PRs`
-3. `[Create plan/tickets]` Create or update `docs/plan/{epic-or-ticket-id}-{slug}.md` from the specification.
-   - Prompt:`/clear`
-   - Prompt: `docs/task/{epic-or-ticket-id}-{slug}.md: create plan from SPEC.md`
-   - Prompt: `Push and merge PRs`
-4. `[Implement Plan]` Implement the plan.
-   - Prompt:`/clear`
-   - Prompt: `docs/task/{epic-or-ticket-id}-{slug}.md: implement plan from docs/plan/{epic-or-ticket-id}-{slug}.md`
-   - Prompt: `Push and merge PRs`
-5. `[Fully deployed]`
-
-## Push and Merge Workflow
-
-```mermaid
-flowchart LR
-    subgraph axis_review["5 Axis code review"]
-        direction LR
-        correctness["correctness"] --> readability["readability"]
-        readability --> architecture["architecture"]
-        architecture --> security["security"]
-        security --> performance["performance"]
-    end
-
-    subgraph merge_path[" "]
-        direction LR
-        push_merge(["Push and Merge"])
-        using_skills["using-agent-skills"]
-        code_review["code-review-and-quality"]
-        git_workflow["git-workflow-and-versioning"]
-        push_merge -->|"invokes"| using_skills
-        using_skills -->|"routes"| code_review
-        code_review -->|"routes"| git_workflow
-    end
-
-    code_review -->|"invokes"| correctness
+    click plan "~/dev/adlc/docs/plans" "Open implementation plan directory"
 ```

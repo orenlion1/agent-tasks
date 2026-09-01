@@ -10,11 +10,12 @@ Use only evidence from the current specification, plan, and repository. State ma
 
 Every task specification and implementation plan must embed the Epic identity from `TASK.md` in
 its filename. Use the Epic ticket ID when one is provided; otherwise use a filesystem-safe slug of
-the Epic name. Preserve the same `{epic-or-ticket-id}` prefix and task slug across both artifacts:
+the Epic name. Use the task's `# Task Title` as `{slug}`. Preserve the same `{epic-or-ticket-id}`
+prefix and task slug across both artifacts:
 
 ```text
-docs/specs/{epic-or-ticket-id}-{slug}.md
-docs/plan/{epic-or-ticket-id}-{slug}.md
+docs/specs/SPEC-{epic-or-ticket-id}-{slug}.md
+docs/plans/PLAN-{epic-or-ticket-id}-{slug}.md
 ```
 
 Normalize the embedded identity and slug by lowercasing, replacing runs of non-alphanumeric
@@ -47,7 +48,7 @@ validated values on every generated ticket. A non-placeholder Epic value is suff
 create the configured parent when an all-page duplicate search finds no matching Epic.
 
 Resolve the exact Ticket Inventory file in the user's affected repository as
-`<target-repo>/docs/plan/{epic-or-ticket-id}-{slug}.md`, using the same filesystem-safe identity
+`<target-repo>/docs/plans/PLAN-{epic-or-ticket-id}-{slug}.md`, using the same filesystem-safe identity
 prefix and slug as the specification. Generate or modify the corresponding Jira tickets and update
 the Ticket Inventory in `<target-file>` using the verified Jira Project, Epic, and Release values.
 Read back every remote change and persist its verified mapping and status in the plan.
@@ -56,7 +57,7 @@ Read back every remote change and persist its verified mapping and status in the
 
 This shared `~/dev/adlc/TICKET-TABLE.md` file is a reusable template only. Never append generated tickets, task-specific evidence, or execution results to this file, and never modify it while running a target repository's task workflow.
 
-After approval, append the complete generated output to the approved `docs/plan/{epic-or-ticket-id}-{slug}.md` file in the user's affected repository after the implementation-plan content. Use this boundary and heading:
+After approval, append the complete generated output to the approved `docs/plans/PLAN-{epic-or-ticket-id}-{slug}.md` file in the user's affected repository after the implementation-plan content. Use this boundary and heading:
 
 ```markdown
 ---
