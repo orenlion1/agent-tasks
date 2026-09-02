@@ -115,10 +115,20 @@ Ticket Inventory without another approval prompt. Other modes still require the 
 to grant external mutation authority. No mode independently grants release or deployment authority
 or bypasses repository protections.
 
-See [`docs/diagrams/TASK-FLOW-DIAGRAM.md`](docs/diagrams/TASK-FLOW-DIAGRAM.md) for the artifact
-handoffs, and [`docs/build-all-command/`](docs/build-all-command/) and
-[`docs/build-command/`](docs/build-command/) for the autonomous and single-task command paths with
-their gates and stop conditions.
+The artifact handoffs, and one recorded routing, look like this:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/TASK-FLOW-DIAGRAM-dark.png">
+  <img alt="Task flow: Initialize creates TASK.md, which feeds Create spec; Create spec invokes using-agent-skills, which routes to spec-driven-development, documentation-and-adrs, browser-testing-with-devtools, and api-and-interface-design; the spec feeds Create plan/tickets, which produces the plan, which feeds Implement Plan and then Fully deployed." src="docs/diagrams/TASK-FLOW-DIAGRAM-light.png">
+</picture>
+
+The boxed group is not an illustration of what *could* be selected — it is the completed routing
+from a real `spec` phase. The task file, specification, and plan are the artifacts each stage hands
+to the next; the router sits between the stage and the skills that do its work. Editable Mermaid
+source is in [`docs/diagrams/TASK-FLOW-DIAGRAM.md`](docs/diagrams/TASK-FLOW-DIAGRAM.md), and
+[`docs/build-all-command/`](docs/build-all-command/) and
+[`docs/build-command/`](docs/build-command/) diagram the autonomous and single-task command paths
+with their gates and stop conditions.
 
 ## Running on Agent Skills guardrails
 
@@ -175,6 +185,38 @@ This is the typical route, not a fixed pipeline: the router decides per request,
 needs every skill — a bug fix may route only to debugging, testing, and review. The
 [delivery report](examples/sort-in-console-save-load-delivery-report.md) records the twelve skills
 one real delivery actually selected and how each governed the work.
+
+The last two rows compose into the path every change exits through:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/PUSH-AND-MERGE-DIAGRAM-dark.png">
+  <img alt="Push and Merge invokes using-agent-skills, which routes to code-review-and-quality, which routes onward to git-workflow-and-versioning and invokes the five review axes: correctness, readability, architecture, security, performance." src="docs/diagrams/PUSH-AND-MERGE-DIAGRAM-light.png">
+</picture>
+
+Review is not a step the agent can decide to skip on its way to a commit: publication is routed,
+the router reaches `git-workflow-and-versioning` only through `code-review-and-quality`, and that
+skill invokes all five axes. Source:
+[`docs/diagrams/pull-request-flow-diagram.md`](docs/diagrams/pull-request-flow-diagram.md).
+
+### Why the router, and not a fixed list of skills
+
+Router-only invocation was a deliberate revision, not the original design. The workflow documents
+first hard-coded an exact skill at every lifecycle gate; a later pass removed those calls so that
+`$agent-skills:using-agent-skills` is the only `agent-skills` invocation appearing in an active
+workflow document, with each gate re-routed in context instead. Hard-coded calls pin the workflow to one
+snapshot of one skill catalog — they break when a skill is renamed, split, or excluded by policy,
+and they cannot pick up a skill added later. Routing in context survives all four.
+
+That change is on the record. Earlier iterations of this repository kept an append-only per-turn
+audit — request, skills and hooks in execution order, delivery, verification counts, and explicitly
+recorded failures and discarded attempts. The format is archived at
+[`docs/archive/TURN-AUDITING.md`](docs/archive/TURN-AUDITING.md); the records themselves remain in
+Git history, since `TURN-AUDIT-*` is now ignored. Their most useful property was the one that looks
+like a flaw. An entry reading "An initial staged check incorrectly expected three `TURN-AUDIT.md`
+references in `prompt-root.md`; the prompt intentionally has two … The invalid assertion was
+discarded and replaced with the correct expectation before commit" records a mistake the agent made
+and caught. That is precisely what a transcript loses, and what makes the verification claim beside
+it worth believing.
 
 ## Review is five axes, not one
 

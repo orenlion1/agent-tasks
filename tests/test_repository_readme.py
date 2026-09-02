@@ -85,6 +85,28 @@ class RepositoryReadmeTest(unittest.TestCase):
             with self.subTest(skill=skill):
                 self.assertIn(f"`{skill}`", section)
 
+    def test_embeds_the_diagrams_that_ground_the_routing_claims(self) -> None:
+        text = README.read_text(encoding="utf-8")
+        root = README.parent
+
+        for diagram in ("TASK-FLOW-DIAGRAM", "PUSH-AND-MERGE-DIAGRAM"):
+            for theme in ("light", "dark"):
+                asset = f"docs/diagrams/{diagram}-{theme}.png"
+                with self.subTest(asset=asset):
+                    self.assertIn(asset, text)
+                    self.assertTrue((root / asset).is_file())
+
+        self.assertIn('media="(prefers-color-scheme: dark)"', text)
+        self.assertIn("docs/diagrams/pull-request-flow-diagram.md", text)
+
+    def test_records_why_routing_is_router_only(self) -> None:
+        text = README.read_text(encoding="utf-8")
+        root = README.parent
+
+        self.assertIn("### Why the router, and not a fixed list of skills", text)
+        self.assertIn("docs/archive/TURN-AUDITING.md", text)
+        self.assertTrue((root / "docs/archive/TURN-AUDITING.md").is_file())
+
     def test_states_the_bounded_autonomy_and_shipment_contracts(self) -> None:
         text = README.read_text(encoding="utf-8")
 
