@@ -17,8 +17,8 @@ def normalized(path: str) -> str:
 class JiraSynchronizationContractTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.guard = normalized("RUN-PLAN.md")
-        cls.planning = normalized("TICKET-TABLE.md")
+        cls.guard = normalized("PLAN-WORKFLOW.md")
+        cls.planning = normalized("TICKET-WORKFLOW.md")
         cls.task_workflow = normalized("TASK-WORKFLOW.md")
         cls.task_flow = normalized("TASK-FLOW-DIAGRAM.md")
         cls.pr_flow = normalized("pull-request-flow-diagram.md")
@@ -27,14 +27,14 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         cls.workflow_steps = normalized("task-workflow-steps.md")
         cls.raw_task_template = (ROOT / "TASK.md").read_text(encoding="utf-8")
         cls.raw_workflow_steps = (ROOT / "task-workflow-steps.md").read_text(encoding="utf-8")
-        cls.ticket_table = normalized("TICKET-TABLE.md")
-        cls.run_plan = normalized("RUN-PLAN.md")
+        cls.ticket_table = normalized("TICKET-WORKFLOW.md")
+        cls.run_plan = normalized("PLAN-WORKFLOW.md")
 
     def test_planning_and_execution_entry_points_load_the_guard(self) -> None:
         for name, document in {
             "TASK-WORKFLOW.md": self.task_workflow,
-            "TICKET-TABLE.md": self.ticket_table,
-            "RUN-PLAN.md": self.run_plan,
+            "TICKET-WORKFLOW.md": self.ticket_table,
+            "PLAN-WORKFLOW.md": self.run_plan,
         }.items():
             with self.subTest(document=name):
                 self.assertNotIn("ACTION_ITEMS-jira.md", document)
@@ -42,6 +42,27 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         self.assertIn("Jira ticket creation and synchronization rules", self.ticket_table)
         self.assertIn("execution/synchronization contract", self.run_plan)
         self.assertIn("batch-wide duplicate", self.run_plan)
+
+    def test_workflow_contract_files_use_canonical_names(self) -> None:
+        for current in ("TICKET-WORKFLOW.md", "PLAN-WORKFLOW.md"):
+            with self.subTest(current=current):
+                self.assertTrue((ROOT / current).is_file())
+        for legacy in ("TICKET-TABLE.md", "RUN-PLAN.md"):
+            with self.subTest(legacy=legacy):
+                self.assertFalse((ROOT / legacy).exists())
+        for active in (
+            "TASK-WORKFLOW.md",
+            "TASK.md",
+            "task-workflow-steps.md",
+            "TICKET-WORKFLOW.md",
+            "PLAN-WORKFLOW.md",
+            "todo-jira.txt",
+            "todo-plan.txt",
+        ):
+            text = (ROOT / active).read_text(encoding="utf-8")
+            with self.subTest(active=active):
+                self.assertNotIn("TICKET-TABLE.md", text)
+                self.assertNotIn("RUN-PLAN.md", text)
 
     def test_task_and_workflow_diagrams_route_ticket_planning_directly(self) -> None:
         for required in (
@@ -120,13 +141,13 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         hydrate = (
             "1.3. Treat this as mechanical template normalization. Limit analysis to the copied "
             "task file's `# Task Title` and mandatory `Ticketing.Epic` values plus "
-            "[TICKET-TABLE.md](~/dev/adlc/TICKET-TABLE.md) filename normalization rules; do not "
+            "[TICKET-WORKFLOW.md](~/dev/adlc/TICKET-WORKFLOW.md) filename normalization rules; do not "
             "inspect application code, create an ADR, specification, or plan, or invoke the "
             "production-code lifecycle. Perform only repository checks required by higher-priority "
             "policy. Globally replace every `{epic-or-ticket-id}` and `{slug}` placeholder in the "
             "copied task file's contents. Derive `{epic-or-ticket-id}` from "
             "`Ticketing.Epic` and `{slug}` from `# Task Title`; normalize both per "
-            "[TICKET-TABLE.md](~/dev/adlc/TICKET-TABLE.md). Rename `docs/tasks/TASK.md` to "
+            "[TICKET-WORKFLOW.md](~/dev/adlc/TICKET-WORKFLOW.md). Rename `docs/tasks/TASK.md` to "
             "`docs/tasks/TASK-{epic-or-ticket-id}-{slug}.md` using the resolved values. Verify "
             "neither placeholder remains in the renamed file's path or contents. Report only the "
             "resolved task path and verification result unless required metadata is missing or "
@@ -247,7 +268,7 @@ class JiraSynchronizationContractTest(unittest.TestCase):
             "`docs/plans/PLAN-{epic-or-ticket-id}-{slug}.md` from it; derive "
             "`{epic-or-ticket-id}` from the specification's mandatory `Ticketing.Epic` value. "
             "Create or update Jira Epics and tickets per "
-            "[TICKET-TABLE.md](~/dev/adlc/TICKET-TABLE.md)."
+            "[TICKET-WORKFLOW.md](~/dev/adlc/TICKET-WORKFLOW.md)."
         )
         for name, document in {
             "TASK.md": self.task_template,
@@ -264,7 +285,7 @@ class JiraSynchronizationContractTest(unittest.TestCase):
             "4.2. Prompt: Invoke `$agent-skills:using-agent-skills` to route implementation of "
             "the Step 3 plan. Read and implement "
             "`docs/plans/PLAN-{epic-or-ticket-id}-{slug}.md`; follow "
-            "[RUN-PLAN.md](~/dev/adlc/RUN-PLAN.md) for its identity-matched Ticket Inventory."
+            "[PLAN-WORKFLOW.md](~/dev/adlc/PLAN-WORKFLOW.md) for its identity-matched Ticket Inventory."
         )
         for name, document in {
             "TASK.md": self.task_template,
@@ -330,8 +351,8 @@ class JiraSynchronizationContractTest(unittest.TestCase):
             "docs/tasks/TASK-{epic-or-ticket-id}-{slug}.md",
             "docs/specs/SPEC-{epic-or-ticket-id}-{slug}.md",
             "docs/plans/PLAN-{epic-or-ticket-id}-{slug}.md",
-            "[TICKET-TABLE.md](~/dev/adlc/TICKET-TABLE.md)",
-            "[RUN-PLAN.md](~/dev/adlc/RUN-PLAN.md)",
+            "[TICKET-WORKFLOW.md](~/dev/adlc/TICKET-WORKFLOW.md)",
+            "[PLAN-WORKFLOW.md](~/dev/adlc/PLAN-WORKFLOW.md)",
         ):
             with self.subTest(required=required):
                 self.assertIn(required, self.task_template)
@@ -369,8 +390,8 @@ class JiraSynchronizationContractTest(unittest.TestCase):
             "TASK-WORKFLOW.md": self.task_workflow,
             "TASK-FLOW-DIAGRAM.md": self.task_flow,
             "task-workflow-steps.md": self.workflow_steps,
-            "TICKET-TABLE.md": self.ticket_table,
-            "RUN-PLAN.md": self.run_plan,
+            "TICKET-WORKFLOW.md": self.ticket_table,
+            "PLAN-WORKFLOW.md": self.run_plan,
         }.items():
             with self.subTest(document=name):
                 self.assertIn(canonical, document)
@@ -384,7 +405,7 @@ class JiraSynchronizationContractTest(unittest.TestCase):
             "TASK-WORKFLOW.md": self.task_workflow,
             "TASK-FLOW-DIAGRAM.md": self.task_flow,
             "task-workflow-steps.md": self.workflow_steps,
-            "TICKET-TABLE.md": self.ticket_table,
+            "TICKET-WORKFLOW.md": self.ticket_table,
         }.items():
             with self.subTest(document=name):
                 self.assertIn(canonical, document)

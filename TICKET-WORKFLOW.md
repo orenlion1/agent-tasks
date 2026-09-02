@@ -55,7 +55,7 @@ Read back every remote change and persist its verified mapping and status in the
 
 ## Template and Output Contract
 
-This shared `~/dev/adlc/TICKET-TABLE.md` file is a reusable template only. Never append generated tickets, task-specific evidence, or execution results to this file, and never modify it while running a target repository's task workflow.
+This shared `~/dev/adlc/TICKET-WORKFLOW.md` file is a reusable template only. Never append generated tickets, task-specific evidence, or execution results to this file, and never modify it while running a target repository's task workflow.
 
 After approval, append the complete generated output to the approved `docs/plans/PLAN-{epic-or-ticket-id}-{slug}.md` file in the user's affected repository after the implementation-plan content. Use this boundary and heading:
 
@@ -119,7 +119,7 @@ Keep acceptance criteria specific enough to determine whether the ticket is comp
 ### 3. Jira Synchronization Evidence
 
 Add a batch-level evidence section after the ticket details. During planning, initialize its state
-as `Pending Jira sync` and do not invent remote evidence. During execution, `RUN-PLAN.md` updates it
+as `Pending Jira sync` and do not invent remote evidence. During execution, `PLAN-WORKFLOW.md` updates it
 with:
 
 - The configured project, verified parent, planned child issue type, and Release/fixVersion result
@@ -177,4 +177,4 @@ When uncertain, keep the tickets sequential and explain the constraint.
   current Ticket Inventory when the verified project, Epic value, and target plan are available.
 - The target-repository mutation authorized by this template is appending or updating the task-specific
   `## Ticket Inventory` section in the target plan.
-- Never modify template files under `~/dev/adlc` during task execution, including `TASK.md`, `TASK-WORKFLOW.md`, and `TICKET-TABLE.md`; changes to those templates require a separate explicit request.
+- Never modify template files under `~/dev/adlc` during task execution, including `TASK.md`, `TASK-WORKFLOW.md`, and `TICKET-WORKFLOW.md`; changes to those templates require a separate explicit request.
