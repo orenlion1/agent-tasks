@@ -150,7 +150,8 @@ Affected repositories: example-service
 ```
 
 The skill resolves the title slug and Epic identifier independently, establishes the task checkout,
-and writes the data-only task artifact. It does not append workflow instructions to that artifact.
+and writes the task artifact with concise task-flow guidance. It does not append the former
+repository-specific workflow prompts to that artifact.
 
 ### 2. Create the specification
 
