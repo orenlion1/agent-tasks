@@ -23,6 +23,20 @@ class RepositoryReadmeTest(unittest.TestCase):
 
         self.assertIn("Atlassian Jira is the only currently supported bug tracker", text)
 
+    def test_opens_with_a_positioning_lead_for_new_readers(self) -> None:
+        text = README.read_text(encoding="utf-8")
+        lead = text.split("## The problem", 1)[0]
+
+        self.assertTrue(lead.startswith("# ADLC"))
+        self.assertIn("Agentic Development Lifecycle", lead)
+        self.assertIn("Ship agent-written code you can vouch for.", lead)
+
+        for agent in ("Codex", "Claude Code", "GitHub Copilot", "OpenCode"):
+            with self.subTest(agent=agent):
+                self.assertIn(agent, lead)
+
+        self.assertIn("npx skills add orenlion1/agent-tasks --skill adlc-task", lead)
+
     def test_explains_the_problems_the_lifecycle_addresses(self) -> None:
         text = README.read_text(encoding="utf-8")
 

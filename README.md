@@ -1,11 +1,28 @@
-# ADLC
+# ADLC — the Agentic Development Lifecycle
 
-ADLC is an Agentic Development Lifecycle: a task workflow that turns a structured problem into a
-specified, planned, implemented, and verified change. The workflow keeps one hydrated task file as
-its durable identity and state anchor while the [`adlc-task`](skills/adlc-task/SKILL.md) skill
-orchestrates each stage.
+**Ship agent-written code you can vouch for.**
+
+Your coding agent just reported that it is done. Do you know whether it wrote the specification
+before the code? Whether it watched a test fail before making it pass? Whether anyone looked at the
+change for anything beyond "tests pass"? Whether the revision it merged is the one now serving
+production?
+
+Today those answers live in a chat transcript, if they exist at all. ADLC turns them into artifacts
+in your repository — a spec, a plan, an observed RED→GREEN cycle, a five-axis review record, an
+exact-revision read-back — produced by gates the agent cannot skip. It is a task workflow that
+takes a structured problem to a specified, planned, implemented, and verified change, keeping one
+hydrated task file as its durable identity and state anchor while the
+[`adlc-task`](skills/adlc-task/SKILL.md) skill orchestrates every stage.
 
 The point is not to make a coding agent faster. It is to make what the agent did **checkable**.
+
+Works with Codex, Claude Code, GitHub Copilot, and OpenCode. Installing it is one command:
+
+```bash
+npx skills add orenlion1/agent-tasks --skill adlc-task --global --agent claude-code --yes
+```
+
+Then hand it a filled-in [`TASK.md`](TASK.md) and run `build-all`.
 
 ## The problem
 
