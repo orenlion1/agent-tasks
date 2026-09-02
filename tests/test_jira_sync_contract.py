@@ -92,11 +92,26 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         self.assertNotIn("ACTION_ITEMS-jira.md", self.task_flow)
 
     def test_task_template_is_standalone_and_retired_sources_are_absent(self) -> None:
-        for retired in ("task-base.md", "task-workflow-steps.md", "todo-jira.txt", "todo-plan.txt"):
+        for retired in (
+            "AGENT-WORKFLOW.md",
+            "task-base.md",
+            "task-spec-appender.md",
+            "task-workflow-steps.md",
+            "todo-jira.txt",
+            "todo-plan.txt",
+            "TURN-AUDIT-001.md",
+            "TURN-AUDIT-002.md",
+        ):
             with self.subTest(retired=retired):
                 self.assertFalse((ROOT / retired).exists())
         self.assertIn("## Ticketing", self.raw_task_template)
         self.assertIn("## Workflow Steps", self.raw_task_template)
+
+    def test_turn_auditing_workflow_is_archived(self) -> None:
+        self.assertFalse((ROOT / "TURN-AUDITING.md").exists())
+        archived = ROOT / "docs/archive/TURN-AUDITING.md"
+        self.assertTrue(archived.is_file())
+        self.assertNotIn("AGENT-WORKFLOW.md", archived.read_text(encoding="utf-8"))
 
     def test_epic_prompt_explains_incremental_ticket_grouping(self) -> None:
         guidance = (
