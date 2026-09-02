@@ -97,6 +97,28 @@ npx skills list --global --agent opencode
 
 The output should show `adlc-task` for OpenCode.
 
+## Uninstall
+
+Remove the global skill from a specific agent with its matching command:
+
+```bash
+# Codex
+npx skills remove adlc-task --global --agent codex --yes
+
+# Claude Code
+npx skills remove adlc-task --global --agent claude-code --yes
+
+# GitHub Copilot
+npx skills remove adlc-task --global --agent github-copilot --yes
+
+# OpenCode
+npx skills remove adlc-task --global --agent opencode --yes
+```
+
+This removes the installed skill from the selected agent without deleting this repository's
+`skills/adlc-task` source directory. Restart the selected agent afterward so it refreshes its skill
+catalog.
+
 ## Follow the Former `TASK.md` Flow
 
 The skill exposes the same lifecycle as named modes:
@@ -219,6 +241,6 @@ Python's standard library.
 ## Sources
 
 - [Vercel Labs' skills CLI](https://github.com/vercel-labs/skills) documents repository discovery,
-  agent targeting, global installation, and installed-skill listing.
+  agent targeting, global installation, removal, and installed-skill listing.
 - [Addy Osmani's Agent Skills](https://github.com/addyosmani/agent-skills#quick-start) demonstrates
   the repository-based installation flow used here.

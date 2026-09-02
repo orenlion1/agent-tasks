@@ -35,6 +35,15 @@ class SkillInstallersTest(unittest.TestCase):
                     f"npx skills list --global --agent {agent}", self.readme
                 )
 
+    def test_readme_documents_supported_agent_uninstallers(self) -> None:
+        for _, agent in INSTALLERS:
+            with self.subTest(agent=agent):
+                self.assertIn(
+                    "npx skills remove adlc-task --global "
+                    f"--agent {agent} --yes",
+                    self.readme,
+                )
+
     def test_readme_does_not_use_legacy_installers(self) -> None:
         self.assertNotIn('ln -s "$ADLC_SKILL_SOURCE"', self.readme)
         self.assertNotIn("/plugin marketplace add", self.readme)
