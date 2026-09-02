@@ -214,8 +214,11 @@ Epic and child tickets, then persist verified read-back evidence in the plan.
 Use $adlc-task in implement mode for docs/tasks/TASK-scheduled-maintenance.md.
 ```
 
-This mode follows the repository lifecycle ticket by ticket. It does not merge or deploy unless the
-current instruction grants that authority.
+This mode follows the repository lifecycle ticket by ticket. Calling `implement` directly grants
+the bounded Jira-write and commit, push, and protected-merge authority required for the configured
+Epic, current Ticket Inventory, task-owned branches, and evidence updates. The skill proceeds
+without asking for separate authority. This does not grant deployment or release authority and does
+not bypass credentials, required reviews, checks, branch protection, or repository policy.
 
 ### 5. Verify deployment
 

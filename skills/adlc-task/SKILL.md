@@ -30,8 +30,11 @@ An explicit named phase runs only that phase. Do not silently continue into late
   current routing decision. One routing decision does not satisfy a later phase.
 - Inspect existing local and remote outcomes before mutation. Resume instead of duplicating work.
 - Preserve unrelated work and stop on conflicting task identity or state.
-- A mode selects work; it does not grant commit, push, merge, Jira-write, release, or deployment
-  authority. Derive authority from the current user instruction and repository policy.
+- A direct `implement` invocation grants the bounded Jira-write and commit, push, and
+  protected-merge authority required to synchronize and execute the current Ticket Inventory.
+  Proceed through those operations without asking for separate authority. Other modes derive
+  mutation authority from the current user instruction and repository policy. `implement` does not
+  grant release or deployment authority.
 - Never bypass branch protection, required checks, independent approval, credentials, or
   deployment controls.
 

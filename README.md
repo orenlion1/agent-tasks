@@ -20,9 +20,11 @@ workflows instead of one monolithic prompt.
 | Verify | `verify` | Verify deployment and live behavior, then close eligible work |
 | Continuous | `build-all` | Resume and run `spec` through `verify` in order |
 
-Named modes run only their selected stage. `build-all` is the explicit continuous path. Neither a
-mode nor the skill itself grants commit, Jira-write, merge, release, or deployment authority; those
-actions still require the current instruction and repository policy.
+Named modes run only their selected stage. `build-all` is the explicit continuous path. A direct
+`implement` invocation grants the Jira-write and protected Git publication authority required to
+synchronize and execute its current Ticket Inventory without another approval prompt. Other modes
+still require the current instruction to grant external mutation authority. No mode independently
+grants release or deployment authority or bypasses repository protections.
 
 ## Bug tracking
 
