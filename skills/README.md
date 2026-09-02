@@ -11,64 +11,91 @@ The current set contains:
 
 ## Install in Codex
 
-Codex discovers personal skills under `${CODEX_HOME:-$HOME/.codex}/skills`. The following commands
-install every skill in this directory as a symbolic link. They do not overwrite an existing file,
-directory, or link with the same name.
-
-Run from anywhere inside this repository:
+Install the skill globally for Codex with the open `skills` CLI:
 
 ```bash
-ADLC_REPO_ROOT="$(git rev-parse --show-toplevel)"
-ADLC_SKILLS_SOURCE="$ADLC_REPO_ROOT/skills"
-ADLC_CODEX_SKILLS_DIR="${CODEX_HOME:-$HOME/.codex}/skills"
-
-mkdir -p "$ADLC_CODEX_SKILLS_DIR"
-
-for ADLC_SKILL_SOURCE in "$ADLC_SKILLS_SOURCE"/*; do
-  [ -f "$ADLC_SKILL_SOURCE/SKILL.md" ] || continue
-  ADLC_SKILL_NAME="${ADLC_SKILL_SOURCE##*/}"
-  ADLC_SKILL_TARGET="$ADLC_CODEX_SKILLS_DIR/$ADLC_SKILL_NAME"
-
-  if [ -e "$ADLC_SKILL_TARGET" ] || [ -L "$ADLC_SKILL_TARGET" ]; then
-    echo "Skipped existing skill: $ADLC_SKILL_TARGET"
-    continue
-  fi
-
-  ln -s "$ADLC_SKILL_SOURCE" "$ADLC_SKILL_TARGET"
-  echo "Installed skill: $ADLC_SKILL_TARGET"
-done
+npx skills add orenlion1/adlc --skill adlc-task --global --agent codex --yes
 ```
 
-The links use absolute paths. Keep the repository at the same location after installation. If a
-target is skipped, inspect the installed and repository versions before deciding how to reconcile
-them; the installer intentionally makes no destructive replacement.
+To inspect the available skills before installing:
+
+```bash
+npx skills add orenlion1/adlc --list
+```
+
+The installer discovers `skills/adlc-task/SKILL.md` from the GitHub repository and installs it in
+Codex's global skill scope. It does not depend on keeping a local clone at a fixed path.
 
 Start a new Codex session after installation so its skill catalog is refreshed. Use `/skills` to
 confirm discovery, then explicitly invoke the task skill as `$adlc-task`.
 
 ### Verify the installation
 
-From the repository root:
+Confirm that the CLI lists the skill in Codex's global scope:
 
 ```bash
-ADLC_REPO_ROOT="$(git rev-parse --show-toplevel)"
-ADLC_SKILLS_SOURCE="$ADLC_REPO_ROOT/skills"
-ADLC_CODEX_SKILLS_DIR="${CODEX_HOME:-$HOME/.codex}/skills"
-
-for ADLC_SKILL_SOURCE in "$ADLC_SKILLS_SOURCE"/*; do
-  [ -f "$ADLC_SKILL_SOURCE/SKILL.md" ] || continue
-  ADLC_SKILL_NAME="${ADLC_SKILL_SOURCE##*/}"
-  ADLC_SKILL_TARGET="$ADLC_CODEX_SKILLS_DIR/$ADLC_SKILL_NAME"
-  test -f "$ADLC_SKILL_TARGET/SKILL.md" || {
-    echo "Missing skill: $ADLC_SKILL_NAME" >&2
-    exit 1
-  }
-  echo "Verified skill: $ADLC_SKILL_NAME"
-done
+npx skills list --global --agent codex
 ```
 
-Successful filesystem verification proves that Codex can read the installed packages. Confirm
-actual discovery in a new session with `/skills`.
+The output should show `adlc-task`. Confirm actual skill discovery in a new session with `/skills`.
+
+## Install in Claude Code
+
+Install the skill globally for Claude Code with the same `skills` CLI:
+
+```bash
+npx skills add orenlion1/adlc --skill adlc-task --global --agent claude-code --yes
+```
+
+The installer discovers the same `skills/adlc-task/SKILL.md` source and places it in Claude Code's
+global skill scope. Start a new Claude Code session after installation, then invoke the skill as
+`/adlc-task`.
+
+### Verify the installation
+
+```bash
+npx skills list --global --agent claude-code
+```
+
+The output should show `adlc-task` for Claude Code.
+
+## Install in GitHub Copilot
+
+Install the skill globally for GitHub Copilot with the same `skills` CLI:
+
+```bash
+npx skills add orenlion1/adlc --skill adlc-task --global --agent github-copilot --yes
+```
+
+The installer places the skill in GitHub Copilot's global skill scope. Start a new Copilot agent
+session after installation so it discovers the skill.
+
+### Verify the installation
+
+```bash
+npx skills list --global --agent github-copilot
+```
+
+The output should show `adlc-task` for GitHub Copilot.
+
+## Install in OpenCode
+
+Install the skill globally for OpenCode with the same `skills` CLI:
+
+```bash
+npx skills add orenlion1/adlc --skill adlc-task --global --agent opencode --yes
+```
+
+The installer places the skill in OpenCode's global skill scope. Start a new OpenCode session after
+installation so it discovers the skill.
+
+### Verify the installation
+
+```bash
+npx skills list --global --agent opencode
+```
+
+The output should show `adlc-task` for OpenCode.
 
 ## Follow the Former `TASK.md` Flow
 
@@ -76,19 +103,19 @@ The skill exposes the same lifecycle as named modes:
 
 | Former task step | Skill mode | Primary outcome |
 | --- | --- | --- |
-| Initialize defect or enhancement | `start` | Branch, worktree, and `docs/tasks/TASK-{slug}.md` |
+| Initialize defect or enhancement | `init` | Branch, worktree, and `docs/tasks/TASK-{slug}.md` |
 | Create specification | `spec` | `docs/specs/SPEC-{slug}.md` |
 | Create plan and tickets | `plan` | `docs/plans/PLAN-{slug}.md` and verified Jira inventory |
 | Implement plan | `implement` | Ticket-scoped implementation and verification evidence |
 | Verify deployment | `verify` | Exact-revision deployment and live read-back evidence |
 | Steps 2 through 5 continuously | `build-all` | Resumable execution of `spec` through `verify` |
 
-### 1. Start a task
+### 1. Initialize a task
 
 Provide the mandatory task fields and any known optional fields:
 
 ```text
-Use $adlc-task in start mode.
+Use $adlc-task in init mode.
 
 Title: Scheduled Maintenance
 Problem: Maintenance details are not visible to users.
@@ -191,6 +218,7 @@ Python's standard library.
 
 ## Sources
 
-- [OpenAI Developers](https://developers.openai.com/) describes skills as a way to extend Codex.
-- The installed Codex `skill-creator` guidance defines `${CODEX_HOME:-$HOME/.codex}/skills` as the
-  default discoverable personal-skill location.
+- [Vercel Labs' skills CLI](https://github.com/vercel-labs/skills) documents repository discovery,
+  agent targeting, global installation, and installed-skill listing.
+- [Addy Osmani's Agent Skills](https://github.com/addyosmani/agent-skills#quick-start) demonstrates
+  the repository-based installation flow used here.

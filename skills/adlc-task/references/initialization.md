@@ -1,6 +1,6 @@
 # Initialization
 
-Use this reference only for `start`.
+Use this reference only for `init`.
 
 ## Inputs
 

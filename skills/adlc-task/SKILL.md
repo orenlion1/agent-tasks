@@ -11,7 +11,7 @@ Use one hydrated task artifact as the identity and state anchor for every phase.
 
 Infer a mode only when the request is unambiguous; otherwise ask one concise question.
 
-- `start`: create a task artifact and establish its task checkout.
+- `init`: create a task artifact and establish its task checkout.
 - `spec`: create or resume the task-matched specification.
 - `plan`: create or resume the implementation plan and synchronize its Jira inventory.
 - `implement`: execute the task-matched plan ticket by ticket.
@@ -37,7 +37,7 @@ An explicit named phase runs only that phase. Do not silently continue into late
 
 ## Run the Selected Mode
 
-- For `start`, read [references/initialization.md](references/initialization.md) and use
+- For `init`, read [references/initialization.md](references/initialization.md) and use
   [assets/TASK.md](assets/TASK.md) as the data-only template.
 - For `spec`, read [references/specification.md](references/specification.md).
 - For `plan`, read [references/planning.md](references/planning.md), then read
