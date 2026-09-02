@@ -272,6 +272,22 @@ Atlassian Jira is the only currently supported bug tracker. Task metadata, plann
 ticket synchronization, workflow transitions, and completion read-back all use Jira contracts.
 GitHub Issues, Linear, and other trackers are not currently supported.
 
+### Tickets are enriched with the evidence
+
+Evidence that only lives in the repository is invisible to the people who track the work. When a
+ticket reaches its terminal state, `implement` posts one comment to it: the outcome, the five-axis
+review result, the verification evidence, and links to the pull request, merge revision, and check
+run. A reader who never opens the repository still sees what was built and what proved it.
+
+The projection runs one way. The plan's Ticket Inventory remains the sole resume state, and no
+workflow decision is ever derived from a comment — which is a trust boundary before it is a
+question of cost. A comment thread is a surface anyone with Jira access can write to, and
+`implement` holds commit and protected-merge authority; reading that thread back as state would
+point an authority-bearing phase at untrusted input. Comments summarize and link rather than
+pasting diffs or logs, a failed comment is reported rather than reversing a verified merge, and
+nothing re-reads a growing thread on resume. See
+[`skills/adlc-task/references/tickets.md`](skills/adlc-task/references/tickets.md).
+
 ## See it in practice
 
 - [`examples/code-modification-2026-08-25.md`](examples/code-modification-2026-08-25.md) — a

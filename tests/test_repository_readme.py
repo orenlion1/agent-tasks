@@ -111,6 +111,16 @@ class RepositoryReadmeTest(unittest.TestCase):
         self.assertIn("docs/archive/TURN-AUDITING.md", text)
         self.assertTrue((root / "docs/archive/TURN-AUDITING.md").is_file())
 
+    def test_documents_ticket_enrichment_as_a_one_way_projection(self) -> None:
+        text = README.read_text(encoding="utf-8")
+        root = README.parent
+
+        self.assertIn("### Tickets are enriched with the evidence", text)
+        self.assertIn("The projection runs one way", text)
+        self.assertIn("sole resume state", text)
+        self.assertIn("skills/adlc-task/references/tickets.md", text)
+        self.assertTrue((root / "skills/adlc-task/references/tickets.md").is_file())
+
     def test_states_the_bounded_autonomy_and_shipment_contracts(self) -> None:
         text = README.read_text(encoding="utf-8")
 
