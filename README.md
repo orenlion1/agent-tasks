@@ -68,7 +68,9 @@ and resume from the first incomplete operation rather than duplicating work.
 `$agent-skills:using-agent-skills` again. That router selects the Agent Skills appropriate to the
 work at that stage, so specification, planning, implementation, testing, review, Git finalization,
 and runtime verification each use their dedicated evidence-backed workflow instead of one
-monolithic prompt. One routing decision does not satisfy a later phase.
+monolithic prompt. One routing decision does not satisfy a later phase. See
+[Running on Agent Skills guardrails](#running-on-agent-skills-guardrails) for what the router
+selects at each stage and the guardrails it selects under.
 
 **Bounded autonomy.** Continuous execution is an explicit mode, not the default, and it fails
 closed. The run stops on material ambiguity, unrelated dirty work, missing authority, a failed
@@ -117,6 +119,62 @@ See [`docs/diagrams/TASK-FLOW-DIAGRAM.md`](docs/diagrams/TASK-FLOW-DIAGRAM.md) f
 handoffs, and [`docs/build-all-command/`](docs/build-all-command/) and
 [`docs/build-command/`](docs/build-command/) for the autonomous and single-task command paths with
 their gates and stop conditions.
+
+## Running on Agent Skills guardrails
+
+ADLC does not reimplement engineering practice. It sequences and gates the practice defined in
+[`agent-skills`](https://github.com/addyosmani/agent-skills) — 24 workflow skills plus the router
+that selects among them, each encoding one discipline: writing a specification, decomposing a plan,
+driving a slice test-first, reviewing a diff, keeping commit history clean. ADLC supplies the
+durable task record, the phase boundaries, and the stop conditions. `agent-skills` supplies the
+engineering behavior inside each phase.
+
+Three mechanisms from that library are the guardrails the workflow runs on.
+
+**The router.** [`using-agent-skills`](https://github.com/addyosmani/agent-skills/tree/main/skills/using-agent-skills)
+is the meta-skill: it maps a request to the development phase it belongs to, then to the skill that
+governs that phase. ADLC never names a specialist skill itself — it invokes the router and follows
+the current selection. That is what keeps the workflow portable across repositories whose surface
+skills differ, and what lets repository policy remove a skill from the route entirely: the
+[delivery report](examples/sort-in-console-save-load-delivery-report.md) records
+`shipping-and-launch` as globally excluded, with deployment left to the repository's trusted OIDC
+controller.
+
+**Core Operating Behaviors.** Six behaviors apply across every skill and are marked non-negotiable:
+surface assumptions before acting, stop when confused instead of guessing, push back on approaches
+with clear problems, enforce simplicity, keep scope surgical, and verify rather than assume. These
+are why a routed phase yields evidence instead of confidence — an agent required to state its
+assumptions and halt on an inconsistency cannot quietly build the wrong thing.
+
+**Definition of Done.** A standing, project-wide bar — tests pass, no regressions, behavior
+verified at runtime, docs updated — that every increment clears *in addition to* its own acceptance
+criteria. A ticket's acceptance tests answer "did we build this thing?"; the Definition of Done
+answers "is it ready?".
+
+Binding all three is the rule that skills are workflows, not suggestions: steps run in order, and
+verification steps are not skippable.
+
+### What each stage routes to
+
+The router runs again at every boundary that touches product work, and the *current* decision is
+the one that governs. A decision made for planning does not authorize what implementation needs,
+and inside `implement` the router runs once per ticket — so a UI ticket and an API ticket in the
+same plan pick up different specialists.
+
+| Stage | Router branch | Skills typically selected | What the stage must produce |
+| --- | --- | --- | --- |
+| Initialize | *none — deliberately unrouted* | — | `init` is mechanical: resolve names, establish the branch or sibling worktree, normalize the task file. It is barred from inspecting application code or entering the production-code lifecycle, so no engineering skill loads and nothing gets built under the guise of setup. |
+| Specify | "New project/feature/change?" | `spec-driven-development`; `interview-me` or `idea-refine` when intent is unclear; `constraint-driven-development` when no quality bar is written down; `documentation-and-adrs`, `api-and-interface-design`, and `browser-testing-with-devtools` for decisions, contracts, and observed behavior | `docs/specs/SPEC-{slug}.md`, with the task's requirements block preserved byte-for-byte at the end |
+| Plan | "Have a spec, need tasks?" | `planning-and-task-breakdown` | `docs/plans/PLAN-{slug}.md`: smallest dependency-ordered tickets, each stating scope, acceptance criteria, tests, dependencies, and observable completion, with every acceptance test traced to a ticket |
+| Implement | "Implementing code?" and "Writing/running tests?" | `incremental-implementation` and `test-driven-development` as the spine; `frontend-ui-engineering`, `api-and-interface-design`, `source-driven-development`, `context-engineering`, and `doubt-driven-development` as the ticket demands; `debugging-and-error-recovery` when something breaks | one complete vertical slice per ticket, an observed failing test before production code, and focused commits |
+| Review (inside `implement`) | "Reviewing code?" | `code-review-and-quality`, plus `code-simplification`, `security-and-hardening`, and `performance-optimization` on its sub-branches | five-axis findings on the complete ticket diff, with every blocking finding resolved |
+| Finalize | "Committing/branching?" | `git-workflow-and-versioning` | focused commits on the repository's protected path, with no bypassed checks |
+| Verify | the repository's configured deployment path, not a skill | `ci-cd-and-automation` and runtime-verification skills where selected and not excluded | exact revision, build artifact, deployment result, and proportionate live read-back |
+
+This is the typical route, not a fixed pipeline: the router decides per request, and not every task
+needs every skill — a bug fix may route only to debugging, testing, and review. The
+[delivery report](examples/sort-in-console-save-load-delivery-report.md) records the twelve skills
+one real delivery actually selected and how each governed the work.
 
 ## Review is five axes, not one
 

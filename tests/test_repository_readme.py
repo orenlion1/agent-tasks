@@ -55,6 +55,36 @@ class RepositoryReadmeTest(unittest.TestCase):
             with self.subTest(failure_mode=failure_mode):
                 self.assertIn(failure_mode, text)
 
+    def test_documents_the_agent_skills_guardrails_and_per_stage_routing(self) -> None:
+        text = README.read_text(encoding="utf-8")
+        section = text.split("## Running on Agent Skills guardrails", 1)[1].split(
+            "## Review is five axes", 1
+        )[0]
+
+        self.assertIn("https://github.com/addyosmani/agent-skills", section)
+
+        for guardrail in (
+            "using-agent-skills",
+            "Core Operating Behaviors",
+            "Definition of Done",
+            "skills are workflows, not suggestions",
+        ):
+            with self.subTest(guardrail=guardrail):
+                self.assertIn(guardrail, section)
+
+        self.assertIn("| Stage | Router branch |", section)
+
+        for skill in (
+            "spec-driven-development",
+            "planning-and-task-breakdown",
+            "incremental-implementation",
+            "test-driven-development",
+            "code-review-and-quality",
+            "git-workflow-and-versioning",
+        ):
+            with self.subTest(skill=skill):
+                self.assertIn(f"`{skill}`", section)
+
     def test_states_the_bounded_autonomy_and_shipment_contracts(self) -> None:
         text = README.read_text(encoding="utf-8")
 
