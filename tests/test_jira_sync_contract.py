@@ -20,7 +20,6 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         cls.guard = normalized("PLAN-WORKFLOW.md")
         cls.build_all_workflow = normalized("BUILD-ALL-WORKFLOW.md")
         cls.planning = normalized("TICKET-WORKFLOW.md")
-        cls.task_workflow = normalized("TASK-WORKFLOW.md")
         cls.task_flow = normalized("docs/diagrams/TASK-FLOW-DIAGRAM.md")
         cls.pr_flow = normalized("docs/diagrams/pull-request-flow-diagram.md")
         cls.init_flow = normalized("INIT-WORKFLOW.md")
@@ -36,13 +35,11 @@ class JiraSynchronizationContractTest(unittest.TestCase):
 
     def test_planning_and_execution_entry_points_load_the_guard(self) -> None:
         for name, document in {
-            "TASK-WORKFLOW.md": self.task_workflow,
             "TICKET-WORKFLOW.md": self.ticket_table,
             "PLAN-WORKFLOW.md": self.run_plan,
         }.items():
             with self.subTest(document=name):
                 self.assertNotIn("ACTION_ITEMS-jira.md", document)
-        self.assertIn("Jira ticket creation and synchronization rules", self.task_workflow)
         self.assertIn("Jira ticket creation and synchronization rules", self.ticket_table)
         self.assertIn("execution/synchronization contract", self.run_plan)
         self.assertIn("batch-wide duplicate", self.run_plan)
@@ -55,7 +52,6 @@ class JiraSynchronizationContractTest(unittest.TestCase):
             with self.subTest(legacy=legacy):
                 self.assertFalse((ROOT / legacy).exists())
         for active in (
-            "TASK-WORKFLOW.md",
             "TASK.md",
             "TICKET-WORKFLOW.md",
             "PLAN-WORKFLOW.md",
@@ -75,13 +71,6 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         ):
             with self.subTest(required=required):
                 self.assertIn(required, self.task_template)
-        self.assertIn("Team activities", self.task_workflow)
-        self.assertIn("Create plan/tickets", self.task_workflow)
-        self.assertIn("Implement Plan", self.task_workflow)
-        self.assertIn("Fully deployed", self.task_workflow)
-        self.assertIn("spec-driven-development", self.task_workflow)
-        self.assertIn("documentation-and-adrs", self.task_workflow)
-        self.assertNotIn("ACTION_ITEMS-jira.md<br/>", self.task_workflow)
         self.assertIn("Team activities", self.task_flow)
         self.assertIn("Initialize Task - Defect/Enhancement", self.task_flow)
         self.assertIn("Create spec", self.task_flow)
@@ -279,8 +268,6 @@ class JiraSynchronizationContractTest(unittest.TestCase):
                 for prompt in optional_clear_prompts:
                     self.assertIn(prompt, document)
                 self.assertNotIn("Prompt: `/clear`", document)
-        self.assertEqual(2, self.task_workflow.count("Optionally run `/clear`, then prompt"))
-        self.assertNotIn("After `/clear`", self.task_workflow)
 
     def test_build_all_text_cue_runs_required_steps_two_through_five(self) -> None:
         call = (
@@ -362,7 +349,6 @@ class JiraSynchronizationContractTest(unittest.TestCase):
             with self.subTest(requirement=requirement):
                 self.assertIn(requirement, self.spec_workflow)
         self.assertNotIn("Create `docs/specs/SPEC-{slug}.md` as a requirements seed", self.task_template)
-        self.assertIn("[SPEC-WORKFLOW.md](~/dev/adlc/SPEC-WORKFLOW.md)", self.task_workflow)
 
     def test_step_two_delegates_specification_creation_to_shared_workflow(self) -> None:
         workflow_path = ROOT / "SPEC-WORKFLOW.md"
@@ -459,12 +445,7 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         self.assertIn("supports creating and modifying the corresponding Jira tickets", self.ticket_table)
         self.assertIn("Jira ticket creation, modification, parent-Epic creation, and transitions are permitted", self.ticket_table)
 
-    def test_task_workflow_names_spec_and_plan_after_task_slug(self) -> None:
-        self.assertIn("docs/specs/SPEC-{slug}.md", self.task_workflow)
-        self.assertIn("docs/plans/PLAN-{slug}.md", self.task_workflow)
-        self.assertIn("do not include it in artifact filenames", self.task_workflow)
-        self.assertIn("append or update the `## Ticket Inventory` section", self.task_workflow)
-        self.assertIn("live read-back Jira IDs and statuses", self.task_workflow)
+    def test_ticket_workflow_names_plan_after_task_slug(self) -> None:
         self.assertIn("docs/plans/PLAN-{slug}.md", self.planning)
 
     def test_task_md_routes_planning_and_implementation_from_canonical_targets(self) -> None:
@@ -477,15 +458,6 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         ):
             with self.subTest(required=required):
                 self.assertIn(required, self.task_template)
-        self.assertIn("docs/tasks/TASK-{slug}.md: create plan from SPEC.md", self.task_workflow)
-        self.assertIn(
-            "docs/tasks/TASK-{slug}.md: implement plan from docs/plans/PLAN-{slug}.md",
-            self.task_workflow,
-        )
-        self.assertIn("read `docs/tasks/TASK-{slug}.md` first", self.task_workflow)
-        self.assertNotIn("docs/tasks/{epic-or-ticket-id}-{slug}.md", self.task_workflow)
-        self.assertIn("Do not search for or create `tasks/plan.md` or", self.task_workflow)
-        self.assertIn("Do not substitute generic `tasks/plan.md` or", self.task_workflow)
 
     def test_tracked_text_uses_plural_task_directory(self) -> None:
         legacy_directory = "docs/" + "task"
@@ -507,7 +479,6 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         legacy = "docs/plan/{epic-or-ticket-id}-{slug}.md"
         for name, document in {
             "TASK.md": self.task_template,
-            "TASK-WORKFLOW.md": self.task_workflow,
             "docs/diagrams/TASK-FLOW-DIAGRAM.md": self.task_flow,
             "TICKET-WORKFLOW.md": self.ticket_table,
             "PLAN-WORKFLOW.md": self.run_plan,
@@ -521,7 +492,6 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         legacy = "docs/specs/{epic-or-ticket-id}-{slug}.md"
         for name, document in {
             "TASK.md": self.task_template,
-            "TASK-WORKFLOW.md": self.task_workflow,
             "docs/diagrams/TASK-FLOW-DIAGRAM.md": self.task_flow,
             "TICKET-WORKFLOW.md": self.ticket_table,
         }.items():

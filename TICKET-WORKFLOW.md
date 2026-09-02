@@ -176,4 +176,5 @@ When uncertain, keep the tickets sequential and explain the constraint.
   current Ticket Inventory when the verified project, Epic value, and target plan are available.
 - The target-repository mutation authorized by this template is appending or updating the task-specific
   `## Ticket Inventory` section in the target plan.
-- Never modify template files under `~/dev/adlc` during task execution, including `TASK.md`, `TASK-WORKFLOW.md`, and `TICKET-WORKFLOW.md`; changes to those templates require a separate explicit request.
+- Never modify template files under `~/dev/adlc` during task execution, including `TASK.md` and
+  `TICKET-WORKFLOW.md`; changes to those templates require a separate explicit request.
