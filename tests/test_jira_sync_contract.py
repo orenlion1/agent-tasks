@@ -107,11 +107,16 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         self.assertIn("## Ticketing", self.raw_task_template)
         self.assertIn("## Workflow Steps", self.raw_task_template)
 
-    def test_turn_auditing_workflow_is_archived(self) -> None:
-        self.assertFalse((ROOT / "TURN-AUDITING.md").exists())
+    def test_turn_auditing_workflows_are_archived(self) -> None:
+        for filename in ("TURN-AUDITING.md", "TURN-WATCHER.md"):
+            with self.subTest(filename=filename):
+                self.assertFalse((ROOT / filename).exists())
+                self.assertTrue((ROOT / "docs/archive" / filename).is_file())
         archived = ROOT / "docs/archive/TURN-AUDITING.md"
-        self.assertTrue(archived.is_file())
         self.assertNotIn("AGENT-WORKFLOW.md", archived.read_text(encoding="utf-8"))
+        watcher = (ROOT / "docs/archive/TURN-WATCHER.md").read_text(encoding="utf-8")
+        self.assertNotIn("sh TURN-WATCHER.md", watcher)
+        self.assertIn("sh docs/archive/TURN-WATCHER.md", watcher)
 
     def test_diagram_artifacts_are_stored_under_docs(self) -> None:
         for filename in (
