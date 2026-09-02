@@ -1,7 +1,7 @@
 # Run Plan Ticket by Ticket
 
-Implement `docs/plans/PLAN-{epic-or-ticket-id}-{slug}.md` ticket by ticket in dependency order, using the
-identity-bearing plan filename established by `TASK-WORKFLOW.md`.
+Implement `docs/plans/PLAN-{slug}.md` ticket by ticket in dependency order, using the
+task-slug filename established by `TASK-WORKFLOW.md`.
 
 Before any Jira or local status mutation, read and apply the Jira execution/synchronization contract
 in this document and run `python3 ~/dev/adlc/tests/test_jira_sync_contract.py`. Complete the
@@ -17,7 +17,7 @@ AWS deployment, use the repository's configured deployment path only after separ
 
 ## Status Tracking
 
-1. Ensure the Ticket Inventory in `docs/plans/PLAN-{epic-or-ticket-id}-{slug}.md` has `Jira Key` and `Status` columns. Planning-only
+1. Ensure the Ticket Inventory in `docs/plans/PLAN-{slug}.md` has `Jira Key` and `Status` columns. Planning-only
    rows begin as `Pending Jira sync` / `To Do`; execution replaces them only with verified live
    values.
 2. Valid statuses are `To Do`, `In Progress`, `Blocked`, and `Done`.
@@ -149,7 +149,7 @@ For each ticket:
 12. From the refreshed target branch, create a narrow status-follow-up branch:
     - Transition the Jira issue to `Done` using an available transition and read back its key,
       parent, issue type, summary, status, and resolution.
-    - Change the corresponding Ticket Inventory row in `docs/plans/PLAN-{epic-or-ticket-id}-{slug}.md` from `In Progress` to the
+    - Change the corresponding Ticket Inventory row in `docs/plans/PLAN-{slug}.md` from `In Progress` to the
       verified live status.
     - Add the verified transition/read-back, pull request, merge revision, and required deployment
       evidence to the ticket's Jira evidence.
@@ -187,7 +187,7 @@ If implementation or merge becomes blocked:
 - Every Ticket Inventory ticket is `Done`.
 - Every corresponding Jira issue is `Done`.
 - Every ticket has a verified merged pull request and merge commit recorded in
-  `docs/plans/PLAN-{epic-or-ticket-id}-{slug}.md`.
+  `docs/plans/PLAN-{slug}.md`.
 - Every required deployment is complete through its configured path, with the exact deployed
   revision and applicable live read-back verified; tickets that require no deployment say so.
 - All required unit, build, frontend-unit, and Playwright gates have passed where applicable.

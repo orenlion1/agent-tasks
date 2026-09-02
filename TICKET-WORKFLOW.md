@@ -8,21 +8,20 @@ Use only evidence from the current specification, plan, and repository. State ma
 
 ## Artifact Filename Convention
 
-Every task specification and implementation plan must embed the Epic identity from `TASK.md` in
-its filename. Use the Epic ticket ID when one is provided; otherwise use a filesystem-safe slug of
-the Epic name. Use the task's `# Task Title` as `{slug}`. Preserve the same `{epic-or-ticket-id}`
-prefix and task slug across both artifacts:
+Every task artifact filename must use only a filesystem-safe task slug. Use the task's `# Task Title`
+as `{slug}`. Keep the mandatory Epic value from `TASK.md` as Jira metadata; do not embed it in
+artifact filenames. Preserve the same `{slug}` across all three artifacts:
 
 ```text
-docs/specs/SPEC-{epic-or-ticket-id}-{slug}.md
-docs/plans/PLAN-{epic-or-ticket-id}-{slug}.md
+docs/tasks/TASK-{slug}.md
+docs/specs/SPEC-{slug}.md
+docs/plans/PLAN-{slug}.md
 ```
 
-Normalize the embedded identity and slug by lowercasing, replacing runs of non-alphanumeric
-characters with single hyphens, trimming hyphens, and retaining the ticket ID's letters and digits
-(for example, `SAMPLE-0623` becomes `adlc-123`). Do not create a generic `spec.md`, `plan.md`, or
-unidentified `tasks/plan.md` when the Epic value is available. If the Epic is missing or is still a
-placeholder, stop and request it before creating either artifact.
+Normalize the slug by lowercasing, replacing runs of non-alphanumeric characters with single
+hyphens, and trimming hyphens. Do not create a generic `spec.md`, `plan.md`, or unidentified
+`tasks/plan.md`. If the Epic is missing or is still a placeholder, stop and request it before
+creating either artifact because it remains mandatory Jira metadata, not filename identity.
 
 Before producing the ticket inventory, explicitly invoke `$agent-skills:using-agent-skills` to route ticket-planning work. Every generated ticket must carry the router invocations required to execute and finalize that ticket without hard-coding downstream skill names.
 
@@ -48,8 +47,8 @@ validated values on every generated ticket. A non-placeholder Epic value is suff
 create the configured parent when an all-page duplicate search finds no matching Epic.
 
 Resolve the exact Ticket Inventory file in the user's affected repository as
-`<target-repo>/docs/plans/PLAN-{epic-or-ticket-id}-{slug}.md`, using the same filesystem-safe identity
-prefix and slug as the specification. Generate or modify the corresponding Jira tickets and update
+`<target-repo>/docs/plans/PLAN-{slug}.md`, using the same filesystem-safe task slug as the
+specification. Generate or modify the corresponding Jira tickets and update
 the Ticket Inventory in `<target-file>` using the verified Jira Project, Epic, and Release values.
 Read back every remote change and persist its verified mapping and status in the plan.
 
@@ -57,7 +56,7 @@ Read back every remote change and persist its verified mapping and status in the
 
 This shared `~/dev/adlc/TICKET-WORKFLOW.md` file is a reusable template only. Never append generated tickets, task-specific evidence, or execution results to this file, and never modify it while running a target repository's task workflow.
 
-After approval, append the complete generated output to the approved `docs/plans/PLAN-{epic-or-ticket-id}-{slug}.md` file in the user's affected repository after the implementation-plan content. Use this boundary and heading:
+After approval, append the complete generated output to the approved `docs/plans/PLAN-{slug}.md` file in the user's affected repository after the implementation-plan content. Use this boundary and heading:
 
 ```markdown
 ---

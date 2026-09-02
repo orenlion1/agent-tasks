@@ -61,19 +61,59 @@ Enter release name
 
     1.2. Complete the copied task file.
 
-    1.3. Treat this as mechanical template normalization. Limit analysis to the copied task file's `# Task Title` and mandatory `Ticketing.Epic` values plus [TICKET-WORKFLOW.md](~/dev/adlc/TICKET-WORKFLOW.md) filename normalization rules; do not inspect application code, create an ADR, specification, or plan, or invoke the production-code lifecycle. Perform only repository checks required by higher-priority policy. Globally replace every `{epic-or-ticket-id}` and `{slug}` placeholder in the copied task file's contents. Derive `{epic-or-ticket-id}` from `Ticketing.Epic` and `{slug}` from `# Task Title`; normalize both per [TICKET-WORKFLOW.md](~/dev/adlc/TICKET-WORKFLOW.md). Rename `docs/tasks/TASK.md` to `docs/tasks/TASK-{epic-or-ticket-id}-{slug}.md` using the resolved values. Verify neither placeholder remains in the renamed file's path or contents. Report only the resolved task path and verification result unless required metadata is missing or conflicts.
+    1.3. **Create the task checkout and normalize the copied template.** Perform only these
+    mechanical actions:
+
+    - **Resolve names**
+
+        - Require completed `# Task Title` and `Ticketing.Epic` values.
+        - Normalize `{slug}` and `{epic-or-ticket-id}` per
+          [TICKET-WORKFLOW.md](~/dev/adlc/TICKET-WORKFLOW.md).
+        - Resolve the task resources:
+            - Branch: `feature/{epic-or-ticket-id}`
+            - Sibling worktree: `../<repository>-{epic-or-ticket-id}`
+            - Task file: `docs/tasks/TASK-{slug}.md`
+
+    - **Establish the task checkout**
+
+        - Inspect the repository, branch, worktrees, and dirty state. Fetch `origin`.
+        - Reuse an existing local or remote task branch without resetting or overwriting it.
+          Otherwise, create it from current `origin/main`.
+        - If the starting checkout has unrelated dirty work, use the resolved sibling worktree.
+          Carry over only `docs/tasks/TASK.md`; leave the starting checkout untouched.
+        - Otherwise, switch in place while preserving `docs/tasks/TASK.md`.
+
+    - **Normalize the task file**
+
+        - In the task checkout, replace every `{epic-or-ticket-id}` and `{slug}` placeholder.
+        - Rename `docs/tasks/TASK.md` to the resolved task-file path.
+
+    - **Protect scope**
+
+        - Do not inspect application code or invoke the production-code lifecycle.
+        - Do not create an ADR, specification, or plan.
+        - Do not commit, push, merge, reset, overwrite, or modify unrelated files.
+        - Stop and report the exact conflict when:
+            - Required metadata or `origin/main` is unavailable.
+            - The task checkout cannot be established safely.
+            - Existing task-branch work conflicts with the source or target task path.
+
+    - **Verify and report**
+
+        - Confirm neither placeholder remains in the task-file path or contents.
+        - Report only the resolved task checkout, branch, task path, and verification result.
 
     1.4. Prompt: `commit and push` every file created or updated for this task so far, including its artifacts under `docs/tasks/`, `docs/specs/`, and `docs/plans/`.
 
 Cue: `build_all`
 
-**Optional build-all shortcut (alternative to manual Steps 2 through 5):** When prompted with `build_all`, run Steps 2 through 5 in `docs/tasks/TASK-{epic-or-ticket-id}-{slug}.md` as one continuous workflow, in order, exactly once, skipping only substeps explicitly marked optional. Use either this shortcut or run Steps 2 through 5 manually, not both. Preserve every required prompt, gate, stop condition, and verification requirement.
+**Optional build-all shortcut (alternative to manual Steps 2 through 5):** When prompted with `build_all`, run Steps 2 through 5 in `docs/tasks/TASK-{slug}.md` as one continuous workflow, in order, exactly once, skipping only substeps explicitly marked optional. Use either this shortcut or run Steps 2 through 5 manually, not both. Preserve every required prompt, gate, stop condition, and verification requirement.
 
 2. `[Create specification]`
 
     2.1. Prompt (optional): `/clear`
 
-    2.2. Prompt: Create `docs/specs/SPEC-{epic-or-ticket-id}-{slug}.md` as a requirements seed from `docs/tasks/TASK-{epic-or-ticket-id}-{slug}.md`; derive `{epic-or-ticket-id}` from its mandatory `Ticketing.Epic` value. Copy only the exact, unchanged block from `## Problem` through `### Release (Optional)`, including the Release heading and value. Do not analyze, rewrite, or add an H1 or specification content; Step 2.3 prepends the specification.
+    2.2. Prompt: Create `docs/specs/SPEC-{slug}.md` as a requirements seed from `docs/tasks/TASK-{slug}.md`. Copy only the exact, unchanged block from `## Problem` through `### Release (Optional)`, including the Release heading and value. Do not analyze, rewrite, or add an H1 or specification content; Step 2.3 prepends the specification.
 
     2.3. Prompt: Invoke `$agent-skills:using-agent-skills` to route specification creation from the requirements already copied into the file. Prepend the generated specification to that file, preserving the copied requirements unchanged at the end for reference.
 
@@ -83,7 +123,7 @@ Cue: `build_all`
 
     3.1. Prompt (optional): `/clear`
 
-    3.2. Prompt: Invoke `$agent-skills:using-agent-skills` to route implementation planning. Read the Step 2 specification at `docs/specs/SPEC-{epic-or-ticket-id}-{slug}.md` and create `docs/plans/PLAN-{epic-or-ticket-id}-{slug}.md` from it; derive `{epic-or-ticket-id}` from the specification's mandatory `Ticketing.Epic` value. Create or update Jira Epics and tickets per [TICKET-WORKFLOW.md](~/dev/adlc/TICKET-WORKFLOW.md).
+    3.2. Prompt: Invoke `$agent-skills:using-agent-skills` to route implementation planning. Read the Step 2 specification at `docs/specs/SPEC-{slug}.md` and create `docs/plans/PLAN-{slug}.md` from it. Create or update Jira Epics and tickets per [TICKET-WORKFLOW.md](~/dev/adlc/TICKET-WORKFLOW.md).
 
     3.3. Prompt: `commit and push` every file created or updated for this task so far, including its artifacts under `docs/tasks/`, `docs/specs/`, and `docs/plans/`.
 
@@ -91,7 +131,7 @@ Cue: `build_all`
 
     4.1. Prompt (optional): `/clear`
 
-    4.2. Prompt: Invoke `$agent-skills:using-agent-skills` to route implementation of the Step 3 plan. Read and implement `docs/plans/PLAN-{epic-or-ticket-id}-{slug}.md`; follow [PLAN-WORKFLOW.md](~/dev/adlc/PLAN-WORKFLOW.md) for its identity-matched Ticket Inventory.
+    4.2. Prompt: Invoke `$agent-skills:using-agent-skills` to route implementation of the Step 3 plan. Read and implement `docs/plans/PLAN-{slug}.md`; follow [PLAN-WORKFLOW.md](~/dev/adlc/PLAN-WORKFLOW.md) for its task-matched Ticket Inventory.
 
     4.3. Prompt: `Push, merge PRs, and ship`
 
