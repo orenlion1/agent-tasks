@@ -2,6 +2,28 @@
 
 Use this reference only for `init`.
 
+## Atlassian Prerequisites
+
+Complete this fail-closed preflight before creating or opening a task draft. Treat the agent host's
+Rovo MCP, the `acli` Jira clients, and the Rovo Dev native MCP as separate authentication surfaces:
+
+- Confirm the current agent host has an enabled Atlassian Rovo MCP connection (`atlassian` in
+  Codex), discover its tools at runtime, and make successful read-only
+  `getAccessibleAtlassianResources` and `atlassianUserInfo` calls. Configuration or tool discovery
+  alone is not authentication evidence.
+- Require `acli auth status`, `acli jira auth status`, and `acli rovodev auth status` to succeed.
+  Do not infer one login from another; record the exact failing command without printing account
+  tokens or credential material.
+- Read `~/.rovodev/mcp.json` without printing headers or secrets. Require an enabled
+  `atlassian-native` entry, then validate it through the MCP protocol with successful `initialize`
+  and `tools/list` calls. Require Jira read and write tools needed by later task phases.
+
+Stop before creating or opening `TASK.md` when any required check fails. Report the failed surface
+and its interactive remediation, but never start an interactive login, accept legal terms, install
+TWG, or weaken an organization policy on the user's behalf. `acli rovodev doctor --twg` is a
+separate TWG diagnostic and does not replace either MCP validation or the three authentication
+checks above.
+
 ## Draft the Task
 
 - For a new task, create `docs/tasks/TASK.md` from `assets/TASK.md` before resolving task identity.

@@ -119,6 +119,33 @@ This removes the installed skill from the selected agent without deleting this r
 `skills/adlc-task` source directory. Restart the selected agent afterward so it refreshes its skill
 catalog.
 
+## Validate Atlassian Dependencies
+
+`init` validates every Atlassian surface used by later task phases before it creates or opens
+`TASK.md`. Run these non-interactive status checks to diagnose local prerequisites:
+
+```bash
+codex mcp get atlassian
+acli auth status
+acli jira auth status
+acli rovodev auth status
+jq -e '.mcpServers["atlassian-native"] | type == "object" and ((.disabled // false) == false)' \
+  ~/.rovodev/mcp.json >/dev/null
+```
+
+These commands prove configuration and CLI authentication, but configuration alone is not enough.
+The skill also makes read-only `getAccessibleAtlassianResources` and `atlassianUserInfo` calls
+through the current agent host's Atlassian Rovo MCP (`atlassian` in Codex), then sends `initialize`
+and `tools/list` to the Rovo Dev `atlassian-native` MCP entry. Initialization stops before task
+drafting unless both MCP surfaces respond successfully and expose the Jira tools required by later
+phases.
+
+The three `acli` authentication stores are independent. A successful `acli rovodev auth status`
+does not satisfy `acli auth status` or `acli jira auth status`. Resolve a failed login interactively
+with the matching `acli ... auth login` command; the skill reports the command but does not run it,
+accept legal terms, or change organization policy. Use `acli rovodev doctor --twg` only for separate
+TWG diagnostics—it does not replace MCP or CLI-auth validation.
+
 ## Follow the Former `TASK.md` Flow
 
 The skill exposes the same lifecycle as named modes:
@@ -245,3 +272,9 @@ Python's standard library.
   agent targeting, global installation, removal, and installed-skill listing.
 - [Addy Osmani's Agent Skills](https://github.com/addyosmani/agent-skills#quick-start) demonstrates
   the repository-based installation flow used here.
+- [Atlassian's Rovo MCP overview](https://support.atlassian.com/security-and-access-policies/docs/understand-atlassian-rovo-mcp-server/)
+  explains the OAuth-backed server used by compatible AI clients.
+- [Rovo Dev and MCP](https://support.atlassian.com/rovo/docs/rovo-dev-and-model-context-protocol-mcp/)
+  distinguishes Rovo Dev's local client behavior and MCP connections.
+- [Use Rovo Dev in the IDE](https://support.atlassian.com/rovo/docs/use-rovo-dev-in-the-ide/)
+  documents `~/.rovodev/mcp.json` as the MCP configuration path.
