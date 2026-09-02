@@ -17,11 +17,18 @@ Rovo MCP, the `acli` Jira clients, and the Rovo Dev native MCP as separate authe
 - Read `~/.rovodev/mcp.json` without printing headers or secrets. Require an enabled
   `atlassian-native` entry, then validate it through the MCP protocol with successful `initialize`
   and `tools/list` calls. Require Jira read and write tools needed by later task phases.
+- Check official updater or package-manager metadata for already installed prerequisite tools. When
+  remediation only needs to update an existing dependency through its current documented source,
+  proceed with the update without another prompt, verify the resolved version, and rerun the full
+  preflight. Do not reinterpret a login, consent, endpoint change, or policy change as an update.
+- When remediation needs installation or configuration—including a missing tool or MCP entry,
+  authentication, credentials, legal consent, or organization enablement—prompt the user with the
+  exact requirement and wait before changing state.
 
 Stop before creating or opening `TASK.md` when any required check fails. Report the failed surface
-and its interactive remediation, but never start an interactive login, accept legal terms, install
-TWG, or weaken an organization policy on the user's behalf. `acli rovodev doctor --twg` is a
-separate TWG diagnostic and does not replace either MCP validation or the three authentication
+and its remediation, but never start an interactive login, accept legal terms, install TWG, or
+weaken an organization policy without the requested user decision. `acli rovodev doctor --twg` is
+a separate TWG diagnostic and does not replace either MCP validation or the three authentication
 checks above.
 
 ## Draft the Task

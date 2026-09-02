@@ -146,6 +146,14 @@ with the matching `acli ... auth login` command; the skill reports the command b
 accept legal terms, or change organization policy. Use `acli rovodev doctor --twg` only for separate
 TWG diagnostics—it does not replace MCP or CLI-auth validation.
 
+When official updater or package-manager metadata says to update an existing dependency, `init`
+uses that dependency's current documented source and will proceed with the update without another
+prompt. It verifies the resulting version and repeats the whole preflight. If remediation requires
+installation or configuration—such as adding a missing command or MCP entry, authenticating,
+supplying credentials, accepting legal terms, or enabling organization access—the skill must
+prompt the user and wait. Login, consent, endpoint, and policy changes are configuration, not
+updates.
+
 ## Follow the Former `TASK.md` Flow
 
 The skill exposes the same lifecycle as named modes:

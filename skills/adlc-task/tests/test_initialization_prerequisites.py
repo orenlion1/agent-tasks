@@ -43,6 +43,16 @@ class InitializationPrerequisitesTest(unittest.TestCase):
         self.assertIn("acli rovodev auth status", readme)
         self.assertIn("atlassian-native", readme)
 
+    def test_updates_existing_dependencies_but_prompts_for_setup(self) -> None:
+        for document in (INITIALIZATION, README):
+            text = document.read_text(encoding="utf-8")
+            normalized = " ".join(text.split())
+            with self.subTest(document=document.name):
+                self.assertIn("update an existing dependency", normalized)
+                self.assertIn("proceed with the update without another prompt", normalized)
+                self.assertIn("installation or configuration", normalized)
+                self.assertIn("prompt the user", normalized)
+
 
 if __name__ == "__main__":
     unittest.main()
