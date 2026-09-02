@@ -4,7 +4,10 @@ For each numbered step, explicitly invoke `$agent-skills:using-agent-skills` and
 
 When a task arrives in a `TASK.md` file, invoke `$agent-skills:using-agent-skills` to route the document conversion, then convert it to Markdown before analysis while preserving its meaning.
 
-1. Invoke `$agent-skills:using-agent-skills` to route specification work; investigate `docs/tasks/TASK-{slug}.md` and create the task-matched specification at `docs/specs/SPEC-{slug}.md`. Keep the mandatory `Ticketing.Epic` value as Jira metadata; do not include it in artifact filenames.
+Use `{slug}` for task, specification, and plan filenames. `{epic-or-ticket-id}` identifies the
+branch and worktree; do not include it in artifact filenames.
+
+1. Read and execute [SPEC-WORKFLOW.md](~/dev/adlc/SPEC-WORKFLOW.md), using `docs/tasks/TASK-{slug}.md` as its invoking hydrated task file.
 2. Invoke `$agent-skills:using-agent-skills` to route implementation-planning work. Optionally run `/clear`, then prompt `docs/tasks/TASK-{slug}.md: create plan from SPEC.md`; read `docs/tasks/TASK-{slug}.md` first, then `docs/specs/SPEC-{slug}.md`, and create or update only `docs/plans/PLAN-{slug}.md`. Do not search for or create `tasks/plan.md` or `tasks/todo.md`.
 3. Invoke `$agent-skills:using-agent-skills` to route ticket-planning work; read and apply the Jira
    ticket creation and synchronization rules in [TICKET-WORKFLOW.md](~/dev/adlc/TICKET-WORKFLOW.md) and

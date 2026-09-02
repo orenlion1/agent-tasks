@@ -18,10 +18,13 @@ class JiraSynchronizationContractTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.guard = normalized("PLAN-WORKFLOW.md")
+        cls.build_all_workflow = normalized("BUILD-ALL-WORKFLOW.md")
         cls.planning = normalized("TICKET-WORKFLOW.md")
         cls.task_workflow = normalized("TASK-WORKFLOW.md")
         cls.task_flow = normalized("docs/diagrams/TASK-FLOW-DIAGRAM.md")
         cls.pr_flow = normalized("docs/diagrams/pull-request-flow-diagram.md")
+        cls.init_flow = normalized("INIT-WORKFLOW.md")
+        cls.spec_workflow = normalized("SPEC-WORKFLOW.md")
         cls.task_template = normalized("TASK.md")
         cls.raw_task_template = (ROOT / "TASK.md").read_text(encoding="utf-8")
         cls.raw_example = (ROOT / "example.md").read_text(encoding="utf-8")
@@ -169,9 +172,13 @@ class JiraSynchronizationContractTest(unittest.TestCase):
 
     def test_task_is_staged_then_hydrated_and_renamed_before_commit(self) -> None:
         copy = "1.1. Copy `~/dev/adlc/TASK.md` to `docs/tasks/TASK.md`."
-        hydrate = "1.3. **Create the task checkout and normalize the copied template.**"
+        hydrate = (
+            "1.3. Prompt: Read and execute "
+            "[INIT-WORKFLOW.md](~/dev/adlc/INIT-WORKFLOW.md) to create the task checkout "
+            "and normalize `docs/tasks/TASK.md`."
+        )
         hydration_contract = (
-            "**Resolve names**",
+            "## Resolve Names",
             "Branch: `feature/{epic-or-ticket-id}`",
             "Sibling worktree: `../<repository>-{epic-or-ticket-id}`",
             "Task file: `docs/tasks/TASK-{slug}.md`",
@@ -186,18 +193,26 @@ class JiraSynchronizationContractTest(unittest.TestCase):
             "1.4. Prompt: `commit and push` every file created or updated for this task so far, "
             "including its artifacts under `docs/tasks/`, `docs/specs/`, and `docs/plans/`."
         )
-        for name, document in {
-            "TASK.md": self.task_template,
-        }.items():
-            with self.subTest(document=name):
-                self.assertIn(copy, document)
-                self.assertIn(hydrate, document)
-                for requirement in hydration_contract:
-                    self.assertIn(requirement, document)
-                self.assertIn(commit, document)
-                self.assertLess(document.index(copy), document.index(hydrate))
-                self.assertLess(document.index(hydrate), document.index(commit))
+        self.assertIn(copy, self.task_template)
+        self.assertIn(hydrate, self.task_template)
+        self.assertIn(commit, self.task_template)
+        self.assertLess(self.task_template.index(copy), self.task_template.index(hydrate))
+        self.assertLess(self.task_template.index(hydrate), self.task_template.index(commit))
+        for requirement in hydration_contract:
+            with self.subTest(requirement=requirement):
+                self.assertIn(requirement, self.init_flow)
         self.assertIn("Use the task's `# Task Title` as `{slug}`.", self.ticket_table)
+
+    def test_step_1_3_delegates_to_the_shared_initialization_workflow(self) -> None:
+        init_flow_path = ROOT / "INIT-WORKFLOW.md"
+        self.assertTrue(init_flow_path.is_file())
+        call = (
+            "1.3. Prompt: Read and execute "
+            "[INIT-WORKFLOW.md](~/dev/adlc/INIT-WORKFLOW.md) to create the task checkout "
+            "and normalize `docs/tasks/TASK.md`."
+        )
+        self.assertIn(call, self.task_template)
+        self.assertNotIn("**Resolve names**", self.task_template)
 
     def test_all_artifact_filenames_use_only_the_normalized_task_slug(self) -> None:
         resolved = self.raw_example.replace(
@@ -234,10 +249,10 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         )
         for requirement in naming_contract:
             with self.subTest(requirement=requirement):
-                self.assertIn(requirement, self.task_template)
+                self.assertIn(requirement, self.init_flow)
         self.assertNotIn(
             "Normalize `{slug}` and `{epic-or-ticket-id}` per",
-            self.task_template,
+            self.init_flow,
         )
 
     def test_step_1_3_uses_a_fixed_success_report(self) -> None:
@@ -245,10 +260,10 @@ class JiraSynchronizationContractTest(unittest.TestCase):
             "`Resolved: branch=<branch>; worktree=<path>; task=<path>; "
             "verification=passed`"
         )
-        self.assertIn(success, self.task_template)
+        self.assertIn(success, self.init_flow)
         self.assertIn(
             "Provide additional explanation only when a stop condition occurs.",
-            self.task_template,
+            self.init_flow,
         )
 
     def test_clear_prompts_are_optional(self) -> None:
@@ -268,61 +283,96 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         self.assertNotIn("After `/clear`", self.task_workflow)
 
     def test_build_all_text_cue_runs_required_steps_two_through_five(self) -> None:
-        shortcut = (
-            "Cue: `build_all` "
-            "**Optional build-all shortcut (alternative to manual Steps 2 through 5):** When "
-            "prompted with `build_all`, run Steps 2 through 5 in "
-            "`docs/tasks/TASK-{slug}.md` as one continuous workflow, in "
-            "order, exactly once, skipping only substeps explicitly marked optional. Use either "
-            "this shortcut or run Steps 2 through 5 manually, not both. Preserve every required "
-            "prompt, gate, stop condition, and verification requirement."
+        call = (
+            "Cue: `build_all` Prompt: Read and execute "
+            "[BUILD-ALL-WORKFLOW.md](~/dev/adlc/BUILD-ALL-WORKFLOW.md), using this "
+            "hydrated task file as its input."
         )
-        for name, document in {
-            "TASK.md": self.task_template,
-        }.items():
-            with self.subTest(document=name):
-                self.assertIn(shortcut, document)
-                self.assertLess(document.index("1.4. Prompt: `commit and push` every file"), document.index(shortcut))
-                self.assertLess(document.index(shortcut), document.index("2. `[Create specification]`"))
-                self.assertNotIn("1.5.", document)
+        self.assertIn(call, self.task_template)
+        self.assertLess(
+            self.task_template.index("1.4. Prompt: `commit and push` every file"),
+            self.task_template.index(call),
+        )
+        self.assertLess(
+            self.task_template.index(call),
+            self.task_template.index("2. `[Create specification]`"),
+        )
+        self.assertNotIn("1.5.", self.task_template)
         separate_lines = (
             "Cue: `build_all`\n\n"
-            "**Optional build-all shortcut (alternative to manual Steps 2 through 5):**"
+            "Prompt: Read and execute "
+            "[BUILD-ALL-WORKFLOW.md](~/dev/adlc/BUILD-ALL-WORKFLOW.md)"
         )
-        for name, document in {
-            "TASK.md": self.raw_task_template,
-        }.items():
-            with self.subTest(document=name):
-                self.assertIn(separate_lines, document)
+        self.assertIn(separate_lines, self.raw_task_template)
 
-    def test_spec_creation_prepends_output_and_preserves_requirements(self) -> None:
-        prepare = (
-            "2.2. Prompt: Create `docs/specs/SPEC-{slug}.md` as a requirements seed from "
-            "`docs/tasks/TASK-{slug}.md`. Copy only the "
-            "exact, unchanged block from `## Problem` through `### Release (Optional)`, including "
-            "the Release heading and value. Do not analyze, rewrite, or add an H1 or specification "
-            "content; Step 2.3 prepends the specification."
+        workflow_contract = (
+            "Execute Steps 2 through 5 in order.",
+            "Execute each required substep exactly once.",
+            "Skip only substeps explicitly marked optional.",
+            "Treat the invoking task file as the sole definition of Steps 2 through 5.",
+            "Resume from the first incomplete substep.",
+            "does not broaden product scope or independently grant authority",
+            "Preserve unrelated work.",
         )
-        step = (
-            "2.3. Prompt: Invoke `$agent-skills:using-agent-skills` to route specification "
-            "creation from the requirements already copied into the file. Prepend the generated "
-            "specification to that file, preserving the copied requirements unchanged at the end "
-            "for reference."
+        for requirement in workflow_contract:
+            with self.subTest(requirement=requirement):
+                self.assertIn(requirement, self.build_all_workflow)
+        for duplicated_step in (
+            "2. `[Create specification]`",
+            "3. `[Create plan and tickets]`",
+            "4. `[Implement plan]`",
+            "5. `[Verify deployment]`",
+        ):
+            with self.subTest(duplicated_step=duplicated_step):
+                self.assertNotIn(duplicated_step, self.build_all_workflow)
+
+    def test_build_all_delegates_to_a_single_source_orchestration_workflow(self) -> None:
+        workflow_path = ROOT / "BUILD-ALL-WORKFLOW.md"
+        self.assertTrue(workflow_path.is_file())
+        call = (
+            "Prompt: Read and execute "
+            "[BUILD-ALL-WORKFLOW.md](~/dev/adlc/BUILD-ALL-WORKFLOW.md), using this "
+            "hydrated task file as its input."
+        )
+        self.assertIn(call, self.task_template)
+
+    def test_spec_workflow_prepends_output_and_preserves_requirements(self) -> None:
+        call = (
+            "2.2. Prompt: Read and execute "
+            "[SPEC-WORKFLOW.md](~/dev/adlc/SPEC-WORKFLOW.md), using "
+            "`docs/tasks/TASK-{slug}.md` as its invoking hydrated task file."
         )
         commit = (
-            "2.4. Prompt: `commit and push` every file created or updated for this task so far, "
+            "2.3. Prompt: `commit and push` every file created or updated for this task so far, "
             "including its artifacts under `docs/tasks/`, `docs/specs/`, and `docs/plans/`."
         )
-        for name, document in {
-            "TASK.md": self.task_template,
-        }.items():
-            with self.subTest(document=name):
-                self.assertIn(prepare, document)
-                self.assertIn(step, document)
-                self.assertIn(commit, document)
-                self.assertLess(document.index(prepare), document.index(step))
-                self.assertLess(document.index(step), document.index(commit))
-                self.assertNotIn("2.3. Prompt: Copy `## Problem`", document)
+        self.assertIn(call, self.task_template)
+        self.assertIn(commit, self.task_template)
+        self.assertLess(self.task_template.index("2.1. Prompt (optional): `/clear`"), self.task_template.index(call))
+        self.assertLess(self.task_template.index(call), self.task_template.index(commit))
+        for requirement in (
+            "Resolve the output as `docs/specs/SPEC-{slug}.md`.",
+            "Copy the exact, unchanged block from `## Problem` through `### Release (Optional)`",
+            "Invoke `$agent-skills:using-agent-skills` to route specification creation",
+            "Prepend the generated specification to the output file.",
+            "Preserve the copied requirements unchanged at the end for reference.",
+            "Do not duplicate the requirements block or generated specification.",
+            "Do not commit, push, merge, or deploy",
+        ):
+            with self.subTest(requirement=requirement):
+                self.assertIn(requirement, self.spec_workflow)
+        self.assertNotIn("Create `docs/specs/SPEC-{slug}.md` as a requirements seed", self.task_template)
+        self.assertIn("[SPEC-WORKFLOW.md](~/dev/adlc/SPEC-WORKFLOW.md)", self.task_workflow)
+
+    def test_step_two_delegates_specification_creation_to_shared_workflow(self) -> None:
+        workflow_path = ROOT / "SPEC-WORKFLOW.md"
+        self.assertTrue(workflow_path.is_file())
+        call = (
+            "2.2. Prompt: Read and execute "
+            "[SPEC-WORKFLOW.md](~/dev/adlc/SPEC-WORKFLOW.md), using "
+            "`docs/tasks/TASK-{slug}.md` as its invoking hydrated task file."
+        )
+        self.assertIn(call, self.task_template)
 
     def test_commit_prompts_include_all_task_artifact_directories(self) -> None:
         scope = (
@@ -378,7 +428,7 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         )
         substeps = (
             "1.1.", "1.2.", "1.3.", "1.4.",
-            "2.1.", "2.2.", "2.3.", "2.4.",
+            "2.1.", "2.2.", "2.3.",
             "3.1.", "3.2.", "3.3.",
             "4.1.", "4.2.", "4.3.",
         )
