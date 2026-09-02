@@ -20,8 +20,8 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         cls.guard = normalized("PLAN-WORKFLOW.md")
         cls.planning = normalized("TICKET-WORKFLOW.md")
         cls.task_workflow = normalized("TASK-WORKFLOW.md")
-        cls.task_flow = normalized("TASK-FLOW-DIAGRAM.md")
-        cls.pr_flow = normalized("pull-request-flow-diagram.md")
+        cls.task_flow = normalized("docs/diagrams/TASK-FLOW-DIAGRAM.md")
+        cls.pr_flow = normalized("docs/diagrams/pull-request-flow-diagram.md")
         cls.task_template = normalized("TASK.md")
         cls.raw_task_template = (ROOT / "TASK.md").read_text(encoding="utf-8")
         cls.ticket_table = normalized("TICKET-WORKFLOW.md")
@@ -112,6 +112,23 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         archived = ROOT / "docs/archive/TURN-AUDITING.md"
         self.assertTrue(archived.is_file())
         self.assertNotIn("AGENT-WORKFLOW.md", archived.read_text(encoding="utf-8"))
+
+    def test_diagram_artifacts_are_stored_under_docs(self) -> None:
+        for filename in (
+            "PUSH-AND-MERGE-DIAGRAM-dark.png",
+            "PUSH-AND-MERGE-DIAGRAM-dark.svg",
+            "PUSH-AND-MERGE-DIAGRAM-light.png",
+            "PUSH-AND-MERGE-DIAGRAM-light.svg",
+            "TASK-FLOW-DIAGRAM-dark.png",
+            "TASK-FLOW-DIAGRAM-dark.svg",
+            "TASK-FLOW-DIAGRAM-light.png",
+            "TASK-FLOW-DIAGRAM-light.svg",
+            "TASK-FLOW-DIAGRAM.md",
+            "pull-request-flow-diagram.md",
+        ):
+            with self.subTest(filename=filename):
+                self.assertFalse((ROOT / filename).exists())
+                self.assertTrue((ROOT / "docs/diagrams" / filename).is_file())
 
     def test_epic_prompt_explains_incremental_ticket_grouping(self) -> None:
         guidance = (
@@ -383,7 +400,7 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         for name, document in {
             "TASK.md": self.task_template,
             "TASK-WORKFLOW.md": self.task_workflow,
-            "TASK-FLOW-DIAGRAM.md": self.task_flow,
+            "docs/diagrams/TASK-FLOW-DIAGRAM.md": self.task_flow,
             "TICKET-WORKFLOW.md": self.ticket_table,
             "PLAN-WORKFLOW.md": self.run_plan,
         }.items():
@@ -397,7 +414,7 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         for name, document in {
             "TASK.md": self.task_template,
             "TASK-WORKFLOW.md": self.task_workflow,
-            "TASK-FLOW-DIAGRAM.md": self.task_flow,
+            "docs/diagrams/TASK-FLOW-DIAGRAM.md": self.task_flow,
             "TICKET-WORKFLOW.md": self.ticket_table,
         }.items():
             with self.subTest(document=name):

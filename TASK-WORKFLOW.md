@@ -65,4 +65,4 @@ flowchart LR
     click plan "~/dev/adlc/docs/plans" "Open implementation plan directory"
 ```
 
-Source: [TASK-FLOW-DIAGRAM.md](~/dev/adlc/TASK-FLOW-DIAGRAM.md)
+Source: [TASK-FLOW-DIAGRAM.md](~/dev/adlc/docs/diagrams/TASK-FLOW-DIAGRAM.md)
