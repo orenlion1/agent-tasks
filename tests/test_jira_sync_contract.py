@@ -23,10 +23,7 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         cls.task_flow = normalized("TASK-FLOW-DIAGRAM.md")
         cls.pr_flow = normalized("pull-request-flow-diagram.md")
         cls.task_template = normalized("TASK.md")
-        cls.task_base = normalized("task-base.md")
-        cls.workflow_steps = normalized("task-workflow-steps.md")
         cls.raw_task_template = (ROOT / "TASK.md").read_text(encoding="utf-8")
-        cls.raw_workflow_steps = (ROOT / "task-workflow-steps.md").read_text(encoding="utf-8")
         cls.ticket_table = normalized("TICKET-WORKFLOW.md")
         cls.run_plan = normalized("PLAN-WORKFLOW.md")
 
@@ -53,11 +50,8 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         for active in (
             "TASK-WORKFLOW.md",
             "TASK.md",
-            "task-workflow-steps.md",
             "TICKET-WORKFLOW.md",
             "PLAN-WORKFLOW.md",
-            "todo-jira.txt",
-            "todo-plan.txt",
         ):
             text = (ROOT / active).read_text(encoding="utf-8")
             with self.subTest(active=active):
@@ -74,7 +68,6 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         ):
             with self.subTest(required=required):
                 self.assertIn(required, self.task_template)
-                self.assertIn(required, self.workflow_steps)
         self.assertIn("Team activities", self.task_workflow)
         self.assertIn("Create plan/tickets", self.task_workflow)
         self.assertIn("Implement Plan", self.task_workflow)
@@ -98,8 +91,12 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         self.assertIn('spec_driven -->|"creates"| spec', self.task_flow)
         self.assertNotIn("ACTION_ITEMS-jira.md", self.task_flow)
 
-    def test_task_template_is_composed_from_split_sources(self) -> None:
-        self.assertEqual(f"{self.task_base} {self.workflow_steps}", self.task_template)
+    def test_task_template_is_standalone_and_retired_sources_are_absent(self) -> None:
+        for retired in ("task-base.md", "task-workflow-steps.md", "todo-jira.txt", "todo-plan.txt"):
+            with self.subTest(retired=retired):
+                self.assertFalse((ROOT / retired).exists())
+        self.assertIn("## Ticketing", self.raw_task_template)
+        self.assertIn("## Workflow Steps", self.raw_task_template)
 
     def test_epic_prompt_explains_incremental_ticket_grouping(self) -> None:
         guidance = (
@@ -107,16 +104,12 @@ class JiraSynchronizationContractTest(unittest.TestCase):
             "task into incremental tickets; a unique Epic name makes the tickets related to this "
             "task easier to identify."
         )
-        self.assertIn(guidance, self.task_base)
         self.assertIn(guidance, self.task_template)
 
     def test_target_quarter_prompt_follows_initiative_and_precedes_release(self) -> None:
         target_quarter = "### Target Quarter (Optional)"
         guidance = "Enter Target Quarter only when known; otherwise leave it unset."
-        for name, document in {
-            "task-base.md": self.task_base,
-            "TASK.md": self.task_template,
-        }.items():
+        for name, document in {"TASK.md": self.task_template}.items():
             with self.subTest(document=name):
                 self.assertIn(target_quarter, document)
                 self.assertIn(guidance, document)
@@ -128,10 +121,7 @@ class JiraSynchronizationContractTest(unittest.TestCase):
             "Optional Ticketing fields do not block execution. Do not prompt for missing optional "
             "values. Apply only stated defaults; otherwise leave them unset. Do not infer values."
         )
-        for name, document in {
-            "task-base.md": self.task_base,
-            "TASK.md": self.task_template,
-        }.items():
+        for name, document in {"TASK.md": self.task_template}.items():
             with self.subTest(document=name):
                 self.assertIn(guidance, document)
                 self.assertLess(document.index(guidance), document.index("Jira Project (Mandatory)"))
@@ -159,7 +149,6 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         )
         for name, document in {
             "TASK.md": self.task_template,
-            "task-workflow-steps.md": self.workflow_steps,
         }.items():
             with self.subTest(document=name):
                 self.assertIn(copy, document)
@@ -177,7 +166,6 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         )
         for name, document in {
             "TASK.md": self.task_template,
-            "task-workflow-steps.md": self.workflow_steps,
         }.items():
             with self.subTest(document=name):
                 for prompt in optional_clear_prompts:
@@ -198,7 +186,6 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         )
         for name, document in {
             "TASK.md": self.task_template,
-            "task-workflow-steps.md": self.workflow_steps,
         }.items():
             with self.subTest(document=name):
                 self.assertIn(shortcut, document)
@@ -211,7 +198,6 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         )
         for name, document in {
             "TASK.md": self.raw_task_template,
-            "task-workflow-steps.md": self.raw_workflow_steps,
         }.items():
             with self.subTest(document=name):
                 self.assertIn(separate_lines, document)
@@ -237,7 +223,6 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         )
         for name, document in {
             "TASK.md": self.task_template,
-            "task-workflow-steps.md": self.workflow_steps,
         }.items():
             with self.subTest(document=name):
                 self.assertIn(prepare, document)
@@ -254,7 +239,6 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         )
         for name, document in {
             "TASK.md": self.task_template,
-            "task-workflow-steps.md": self.workflow_steps,
         }.items():
             with self.subTest(document=name):
                 self.assertEqual(3, document.count(scope))
@@ -272,7 +256,6 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         )
         for name, document in {
             "TASK.md": self.task_template,
-            "task-workflow-steps.md": self.workflow_steps,
         }.items():
             with self.subTest(document=name):
                 self.assertIn(clear, document)
@@ -289,7 +272,6 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         )
         for name, document in {
             "TASK.md": self.task_template,
-            "task-workflow-steps.md": self.workflow_steps,
         }.items():
             with self.subTest(document=name):
                 self.assertIn(clear, document)
@@ -312,7 +294,6 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         )
         for name, document in {
             "TASK.md": self.raw_task_template,
-            "task-workflow-steps.md": self.raw_workflow_steps,
         }.items():
             with self.subTest(document=name):
                 for step in major_steps:
@@ -356,7 +337,6 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         ):
             with self.subTest(required=required):
                 self.assertIn(required, self.task_template)
-                self.assertIn(required, self.workflow_steps)
         self.assertIn("docs/tasks/TASK-{epic-or-ticket-id}-{slug}.md: create plan from SPEC.md", self.task_workflow)
         self.assertIn(
             "docs/tasks/TASK-{epic-or-ticket-id}-{slug}.md: implement plan from docs/plans/PLAN-{epic-or-ticket-id}-{slug}.md",
@@ -389,7 +369,6 @@ class JiraSynchronizationContractTest(unittest.TestCase):
             "TASK.md": self.task_template,
             "TASK-WORKFLOW.md": self.task_workflow,
             "TASK-FLOW-DIAGRAM.md": self.task_flow,
-            "task-workflow-steps.md": self.workflow_steps,
             "TICKET-WORKFLOW.md": self.ticket_table,
             "PLAN-WORKFLOW.md": self.run_plan,
         }.items():
@@ -404,7 +383,6 @@ class JiraSynchronizationContractTest(unittest.TestCase):
             "TASK.md": self.task_template,
             "TASK-WORKFLOW.md": self.task_workflow,
             "TASK-FLOW-DIAGRAM.md": self.task_flow,
-            "task-workflow-steps.md": self.workflow_steps,
             "TICKET-WORKFLOW.md": self.ticket_table,
         }.items():
             with self.subTest(document=name):
