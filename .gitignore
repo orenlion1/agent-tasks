@@ -1,3 +1,5 @@
 .codegraph/
 .DS_Store
 TURN-AUDIT-*
+__pycache__/
+*.py[cod]

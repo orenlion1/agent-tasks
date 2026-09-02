@@ -14,13 +14,13 @@ The current set contains:
 Install the skill globally for Codex with the open `skills` CLI:
 
 ```bash
-npx skills add orenlion1/adlc --skill adlc-task --global --agent codex --yes
+npx skills add orenlion1/agent-tasks --skill adlc-task --global --agent codex --yes
 ```
 
 To inspect the available skills before installing:
 
 ```bash
-npx skills add orenlion1/adlc --list
+npx skills add orenlion1/agent-tasks --list
 ```
 
 The installer discovers `skills/adlc-task/SKILL.md` from the GitHub repository and installs it in
@@ -44,7 +44,7 @@ The output should show `adlc-task`. Confirm actual skill discovery in a new sess
 Install the skill globally for Claude Code with the same `skills` CLI:
 
 ```bash
-npx skills add orenlion1/adlc --skill adlc-task --global --agent claude-code --yes
+npx skills add orenlion1/agent-tasks --skill adlc-task --global --agent claude-code --yes
 ```
 
 The installer discovers the same `skills/adlc-task/SKILL.md` source and places it in Claude Code's
@@ -64,7 +64,7 @@ The output should show `adlc-task` for Claude Code.
 Install the skill globally for GitHub Copilot with the same `skills` CLI:
 
 ```bash
-npx skills add orenlion1/adlc --skill adlc-task --global --agent github-copilot --yes
+npx skills add orenlion1/agent-tasks --skill adlc-task --global --agent github-copilot --yes
 ```
 
 The installer places the skill in GitHub Copilot's global skill scope. Start a new Copilot agent
@@ -83,7 +83,7 @@ The output should show `adlc-task` for GitHub Copilot.
 Install the skill globally for OpenCode with the same `skills` CLI:
 
 ```bash
-npx skills add orenlion1/adlc --skill adlc-task --global --agent opencode --yes
+npx skills add orenlion1/agent-tasks --skill adlc-task --global --agent opencode --yes
 ```
 
 The installer places the skill in OpenCode's global skill scope. Start a new OpenCode session after

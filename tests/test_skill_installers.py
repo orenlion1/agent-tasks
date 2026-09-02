@@ -27,7 +27,7 @@ class SkillInstallersTest(unittest.TestCase):
             with self.subTest(agent=agent):
                 self.assertIn(f"## Install in {display_name}", self.readme)
                 self.assertIn(
-                    "npx skills add orenlion1/adlc --skill adlc-task "
+                    "npx skills add orenlion1/agent-tasks --skill adlc-task "
                     f"--global --agent {agent} --yes",
                     self.readme,
                 )
@@ -47,6 +47,9 @@ class SkillInstallersTest(unittest.TestCase):
     def test_readme_does_not_use_legacy_installers(self) -> None:
         self.assertNotIn('ln -s "$ADLC_SKILL_SOURCE"', self.readme)
         self.assertNotIn("/plugin marketplace add", self.readme)
+
+    def test_readme_does_not_reference_the_former_repository_name(self) -> None:
+        self.assertNotIn("orenlion1/adlc", self.readme)
 
 
 if __name__ == "__main__":
