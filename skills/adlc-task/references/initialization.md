@@ -2,6 +2,35 @@
 
 Use this reference only for `init`.
 
+## Agent Skills Prerequisites
+
+Complete this fail-closed preflight before the Atlassian checks below and before creating or
+opening a task draft. Every later phase routes through `$agent-skills:using-agent-skills`; when the
+platform is not installed for the agent in use, the lifecycle gates have nothing to route to and
+the failure surfaces at the first routed phase instead of here.
+
+- Require the `using-agent-skills` router in the current agent's skill catalog, for example with
+  `npx skills list --global --agent <agent>`. Record the exact agent checked; an install for one
+  agent is not evidence for another.
+- Require the current session to discover it. A skill installed after the session started is not
+  discoverable until the agent refreshes its catalog, so a catalog entry alone is not discovery
+  evidence. When the entry exists but the session cannot discover it, report that the session must
+  be restarted rather than that the platform is missing.
+- Verify discovery only. Do not invoke the router during `init`: this mode stays outside the routed
+  lifecycle, and its preflight proves the platform is reachable without entering it.
+- Never vendor, copy, or inline a platform skill to work around a missing install, and never
+  substitute a named specialist skill for the router.
+- Treat a skill the repository's policy excludes as excluded, not missing. An excluded skill is not
+  a preflight failure; record it and let later routing proceed without it.
+- Apply the same update-versus-configuration rule as the Atlassian surfaces below. When remediation
+  only needs to update an existing dependency through its current documented source, proceed with
+  the update without another prompt, verify the resolved version, and rerun the full preflight.
+  When it needs installation or configuration, prompt the user with the exact requirement and wait.
+
+Stop before creating or opening `TASK.md` when the router is absent from the catalog or the session
+cannot discover it. Report the agent checked, the unresolved skill, and the exact remediation
+command, and never install into an agent scope the user did not ask for.
+
 ## Atlassian Prerequisites
 
 Complete this fail-closed preflight before creating or opening a task draft. Treat the agent host's

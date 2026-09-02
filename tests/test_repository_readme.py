@@ -57,11 +57,15 @@ class RepositoryReadmeTest(unittest.TestCase):
 
     def test_documents_the_agent_skills_guardrails_and_per_stage_routing(self) -> None:
         text = README.read_text(encoding="utf-8")
-        section = text.split("## Running on Agent Skills guardrails", 1)[1].split(
+        section = text.split("## Built on Agent Skills", 1)[1].split(
             "## Review is five axes", 1
         )[0]
 
         self.assertIn("https://github.com/addyosmani/agent-skills", section)
+
+        self.assertIn("| Layer | Supplies | Owned by |", section)
+        self.assertIn("the platform", section)
+        self.assertIn("Nothing is vendored", section)
 
         for guardrail in (
             "using-agent-skills",

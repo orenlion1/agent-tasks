@@ -34,6 +34,34 @@ class InitializationPrerequisitesTest(unittest.TestCase):
         self.assertIn("Stop before creating or opening `TASK.md`", initialization)
         self.assertIn("never start an interactive login", initialization.lower())
 
+    def test_init_requires_the_agent_skills_platform_before_drafting(self) -> None:
+        initialization = INITIALIZATION.read_text(encoding="utf-8")
+
+        platform = initialization.index("## Agent Skills Prerequisites")
+        atlassian = initialization.index("## Atlassian Prerequisites")
+        drafting = initialization.index("## Draft the Task")
+        self.assertLess(platform, atlassian)
+        self.assertLess(platform, drafting)
+
+        normalized = " ".join(initialization.split())
+        self.assertIn("using-agent-skills", normalized)
+        self.assertIn("npx skills list --global --agent", normalized)
+        self.assertIn("Do not invoke the router during `init`", normalized)
+        self.assertIn("Never vendor, copy, or inline a platform skill", normalized)
+        self.assertIn("excluded, not missing", normalized)
+        self.assertIn(
+            "Stop before creating or opening `TASK.md` when the router is absent", normalized
+        )
+
+    def test_skills_readme_documents_the_platform_dependency(self) -> None:
+        if not README.exists():
+            self.skipTest("repository-level skills/README.md is not installed with the skill")
+        normalized = " ".join(README.read_text(encoding="utf-8").split())
+
+        self.assertIn("## Validate Agent Skills Dependencies", normalized)
+        self.assertIn("npx skills add addyosmani/agent-skills --global --agent", normalized)
+        self.assertIn("Install the whole catalog, not individual skills", normalized)
+
     def test_readme_documents_the_same_dependency_check(self) -> None:
         if not README.exists():
             self.skipTest("repository-level skills/README.md is not installed with the skill")

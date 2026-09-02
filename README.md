@@ -69,8 +69,8 @@ and resume from the first incomplete operation rather than duplicating work.
 work at that stage, so specification, planning, implementation, testing, review, Git finalization,
 and runtime verification each use their dedicated evidence-backed workflow instead of one
 monolithic prompt. One routing decision does not satisfy a later phase. See
-[Running on Agent Skills guardrails](#running-on-agent-skills-guardrails) for what the router
-selects at each stage and the guardrails it selects under.
+[Built on Agent Skills](#built-on-agent-skills) for the platform this runs on, what the router
+selects at each stage, and the guardrails it selects under.
 
 **Bounded autonomy.** Continuous execution is an explicit mode, not the default, and it fails
 closed. The run stops on material ambiguity, unrelated dirty work, missing authority, a failed
@@ -130,31 +130,64 @@ source is in [`docs/diagrams/TASK-FLOW-DIAGRAM.md`](docs/diagrams/TASK-FLOW-DIAG
 [`docs/build-command/`](docs/build-command/) diagram the autonomous and single-task command paths
 with their gates and stop conditions.
 
-## Running on Agent Skills guardrails
+## Built on Agent Skills
 
-ADLC does not reimplement engineering practice. It sequences and gates the practice defined in
-[`agent-skills`](https://github.com/addyosmani/agent-skills) — 24 workflow skills plus the router
-that selects among them, each encoding one discipline: writing a specification, decomposing a plan,
-driving a slice test-first, reviewing a diff, keeping commit history clean. ADLC supplies the
-durable task record, the phase boundaries, and the stop conditions. `agent-skills` supplies the
-engineering behavior inside each phase.
+ADLC is not a self-contained agent workflow. It is the upper of two layers.
 
-Three mechanisms from that library are the guardrails the workflow runs on.
+[`agent-skills`](https://github.com/addyosmani/agent-skills) is the platform: 24 workflow skills
+plus the router that selects among them, each encoding one engineering discipline — writing a
+specification, decomposing a plan, driving a slice test-first, reviewing a diff, keeping commit
+history clean — together with the operating behaviors and the standing quality bar that apply
+across all of them. It is installed on the agent host, versioned and owned upstream, and shared by
+everything on that host that routes through it.
+
+`agent-tasks` is the workflow that runs on that platform. It adds what a library of general
+engineering skills cannot supply on its own: a durable identity for a unit of work, an order for
+the phases, the authority boundaries and stop conditions between them, and the tracker contracts
+that tie the whole thing to a ticket.
+
+| Layer | Supplies | Owned by |
+| --- | --- | --- |
+| `agent-tasks` — the workflow | Hydrated task artifact, phase modes and their order, resume and stop conditions, authority boundaries, Jira contracts, deployment read-back | This repository |
+| `agent-skills` — the platform | The router, 24 workflow skills, the six Core Operating Behaviors, the Definition of Done | Upstream, installed on the agent host |
+
+Neither layer does this job alone. The platform knows how to write a specification, but not which
+task the specification belongs to, whether one already exists to resume, or what should happen when
+the requirements turn out to be ambiguous. ADLC knows the shape of the lifecycle but deliberately
+encodes no engineering practice of its own — it never tells an agent how to review a diff, only
+that the diff is reviewed before the stage may advance.
+
+Four consequences follow from that split, and they are why it is worth having:
+
+- **Nothing is vendored.** This repository ships no copy of a skill. Upgrading the platform
+  upgrades every stage at once, with no change here.
+- **The only coupling is the router.** ADLC invokes `$agent-skills:using-agent-skills` and nothing
+  else, so the platform can rename, split, or add a skill without breaking a stage — see
+  [Why the router](#why-the-router-and-not-a-fixed-list-of-skills).
+- **Policy can subtract.** A repository that forbids a skill removes it from the route and the
+  workflow still runs: the [delivery report](examples/sort-in-console-save-load-delivery-report.md)
+  records `shipping-and-launch` globally excluded, with deployment left to a trusted OIDC
+  controller.
+- **The platform has to be installed.** Routing resolves against the agent host's skill catalog,
+  so without `agent-skills` installed for the agent in use, the gates have nothing to route to.
+  `init` checks for the router in its fail-closed preflight, alongside the Atlassian surfaces, so a
+  missing platform stops the run before a task is created rather than at the first routed phase.
+
+### The guardrails it inherits
+
+Three mechanisms come from the platform rather than from this repository, and they are what make a
+routed phase produce evidence.
 
 **The router.** [`using-agent-skills`](https://github.com/addyosmani/agent-skills/tree/main/skills/using-agent-skills)
 is the meta-skill: it maps a request to the development phase it belongs to, then to the skill that
-governs that phase. ADLC never names a specialist skill itself — it invokes the router and follows
-the current selection. That is what keeps the workflow portable across repositories whose surface
-skills differ, and what lets repository policy remove a skill from the route entirely: the
-[delivery report](examples/sort-in-console-save-load-delivery-report.md) records
-`shipping-and-launch` as globally excluded, with deployment left to the repository's trusted OIDC
-controller.
+governs that phase. ADLC names no specialist skill itself — it invokes the router and follows the
+current selection.
 
 **Core Operating Behaviors.** Six behaviors apply across every skill and are marked non-negotiable:
 surface assumptions before acting, stop when confused instead of guessing, push back on approaches
-with clear problems, enforce simplicity, keep scope surgical, and verify rather than assume. These
-are why a routed phase yields evidence instead of confidence — an agent required to state its
-assumptions and halt on an inconsistency cannot quietly build the wrong thing.
+with clear problems, enforce simplicity, keep scope surgical, and verify rather than assume. An
+agent required to state its assumptions and halt on an inconsistency cannot quietly build the wrong
+thing.
 
 **Definition of Done.** A standing, project-wide bar — tests pass, no regressions, behavior
 verified at runtime, docs updated — that every increment clears *in addition to* its own acceptance
@@ -162,7 +195,8 @@ criteria. A ticket's acceptance tests answer "did we build this thing?"; the Def
 answers "is it ready?".
 
 Binding all three is the rule that skills are workflows, not suggestions: steps run in order, and
-verification steps are not skippable.
+verification steps are not skippable. ADLC inherits that rule rather than restating it — its own
+contribution is to decide *when* each gate applies and what stops the run.
 
 ### What each stage routes to
 

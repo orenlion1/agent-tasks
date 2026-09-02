@@ -119,6 +119,36 @@ This removes the installed skill from the selected agent without deleting this r
 `skills/adlc-task` source directory. Restart the selected agent afterward so it refreshes its skill
 catalog.
 
+## Validate Agent Skills Dependencies
+
+`adlc-task` runs on the [`agent-skills`](https://github.com/addyosmani/agent-skills) platform: every
+lifecycle phase routes through `$agent-skills:using-agent-skills`. `init` requires that router in
+the current agent's skill catalog before it creates or opens `TASK.md`, so a missing platform fails
+at preflight instead of at the first routed phase.
+
+Confirm the router is installed for the agent you use:
+
+```bash
+npx skills list --global --agent codex | grep using-agent-skills
+```
+
+Substitute `claude-code`, `github-copilot`, or `opencode` for the agent you run. An install for one
+agent is not an install for another. If the router is missing, install the whole platform for that
+agent:
+
+```bash
+npx skills add addyosmani/agent-skills --global --agent codex --yes
+```
+
+Install the whole catalog, not individual skills. The router selects among the other skills, so a
+router installed alone has nothing to route to, and a per-skill install also omits the repository's
+shared `references/` directory — which is where the Definition of Done that `using-agent-skills`
+cites lives.
+
+Start a new session afterwards. A skill installed after a session started is not discoverable until
+the agent refreshes its catalog, so an entry that lists but does not resolve means restart the
+session rather than reinstall the skill.
+
 ## Validate Atlassian Dependencies
 
 `init` validates every Atlassian surface used by later task phases before it creates or opens
