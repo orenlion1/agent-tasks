@@ -22,6 +22,9 @@ Use this reference only for `implement` or when `build-all` reaches implementati
   performance. Resolve all blocking findings.
 - Use focused commits and the repository's protected path. A direct `implement` invocation already
   authorizes the required commit, push, pull-request, and protected-merge operations.
+- When a ticket reaches its terminal state and Jira-write authority exists, post that ticket's
+  feedback comment per [tickets.md](tickets.md). The comment projects evidence the plan already
+  records; it is never read back as state, and a failed comment does not reverse a verified merge.
 - Update the Ticket Inventory only from verified local and remote outcomes. Under direct
   `implement` authority, transition Jira status only after its required evidence exists; under
   `build-all`, also require Jira-write authority from its instruction.
