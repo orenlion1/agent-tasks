@@ -160,10 +160,10 @@ class JiraSynchronizationContractTest(unittest.TestCase):
                 self.assertLess(document.index(guidance), document.index("Jira Project (Mandatory)"))
 
     def test_task_is_staged_then_hydrated_and_renamed_before_commit(self) -> None:
-        copy = "1.1. Copy `~/dev/adlc/TASK.md` to `docs/tasks/TASK.md`."
+        copy = "1.1. Copy `~/dev/agent-tasks/TASK.md` to `docs/tasks/TASK.md`."
         hydrate = (
             "1.3. Prompt: Read and execute "
-            "[INIT-WORKFLOW.md](~/dev/adlc/INIT-WORKFLOW.md) to create the task checkout "
+            "[INIT-WORKFLOW.md](~/dev/agent-tasks/INIT-WORKFLOW.md) to create the task checkout "
             "and normalize `docs/tasks/TASK.md`."
         )
         hydration_contract = (
@@ -197,7 +197,7 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         self.assertTrue(init_flow_path.is_file())
         call = (
             "1.3. Prompt: Read and execute "
-            "[INIT-WORKFLOW.md](~/dev/adlc/INIT-WORKFLOW.md) to create the task checkout "
+            "[INIT-WORKFLOW.md](~/dev/agent-tasks/INIT-WORKFLOW.md) to create the task checkout "
             "and normalize `docs/tasks/TASK.md`."
         )
         self.assertIn(call, self.task_template)
@@ -272,7 +272,7 @@ class JiraSynchronizationContractTest(unittest.TestCase):
     def test_build_all_text_cue_runs_required_steps_two_through_five(self) -> None:
         call = (
             "Cue: `build_all` Prompt: Read and execute "
-            "[BUILD-ALL-WORKFLOW.md](~/dev/adlc/BUILD-ALL-WORKFLOW.md), using this "
+            "[BUILD-ALL-WORKFLOW.md](~/dev/agent-tasks/BUILD-ALL-WORKFLOW.md), using this "
             "hydrated task file as its input."
         )
         self.assertIn(call, self.task_template)
@@ -288,7 +288,7 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         separate_lines = (
             "Cue: `build_all`\n\n"
             "Prompt: Read and execute "
-            "[BUILD-ALL-WORKFLOW.md](~/dev/adlc/BUILD-ALL-WORKFLOW.md)"
+            "[BUILD-ALL-WORKFLOW.md](~/dev/agent-tasks/BUILD-ALL-WORKFLOW.md)"
         )
         self.assertIn(separate_lines, self.raw_task_template)
 
@@ -318,7 +318,7 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         self.assertTrue(workflow_path.is_file())
         call = (
             "Prompt: Read and execute "
-            "[BUILD-ALL-WORKFLOW.md](~/dev/adlc/BUILD-ALL-WORKFLOW.md), using this "
+            "[BUILD-ALL-WORKFLOW.md](~/dev/agent-tasks/BUILD-ALL-WORKFLOW.md), using this "
             "hydrated task file as its input."
         )
         self.assertIn(call, self.task_template)
@@ -326,7 +326,7 @@ class JiraSynchronizationContractTest(unittest.TestCase):
     def test_spec_workflow_prepends_output_and_preserves_requirements(self) -> None:
         call = (
             "2.2. Prompt: Read and execute "
-            "[SPEC-WORKFLOW.md](~/dev/adlc/SPEC-WORKFLOW.md), using "
+            "[SPEC-WORKFLOW.md](~/dev/agent-tasks/SPEC-WORKFLOW.md), using "
             "`docs/tasks/TASK-{slug}.md` as its invoking hydrated task file."
         )
         commit = (
@@ -355,7 +355,7 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         self.assertTrue(workflow_path.is_file())
         call = (
             "2.2. Prompt: Read and execute "
-            "[SPEC-WORKFLOW.md](~/dev/adlc/SPEC-WORKFLOW.md), using "
+            "[SPEC-WORKFLOW.md](~/dev/agent-tasks/SPEC-WORKFLOW.md), using "
             "`docs/tasks/TASK-{slug}.md` as its invoking hydrated task file."
         )
         self.assertIn(call, self.task_template)
@@ -378,7 +378,7 @@ class JiraSynchronizationContractTest(unittest.TestCase):
             "planning. Read the Step 2 specification at "
             "`docs/specs/SPEC-{slug}.md` and create `docs/plans/PLAN-{slug}.md` from it. "
             "Create or update Jira Epics and tickets per "
-            "[TICKET-WORKFLOW.md](~/dev/adlc/TICKET-WORKFLOW.md)."
+            "[TICKET-WORKFLOW.md](~/dev/agent-tasks/TICKET-WORKFLOW.md)."
         )
         for name, document in {
             "TASK.md": self.task_template,
@@ -394,7 +394,7 @@ class JiraSynchronizationContractTest(unittest.TestCase):
             "4.2. Prompt: Invoke `$agent-skills:using-agent-skills` to route implementation of "
             "the Step 3 plan. Read and implement "
             "`docs/plans/PLAN-{slug}.md`; follow "
-            "[PLAN-WORKFLOW.md](~/dev/adlc/PLAN-WORKFLOW.md) for its task-matched Ticket Inventory."
+            "[PLAN-WORKFLOW.md](~/dev/agent-tasks/PLAN-WORKFLOW.md) for its task-matched Ticket Inventory."
         )
         for name, document in {
             "TASK.md": self.task_template,
@@ -453,8 +453,8 @@ class JiraSynchronizationContractTest(unittest.TestCase):
             "docs/tasks/TASK-{slug}.md",
             "docs/specs/SPEC-{slug}.md",
             "docs/plans/PLAN-{slug}.md",
-            "[TICKET-WORKFLOW.md](~/dev/adlc/TICKET-WORKFLOW.md)",
-            "[PLAN-WORKFLOW.md](~/dev/adlc/PLAN-WORKFLOW.md)",
+            "[TICKET-WORKFLOW.md](~/dev/agent-tasks/TICKET-WORKFLOW.md)",
+            "[PLAN-WORKFLOW.md](~/dev/agent-tasks/PLAN-WORKFLOW.md)",
         ):
             with self.subTest(required=required):
                 self.assertIn(required, self.task_template)

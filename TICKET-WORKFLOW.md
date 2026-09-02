@@ -26,7 +26,7 @@ creating either artifact because it remains mandatory Jira metadata, not filenam
 Before producing the ticket inventory, explicitly invoke `$agent-skills:using-agent-skills` to route ticket-planning work. Every generated ticket must carry the router invocations required to execute and finalize that ticket without hard-coding downstream skill names.
 
 Read and apply the Jira ticket creation and synchronization rules in this document, and run
-`python3 ~/dev/adlc/tests/test_jira_sync_contract.py` before changing the inventory. This template
+`python3 ~/dev/agent-tasks/tests/test_jira_sync_contract.py` before changing the inventory. This template
 supports creating and modifying the corresponding Jira tickets during ticket planning.
 
 Require non-placeholder Jira
@@ -54,7 +54,7 @@ Read back every remote change and persist its verified mapping and status in the
 
 ## Template and Output Contract
 
-This shared `~/dev/adlc/TICKET-WORKFLOW.md` file is a reusable template only. Never append generated tickets, task-specific evidence, or execution results to this file, and never modify it while running a target repository's task workflow.
+This shared `~/dev/agent-tasks/TICKET-WORKFLOW.md` file is a reusable template only. Never append generated tickets, task-specific evidence, or execution results to this file, and never modify it while running a target repository's task workflow.
 
 After approval, append the complete generated output to the approved `docs/plans/PLAN-{slug}.md` file in the user's affected repository after the implementation-plan content. Use this boundary and heading:
 
@@ -176,5 +176,5 @@ When uncertain, keep the tickets sequential and explain the constraint.
   current Ticket Inventory when the verified project, Epic value, and target plan are available.
 - The target-repository mutation authorized by this template is appending or updating the task-specific
   `## Ticket Inventory` section in the target plan.
-- Never modify template files under `~/dev/adlc` during task execution, including `TASK.md` and
+- Never modify template files under `~/dev/agent-tasks` during task execution, including `TASK.md` and
   `TICKET-WORKFLOW.md`; changes to those templates require a separate explicit request.

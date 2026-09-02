@@ -57,23 +57,23 @@ Enter release name
 
 1. `[Initialize defect/enhancement task]`
 
-    1.1. Copy `~/dev/adlc/TASK.md` to `docs/tasks/TASK.md`.
+    1.1. Copy `~/dev/agent-tasks/TASK.md` to `docs/tasks/TASK.md`.
 
     1.2. Complete the copied task file.
 
-    1.3. Prompt: Read and execute [INIT-WORKFLOW.md](~/dev/adlc/INIT-WORKFLOW.md) to create the task checkout and normalize `docs/tasks/TASK.md`.
+    1.3. Prompt: Read and execute [INIT-WORKFLOW.md](~/dev/agent-tasks/INIT-WORKFLOW.md) to create the task checkout and normalize `docs/tasks/TASK.md`.
 
     1.4. Prompt: `commit and push` every file created or updated for this task so far, including its artifacts under `docs/tasks/`, `docs/specs/`, and `docs/plans/`.
 
 Cue: `build_all`
 
-Prompt: Read and execute [BUILD-ALL-WORKFLOW.md](~/dev/adlc/BUILD-ALL-WORKFLOW.md), using this hydrated task file as its input.
+Prompt: Read and execute [BUILD-ALL-WORKFLOW.md](~/dev/agent-tasks/BUILD-ALL-WORKFLOW.md), using this hydrated task file as its input.
 
 2. `[Create specification]`
 
     2.1. Prompt (optional): `/clear`
 
-    2.2. Prompt: Read and execute [SPEC-WORKFLOW.md](~/dev/adlc/SPEC-WORKFLOW.md), using `docs/tasks/TASK-{slug}.md` as its invoking hydrated task file.
+    2.2. Prompt: Read and execute [SPEC-WORKFLOW.md](~/dev/agent-tasks/SPEC-WORKFLOW.md), using `docs/tasks/TASK-{slug}.md` as its invoking hydrated task file.
 
     2.3. Prompt: `commit and push` every file created or updated for this task so far, including its artifacts under `docs/tasks/`, `docs/specs/`, and `docs/plans/`.
 
@@ -81,7 +81,7 @@ Prompt: Read and execute [BUILD-ALL-WORKFLOW.md](~/dev/adlc/BUILD-ALL-WORKFLOW.m
 
     3.1. Prompt (optional): `/clear`
 
-    3.2. Prompt: Invoke `$agent-skills:using-agent-skills` to route implementation planning. Read the Step 2 specification at `docs/specs/SPEC-{slug}.md` and create `docs/plans/PLAN-{slug}.md` from it. Create or update Jira Epics and tickets per [TICKET-WORKFLOW.md](~/dev/adlc/TICKET-WORKFLOW.md).
+    3.2. Prompt: Invoke `$agent-skills:using-agent-skills` to route implementation planning. Read the Step 2 specification at `docs/specs/SPEC-{slug}.md` and create `docs/plans/PLAN-{slug}.md` from it. Create or update Jira Epics and tickets per [TICKET-WORKFLOW.md](~/dev/agent-tasks/TICKET-WORKFLOW.md).
 
     3.3. Prompt: `commit and push` every file created or updated for this task so far, including its artifacts under `docs/tasks/`, `docs/specs/`, and `docs/plans/`.
 
@@ -89,7 +89,7 @@ Prompt: Read and execute [BUILD-ALL-WORKFLOW.md](~/dev/adlc/BUILD-ALL-WORKFLOW.m
 
     4.1. Prompt (optional): `/clear`
 
-    4.2. Prompt: Invoke `$agent-skills:using-agent-skills` to route implementation of the Step 3 plan. Read and implement `docs/plans/PLAN-{slug}.md`; follow [PLAN-WORKFLOW.md](~/dev/adlc/PLAN-WORKFLOW.md) for its task-matched Ticket Inventory.
+    4.2. Prompt: Invoke `$agent-skills:using-agent-skills` to route implementation of the Step 3 plan. Read and implement `docs/plans/PLAN-{slug}.md`; follow [PLAN-WORKFLOW.md](~/dev/agent-tasks/PLAN-WORKFLOW.md) for its task-matched Ticket Inventory.
 
     4.3. Prompt: `Push, merge PRs, and ship`
 

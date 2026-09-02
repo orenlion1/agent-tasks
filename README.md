@@ -1,36 +1,140 @@
 # ADLC
 
-ADLC provides a task workflow that turns a structured problem into a specified, planned,
-implemented, and verified change. The workflow keeps one hydrated task file as its durable identity
-and state anchor while the [`adlc-task`](skills/adlc-task/SKILL.md) skill orchestrates each stage.
+ADLC is an Agentic Development Lifecycle: a task workflow that turns a structured problem into a
+specified, planned, implemented, and verified change. The workflow keeps one hydrated task file as
+its durable identity and state anchor while the [`adlc-task`](skills/adlc-task/SKILL.md) skill
+orchestrates each stage.
 
-## Agent Skills workflow
+The point is not to make a coding agent faster. It is to make what the agent did **checkable**.
 
-Each lifecycle boundary invokes `$agent-skills:using-agent-skills` again. That router selects the
-Agent Skills appropriate to the work at that stage, so specification, planning, implementation,
-testing, review, Git finalization, and runtime verification use their dedicated evidence-backed
-workflows instead of one monolithic prompt.
+## The problem
 
-| Stage | `adlc-task` mode | Outcome |
+Coding agents are capable, but their lifecycle fluency is uneven. The same agent, given the same
+class of request twice, can produce very different planning, testing, review, and delivery
+evidence — thorough one day, and a confident merge with no spec, no observed failing test, and no
+proof the change actually reached production the next.
+
+That variance is not a prompting problem. It shows up as a recurring set of engineering failures:
+
+- **The wrong thing gets built well.** A request hides the real user, the outcome, or the binding
+  constraint. Assumptions harden into requirements, and rework surfaces only after the code exists.
+- **Work arrives as one tangled change.** Without dependency-ordered slices, review has to
+  reconstruct intent from a large diff.
+- **Tests are written to match code that already exists.** Written after the fact, they encode the
+  implementation's assumptions rather than the required behavior, and pass without proving much.
+- **Passing tests are mistaken for a healthy change.** Code can be correct and still be insecure,
+  needlessly complex, architecturally damaging, or too slow.
+- **Concurrent work is overwritten.** Unrelated dirty state, a reused branch, or a stale checkout
+  quietly destroys someone else's work.
+- **Merge is mistaken for deployment.** A green PR says the change was accepted, not that the
+  built revision was deployed or that the deployed system behaves as claimed.
+- **Practice drifts between operators and agents.** Everyone's local prompt habits diverge, and
+  nothing is shared, versioned, or reviewable.
+
+Each failure has the same shape: a step that should have produced evidence produced only
+confidence.
+
+## The approach
+
+ADLC treats the lifecycle as a **chain of evidence, not a sequence of prompts**. Every stage has a
+defined input artifact, a defined output artifact, and a stop condition. An agent may run
+autonomously across the chain; it may not skip a link in it.
+
+Four properties do the work:
+
+**One durable task artifact.** `docs/tasks/TASK-{slug}.md` is the task's identity and state anchor.
+Every phase reads it and writes back to it, so a resumed or re-routed run recovers state from the
+repository instead of from conversation history. Reruns inspect existing local and remote outcomes
+and resume from the first incomplete operation rather than duplicating work.
+
+**Routing at every boundary, not once.** Each lifecycle boundary invokes
+`$agent-skills:using-agent-skills` again. That router selects the Agent Skills appropriate to the
+work at that stage, so specification, planning, implementation, testing, review, Git finalization,
+and runtime verification each use their dedicated evidence-backed workflow instead of one
+monolithic prompt. One routing decision does not satisfy a later phase.
+
+**Bounded autonomy.** Continuous execution is an explicit mode, not the default, and it fails
+closed. The run stops on material ambiguity, unrelated dirty work, missing authority, a failed
+required check, unresolved Critical or Required review findings, or an unverifiable deployed
+revision — then resumes at the first incomplete step once the blocker is resolved. `build-all`
+selects continuous execution; it does not broaden scope or grant authority the invoking instruction
+did not.
+
+**Evidence that outlives the session.** Specs, plans, ticket inventories, observed RED→GREEN
+cycles, five-axis review findings, commits, protected merges, and exact-revision read-back are all
+artifacts in the repository. The record of what happened does not depend on a transcript.
+
+### Failure mode → control → evidence
+
+| Failure mode | ADLC control | Evidence expected |
 | --- | --- | --- |
-| Initialize | `init` | Validate dependencies, create the task checkout, and normalize the task artifact |
-| Specify | `spec` | Build or resume the task-matched specification |
-| Plan | `plan` | Build the implementation plan and synchronize its Jira inventory |
-| Implement | `implement` | Execute the plan ticket by ticket with the routed engineering and test skills |
-| Verify | `verify` | Verify deployment and live behavior, then close eligible work |
-| Continuous | `build-all` | Resume and run `spec` through `verify` in order |
+| Building the wrong behavior | Specification and acceptance criteria | Approved specification tied to the change |
+| Intent gaps hidden by a plausible request | Interview before specifying | Confirmed outcome, user, success measure, constraint, and non-goals |
+| Large, tangled changes | Dependency-ordered vertical slices | Small ticket inventory and focused commits |
+| Tests written after assumptions harden | Test-first behavioral cycle | Observed RED followed by focused GREEN |
+| Passing tests hide broader defects | Five-axis review | Findings and their resolution record |
+| Concurrent work is overwritten | Git and worktree preflight | Branch, worktree, upstream, and dirty-state read-back |
+| Merge is mistaken for deployment | CI/CD and exact-revision verification | Build, deploy, artifact, and live revision evidence |
+| Practice drifts between agents | Versioned shared skills | Source, version, owner, and validation status |
 
-Named modes run only their selected stage. `build-all` is the explicit continuous path. A direct
-`implement` invocation grants the Jira-write and protected Git publication authority required to
-synchronize and execute its current Ticket Inventory without another approval prompt. Other modes
-still require the current instruction to grant external mutation authority. No mode independently
-grants release or deployment authority or bypasses repository protections.
+## The lifecycle
+
+| Stage | `adlc-task` mode | Input | Outcome |
+| --- | --- | --- | --- |
+| Initialize | `init` | Completed `TASK.md` | Validate dependencies, create the task checkout, and normalize the task artifact |
+| Specify | `spec` | `docs/tasks/TASK-{slug}.md` | Build or resume the task-matched specification |
+| Plan | `plan` | `docs/specs/SPEC-{slug}.md` | Build the implementation plan and synchronize its Jira inventory |
+| Implement | `implement` | `docs/plans/PLAN-{slug}.md` | Execute the plan ticket by ticket with the routed engineering and test skills |
+| Verify | `verify` | Merged revision | Verify deployment and live behavior, then close eligible work |
+| Continuous | `build-all` | Hydrated task file | Resume and run `spec` through `verify` in order |
+| Inspect | `status` | Hydrated task file | Report verified local and remote state without mutating it |
+
+Named modes run only their selected stage; an explicit phase never silently continues into the
+next. `build-all` is the explicit continuous path. A direct `implement` invocation grants the
+Jira-write and protected Git publication authority required to synchronize and execute its current
+Ticket Inventory without another approval prompt. Other modes still require the current instruction
+to grant external mutation authority. No mode independently grants release or deployment authority
+or bypasses repository protections.
+
+See [`docs/diagrams/TASK-FLOW-DIAGRAM.md`](docs/diagrams/TASK-FLOW-DIAGRAM.md) for the artifact
+handoffs, and [`docs/build-all-command/`](docs/build-all-command/) and
+[`docs/build-command/`](docs/build-command/) for the autonomous and single-task command paths with
+their gates and stop conditions.
+
+## Review is five axes, not one
+
+"Tests pass" addresses part of correctness and nothing else. Every change is reviewed through five
+independent lenses — correctness, readability and simplicity, architecture, security, and
+performance — with findings labeled by severity, and all Critical and Required findings resolved
+before merge. [`docs/five-axis-review.md`](docs/five-axis-review.md) defines the axes, the evidence
+to inspect for each, and the severity ladder.
+
+## Merge is not shipment
+
+The lifecycle keeps merge, build, deploy, and runtime proof as separate facts. A change is done
+when the exact merged revision has been built, deployed, and read back from the running system —
+not when the PR turns green. Reports never describe a merge as a deployment or a shipment.
 
 ## Bug tracking
 
 Atlassian Jira is the only currently supported bug tracker. Task metadata, planning inventory,
 ticket synchronization, workflow transitions, and completion read-back all use Jira contracts.
 GitHub Issues, Linear, and other trackers are not currently supported.
+
+## See it in practice
+
+- [`examples/code-modification-2026-08-25.md`](examples/code-modification-2026-08-25.md) — a
+  production change routed through skills, protected checks, exact-revision build, OIDC deploy, and
+  live artifact read-back, including the stale validation cap that review caught.
+- [`examples/sort-in-console-save-load-delivery-report.md`](examples/sort-in-console-save-load-delivery-report.md)
+  — an end-to-end delivery report with specification, incremental slices, TDD, desktop and mobile
+  browser coverage, five-axis review, protected merge, and deployment evidence.
+- [`comparison/codex/`](comparison/codex/) — paired ticket, specification, and plan artifacts for
+  the same scenario with and without the lifecycle, for judging the difference directly.
+- [`docs/agent-skills-evals.md`](docs/agent-skills-evals.md) — how skills themselves are evaluated:
+  structural validity, routing accuracy, and whether an agent actually follows a selected skill.
+- `agentic-development-lifecycle-fluency.pptx` — the fluency briefing this workflow came from
+  (stored via Git LFS; run `git lfs pull` to fetch it).
 
 ## Get started
 

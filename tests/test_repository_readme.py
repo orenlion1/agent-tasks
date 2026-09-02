@@ -23,6 +23,41 @@ class RepositoryReadmeTest(unittest.TestCase):
 
         self.assertIn("Atlassian Jira is the only currently supported bug tracker", text)
 
+    def test_explains_the_problems_the_lifecycle_addresses(self) -> None:
+        text = README.read_text(encoding="utf-8")
+
+        self.assertIn("## The problem", text)
+        self.assertIn("## The approach", text)
+        self.assertIn("| Failure mode | ADLC control | Evidence expected |", text)
+
+        for failure_mode in (
+            "Building the wrong behavior",
+            "Large, tangled changes",
+            "Tests written after assumptions harden",
+            "Passing tests hide broader defects",
+            "Concurrent work is overwritten",
+            "Merge is mistaken for deployment",
+        ):
+            with self.subTest(failure_mode=failure_mode):
+                self.assertIn(failure_mode, text)
+
+    def test_states_the_bounded_autonomy_and_shipment_contracts(self) -> None:
+        text = README.read_text(encoding="utf-8")
+
+        self.assertIn("chain of evidence, not a sequence of prompts", text)
+        self.assertIn("## Merge is not shipment", text)
+        self.assertIn("docs/five-axis-review.md", text)
+
+        for axis in (
+            "correctness",
+            "readability and simplicity",
+            "architecture",
+            "security",
+            "performance",
+        ):
+            with self.subTest(axis=axis):
+                self.assertIn(axis, text)
+
 
 if __name__ == "__main__":
     unittest.main()

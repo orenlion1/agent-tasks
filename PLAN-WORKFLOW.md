@@ -4,7 +4,7 @@ Implement `docs/plans/PLAN-{slug}.md` ticket by ticket in dependency order, usin
 the invoking `docs/tasks/TASK-{slug}.md` file.
 
 Before any Jira or local status mutation, read and apply the Jira execution/synchronization contract
-in this document and run `python3 ~/dev/adlc/tests/test_jira_sync_contract.py`. Complete the
+in this document and run `python3 ~/dev/agent-tasks/tests/test_jira_sync_contract.py`. Complete the
 batch-wide duplicate, project/parent, issue-type, release, local-inventory, and transition preflight
 before the first Jira write. Persist and read back every mapping and state change; a partial batch is
 not synchronized.
