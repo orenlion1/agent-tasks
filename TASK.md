@@ -28,6 +28,8 @@ Use the current repository when no other repositories are specified.
 
 ## Ticketing
 
+Optional Ticketing fields do not block execution. Do not prompt for missing optional values. Apply only stated defaults; otherwise leave them unset. Do not infer values.
+
 ### Jira Project (Mandatory)
 
 Enter project name
@@ -45,7 +47,7 @@ Entering the Initiative is appreciated.
 
 ### Target Quarter (Optional)
 
-Default is current quarter, e.g. 26Q3, enter target quarter if known
+Enter Target Quarter only when known; otherwise leave it unset.
 
 ### Release (Optional)
 
@@ -61,7 +63,7 @@ Enter release name
 
     1.3. Treat this as mechanical template normalization. Limit analysis to the copied task file's `# Task Title` and mandatory `Ticketing.Epic` values plus [TICKET-TABLE.md](~/dev/adlc/TICKET-TABLE.md) filename normalization rules; do not inspect application code, create an ADR, specification, or plan, or invoke the production-code lifecycle. Perform only repository checks required by higher-priority policy. Globally replace every `{epic-or-ticket-id}` and `{slug}` placeholder in the copied task file's contents. Derive `{epic-or-ticket-id}` from `Ticketing.Epic` and `{slug}` from `# Task Title`; normalize both per [TICKET-TABLE.md](~/dev/adlc/TICKET-TABLE.md). Rename `docs/tasks/TASK.md` to `docs/tasks/TASK-{epic-or-ticket-id}-{slug}.md` using the resolved values. Verify neither placeholder remains in the renamed file's path or contents. Report only the resolved task path and verification result unless required metadata is missing or conflicts.
 
-    1.4. Prompt: `commit and push`
+    1.4. Prompt: `commit and push` every file created or updated for this task so far, including its artifacts under `docs/tasks/`, `docs/specs/`, and `docs/plans/`.
 
 Cue: `build_all`
 
@@ -75,7 +77,7 @@ Cue: `build_all`
 
     2.3. Prompt: Invoke `$agent-skills:using-agent-skills` to route specification creation from the requirements already copied into the file. Prepend the generated specification to that file, preserving the copied requirements unchanged at the end for reference.
 
-    2.4. Prompt: `commit and push`
+    2.4. Prompt: `commit and push` every file created or updated for this task so far, including its artifacts under `docs/tasks/`, `docs/specs/`, and `docs/plans/`.
 
 3. `[Create plan and tickets]`
 
@@ -83,7 +85,7 @@ Cue: `build_all`
 
     3.2. Prompt: Invoke `$agent-skills:using-agent-skills` to route implementation planning. Read the Step 2 specification at `docs/specs/SPEC-{epic-or-ticket-id}-{slug}.md` and create `docs/plans/PLAN-{epic-or-ticket-id}-{slug}.md` from it; derive `{epic-or-ticket-id}` from the specification's mandatory `Ticketing.Epic` value. Create or update Jira Epics and tickets per [TICKET-TABLE.md](~/dev/adlc/TICKET-TABLE.md).
 
-    3.3. Prompt: `commit and push`
+    3.3. Prompt: `commit and push` every file created or updated for this task so far, including its artifacts under `docs/tasks/`, `docs/specs/`, and `docs/plans/`.
 
 4. `[Implement plan]`
 

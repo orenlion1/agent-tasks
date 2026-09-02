@@ -91,7 +91,7 @@ class JiraSynchronizationContractTest(unittest.TestCase):
 
     def test_target_quarter_prompt_follows_initiative_and_precedes_release(self) -> None:
         target_quarter = "### Target Quarter (Optional)"
-        guidance = "Default is current quarter, e.g. 26Q3, enter target quarter if known"
+        guidance = "Enter Target Quarter only when known; otherwise leave it unset."
         for name, document in {
             "task-base.md": self.task_base,
             "TASK.md": self.task_template,
@@ -101,6 +101,19 @@ class JiraSynchronizationContractTest(unittest.TestCase):
                 self.assertIn(guidance, document)
                 self.assertLess(document.index("Initiative for Epic"), document.index(target_quarter))
                 self.assertLess(document.index(target_quarter), document.index("Release (Optional)"))
+
+    def test_optional_ticketing_fields_do_not_block_or_prompt(self) -> None:
+        guidance = (
+            "Optional Ticketing fields do not block execution. Do not prompt for missing optional "
+            "values. Apply only stated defaults; otherwise leave them unset. Do not infer values."
+        )
+        for name, document in {
+            "task-base.md": self.task_base,
+            "TASK.md": self.task_template,
+        }.items():
+            with self.subTest(document=name):
+                self.assertIn(guidance, document)
+                self.assertLess(document.index(guidance), document.index("Jira Project (Mandatory)"))
 
     def test_task_is_staged_then_hydrated_and_renamed_before_commit(self) -> None:
         copy = "1.1. Copy `~/dev/adlc/TASK.md` to `docs/tasks/TASK.md`."
@@ -119,7 +132,10 @@ class JiraSynchronizationContractTest(unittest.TestCase):
             "resolved task path and verification result unless required metadata is missing or "
             "conflicts."
         )
-        commit = "1.4. Prompt: `commit and push`"
+        commit = (
+            "1.4. Prompt: `commit and push` every file created or updated for this task so far, "
+            "including its artifacts under `docs/tasks/`, `docs/specs/`, and `docs/plans/`."
+        )
         for name, document in {
             "TASK.md": self.task_template,
             "task-workflow-steps.md": self.workflow_steps,
@@ -165,7 +181,7 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         }.items():
             with self.subTest(document=name):
                 self.assertIn(shortcut, document)
-                self.assertLess(document.index("1.4. Prompt: `commit and push`"), document.index(shortcut))
+                self.assertLess(document.index("1.4. Prompt: `commit and push` every file"), document.index(shortcut))
                 self.assertLess(document.index(shortcut), document.index("2. `[Create specification]`"))
                 self.assertNotIn("1.5.", document)
         separate_lines = (
@@ -194,7 +210,10 @@ class JiraSynchronizationContractTest(unittest.TestCase):
             "specification to that file, preserving the copied requirements unchanged at the end "
             "for reference."
         )
-        commit = "2.4. Prompt: `commit and push`"
+        commit = (
+            "2.4. Prompt: `commit and push` every file created or updated for this task so far, "
+            "including its artifacts under `docs/tasks/`, `docs/specs/`, and `docs/plans/`."
+        )
         for name, document in {
             "TASK.md": self.task_template,
             "task-workflow-steps.md": self.workflow_steps,
@@ -206,6 +225,18 @@ class JiraSynchronizationContractTest(unittest.TestCase):
                 self.assertLess(document.index(prepare), document.index(step))
                 self.assertLess(document.index(step), document.index(commit))
                 self.assertNotIn("2.3. Prompt: Copy `## Problem`", document)
+
+    def test_commit_prompts_include_all_task_artifact_directories(self) -> None:
+        scope = (
+            "Prompt: `commit and push` every file created or updated for this task so far, "
+            "including its artifacts under `docs/tasks/`, `docs/specs/`, and `docs/plans/`."
+        )
+        for name, document in {
+            "TASK.md": self.task_template,
+            "task-workflow-steps.md": self.workflow_steps,
+        }.items():
+            with self.subTest(document=name):
+                self.assertEqual(3, document.count(scope))
 
     def test_plan_creation_reads_step_two_spec_after_clear(self) -> None:
         clear = "3.1. Prompt (optional): `/clear`"

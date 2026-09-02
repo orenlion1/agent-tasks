@@ -28,6 +28,8 @@ Use the current repository when no other repositories are specified.
 
 ## Ticketing
 
+Optional Ticketing fields do not block execution. Do not prompt for missing optional values. Apply only stated defaults; otherwise leave them unset. Do not infer values.
+
 ### Jira Project (Mandatory)
 
 Enter project name
@@ -45,7 +47,7 @@ Entering the Initiative is appreciated.
 
 ### Target Quarter (Optional)
 
-Default is current quarter, e.g. 26Q3, enter target quarter if known
+Enter Target Quarter only when known; otherwise leave it unset.
 
 ### Release (Optional)
 
