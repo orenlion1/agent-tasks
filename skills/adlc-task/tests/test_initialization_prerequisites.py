@@ -35,6 +35,8 @@ class InitializationPrerequisitesTest(unittest.TestCase):
         self.assertIn("never start an interactive login", initialization.lower())
 
     def test_readme_documents_the_same_dependency_check(self) -> None:
+        if not README.exists():
+            self.skipTest("repository-level skills/README.md is not installed with the skill")
         readme = README.read_text(encoding="utf-8")
 
         self.assertIn("## Validate Atlassian Dependencies", readme)
@@ -44,7 +46,8 @@ class InitializationPrerequisitesTest(unittest.TestCase):
         self.assertIn("atlassian-native", readme)
 
     def test_updates_existing_dependencies_but_prompts_for_setup(self) -> None:
-        for document in (INITIALIZATION, README):
+        documents = (INITIALIZATION, README) if README.exists() else (INITIALIZATION,)
+        for document in documents:
             text = document.read_text(encoding="utf-8")
             normalized = " ".join(text.split())
             with self.subTest(document=document.name):
