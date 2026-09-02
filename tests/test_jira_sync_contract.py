@@ -218,6 +218,39 @@ class JiraSynchronizationContractTest(unittest.TestCase):
         ):
             self.assertNotIn(defective, resolved)
 
+    def test_step_1_3_resolves_names_without_cross_document_inference(self) -> None:
+        naming_contract = (
+            "Define `normalize(value)` by lowercasing the value, replacing each run of "
+            "characters outside `a-z` and `0-9` with one hyphen, and trimming leading and "
+            "trailing hyphens.",
+            "`<repository>`: basename of the verified repository root.",
+            "`{slug}`: `normalize(# Task Title)`.",
+            "`{epic-or-ticket-id}`: `normalize(Ticketing.Epic)`.",
+            "Stop if either normalized metadata value is empty.",
+            "Identical `{slug}` and `{epic-or-ticket-id}` values are valid",
+            "`Load--Search / Recommendations` becomes `load-search-recommendations`",
+            "`SAMPLE-0623` becomes `adlc-123`",
+            "`!!!` is invalid because it normalizes to an empty value",
+        )
+        for requirement in naming_contract:
+            with self.subTest(requirement=requirement):
+                self.assertIn(requirement, self.task_template)
+        self.assertNotIn(
+            "Normalize `{slug}` and `{epic-or-ticket-id}` per",
+            self.task_template,
+        )
+
+    def test_step_1_3_uses_a_fixed_success_report(self) -> None:
+        success = (
+            "`Resolved: branch=<branch>; worktree=<path>; task=<path>; "
+            "verification=passed`"
+        )
+        self.assertIn(success, self.task_template)
+        self.assertIn(
+            "Provide additional explanation only when a stop condition occurs.",
+            self.task_template,
+        )
+
     def test_clear_prompts_are_optional(self) -> None:
         optional_clear_prompts = (
             "2.1. Prompt (optional): `/clear`",

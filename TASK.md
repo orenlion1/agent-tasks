@@ -67,8 +67,17 @@ Enter release name
     - **Resolve names**
 
         - Require completed `# Task Title` and `Ticketing.Epic` values.
-        - Normalize `{slug}` and `{epic-or-ticket-id}` per
-          [TICKET-WORKFLOW.md](~/dev/adlc/TICKET-WORKFLOW.md).
+        - Define `normalize(value)` by lowercasing the value, replacing each run of characters
+          outside `a-z` and `0-9` with one hyphen, and trimming leading and trailing hyphens.
+        - Resolve each value independently:
+            - `<repository>`: basename of the verified repository root.
+            - `{slug}`: `normalize(# Task Title)`.
+            - `{epic-or-ticket-id}`: `normalize(Ticketing.Epic)`.
+        - Stop if either normalized metadata value is empty.
+        - Identical `{slug}` and `{epic-or-ticket-id}` values are valid; do not report an
+          assumption or identity conflict.
+        - Examples: `Load--Search / Recommendations` becomes `load-search-recommendations`;
+          `SAMPLE-0623` becomes `adlc-123`; `!!!` is invalid because it normalizes to an empty value.
         - Resolve the task resources:
             - Branch: `feature/{epic-or-ticket-id}`
             - Sibling worktree: `../<repository>-{epic-or-ticket-id}`
@@ -101,7 +110,9 @@ Enter release name
     - **Verify and report**
 
         - Confirm neither placeholder remains in the task-file path or contents.
-        - Report only the resolved task checkout, branch, task path, and verification result.
+        - On success, report exactly: `Resolved: branch=<branch>; worktree=<path>; task=<path>;
+          verification=passed`
+        - Provide additional explanation only when a stop condition occurs.
 
     1.4. Prompt: `commit and push` every file created or updated for this task so far, including its artifacts under `docs/tasks/`, `docs/specs/`, and `docs/plans/`.
 
