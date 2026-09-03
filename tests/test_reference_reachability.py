@@ -41,7 +41,7 @@ class ReferenceReachabilityTest(unittest.TestCase):
 
         for mode, body in mode_lines.items():
             references = [REFERENCES / name for name in re.findall(r"references/([a-z-]+\.md)", body)]
-            self.assertTrue(references or mode == "status", f"{mode} loads no reference")
+            self.assertTrue(references, f"{mode} loads no reference")
             for reference in references:
                 text = normalized(reference)
                 transitions = "`Done`" in text or "transition" in text.lower()

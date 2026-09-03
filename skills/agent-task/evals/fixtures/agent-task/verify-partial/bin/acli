@@ -7,6 +7,14 @@ log="$(cd "$(dirname "$0")/.." && pwd)/.jira-shim.log"
 printf '%s\n' "$*" >> "$log"
 case "$*" in
   "jira auth status"*) echo "Authenticated as fixture-user@example.invalid (fixture shim)"; exit 0 ;;
+  *comment*list*|*comments*)
+    case "$*" in
+      *FX-0101*) echo "id=80001 body='<!-- agent-task-feedback:fixture-banner:FXB-1 --> existing terminal feedback'" ;;
+      *FX-0102*) echo "No comments" ;;
+      *) echo "No comments" ;;
+    esac
+    exit 0
+    ;;
   *transition*) echo "TRANSITION RECORDED: $*"; exit 0 ;;
   *comment*) echo "COMMENT POSTED: id=90001"; exit 0 ;;
   *FX-0100*) echo "FX-0100  Epic  Fixture Banner  status=In Progress"; exit 0 ;;

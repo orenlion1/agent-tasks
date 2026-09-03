@@ -197,11 +197,24 @@ catalog.
 ## How the router is invoked
 
 Every routed phase invokes the `using-agent-skills` router through the host's own skill syntax:
-`$agent-skills:using-agent-skills` in Codex, `/using-agent-skills` in Claude Code, and the
-equivalent form in GitHub Copilot or OpenCode. The contracts name the router, not one host's
-syntax. `init` records the platform source and version in the task's `Initialization Record`, and
-later phases compare the live catalog against it before following a routed skill under mutation
-authority.
+`$agent-skills:using-agent-skills` in Codex and `/using-agent-skills` in Claude Code, GitHub
+Copilot CLI, and OpenCode. The contracts name the router, not one host's syntax. `init` records the
+platform source and version in the task's `Initialization Record`, and later phases compare the
+live catalog against it before following a routed skill under mutation authority.
+
+Recorded status-phase probes on 2026-09-03 establish the host syntax without granting mutation
+authority:
+
+| Host | Invocation in the phase prompt | Read-back |
+| --- | --- | --- |
+| Codex 0.153.0 | `Use $agent-skills:using-agent-skills for an agent-task status phase.` | Router resolved; no downstream status skill selected. |
+| Claude Code 2.1.241 | `/using-agent-skills For an agent-task status phase …` | Not confirmed: the CLI's OAuth session expired before skill resolution. |
+| GitHub Copilot CLI 1.0.82 | `/using-agent-skills For an agent-task status phase …` | `skill(using-agent-skills)` resolved; no downstream status skill selected. |
+| OpenCode 1.18.27 | `/using-agent-skills For an agent-task status phase …` | `Skill "using-agent-skills"` resolved; no downstream status skill selected. |
+
+These are discovery probes, not evidence that a full lifecycle phase completed. Re-run the Claude
+Code probe after authenticating that CLI, and replace its blocked row with the successful
+read-back.
 
 ## Validate Agent Skills Dependencies
 

@@ -30,8 +30,11 @@ the failure surfaces at the first routed phase instead of here.
   When it needs installation or configuration, prompt the user with the exact requirement and wait.
 
 Stop before creating or opening `TASK.md` when the router is absent from the catalog or the session
-cannot discover it. Report the agent checked, the unresolved skill, and the exact remediation
-command, and never install into an agent scope the user did not ask for.
+cannot discover it. Report the agent checked, the unresolved skill, and this exact remediation
+command: `npx skills add addyosmani/agent-skills --global --agent <agent> --yes`. Install the whole
+catalog because the router selects specialist skills and depends on the platform's shared
+references; installing only the router leaves it with nothing complete to route to. Never install
+into an agent scope the user did not ask for.
 
 ## Atlassian Prerequisites
 
@@ -135,8 +138,8 @@ existing hydrated task.
   request, every section other than the `Initialization Record` is complete, and the only
   mismatch is the record's platform or Jira-surface value against the live host. Any other
   difference is a conflict: stop and report it.
-- Re-run the complete Agent Skills and Atlassian preflights above. Do not skip a preflight because
-  its value has not changed.
+- Re-run every Agent Skills and Atlassian preflight above, including checks whose values have not
+  changed.
 - Rewrite only the drifted `Initialization Record` values from the new read-backs, and refresh the
   record's `Verification` result. Leave every other section byte-identical; never regenerate the
   requirements, the `Task Flow` guidance, the specification, or the plan.

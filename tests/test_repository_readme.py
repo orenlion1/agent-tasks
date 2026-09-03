@@ -61,8 +61,25 @@ class RepositoryReadmeTest(unittest.TestCase):
     def test_lead_does_not_overclaim_enforcement(self) -> None:
         flat = " ".join(self.text.split())
         self.assertNotIn("cannot skip", flat)
-        self.assertIn("contracted to satisfy", flat)
+        self.assertIn("contracts an agent is instructed to follow", flat)
+        self.assertIn("review of the artifacts", flat)
+        self.assertIn("recorded harness runs", flat)
         self.assertNotIn("writes back to it", flat)
+
+    def test_private_repository_access_is_stated_before_install_commands(self) -> None:
+        install = self.text.split("## Install", 1)[1].split("## The problem", 1)[0]
+        first_command = install.index("npx skills add")
+        access = install.index("private")
+        self.assertLess(access, first_command)
+        self.assertIn("access", install[access:first_command].lower())
+
+    def test_links_all_sort_in_console_examples(self) -> None:
+        for example in (
+            "examples/sort-in-console-optimize.md",
+            "examples/sort-in-console-save-load.md",
+        ):
+            with self.subTest(example=example):
+                self.assertIn(example, self.text)
 
     def test_explains_the_problems_the_lifecycle_addresses(self) -> None:
         text = self.text

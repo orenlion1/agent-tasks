@@ -97,6 +97,15 @@ class SkillInstallersTest(unittest.TestCase):
     def test_readme_does_not_reference_the_former_repository_name(self) -> None:
         self.assertNotIn("orenlion1/adlc", self.readme)
 
+    def test_router_invocation_is_explicit_for_every_host(self) -> None:
+        section = self.readme.split("## How the router is invoked", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("$agent-skills:using-agent-skills", section)
+        self.assertGreaterEqual(section.count("/using-agent-skills"), 4)
+        self.assertNotIn("equivalent form", section)
+        for host in ("Codex", "Claude Code", "GitHub Copilot CLI", "OpenCode"):
+            with self.subTest(host=host):
+                self.assertIn(host, section)
+
 
 if __name__ == "__main__":
     unittest.main()

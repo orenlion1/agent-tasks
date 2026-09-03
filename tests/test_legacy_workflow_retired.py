@@ -34,7 +34,7 @@ class LegacyWorkflowRetiredTest(unittest.TestCase):
         result = subprocess.run(
             [
                 "git", "grep", "-n", "-I", "-e", "~/dev/agent-tasks", "-e", "/Users/example-user",
-                "--", ".", ":!docs/archive", ":!docs/reviews", ":!comparison", ":!*.svg", ":!*.png",
+                "--", ".", ":!docs/archive", ":!docs/reviews", ":!comparison", ":!*.png",
                 ":!tests/test_legacy_workflow_retired.py",
             ],
             cwd=ROOT,
@@ -43,6 +43,16 @@ class LegacyWorkflowRetiredTest(unittest.TestCase):
             text=True,
         )
         self.assertEqual(1, result.returncode, result.stdout or result.stderr)
+
+    def test_archived_turn_tools_open_with_archived_banners(self) -> None:
+        for name in ("TURN-AUDITING.md", "TURN-WATCHER.md"):
+            with self.subTest(name=name):
+                opening = "\n".join(
+                    (ROOT / "docs" / "archive" / name)
+                    .read_text(encoding="utf-8")
+                    .splitlines()[:5]
+                ).lower()
+                self.assertIn("archived", opening)
 
     def test_readme_hands_users_the_skill_template(self) -> None:
         readme = (ROOT / "README.md").read_text(encoding="utf-8")

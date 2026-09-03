@@ -56,6 +56,11 @@ class InitializationPrerequisitesTest(unittest.TestCase):
         self.assertIn(
             "Stop before creating or opening `TASK.md` when the router is absent", flat
         )
+        self.assertIn(
+            "npx skills add addyosmani/agent-skills --global --agent <agent> --yes",
+            flat,
+        )
+        self.assertIn("whole catalog", flat)
 
     def test_re_initialization_rewrites_only_the_drifted_record(self) -> None:
         initialization = INITIALIZATION.read_text(encoding="utf-8")
@@ -64,7 +69,7 @@ class InitializationPrerequisitesTest(unittest.TestCase):
         flat = normalized(INITIALIZATION)
         self.assertIn("the only mismatch is the record's platform or Jira-surface value", flat)
         self.assertIn("Any other difference is a conflict: stop and report it", flat)
-        self.assertIn("Re-run the complete Agent Skills and Atlassian preflights", flat)
+        self.assertIn("Re-run every Agent Skills and Atlassian preflight", flat)
         self.assertIn("Rewrite only the drifted `Initialization Record` values", flat)
         self.assertIn("Leave every other section byte-identical", flat)
         self.assertIn("Report each rewritten value as `old -> new`", flat)

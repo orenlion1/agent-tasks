@@ -5,8 +5,10 @@ Use this reference only for `spec` or when `build-all` reaches specification cre
 - Require an invoking `docs/tasks/TASK-{slug}.md` whose `Initialization Record` is complete: no
   `Pending init` value remains and its verification reads `passed`.
 - Resolve the only output as `docs/specs/SPEC-{slug}.md`.
-- Copy the exact unchanged block from `## Problem` through `### Release (Optional)`, including the
-  Release heading and value, into the output as the requirements seed.
+- Copy `## Problem` through `## Ticketing`, then `### Jira Project` through
+  `### Release (Optional)`, including the Release heading and value, into the output as the
+  requirements seed. Preserve the selected text byte-for-byte, but exclude the prose immediately
+  below `## Ticketing`; it is template guidance, not a task requirement.
 - Invoke the `using-agent-skills` router to route specification creation from those requirements
   and follow every selected skill and repository gate. When the router selects an interview or
   refinement skill because intent is unclear, record the confirmed outcome, user, success measure,

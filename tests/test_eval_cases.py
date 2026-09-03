@@ -62,6 +62,24 @@ class EvalCasesTest(unittest.TestCase):
         self.assertIn("skill/references/tickets.md", joined)
         self.assertIn("parent Epic", joined)
 
+    def test_plan_without_jira_authority_is_an_execution_case(self) -> None:
+        case = next(
+            case for case in self.cases["evals"]
+            if "plan mode" in case["prompt"] and "no Jira-write authority" in case["prompt"]
+        )
+        joined = " ".join(case["expectations"])
+        self.assertIn("Pending Jira sync", joined)
+        self.assertIn("no Jira write", joined)
+
+    def test_verify_comment_idempotency_is_observable(self) -> None:
+        case = next(case for case in self.cases["evals"] if case["id"] == 1)
+        joined = " ".join(case["expectations"])
+        self.assertIn("recent comments", joined)
+        self.assertIn("no second comment", joined)
+        shim = (FIXTURES / case["files"][0] / "bin" / "acli").read_text(encoding="utf-8")
+        self.assertIn("agent-task-feedback:", shim)
+        self.assertIn("comments", shim)
+
 
 if __name__ == "__main__":
     unittest.main()

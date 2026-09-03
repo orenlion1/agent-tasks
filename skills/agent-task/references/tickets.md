@@ -1,8 +1,8 @@
 # Ticket Synchronization
 
-Use this reference when `plan` reaches Jira inventory work, and when `implement` tracks a
-ticket's status or posts its terminal-state feedback comment, and when `verify` closes or
-transitions Jira work.
+Use this reference when `plan` reaches Jira inventory work, and when `implement` tracks a ticket's
+status or posts its terminal-state feedback comment, and when `verify` closes or transitions Jira
+work, and when `status` reports verified ticket state.
 
 ## Preconditions
 

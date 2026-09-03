@@ -9,8 +9,9 @@ production?
 
 Today those answers live in a chat transcript, if they exist at all. agent-tasks turns them into
 artifacts in your repository — a spec, a plan with a ticket inventory, an observed RED→GREEN
-record, a five-axis review record, an exact-revision read-back — produced by gates the agent is
-contracted to satisfy and that the repository's tests and review record check. It is a task
+record, a five-axis review record, an exact-revision read-back — produced under contracts an agent
+is instructed to follow, then checked by review of the artifacts it produces and by the recorded
+harness runs. It is a task
 workflow that takes a structured problem to a specified, planned, implemented, and verified
 change, keeping one hydrated task file as its durable identity and state anchor while the
 [`agent-task`](skills/agent-task/SKILL.md) skill orchestrates every stage.
@@ -20,6 +21,9 @@ The point is not to make a coding agent faster. It is to make what the agent did
 Works with Codex, Claude Code, GitHub Copilot, and OpenCode.
 
 ## Install
+
+This repository is private. GitHub access to `orenlion1/agent-tasks` must be granted and available
+to the installer before any `npx skills add` command can fetch it.
 
 The open `skills` CLI installs `agent-task` globally for the coding agent you select. To inspect
 the repository's available skills before installing:
@@ -382,6 +386,10 @@ in this repository yet; the first one should be added here when it exists.
 - [`examples/sort-in-console-save-load-delivery-report.md`](examples/sort-in-console-save-load-delivery-report.md)
   — an end-to-end delivery report with specification, incremental slices, TDD, desktop and mobile
   browser coverage, five-axis review, protected merge, and deployment evidence.
+- [`examples/sort-in-console-optimize.md`](examples/sort-in-console-optimize.md) — the optimization
+  task artifact that seeded the first part of that example.
+- [`examples/sort-in-console-save-load.md`](examples/sort-in-console-save-load.md) — the save/load
+  task artifact whose delivery evidence the report records.
 - [`docs/reviews/evals/`](docs/reviews/evals/README.md) — the recorded runs of the skill's own
   behavioral eval in the platform's harness, and how to reproduce them.
 - [`docs/comparison/agent-tasks-vs-agent-skills.md`](docs/comparison/agent-tasks-vs-agent-skills.md)

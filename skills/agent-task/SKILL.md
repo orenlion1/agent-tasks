@@ -47,10 +47,9 @@ An explicit named phase runs only that phase. Do not silently continue into late
 - Derive `{slug}` only from `# Task Title`; derive `{epic-or-ticket-id}` only from
   `Ticketing.Epic`. Never combine them in artifact filenames.
 - The router is the `using-agent-skills` skill of the `agent-skills` platform, invoked through the
-  host's skill syntax: `$agent-skills:using-agent-skills` in Codex, `/using-agent-skills` in Claude
-  Code, and the equivalent form in GitHub Copilot or OpenCode. Invoke it separately at each
-  lifecycle boundary and follow the current routing decision. One routing decision does not
-  satisfy a later phase.
+  host's skill syntax: `$agent-skills:using-agent-skills` in Codex and `/using-agent-skills` in
+  Claude Code, GitHub Copilot CLI, and OpenCode. Invoke it separately at each lifecycle boundary
+  and follow the current routing decision. One routing decision does not satisfy a later phase.
 - Before following a routed skill under any mutation authority, confirm that the platform source
   and version the host catalog reports match the task's `Initialization Record`. Stop on drift and
   report both values; never follow an unrecorded platform under authority. The recovery is
@@ -104,8 +103,9 @@ An explicit named phase runs only that phase. Do not silently continue into late
   feedback comment is reached.
 - For `build-all`, read [references/build-all.md](references/build-all.md), then load each phase
   reference only when that phase begins.
-- For `status`, inspect the outcomes named in the task and report verified local and remote state;
-  do not infer completion from file presence alone.
+- For `status`, read [references/tickets.md](references/tickets.md), inspect the outcomes named in
+  the task, and report verified local and remote state; do not infer completion from file presence
+  alone.
 
 ## Common Rationalizations
 

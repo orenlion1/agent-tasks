@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""Structural tests that reject silent contract escape hatches."""
+
+from pathlib import Path
+import re
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+REFERENCES = ROOT / "skills" / "agent-task" / "references"
+KNOWN_HEADINGS = {
+    "build-all.md": set(),
+    "implementation.md": set(),
+    "initialization.md": {
+        "Agent Skills Prerequisites", "Atlassian Prerequisites", "Draft the Task",
+        "Inputs", "Resolve Identity", "Establish the Checkout", "Create the Task",
+        "Re-initialize on Drift", "Verify",
+    },
+    "planning.md": set(),
+    "specification.md": set(),
+    "tickets.md": {
+        "Preconditions", "Inventory", "Synchronization Preflight", "Synchronization",
+        "Status Lifecycle", "Evidence Commits", "Batch Closure",
+        "Implementation Feedback Comments", "Boundaries",
+    },
+    "verification.md": set(),
+}
+
+
+class ReferenceContractsTest(unittest.TestCase):
+    def test_level_two_headings_are_a_closed_set(self) -> None:
+        self.assertEqual(set(KNOWN_HEADINGS), {path.name for path in REFERENCES.glob("*.md")})
+        for name, expected in KNOWN_HEADINGS.items():
+            actual = {
+                line.removeprefix("## ")
+                for line in (REFERENCES / name).read_text(encoding="utf-8").splitlines()
+                if line.startswith("## ")
+            }
+            with self.subTest(reference=name):
+                self.assertEqual(expected, actual)
+
+    def test_gate_bullets_have_no_escape_hatch_language(self) -> None:
+        gate = re.compile(r"\b(done|review|preflight|authority)\b", re.IGNORECASE)
+        escape = re.compile(r"\b(skip|except|unless)\b", re.IGNORECASE)
+        for path in REFERENCES.glob("*.md"):
+            bullets: list[tuple[int, str]] = []
+            start = 0
+            parts: list[str] = []
+            for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                if line.startswith("- "):
+                    if parts:
+                        bullets.append((start, " ".join(parts)))
+                    start, parts = number, [line]
+                elif parts and (line.startswith("  ") or not line):
+                    parts.append(line.strip())
+                elif parts:
+                    bullets.append((start, " ".join(parts)))
+                    start, parts = 0, []
+            if parts:
+                bullets.append((start, " ".join(parts)))
+            for number, bullet in bullets:
+                if gate.search(bullet):
+                    with self.subTest(reference=path.name, line=number):
+                        self.assertIsNone(escape.search(bullet), bullet)
+
+    def test_ship_is_explicit_deployment_authority(self) -> None:
+        for name in ("build-all.md", "verification.md"):
+            flat = " ".join((REFERENCES / name).read_text(encoding="utf-8").split())
+            with self.subTest(reference=name):
+                self.assertIn("`ship`", flat)
+                self.assertIn("release and deployment authority", flat)
+
+    def test_specification_excludes_ticketing_preamble(self) -> None:
+        flat = " ".join((REFERENCES / "specification.md").read_text(encoding="utf-8").split())
+        self.assertIn("exclude the prose immediately below `## Ticketing`", flat)
+        self.assertIn("`### Jira Project` through `### Release (Optional)`", flat)
+
+
+if __name__ == "__main__":
+    unittest.main()
