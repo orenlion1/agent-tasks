@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Contract for write-mostly Jira feedback comments on implemented tickets."""
+"""Contracts for ticket status tracking and write-mostly Jira feedback comments."""
 
 from pathlib import Path
 import unittest
@@ -47,14 +47,39 @@ class TicketCommentContractTest(unittest.TestCase):
             "Never write credentials, tokens, customer data, or personal data", self.tickets
         )
 
+    def test_status_lifecycle_is_self_contained_in_the_skill(self) -> None:
+        self.assertIn("## Status Lifecycle", self.tickets)
+
+        for status in ("`To Do`", "`In Progress`", "`Blocked`", "`Done`"):
+            with self.subTest(status=status):
+                self.assertIn(status, self.tickets)
+
+        self.assertIn("Pending Jira sync", self.tickets)
+        self.assertIn("Transition at pickup, not at planning", self.tickets)
+        self.assertIn("read it back before implementing", self.tickets)
+
+    def test_done_requires_merge_and_deployment_evidence(self) -> None:
+        self.assertIn(
+            "Never mark a ticket `Done` until its pull request is merged through the protected path",
+            self.tickets,
+        )
+        self.assertIn("deployed-revision and live read-back evidence", self.tickets)
+        self.assertIn("every child and every scope-wide gate is verified", self.tickets)
+
+    def test_history_is_never_synthesized_and_failures_fail_closed(self) -> None:
+        self.assertIn("Never backdate a transition, fabricate history", self.tickets)
+        self.assertIn("When Jira is ahead of the merge or deployment evidence", self.tickets)
+        self.assertIn("keep the last verified status", self.tickets)
+
     def test_the_contract_is_reachable_from_implementation(self) -> None:
         self.assertIn("feedback comment per [tickets.md](tickets.md)", self.implementation)
         self.assertIn("never read back as state", self.implementation)
         self.assertIn("does not reverse a verified merge", self.implementation)
 
         self.assertIn("[references/tickets.md](references/tickets.md)", self.skill)
-        self.assertIn("when a ticket reaches its terminal state", self.skill)
-        self.assertIn("and when `implement`", self.tickets)
+        self.assertIn("when ticket status tracking or a terminal-state", self.skill)
+        self.assertIn("and when `implement` tracks a ticket's status", self.tickets)
+        self.assertIn("Status Lifecycle in [tickets.md](tickets.md)", self.implementation)
 
 
 if __name__ == "__main__":

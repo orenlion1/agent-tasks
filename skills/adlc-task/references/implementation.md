@@ -14,7 +14,8 @@ Use this reference only for `implement` or when `build-all` reaches implementati
 - Invoke `$agent-skills:using-agent-skills` to route implementation for the current ticket. Apply
   the complete repository lifecycle and every selected specialist skill.
 - Work ticket by ticket in dependency order. Before each ticket, verify prerequisites, live Jira
-  identity when applicable, repository/worktree state, and the expected base revision.
+  identity when applicable, repository/worktree state, and the expected base revision. Transition
+  the ticket and record its status per the Status Lifecycle in [tickets.md](tickets.md).
 - Implement the smallest complete vertical slice. For behavioral changes, observe the focused test
   fail before production changes, make the minimum implementation, refactor while green, then run
   broader required checks.

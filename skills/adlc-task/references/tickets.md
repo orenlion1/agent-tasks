@@ -1,7 +1,7 @@
 # Ticket Synchronization
 
-Use this reference when planning reaches Jira inventory work, and when `implement`
-reaches a ticket's terminal state and posts its feedback comment.
+Use this reference when planning reaches Jira inventory work, and when `implement` tracks a
+ticket's status or posts its terminal-state feedback comment.
 
 ## Preconditions
 
@@ -15,7 +15,8 @@ reaches a ticket's terminal state and posts its feedback comment.
 
 - Maintain one `## Ticket Inventory` in `docs/plans/PLAN-{slug}.md`.
 - Record each ticket's sequence, dependency, summary, Jira key, type, status, and verification
-  evidence. Use explicit pending values; never invent Jira identifiers.
+  evidence. Use explicit pending values; never invent Jira identifiers. Status follows the
+  lifecycle below.
 - Keep dependencies sequential unless verified independence makes parallel execution safe.
 - Map blocking tickets from the task and preserve their stated direction.
 
@@ -28,6 +29,34 @@ reaches a ticket's terminal state and posts its feedback comment.
 - Repair mismatches only within the authorized task scope. Stop on ambiguous duplicates,
   permission errors, missing credentials, or conflicting live state.
 - Persist only verified Jira keys and statuses into the plan.
+
+## Status Lifecycle
+
+The inventory's `Status` column is a record of verified remote state, not a plan for it. A status
+is only ever written from a read-back.
+
+- Valid statuses are `To Do`, `In Progress`, `Blocked`, and `Done`. Use no other value.
+- Planning seeds placeholders: `Jira Key: Pending Jira sync` and `Status: To Do`. Execution replaces
+  a placeholder only with a live, read-back-verified value.
+- Transition at pickup, not at planning. At execution start, verify or transition the parent Epic to
+  `In Progress` and leave queued children `To Do`. Transition each child to `In Progress` when its
+  work is picked up, and read it back before implementing.
+- Never mark a ticket `Done` until its pull request is merged through the protected path and the
+  merge is read back from the remote. When the ticket requires deployment, also require the exact
+  deployed-revision and live read-back evidence first. Do not mark the parent Epic `Done` until
+  every child and every scope-wide gate is verified.
+- Work one ticket at a time unless the inventory explicitly identifies independently mergeable
+  parallel tickets.
+- Preserve real transition history. A newly created child keeps a genuine `To Do` to `In Progress`
+  transition before any later `Done`. Never backdate a transition, fabricate history, or move an
+  issue backward to synthesize a plausible trail; record a reconciliation note instead.
+- When Jira is ahead of the merge or deployment evidence, leave it unchanged and stop. Reconcile
+  only to evidence-backed state.
+- Fail closed on an unavailable transition or connector operation: keep the last verified status, do
+  not claim completion, and report the exact ticket, the attempted operation, the observed state,
+  and the next safe action.
+- Keep the inventory and its Jira issue synchronized after every verified change. A partial batch is
+  never complete.
 
 ## Implementation Feedback Comments
 

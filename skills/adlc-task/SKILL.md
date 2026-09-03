@@ -49,8 +49,8 @@ An explicit named phase runs only that phase. Do not silently continue into late
 - For `plan`, read [references/planning.md](references/planning.md), then read
   [references/tickets.md](references/tickets.md) only when Jira inventory work is reached.
 - For `implement`, read [references/implementation.md](references/implementation.md), then read
-  [references/tickets.md](references/tickets.md) only when a ticket reaches its terminal state and
-  its feedback comment is posted.
+  [references/tickets.md](references/tickets.md) when ticket status tracking or a terminal-state
+  feedback comment is reached.
 - For `verify`, read [references/verification.md](references/verification.md).
 - For `build-all`, read [references/build-all.md](references/build-all.md), then load each phase
   reference only when that phase begins.
