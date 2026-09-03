@@ -249,34 +249,35 @@ session rather than reinstall the skill.
 ## Validate Atlassian Dependencies
 
 `init` verifies the one Jira surface every later phase will use, records it in the task's
-`Initialization Record`, and stops before task drafting when it fails. It chooses the host's
-enabled Atlassian Rovo MCP connection when one is configured (`atlassian` in Codex, the equivalent
-MCP entry in Claude Code, GitHub Copilot, or OpenCode), otherwise an authenticated `acli jira`
-client. It does not require a surface the host does not configure.
+`Initialization Record`, and stops before task drafting when it fails. Rovo Dev is the preferred
+surface. `init` chooses, in order: on a Rovo Dev host, its native `atlassian-native` MCP entry; on
+any other host, the enabled Atlassian Rovo MCP connection (`atlassian` in Codex, the equivalent MCP
+entry in Claude Code, GitHub Copilot, or OpenCode); otherwise an authenticated `acli jira` client.
+It does not require a surface the host does not configure.
 
 Diagnose the surface you expect `init` to choose:
 
 ```bash
-# MCP surface (Codex example)
+# Rovo Dev host (preferred)
+jq -e '.mcpServers["atlassian-native"] | type == "object" and ((.disabled // false) == false)' \
+  ~/.rovodev/mcp.json >/dev/null
+
+# MCP connection on another host (Codex example)
 codex mcp get atlassian
 
 # acli surface
 acli jira auth status
-
-# Rovo Dev host only
-jq -e '.mcpServers["atlassian-native"] | type == "object" and ((.disabled // false) == false)' \
-  ~/.rovodev/mcp.json >/dev/null
 ```
 
 These commands prove configuration and CLI authentication, but configuration alone is not enough.
-For an MCP surface the skill also makes read-only `getAccessibleAtlassianResources` and
-`atlassianUserInfo` calls and requires the Jira read and write tools later phases need. On a Rovo
-Dev host it additionally sends `initialize` and `tools/list` to the `atlassian-native` MCP entry.
-The `acli auth status` and `acli rovodev auth status` stores are separate from `acli jira auth
-status` and are required only when the host or chosen surface depends on them. Resolve a failed
-login interactively with the matching `acli ... auth login` command; the skill reports the command
-but does not run it, accept legal terms, or change organization policy. `acli rovodev doctor --twg`
-is a separate TWG diagnostic and does not replace surface validation.
+For either MCP surface the skill validates the protocol with `initialize` and `tools/list`, then
+makes read-only `getAccessibleAtlassianResources` and `atlassianUserInfo` calls and requires the
+Jira read and write tools later phases need. The `acli auth status` and `acli rovodev auth status`
+stores are separate from `acli jira auth status` and are required only when the host or chosen
+surface depends on them. Resolve a failed login interactively with the matching `acli ... auth
+login` command; the skill reports the command but does not run it, accept legal terms, or change
+organization policy. `acli rovodev doctor --twg` diagnoses the Rovo Dev installation, not the Jira
+surface.
 
 When official updater or package-manager metadata says to update an existing dependency, `init`
 uses that dependency's current documented source and will proceed with the update without another

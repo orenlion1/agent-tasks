@@ -33,8 +33,12 @@ class InitializationPrerequisitesTest(unittest.TestCase):
             with self.subTest(required=required):
                 self.assertIn(required, flat)
         self.assertIn("require them only when the host or chosen surface depends on them", flat)
-        self.assertIn("When the host is Rovo Dev", flat)
-        self.assertIn("atlassian-native", flat)
+        self.assertIn("Rovo Dev is the preferred surface", flat)
+        self.assertIn("When the host is Rovo Dev: its `atlassian-native` MCP entry", flat)
+        self.assertLess(flat.index("1. When the host is Rovo Dev"), flat.index("2. On any other host"))
+        self.assertLess(flat.index("2. On any other host"), flat.index("3. Otherwise: an authenticated `acli jira` client"))
+        self.assertIn("`initialize` and `tools/list`", flat)
+        self.assertNotIn("install TWG", flat)
         self.assertIn("Stop before creating or opening `TASK.md` when the chosen surface fails", flat)
         self.assertIn("never start an interactive login", flat.lower())
 
@@ -110,6 +114,7 @@ class InitializationPrerequisitesTest(unittest.TestCase):
         self.assertIn("acli jira auth status", readme)
         self.assertIn("atlassian-native", readme)
         self.assertIn("one Jira surface", readme)
+        self.assertIn("Rovo Dev is the preferred surface", normalized(README))
 
     def test_updates_existing_dependencies_but_prompts_for_setup(self) -> None:
         documents = (INITIALIZATION, README) if README.exists() else (INITIALIZATION,)

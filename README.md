@@ -352,9 +352,10 @@ Atlassian Jira is the only currently supported bug tracker. Task metadata, plann
 ticket synchronization, workflow transitions, and completion read-back all use Jira contracts.
 GitHub Issues, Linear, and other trackers are not currently supported.
 
-`init` verifies exactly one Jira surface — the host's Atlassian MCP connection when one is
-configured, otherwise an authenticated `acli jira` client — records it in the Initialization
-Record, and every later phase uses only that surface.
+`init` verifies exactly one Jira surface, records it in the Initialization Record, and every later
+phase uses only that surface. Rovo Dev is the preferred surface: on a Rovo Dev host, `init` uses
+its native Atlassian MCP entry; on any other host it uses the host's Atlassian Rovo MCP connection
+when one is configured, otherwise an authenticated `acli jira` client.
 
 ### Tickets are enriched with the evidence
 

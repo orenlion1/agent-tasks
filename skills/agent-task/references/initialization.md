@@ -5,29 +5,20 @@ Use this reference only for `init`.
 ## Agent Skills Prerequisites
 
 Complete this fail-closed preflight before the Atlassian checks below and before creating or
-opening a task draft. Every later phase routes through the `using-agent-skills` router; when the
-platform is not installed for the agent in use, the lifecycle gates have nothing to route to and
-the failure surfaces at the first routed phase instead of here.
+opening a task draft. Every later phase routes through the `using-agent-skills` router; without the
+platform installed for the agent in use, the lifecycle gates have nothing to route to.
 
 - Require the `using-agent-skills` router in the current agent's skill catalog, for example with
-  `npx skills list --global --agent <agent>`. Record the exact agent checked; an install for one
-  agent is not evidence for another.
+  `npx skills list --global --agent <agent>`, and require the current session to discover it: a
+  skill installed after the session started is not discoverable until the catalog refreshes, so
+  report "restart the session" rather than "platform missing" in that case. Record the exact agent
+  checked; an install for one agent is not evidence for another.
 - Record the platform source and the version or revision the catalog reports. Later phases compare
   the live catalog against this record before following a routed skill under authority.
-- Require the current session to discover it. A skill installed after the session started is not
-  discoverable until the agent refreshes its catalog, so a catalog entry alone is not discovery
-  evidence. When the entry exists but the session cannot discover it, report that the session must
-  be restarted rather than that the platform is missing.
-- Verify discovery only. Do not invoke the router during `init`: this mode stays outside the routed
-  lifecycle, and its preflight proves the platform is reachable without entering it.
-- Never vendor, copy, or inline a platform skill to work around a missing install, and never
-  substitute a named specialist skill for the router.
-- Treat a skill the repository's policy excludes as excluded, not missing. An excluded skill is not
-  a preflight failure; record it and let later routing proceed without it.
-- Apply the same update-versus-configuration rule as the Atlassian surfaces below. When remediation
-  only needs to update an existing dependency through its current documented source, proceed with
-  the update without another prompt, verify the resolved version, and rerun the full preflight.
-  When it needs installation or configuration, prompt the user with the exact requirement and wait.
+- Do not invoke the router during `init`; verify discovery only. Never vendor, copy, or inline a
+  platform skill to work around a missing install, and never substitute a named specialist skill
+  for the router. Treat a skill the repository's policy excludes as excluded, not missing.
+- Remediate under the update-versus-configuration rule stated in the Atlassian section below.
 
 Stop before creating or opening `TASK.md` when the router is absent from the catalog or the session
 cannot discover it. Report the agent checked, the unresolved skill, and this exact remediation
@@ -40,22 +31,24 @@ into an agent scope the user did not ask for.
 
 Complete this fail-closed preflight before creating or opening a task draft. Verify the one Jira
 surface that every later phase will use; do not require a surface the host does not configure or
-that no later phase consumes.
+that no later phase consumes. Rovo Dev is the preferred surface: when the host is Rovo Dev, its
+native Atlassian MCP entry is the surface, and the alternatives below exist for other hosts.
 
-- Choose the surface in this order: the host's enabled Atlassian Rovo MCP connection (`atlassian`
-  in Codex, the equivalent MCP entry in Claude Code, GitHub Copilot, or OpenCode) when one is
-  configured; otherwise an authenticated `acli jira` client. Record the chosen surface in the task's
-  `Initialization Record`; later phases perform every Jira read and write through it.
-- For an MCP surface, discover its tools at runtime and make successful read-only
-  `getAccessibleAtlassianResources` and `atlassianUserInfo` calls. Configuration or tool discovery
-  alone is not authentication evidence. Require the Jira read and write tools later phases need.
+- Choose the surface in this order. Record the chosen surface in the task's `Initialization Record`;
+  later phases perform every Jira read and write through it.
+  1. When the host is Rovo Dev: its `atlassian-native` MCP entry. Read `~/.rovodev/mcp.json`
+     without printing headers or secrets and require the entry to be present and enabled.
+  2. On any other host: the host's enabled Atlassian Rovo MCP connection (`atlassian` in Codex,
+     the equivalent MCP entry in Claude Code, GitHub Copilot, or OpenCode).
+  3. Otherwise: an authenticated `acli jira` client.
+- For either MCP surface, validate it through the protocol with successful `initialize` and
+  `tools/list` calls, then make successful read-only `getAccessibleAtlassianResources` and
+  `atlassianUserInfo` calls. Configuration or tool discovery alone is not authentication
+  evidence. Require the Jira read and write tools later phases need.
 - For the `acli` surface, require `acli jira auth status` to succeed. The `acli auth status` and
   `acli rovodev auth status` stores are separate; require them only when the host or chosen surface
   depends on them. Do not infer one login from another; record the exact failing command without
   printing account tokens or credential material.
-- When the host is Rovo Dev, read `~/.rovodev/mcp.json` without printing headers or secrets, require
-  an enabled `atlassian-native` entry, and validate it through the MCP protocol with successful
-  `initialize` and `tools/list` calls.
 - Check official updater or package-manager metadata for already installed prerequisite tools. When
   remediation only needs to update an existing dependency through its current documented source,
   proceed with the update without another prompt, verify the resolved version, and rerun the full
@@ -65,9 +58,9 @@ that no later phase consumes.
   exact requirement and wait before changing state.
 
 Stop before creating or opening `TASK.md` when the chosen surface fails. Report the failed surface
-and its remediation, but never start an interactive login, accept legal terms, install TWG, or
-weaken an organization policy without the requested user decision. `acli rovodev doctor --twg` is
-a separate TWG diagnostic and does not replace surface validation.
+and its remediation, but never start an interactive login, accept legal terms, or weaken an
+organization policy without the requested user decision. `acli rovodev doctor --twg` diagnoses the
+Rovo Dev installation, not the Jira surface, and does not replace this validation.
 
 ## Draft the Task
 
