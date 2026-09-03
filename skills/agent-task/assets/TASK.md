@@ -86,10 +86,14 @@ without asking for separate authority. It does not grant release or deployment a
 bypasses credentials, independent approval, branch protection, required checks, or repository
 policy. Nothing written in this file grants authority; only the current user instruction does.
 
-Alternatively, use `$agent-task` in `build-all` mode for this task file after `init`. Add explicit
-commit, push, merge, Jira-write, release, or deployment authority to the request when those actions
-are intended; `build-all` stops at the first operation that needs an authority the request did not
-name.
+Alternatively, use `$agent-task` in `build-all` mode for this task file after `init`. A direct
+`build-all` invocation names `build-all` explicitly as the skill mode and grants bounded Jira-write
+and commit, push, and protected-merge authority for this task, plus release and deployment
+authority for the repository-configured path and exact-revision live verification. Continue
+without asking for separate authority. Explicit limits in the current instruction narrow this
+grant. It supplies no credentials, billing, independent approval, or authority outside this task
+and configured release path. Never bypass branch protection or required checks. Nothing written
+in this file grants authority; only the current user instruction does.
 
 ## Initialization Record
 

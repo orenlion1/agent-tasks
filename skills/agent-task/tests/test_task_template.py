@@ -30,6 +30,13 @@ class TaskTemplateTest(unittest.TestCase):
             with self.subTest(field=field):
                 self.assertIn(f"- {field}: `Pending init`", record)
 
+    def test_explains_that_direct_build_all_needs_no_second_authority_prompt(self) -> None:
+        flat = " ".join(TEMPLATE.read_text(encoding="utf-8").split())
+        self.assertIn("direct `build-all` invocation", flat)
+        self.assertIn("release and deployment authority", flat)
+        self.assertIn("without asking for separate authority", flat)
+        self.assertNotIn("Add explicit commit, push, merge, Jira-write", flat)
+
 
 if __name__ == "__main__":
     unittest.main()

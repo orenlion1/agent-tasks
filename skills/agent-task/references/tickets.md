@@ -159,8 +159,9 @@ Jira as a one-way projection of state that already exists; never as state the wo
   happens: `implement` for a merge-gated ticket, `verify` for a deployment-gated one. Do not stream
   a comment per event, per slice, or per check.
 - A comment requires the same Jira-write authority as any other write. A direct `implement`
-  invocation grants it for the current Ticket Inventory; other modes derive it from the current
-  instruction. Never post under read-only authority.
+  invocation grants it for the current Ticket Inventory, and a direct `build-all` invocation grants
+  it for the complete configured task; other modes derive it from the current instruction. Never
+  post under read-only authority.
 - Summarize and link. Record the outcome, the five-axis review result, and the verification
   evidence, then point to the pull request, merge revision, and check run. Never paste diffs, test
   output, logs, or file contents; a link costs nothing to store and everything stays readable.

@@ -379,20 +379,19 @@ Use `build-all` after initialization to run specification through deployment ver
 Use $agent-task in build-all mode for docs/tasks/TASK-scheduled-maintenance.md.
 ```
 
-`build-all` is resumable, but it does not independently authorize commits, Jira writes, merges, or
-deployment, and it stops at the first operation whose authority the request did not name. State the
-desired terminal authority in the same request:
+Calling `build-all` directly grants the bounded Jira-write, commit, push, protected-merge,
+configured release and deployment, and exact-revision live-verification authority required to run
+the complete lifecycle without another authority prompt. Explicit limits in the instruction narrow
+that grant. For example, this request intentionally stops after protected merge:
 
 ```text
 Use $agent-task in build-all mode for docs/tasks/TASK-scheduled-maintenance.md. Commit the focused
 changes, push them, raise and merge the protected PR, but do not deploy.
 ```
 
-Use `ship` only when the configured release and deployment path should also run:
-
-```text
-Use $agent-task in build-all mode for docs/tasks/TASK-scheduled-maintenance.md and ship it.
-```
+Without such a limit, `build-all` continues through the repository-configured release path and live
+read-back. It never supplies credentials, billing, independent approval, a protection bypass, or an
+unapproved local deployment fallback.
 
 ## Resume or Inspect a Task
 

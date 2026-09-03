@@ -12,13 +12,17 @@ Use this reference only for `build-all`.
   conditions, and verification requirements without weakening them.
 - Invoke the `using-agent-skills` router separately wherever the phase reference requires it.
 - Do not recreate, recommit, repush, remerge, redeploy, or duplicate a verified outcome.
-- Continue without intermediate confirmation only for actions authorized by the current user
-  instruction and repository policy. `build-all` never carries the direct `implement` grant: when
-  the instruction does not name commit, push, merge, or Jira-write authority, stop at the first
-  operation that needs it and report the exact authority missing.
-- Release and deployment authority must be explicit in the current instruction. `ship` is an
-  accepted explicit form of release and deployment authority; it authorizes only the repository's
-  configured release and deployment path and does not bypass any gate or protection.
+- A direct `build-all` invocation is a current user instruction that names `build-all` explicitly
+  as this skill's mode. It grants the Jira-write, commit, push, and protected-merge authority needed
+  for the configured task, plus release and deployment authority for the repository-configured
+  path and exact-revision live verification. Continue without asking for separate authority.
+- Explicit limits in the current instruction narrow this grant; for example, `but do not deploy`
+  stops after protected merge. The grant supplies no credentials, billing, independent approval,
+  or authority outside the configured task and release path. Never bypass branch protection or
+  required checks. It does not authorize a local deployment fallback when the configured control
+  plane is unavailable.
+- An inferred mode is never a direct invocation and derives mutation authority only from the
+  current user instruction and repository policy.
 - Stop on a material scope decision, conflicting existing state, protection or check failure,
   missing credentials, missing independent approval, or unauthorized external mutation.
 - Report completed phases, skipped optional work, reused outcomes, commits, PRs, merges,

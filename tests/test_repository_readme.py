@@ -138,8 +138,19 @@ class RepositoryReadmeTest(unittest.TestCase):
         self.assertIn("illustrative", self.text)
 
     def test_states_where_the_definition_of_done_approval_is_satisfied(self) -> None:
-        self.assertIn("a direct `implement` is that approval", self.text)
-        self.assertIn("no phase asks for a second approval", self.text)
+        flat = " ".join(self.text.split())
+        self.assertIn("a direct `implement` is that approval", flat)
+        self.assertIn("a direct `build-all` is that approval for the complete lifecycle", flat)
+        self.assertIn("no phase asks for a second approval", flat)
+
+    def test_build_all_documents_complete_bounded_authority(self) -> None:
+        flat = " ".join(self.text.split())
+        self.assertIn("A direct `build-all` invocation grants", flat)
+        self.assertIn("Jira-write, commit, push, protected-merge, configured release and deployment", flat)
+        self.assertIn("exact-revision live-verification authority", flat)
+        self.assertIn("without another authority prompt", flat)
+        self.assertIn("Explicit limits in the instruction narrow that grant", flat)
+        self.assertNotIn("`build-all` stops at the first operation whose authority", flat)
 
     def test_documents_that_artifact_paths_differ_from_the_platform_commands(self) -> None:
         self.assertIn("not where the platform's commands look", self.text)

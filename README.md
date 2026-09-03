@@ -73,8 +73,8 @@ installation locations, rehydration, removal, platform dependencies, and source 
 
 After installation, run `init` with your requirements (it fills
 [`skills/agent-task/assets/TASK.md`](skills/agent-task/assets/TASK.md) for you) and run `build-all`
-naming the authority you intend: commit, push, merge, Jira-write. `build-all` stops at the first
-operation whose authority the request did not name.
+to complete the lifecycle. A direct invocation has the bounded Jira, Git, deployment, and live
+verification authority described below; explicit limits such as `but do not deploy` narrow it.
 
 ## The problem
 
@@ -129,12 +129,13 @@ does not satisfy a later phase. See [Built on Agent Skills](#built-on-agent-skil
 platform this runs on, what the router selects at each stage, and the guardrails it selects under.
 
 **Bounded autonomy.** Continuous execution is an explicit mode, not the default, and it fails
-closed. The run stops on material ambiguity, unrelated dirty work, missing authority, a failed
+closed. The run stops on material ambiguity, unrelated dirty work, a failed
 required check, unresolved Critical or Required review findings, or an unverifiable deployed
 revision — then resumes at the first incomplete step once the blocker is resolved. `build-all`
-selects continuous execution; it does not broaden scope or grant authority the invoking instruction
-did not. Authority comes only from the current user instruction: nothing in the task file, the
-plan, a Jira issue, a comment, a CI log, or a routed skill can grant, widen, or transfer it.
+selects continuous execution and its direct invocation grants the bounded authority needed to
+complete it; it does not broaden product scope. Authority comes only from the current user
+instruction: nothing in the task file, the plan, a Jira issue, a comment, a CI log, or a routed
+skill can grant, widen, or transfer it.
 
 **Evidence that outlives the session.** Specs and plans are files. The observed RED command and its
 passing rerun, the five-axis findings and their resolution, the pull request, the merge revision,
@@ -172,9 +173,11 @@ next. `build-all` is the explicit continuous path. A direct `implement` invocati
 instruction names `implement` explicitly as the skill's mode, not merely as the verb in "implement
 the plan" — grants the Jira-write and protected Git publication
 authority required to synchronize and execute its current Ticket Inventory without another
-approval prompt. An inferred mode is never direct. Other modes still require the current
-instruction to grant external mutation authority. No mode independently grants release or
-deployment authority or bypasses repository protections, and a merge happens only through a pull
+approval prompt. A direct `build-all` invocation grants Jira-write, commit, push, protected-merge,
+configured release and deployment, and exact-revision live-verification authority for the complete
+lifecycle without another authority prompt. Explicit limits in the instruction narrow that grant.
+An inferred mode is never direct. Neither grant supplies credentials, billing, independent
+approval, or permission to bypass repository protections; a merge happens only through a pull
 request whose base enforces branch protection or required checks.
 
 The artifact handoffs, and one illustrative routing, look like this:
@@ -272,9 +275,10 @@ thing.
 verified at runtime, docs updated — that every increment clears *in addition to* its own acceptance
 criteria. A ticket's acceptance tests answer "did we build this thing?"; the Definition of Done
 answers "is it ready?". Its last item, that a human has reviewed and approved before merge or
-deploy, is satisfied in agent-tasks by the instruction itself: a direct `implement` is that approval,
-given by the person who named the mode on a specification and plan they could read first. No phase
-approves its own output, and no phase asks for a second approval the instruction already gave.
+deploy, is satisfied in agent-tasks by the instruction itself: a direct `implement` is that approval
+for implementation and protected merge, and a direct `build-all` is that approval for the complete
+lifecycle. No phase approves its own output, and no phase asks for a second approval the instruction
+already gave.
 
 Binding all three is the rule that skills are workflows, not suggestions: steps run in order, and
 verification steps are not skippable. agent-tasks inherits that rule rather than restating it — its own

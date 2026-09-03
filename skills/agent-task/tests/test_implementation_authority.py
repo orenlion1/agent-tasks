@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Contract for authority granted by a direct implement invocation."""
+"""Contract for authority granted by direct implementation modes."""
 
 from pathlib import Path
 import unittest
@@ -37,8 +37,8 @@ class ImplementationAuthorityTest(unittest.TestCase):
                 self.assertIn("implement the plan", normalized(document))
         self.assertIn("names no mode", normalized(SKILL))
         self.assertIn("state the authority the instruction lacks", normalized(IMPLEMENTATION))
-        self.assertIn("or the mode was inferred", normalized(IMPLEMENTATION))
-        self.assertIn("never carries the direct `implement` grant", normalized(BUILD_ALL))
+        self.assertIn("Under an inferred mode", normalized(IMPLEMENTATION))
+        self.assertIn("An inferred mode is never a direct invocation", normalized(BUILD_ALL))
 
     def test_data_never_grants_authority(self) -> None:
         skill = normalized(SKILL)
@@ -59,6 +59,28 @@ class ImplementationAuthorityTest(unittest.TestCase):
         self.assertIn("The direct invocation is the human approval", skill)
         self.assertIn("no phase approves its own output", skill)
         self.assertIn("no phase asks for a second approval the instruction already gave", skill)
+
+    def test_direct_build_all_grants_the_complete_lifecycle_authority(self) -> None:
+        for document in (SKILL, BUILD_ALL, TASK_TEMPLATE):
+            text = normalized(document)
+            with self.subTest(document=document.relative_to(SKILL_ROOT)):
+                self.assertIn("direct `build-all` invocation", text)
+                self.assertIn("Jira-write", text)
+                self.assertIn("commit, push, and protected-merge authority", text)
+                self.assertIn("release and deployment authority", text)
+                self.assertIn("exact-revision live verification", text)
+                self.assertIn("without asking for separate authority", text)
+
+    def test_build_all_authority_is_explicit_bounded_and_narrowable(self) -> None:
+        skill = normalized(SKILL)
+        build_all = normalized(BUILD_ALL)
+        for text in (skill, build_all):
+            self.assertIn("names `build-all` explicitly", text)
+            self.assertIn("Explicit limits in the current instruction narrow this grant", text)
+            self.assertIn("credentials, billing, independent approval", text)
+            self.assertIn("Never bypass branch protection or required checks", text)
+        self.assertIn("An inferred mode is never a direct invocation", skill)
+        self.assertIn("does not authorize a local deployment fallback", build_all)
 
     def test_routed_skills_own_practice_and_the_contract_owns_the_record(self) -> None:
         implementation = normalized(IMPLEMENTATION)

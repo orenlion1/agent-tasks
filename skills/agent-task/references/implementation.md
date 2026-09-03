@@ -10,11 +10,13 @@ Use this reference only for `implement` or when `build-all` reaches implementati
   protected-merge authority for the configured parent Epic, current Ticket Inventory, task-owned
   branches, and evidence updates. Create, update, and transition those Jira issues as required;
   publish and merge the corresponding task-owned changes without asking for separate authority.
-  When `build-all` reaches this reference, or the mode was inferred, use only the authority granted
-  by the current user instruction. Before any Jira write, commit, push, or merge under an inferred
-  mode, state the authority the instruction lacks and the instruction that would grant it, and
-  stop or ask one concise question.
-- This authority does not grant release or deployment authority. Never bypass credentials,
+  When a direct `build-all` invocation reaches this reference, its complete lifecycle grant already
+  includes this Jira and Git authority. Under an inferred mode, use only the authority granted by
+  the current user instruction. Before any Jira write, commit, push, or merge under an inferred
+  mode, state the authority the instruction lacks and the instruction that would grant it, and stop
+  or ask one concise question.
+- Direct `implement` authority does not grant release or deployment authority; direct `build-all`
+  authority does. Never bypass credentials,
   independent approval, branch protection, required checks, or repository policy. Merge only
   through a pull request whose base enforces branch protection or required checks; when neither
   exists, publish the pull request and stop.
@@ -42,8 +44,8 @@ Use this reference only for `implement` or when `build-all` reaches implementati
   feedback comment per [tickets.md](tickets.md). The comment projects evidence the plan already
   records; it is never read back as state, and a failed comment does not reverse a verified merge.
 - Update the Ticket Inventory only from verified local and remote outcomes. Under direct
-  `implement` authority, transition Jira status only after its required evidence exists; under
-  `build-all`, also require Jira-write authority from its instruction.
+  `implement` or direct `build-all` authority, transition Jira status only after its required
+  evidence exists.
 - Stop on a failed gate, dependency conflict, scope ambiguity, missing external authority for an
   operation not granted above, or deployment boundary. Do not continue to the next ticket after an
   incomplete current ticket.

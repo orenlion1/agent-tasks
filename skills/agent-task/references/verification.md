@@ -9,8 +9,8 @@ Use this reference only for `verify` or when `build-all` reaches deployment veri
   read it back, never whether to deploy.
 - Identify the repository-configured release and deployment path. A merge is not a deployment.
 - Require release and deployment authority from the current instruction before running that path.
-  `ship` is an accepted explicit form of release and deployment authority; it does not select a
-  different path or bypass its gates.
+  A direct `build-all` grant includes that release and deployment authority; a direct `verify`
+  invocation does not. Explicit authority never selects a different path or bypasses its gates.
 - Verify the exact revision, successful build artifact, deployment result, and proportionate live
   read-back. Do not infer live state from a workflow dispatch or merge event.
 - Deploy and read back only through the repository's configured release path and the constraints

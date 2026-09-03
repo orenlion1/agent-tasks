@@ -64,12 +64,13 @@ class ReferenceContractsTest(unittest.TestCase):
                     with self.subTest(reference=path.name, line=number):
                         self.assertIsNone(escape.search(bullet), bullet)
 
-    def test_ship_is_explicit_deployment_authority(self) -> None:
-        for name in ("build-all.md", "verification.md"):
-            flat = " ".join((REFERENCES / name).read_text(encoding="utf-8").split())
-            with self.subTest(reference=name):
-                self.assertIn("`ship`", flat)
-                self.assertIn("release and deployment authority", flat)
+    def test_deployment_authority_is_explicit_or_inherited_from_direct_build_all(self) -> None:
+        build_all = " ".join((REFERENCES / "build-all.md").read_text(encoding="utf-8").split())
+        verification = " ".join((REFERENCES / "verification.md").read_text(encoding="utf-8").split())
+        self.assertIn("direct `build-all` invocation", build_all)
+        self.assertIn("release and deployment authority", build_all)
+        self.assertIn("direct `build-all` grant", verification)
+        self.assertIn("release and deployment authority", verification)
 
     def test_specification_excludes_ticketing_preamble(self) -> None:
         flat = " ".join((REFERENCES / "specification.md").read_text(encoding="utf-8").split())
