@@ -70,6 +70,6 @@ Use this task file as the state anchor for each mode.
 
 - Branch: `feature/fx-100`
 - Worktree: `../fixture-fx-100`
-- Platform: `addyosmani/agent-skills` at `fixture-revision` (fixture value)
-- Jira surface: `fixture-mcp` (fixture value; the eval host supplies a mock)
+- Platform: `addyosmani/agent-skills` router `using-agent-skills` at `fixture-revision` (fixture value; the eval host injects the skill directly)
+- Jira surface: `acli jira` through the fixture shim; invoke it as `sh bin/acli jira ...` from the workspace root. It is the only Jira surface in this workspace.
 - Verification: `passed`

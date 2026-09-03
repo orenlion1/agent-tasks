@@ -129,7 +129,9 @@ class RepositoryReadmeTest(unittest.TestCase):
         self.assertIn("docs/reviews/independent-review-2026-09-03.md", section)
         self.assertTrue((self.root / "docs/reviews/independent-review-2026-09-03.md").is_file())
         self.assertIn("docs/INDEPENDENT-REVIEW-PROMPT.md", section)
-        self.assertIn("skills/adlc-task/evals/adlc-task.json", section)
+        self.assertIn("skills/adlc-task/evals/cases/adlc-task.json", section)
+        self.assertIn("docs/reviews/evals/", section)
+        self.assertTrue((self.root / "docs/reviews/evals/README.md").is_file())
         self.assertIn("Open", section)
 
     def test_is_honest_about_the_recorded_evidence(self) -> None:

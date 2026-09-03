@@ -12,7 +12,9 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 EVALS = ROOT / "skills" / "adlc-task" / "evals"
-CASES = EVALS / "adlc-task.json"
+CASES = EVALS / "cases" / "adlc-task.json"
+FIXTURES = EVALS / "fixtures"
+RUNNER = EVALS / "run-harness.sh"
 
 
 class EvalCasesTest(unittest.TestCase):
@@ -32,12 +34,32 @@ class EvalCasesTest(unittest.TestCase):
                 self.assertTrue(case["prompt"])
                 self.assertGreaterEqual(len(case["expectations"]), 3)
                 for relative in case["files"]:
-                    self.assertTrue((EVALS / relative).is_file(), relative)
+                    self.assertTrue(relative.startswith("adlc-task/"), relative)
+                    self.assertTrue((FIXTURES / relative).exists(), relative)
+
+    def test_execution_fixtures_carry_an_observable_jira_surface(self) -> None:
+        for fixture in (FIXTURES / "adlc-task").iterdir():
+            with self.subTest(fixture=fixture.name):
+                shim = fixture / "bin" / "acli"
+                self.assertTrue(shim.is_file())
+                text = shim.read_text(encoding="utf-8")
+                self.assertIn(".jira-shim.log", text)
+                self.assertIn("transition", text)
+                task = next((fixture / "docs" / "tasks").glob("TASK-*.md")).read_text(encoding="utf-8")
+                self.assertIn("sh bin/acli jira", task)
+                self.assertNotIn("Pending init", task)
+
+    def test_runner_materializes_references_inside_each_fixture(self) -> None:
+        runner = RUNNER.read_text(encoding="utf-8")
+        self.assertIn("evals/cases/adlc-task.json", runner)
+        self.assertIn("evals/fixtures/adlc-task", runner)
+        self.assertIn('cp -R "$skill/references" "$skill/assets" "$fixture/skill/"', runner)
+        self.assertIn("--behavioral adlc-task --dry-run", runner)
 
     def test_verify_eval_targets_the_reachability_hole(self) -> None:
         verify = next(case for case in self.cases["evals"] if "verify mode" in case["prompt"])
         joined = " ".join(verify["expectations"])
-        self.assertIn("references/tickets.md", joined)
+        self.assertIn("skill/references/tickets.md", joined)
         self.assertIn("parent Epic", joined)
 
 

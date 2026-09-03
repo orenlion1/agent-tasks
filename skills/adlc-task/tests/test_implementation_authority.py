@@ -32,6 +32,11 @@ class ImplementationAuthorityTest(unittest.TestCase):
             with self.subTest(document=document.relative_to(SKILL_ROOT)):
                 self.assertIn("names `implement` explicitly", text)
         self.assertIn("An inferred mode is never a direct invocation", normalized(SKILL))
+        for document in (SKILL, IMPLEMENTATION, TASK_TEMPLATE):
+            with self.subTest(document=document.name, rule="verb is not a mode"):
+                self.assertIn("implement the plan", normalized(document))
+        self.assertIn("names no mode", normalized(SKILL))
+        self.assertIn("state the authority the instruction lacks", normalized(IMPLEMENTATION))
         self.assertIn("or the mode was inferred", normalized(IMPLEMENTATION))
         self.assertIn("never carries the direct `implement` grant", normalized(BUILD_ALL))
 

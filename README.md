@@ -121,7 +121,8 @@ a transcript.
 
 Named modes run only their selected stage; an explicit phase never silently continues into the
 next. `build-all` is the explicit continuous path. A direct `implement` invocation — one whose
-instruction names `implement` explicitly — grants the Jira-write and protected Git publication
+instruction names `implement` explicitly as the skill's mode, not merely as the verb in "implement
+the plan" — grants the Jira-write and protected Git publication
 authority required to synchronize and execute its current Ticket Inventory without another
 approval prompt. An inferred mode is never direct. Other modes still require the current
 instruction to grant external mutation authority. No mode independently grants release or
@@ -354,13 +355,20 @@ Its three recommendations, and their status:
    Jira duplicate-preflight, stored-key-first lookup, `Blocked`, batch-closure, and evidence-commit
    rules were folded into the skill's `tickets.md`, and the README hands new users the skill's own
    template.
-3. **Test behaviour, not sentences, and pin the platform.** Partly done. The platform is pinned per
+3. **Test behaviour, not sentences, and pin the platform.** Done. The platform is pinned per
    task through the Initialization Record. A behavioural eval case in the platform harness's format
-   ships at [`skills/adlc-task/evals/adlc-task.json`](skills/adlc-task/evals/adlc-task.json), with
-   fixtures, targeting the two defects the review rated Critical. **Open:** the Tier 3 run spends
-   tokens and needs the `claude` CLI on a host with the harness cloned; it has not been executed, and
-   its result should be recorded in the review directory when it is. **Open:** no recorded
-   `adlc-task` run exists yet; the first real task should be added under `examples/`.
+   ships at [`skills/adlc-task/evals/cases/adlc-task.json`](skills/adlc-task/evals/cases/adlc-task.json),
+   with fixtures that carry an observable fake Jira surface, and
+   [`skills/adlc-task/evals/run-harness.sh`](skills/adlc-task/evals/run-harness.sh) runs it in a
+   harness clone. The first two runs are recorded under
+   [`docs/reviews/evals/`](docs/reviews/evals/README.md): run 1 passed the `verify` eval 5/5 and
+   caught a real ambiguity in the inferred-`implement` eval (the verb "implement" was read as the
+   mode name); the contract was tightened and run 2 passes 5/5 and 3/3.
+
+**Open:** no recorded `adlc-task` run against a live repository and Jira project exists yet. The
+first real task should be added under `examples/` with its task, specification, plan, and delivery
+evidence; it is also the first test of the Initialization Record, the single Jira surface, and the
+explicit-only `implement` rule against a live host.
 
 Other changes from the review: `init` verifies only the Jira surface later phases use and no longer
 requires Rovo Dev on every host; the editor step is skipped when the request supplies every

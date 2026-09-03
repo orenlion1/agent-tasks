@@ -5,12 +5,15 @@ Use this reference only for `implement` or when `build-all` reaches implementati
 - Require the hydrated task with a completed `Initialization Record`, the matching specification,
   and the matching plan with a Ticket Inventory.
 - When this reference is loaded by a direct `implement` invocation (one whose user instruction
-  names `implement` explicitly), treat that invocation as bounded Jira-write and commit, push, and
+  names `implement` explicitly as this skill's mode, not merely as a verb such as "implement the
+  plan"), treat that invocation as bounded Jira-write and commit, push, and
   protected-merge authority for the configured parent Epic, current Ticket Inventory, task-owned
   branches, and evidence updates. Create, update, and transition those Jira issues as required;
   publish and merge the corresponding task-owned changes without asking for separate authority.
   When `build-all` reaches this reference, or the mode was inferred, use only the authority granted
-  by the current user instruction.
+  by the current user instruction. Before any Jira write, commit, push, or merge under an inferred
+  mode, state the authority the instruction lacks and the instruction that would grant it, and
+  stop or ask one concise question.
 - This authority does not grant release or deployment authority. Never bypass credentials,
   independent approval, branch protection, required checks, or repository policy. Merge only
   through a pull request whose base enforces branch protection or required checks; when neither

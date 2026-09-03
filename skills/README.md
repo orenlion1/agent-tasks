@@ -262,7 +262,8 @@ This mode follows the repository lifecycle ticket by ticket. Calling `implement`
 the mode in the instruction, as above — grants the bounded Jira-write and commit, push, and
 protected-merge authority required for the configured Epic, current Ticket Inventory, task-owned
 branches, and evidence updates. The skill proceeds without asking for separate authority. A request
-that merely implies implementation ("implement the plan") is an inferred mode and grants nothing.
+that merely uses the verb ("implement the plan") names no mode; it is an inferred mode at most and
+grants nothing, and the skill says which instruction would grant the authority before it stops.
 This does not grant deployment or release authority and does not bypass credentials, required
 reviews, checks, branch protection, or repository policy; a merge requires a base branch with
 protection or required checks.

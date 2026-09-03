@@ -77,7 +77,9 @@ After `init`, follow the remaining modes individually in order:
 3. Use `$adlc-task` in `implement` mode for this task file.
 4. Use `$adlc-task` in `verify` mode for this task file.
 
-A direct `implement` invocation, one whose instruction names `implement` explicitly, grants
+A direct `implement` invocation, one whose instruction names `implement` explicitly as the skill
+mode (for example `Use $adlc-task in implement mode for this task file`; the verb in "implement the
+plan" names no mode), grants
 bounded Jira-write and commit, push, and protected-merge authority for this task's configured
 Epic, Ticket Inventory, implementation branches, and evidence updates. Continue those operations
 without asking for separate authority. It does not grant release or deployment authority and never
