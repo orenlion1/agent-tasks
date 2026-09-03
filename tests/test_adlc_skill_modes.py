@@ -11,11 +11,11 @@ ROOT = Path(__file__).resolve().parents[1]
 class AdlcSkillModesTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.skill = (ROOT / "skills" / "adlc-task" / "SKILL.md").read_text(
+        cls.skill = (ROOT / "skills" / "agent-task" / "SKILL.md").read_text(
             encoding="utf-8"
         )
         cls.initialization = (
-            ROOT / "skills" / "adlc-task" / "references" / "initialization.md"
+            ROOT / "skills" / "agent-task" / "references" / "initialization.md"
         ).read_text(encoding="utf-8")
         cls.readme = (ROOT / "skills" / "README.md").read_text(encoding="utf-8")
 
@@ -25,7 +25,7 @@ class AdlcSkillModesTest(unittest.TestCase):
         self.assertIn("Use this reference only for `init`.", self.initialization)
         self.assertIn("| Initialize defect or enhancement | `init` |", self.readme)
         self.assertIn("### 1. Initialize a task", self.readme)
-        self.assertIn("Use $adlc-task in init mode.", self.readme)
+        self.assertIn("Use $agent-task in init mode.", self.readme)
 
     def test_legacy_start_mode_is_not_advertised(self) -> None:
         for document in (self.skill, self.initialization, self.readme):

@@ -18,7 +18,7 @@ class RepositoryReadmeTest(unittest.TestCase):
         text = self.text
         self.assertIn("Agent Skills", text)
         self.assertIn("$agent-skills:using-agent-skills", text)
-        self.assertIn("skills/adlc-task/SKILL.md", text)
+        self.assertIn("skills/agent-task/SKILL.md", text)
         self.assertIn("skills/README.md", text)
         for mode in ("init", "spec", "plan", "implement", "verify", "build-all", "status"):
             with self.subTest(mode=mode):
@@ -33,7 +33,7 @@ class RepositoryReadmeTest(unittest.TestCase):
         for agent in ("Codex", "Claude Code", "GitHub Copilot", "OpenCode"):
             with self.subTest(agent=agent):
                 self.assertIn(agent, lead)
-        self.assertIn("npx skills add orenlion1/agent-tasks --skill adlc-task", lead)
+        self.assertIn("npx skills add orenlion1/agent-tasks --skill agent-task", lead)
 
     def test_lead_does_not_overclaim_enforcement(self) -> None:
         flat = " ".join(self.text.split())
@@ -118,8 +118,8 @@ class RepositoryReadmeTest(unittest.TestCase):
         self.assertIn("### Tickets are enriched with the evidence", self.text)
         self.assertIn("The projection runs one way", self.text)
         self.assertIn("sole resume state", self.text)
-        self.assertIn("skills/adlc-task/references/tickets.md", self.text)
-        self.assertTrue((self.root / "skills/adlc-task/references/tickets.md").is_file())
+        self.assertIn("skills/agent-task/references/tickets.md", self.text)
+        self.assertTrue((self.root / "skills/agent-task/references/tickets.md").is_file())
 
     def test_states_the_bounded_autonomy_and_shipment_contracts(self) -> None:
         self.assertIn("chain of evidence, not a sequence of prompts", self.text)
@@ -142,7 +142,7 @@ class RepositoryReadmeTest(unittest.TestCase):
         self.assertIn("docs/reviews/independent-review-2026-09-03.md", section)
         self.assertTrue((self.root / "docs/reviews/independent-review-2026-09-03.md").is_file())
         self.assertIn("docs/INDEPENDENT-REVIEW-PROMPT.md", section)
-        self.assertIn("skills/adlc-task/evals/cases/adlc-task.json", section)
+        self.assertIn("skills/agent-task/evals/cases/agent-task.json", section)
         self.assertIn("docs/reviews/evals/", section)
         self.assertTrue((self.root / "docs/reviews/evals/README.md").is_file())
         self.assertIn("Open", section)
@@ -152,7 +152,7 @@ class RepositoryReadmeTest(unittest.TestCase):
     def test_is_honest_about_the_recorded_evidence(self) -> None:
         section = self.text.split("## See it in practice", 1)[1].split("## Review and roadmap", 1)[0]
         self.assertIn("predate", section)
-        self.assertIn("No recorded `adlc-task` run", section)
+        self.assertIn("No recorded `agent-task` run", section)
 
 
 if __name__ == "__main__":

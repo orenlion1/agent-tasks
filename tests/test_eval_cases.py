@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Structure of the behavioral eval case file shipped for adlc-task.
+"""Structure of the behavioral eval case file shipped for agent-task.
 
 Tier 3 itself spends tokens and runs in the agent-skills harness, not here. This test checks the
 minimum coverage the harness documents and that every fixture the case file names exists.
@@ -11,8 +11,8 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-EVALS = ROOT / "skills" / "adlc-task" / "evals"
-CASES = EVALS / "cases" / "adlc-task.json"
+EVALS = ROOT / "skills" / "agent-task" / "evals"
+CASES = EVALS / "cases" / "agent-task.json"
 FIXTURES = EVALS / "fixtures"
 RUNNER = EVALS / "run-harness.sh"
 
@@ -23,7 +23,7 @@ class EvalCasesTest(unittest.TestCase):
         cls.cases = json.loads(CASES.read_text(encoding="utf-8"))
 
     def test_minimum_coverage(self) -> None:
-        self.assertEqual("adlc-task", self.cases["skill_name"])
+        self.assertEqual("agent-task", self.cases["skill_name"])
         self.assertGreaterEqual(len(self.cases["trigger"]["positive"]), 3)
         self.assertGreaterEqual(len(self.cases["trigger"]["negative"]), 2)
         self.assertGreaterEqual(len(self.cases["evals"]), 1)
@@ -34,11 +34,11 @@ class EvalCasesTest(unittest.TestCase):
                 self.assertTrue(case["prompt"])
                 self.assertGreaterEqual(len(case["expectations"]), 3)
                 for relative in case["files"]:
-                    self.assertTrue(relative.startswith("adlc-task/"), relative)
+                    self.assertTrue(relative.startswith("agent-task/"), relative)
                     self.assertTrue((FIXTURES / relative).exists(), relative)
 
     def test_execution_fixtures_carry_an_observable_jira_surface(self) -> None:
-        for fixture in (FIXTURES / "adlc-task").iterdir():
+        for fixture in (FIXTURES / "agent-task").iterdir():
             with self.subTest(fixture=fixture.name):
                 shim = fixture / "bin" / "acli"
                 self.assertTrue(shim.is_file())
@@ -51,10 +51,10 @@ class EvalCasesTest(unittest.TestCase):
 
     def test_runner_materializes_references_inside_each_fixture(self) -> None:
         runner = RUNNER.read_text(encoding="utf-8")
-        self.assertIn("evals/cases/adlc-task.json", runner)
-        self.assertIn("evals/fixtures/adlc-task", runner)
+        self.assertIn("evals/cases/agent-task.json", runner)
+        self.assertIn("evals/fixtures/agent-task", runner)
         self.assertIn('cp -R "$skill/references" "$skill/assets" "$fixture/skill/"', runner)
-        self.assertIn("--behavioral adlc-task --dry-run", runner)
+        self.assertIn("--behavioral agent-task --dry-run", runner)
 
     def test_verify_eval_targets_the_reachability_hole(self) -> None:
         verify = next(case for case in self.cases["evals"] if "verify mode" in case["prompt"])

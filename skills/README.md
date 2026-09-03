@@ -5,7 +5,7 @@ These skills run the ADLC task lifecycle. The installed skill owns orchestration
 
 The current set contains:
 
-- [`adlc-task`](adlc-task/SKILL.md): initialize, specify, plan, ticket, implement, and verify an
+- [`agent-task`](agent-task/SKILL.md): initialize, specify, plan, ticket, implement, and verify an
   ADLC task, or run those phases continuously.
 
 ## Install in Codex
@@ -13,7 +13,7 @@ The current set contains:
 Install the skill globally for Codex with the open `skills` CLI:
 
 ```bash
-npx skills add orenlion1/agent-tasks --skill adlc-task --global --agent codex --yes
+npx skills add orenlion1/agent-tasks --skill agent-task --global --agent codex --yes
 ```
 
 To inspect the available skills before installing:
@@ -22,11 +22,11 @@ To inspect the available skills before installing:
 npx skills add orenlion1/agent-tasks --list
 ```
 
-The installer discovers `skills/adlc-task/SKILL.md` from the GitHub repository and installs it in
+The installer discovers `skills/agent-task/SKILL.md` from the GitHub repository and installs it in
 Codex's global skill scope. It does not depend on keeping a local clone at a fixed path.
 
 Start a new Codex session after installation so its skill catalog is refreshed. Use `/skills` to
-confirm discovery, then explicitly invoke the task skill as `$adlc-task`.
+confirm discovery, then explicitly invoke the task skill as `$agent-task`.
 
 ### Verify the installation
 
@@ -36,19 +36,19 @@ Confirm that the CLI lists the skill in Codex's global scope:
 npx skills list --global --agent codex
 ```
 
-The output should show `adlc-task`. Confirm actual skill discovery in a new session with `/skills`.
+The output should show `agent-task`. Confirm actual skill discovery in a new session with `/skills`.
 
 ## Install in Claude Code
 
 Install the skill globally for Claude Code with the same `skills` CLI:
 
 ```bash
-npx skills add orenlion1/agent-tasks --skill adlc-task --global --agent claude-code --yes
+npx skills add orenlion1/agent-tasks --skill agent-task --global --agent claude-code --yes
 ```
 
-The installer discovers the same `skills/adlc-task/SKILL.md` source and places it in Claude Code's
+The installer discovers the same `skills/agent-task/SKILL.md` source and places it in Claude Code's
 global skill scope. Start a new Claude Code session after installation, then invoke the skill as
-`/adlc-task`.
+`/agent-task`.
 
 ### Verify the installation
 
@@ -56,14 +56,14 @@ global skill scope. Start a new Claude Code session after installation, then inv
 npx skills list --global --agent claude-code
 ```
 
-The output should show `adlc-task` for Claude Code.
+The output should show `agent-task` for Claude Code.
 
 ## Install in GitHub Copilot
 
 Install the skill globally for GitHub Copilot with the same `skills` CLI:
 
 ```bash
-npx skills add orenlion1/agent-tasks --skill adlc-task --global --agent github-copilot --yes
+npx skills add orenlion1/agent-tasks --skill agent-task --global --agent github-copilot --yes
 ```
 
 The installer places the skill in GitHub Copilot's global skill scope. Start a new Copilot agent
@@ -75,14 +75,14 @@ session after installation so it discovers the skill.
 npx skills list --global --agent github-copilot
 ```
 
-The output should show `adlc-task` for GitHub Copilot.
+The output should show `agent-task` for GitHub Copilot.
 
 ## Install in OpenCode
 
 Install the skill globally for OpenCode with the same `skills` CLI:
 
 ```bash
-npx skills add orenlion1/agent-tasks --skill adlc-task --global --agent opencode --yes
+npx skills add orenlion1/agent-tasks --skill agent-task --global --agent opencode --yes
 ```
 
 The installer places the skill in OpenCode's global skill scope. Start a new OpenCode session after
@@ -94,7 +94,90 @@ installation so it discovers the skill.
 npx skills list --global --agent opencode
 ```
 
-The output should show `adlc-task` for OpenCode.
+The output should show `agent-task` for OpenCode.
+
+## Rehydrate an Installed Skill
+
+Installation copies `skills/agent-task` into the agent's global skill directory rather than linking
+to it, so an installed copy keeps running the source it was installed from. Rehydrate it —
+reinstall over itself from the source it should match — after this repository changes, after
+anything edits the installed copy in place, or whenever the installed files and the source disagree.
+
+A rename is not a rehydration: a copy installed under the skill's former name, `adlc-task`, stays
+in the agent's catalog alongside `agent-task` until it is removed by that former name.
+
+```bash
+npx skills remove adlc-task --global --agent claude-code --yes
+```
+
+### Rehydrate from the published repository
+
+Re-run the same install command for the agent whose copy is stale:
+
+```bash
+npx skills add orenlion1/agent-tasks --skill agent-task --global --agent claude-code --yes
+```
+
+The installer replaces the installed directory instead of merging into it: the summary reports that
+it `overwrites` that agent's copy, and a file that exists only in the installed copy does not
+survive the replace. Substitute `codex`, `github-copilot`, or `opencode` for the agent you run —
+one agent per command, and rehydrating one agent's copy leaves every other agent's copy untouched.
+
+### Rehydrate from a local clone
+
+To install a clone's working tree, including changes that are not pushed yet, pass its absolute
+path instead of the repository slug:
+
+```bash
+npx skills add /absolute/path/to/agent-tasks --skill agent-task --global --agent claude-code --yes
+```
+
+`npx skills list --global --agent claude-code` then reports `Source: local` for `agent-task`. A
+local-path install records no entry in the CLI's `~/.agents/.skill-lock.json`, so `npx skills
+update` has no source to track it by and will not refresh it. Use this to try local edits, and
+rehydrate from the published repository once those edits are merged.
+
+### `update` does not repair a drifted copy
+
+```bash
+npx skills update agent-task --global --yes
+```
+
+`update` compares the source recorded at install time against the remote repository, not the
+installed files against their source. When the remote has not changed it reports `All global skills
+are up to date` and leaves an edited or partially written copy exactly as it is. Use `update` to
+pick up new commits; use a reinstall to make an installed copy match its source again.
+
+### Reset an installed copy
+
+To remove the install before recreating it — for example when the agent still resolves a skill the
+CLI no longer lists — remove it, then add it back:
+
+```bash
+npx skills remove agent-task --global --agent claude-code --yes
+npx skills add orenlion1/agent-tasks --skill agent-task --global --agent claude-code --yes
+```
+
+### Verify the rehydration
+
+List the install, then compare its contents against this repository's source from the repository
+root:
+
+```bash
+npx skills list --global --agent claude-code
+diff -r -x __pycache__ skills/agent-task ~/.claude/skills/agent-task \
+  && echo "installed copy matches this repository"
+```
+
+`~/.claude/skills/agent-task` is Claude Code's install path; take the path for another agent from
+its row in `npx skills list`. The `-x __pycache__` exclusion drops the byte-code directories that
+running the skill-local test suite leaves in the source tree; the installed copy never carries
+them. Comparing against a clone that is behind `main` proves only that the two agree, so fetch
+first when the published source is what you mean to match. Start a new session afterwards: a
+rehydrated skill is not in a running session's catalog until the agent refreshes it.
+
+The behavior described here was exercised with `skills` CLI 1.5.23 against the `claude-code` target
+on Linux. The same commands are documented for the other agents but were not separately exercised.
 
 ## Uninstall
 
@@ -102,20 +185,20 @@ Remove the global skill from a specific agent with its matching command:
 
 ```bash
 # Codex
-npx skills remove adlc-task --global --agent codex --yes
+npx skills remove agent-task --global --agent codex --yes
 
 # Claude Code
-npx skills remove adlc-task --global --agent claude-code --yes
+npx skills remove agent-task --global --agent claude-code --yes
 
 # GitHub Copilot
-npx skills remove adlc-task --global --agent github-copilot --yes
+npx skills remove agent-task --global --agent github-copilot --yes
 
 # OpenCode
-npx skills remove adlc-task --global --agent opencode --yes
+npx skills remove agent-task --global --agent opencode --yes
 ```
 
 This removes the installed skill from the selected agent without deleting this repository's
-`skills/adlc-task` source directory. Restart the selected agent afterward so it refreshes its skill
+`skills/agent-task` source directory. Restart the selected agent afterward so it refreshes its skill
 catalog.
 
 ## How the router is invoked
@@ -129,7 +212,7 @@ authority.
 
 ## Validate Agent Skills Dependencies
 
-`adlc-task` runs on the [`agent-skills`](https://github.com/addyosmani/agent-skills) platform: every
+`agent-task` runs on the [`agent-skills`](https://github.com/addyosmani/agent-skills) platform: every
 lifecycle phase after `init` routes through the `using-agent-skills` router. `init` requires that
 router in the current agent's skill catalog before it creates or opens `TASK.md`, so a missing
 platform fails at preflight instead of at the first routed phase.
@@ -214,7 +297,7 @@ updates.
 Provide the mandatory task fields and any known optional fields:
 
 ```text
-Use $adlc-task in init mode.
+Use $agent-task in init mode.
 
 Title: Scheduled Maintenance
 Problem: Maintenance details are not visible to users.
@@ -235,27 +318,27 @@ session, or asks for the exact missing fields in a non-interactive one.
 ### 2. Create the specification
 
 ```text
-Use $adlc-task in spec mode for docs/tasks/TASK-scheduled-maintenance.md.
+Use $agent-task in spec mode for docs/tasks/TASK-scheduled-maintenance.md.
 ```
 
 ### 3. Create the plan and Jira inventory
 
 ```text
-Use $adlc-task in plan mode for docs/tasks/TASK-scheduled-maintenance.md.
+Use $agent-task in plan mode for docs/tasks/TASK-scheduled-maintenance.md.
 ```
 
 Planning does not imply Jira-write authority. Add that authority explicitly when Jira issues should
 be created or updated:
 
 ```text
-Use $adlc-task in plan mode for docs/tasks/TASK-scheduled-maintenance.md. Create or update the Jira
+Use $agent-task in plan mode for docs/tasks/TASK-scheduled-maintenance.md. Create or update the Jira
 Epic and child tickets, then persist verified read-back evidence in the plan.
 ```
 
 ### 4. Implement the plan
 
 ```text
-Use $adlc-task in implement mode for docs/tasks/TASK-scheduled-maintenance.md.
+Use $agent-task in implement mode for docs/tasks/TASK-scheduled-maintenance.md.
 ```
 
 This mode follows the repository lifecycle ticket by ticket. Calling `implement` directly — naming
@@ -271,7 +354,7 @@ protection or required checks.
 ### 5. Verify deployment
 
 ```text
-Use $adlc-task in verify mode for docs/tasks/TASK-scheduled-maintenance.md.
+Use $agent-task in verify mode for docs/tasks/TASK-scheduled-maintenance.md.
 ```
 
 Verification distinguishes written, committed, merged, deployed, and live-verified state, and
@@ -282,7 +365,7 @@ closes Jira work only under the same Status Lifecycle `implement` uses.
 Use `build-all` after initialization to run specification through deployment verification in order:
 
 ```text
-Use $adlc-task in build-all mode for docs/tasks/TASK-scheduled-maintenance.md.
+Use $agent-task in build-all mode for docs/tasks/TASK-scheduled-maintenance.md.
 ```
 
 `build-all` is resumable, but it does not independently authorize commits, Jira writes, merges, or
@@ -290,14 +373,14 @@ deployment, and it stops at the first operation whose authority the request did 
 desired terminal authority in the same request:
 
 ```text
-Use $adlc-task in build-all mode for docs/tasks/TASK-scheduled-maintenance.md. Commit the focused
+Use $agent-task in build-all mode for docs/tasks/TASK-scheduled-maintenance.md. Commit the focused
 changes, push them, raise and merge the protected PR, but do not deploy.
 ```
 
 Use `ship` only when the configured release and deployment path should also run:
 
 ```text
-Use $adlc-task in build-all mode for docs/tasks/TASK-scheduled-maintenance.md and ship it.
+Use $agent-task in build-all mode for docs/tasks/TASK-scheduled-maintenance.md and ship it.
 ```
 
 ## Resume or Inspect a Task
@@ -309,7 +392,7 @@ completed work.
 For a read-only summary:
 
 ```text
-Use $adlc-task in status mode for docs/tasks/TASK-scheduled-maintenance.md.
+Use $agent-task in status mode for docs/tasks/TASK-scheduled-maintenance.md.
 ```
 
 An explicit named phase runs only that phase. For example, `spec` does not silently continue into
@@ -321,7 +404,7 @@ From the repository root, run both suites:
 
 ```bash
 python3 -m unittest discover -s tests -p "test_*.py"
-python3 -m unittest discover -s skills/adlc-task/tests -p "test_*.py"
+python3 -m unittest discover -s skills/agent-task/tests -p "test_*.py"
 ```
 
 Both use only Python's standard library. The skill-local suite also runs from a standalone install.
@@ -329,7 +412,7 @@ Where Codex's bundled `skill-creator` skill is available, its structural validat
 well:
 
 ```bash
-python3 ~/.codex/skills/.system/skill-creator/scripts/quick_validate.py skills/adlc-task
+python3 ~/.codex/skills/.system/skill-creator/scripts/quick_validate.py skills/agent-task
 ```
 
 To run the behavioral eval, see [`docs/reviews/evals/README.md`](../docs/reviews/evals/README.md).

@@ -1,4 +1,0 @@
-interface:
-  display_name: "ADLC Task"
-  short_description: "Run ADLC tasks through governed workflow phases"
-  default_prompt: "Use $adlc-task in init mode with the supplied requirements."

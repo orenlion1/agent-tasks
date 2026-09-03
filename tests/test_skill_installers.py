@@ -12,6 +12,7 @@ INSTALLERS = (
     ("GitHub Copilot", "github-copilot"),
     ("OpenCode", "opencode"),
 )
+REHYDRATE_HEADING = "## Rehydrate an Installed Skill"
 
 
 class SkillInstallersTest(unittest.TestCase):
@@ -19,15 +20,19 @@ class SkillInstallersTest(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.readme = (ROOT / "skills" / "README.md").read_text(encoding="utf-8")
 
+    def rehydrate_section(self) -> str:
+        self.assertIn(REHYDRATE_HEADING, self.readme)
+        return self.readme.split(REHYDRATE_HEADING, 1)[1].split("\n## ", 1)[0]
+
     def test_repository_exposes_the_adlc_skill(self) -> None:
-        self.assertTrue((ROOT / "skills" / "adlc-task" / "SKILL.md").is_file())
+        self.assertTrue((ROOT / "skills" / "agent-task" / "SKILL.md").is_file())
 
     def test_readme_documents_supported_agent_installers(self) -> None:
         for display_name, agent in INSTALLERS:
             with self.subTest(agent=agent):
                 self.assertIn(f"## Install in {display_name}", self.readme)
                 self.assertIn(
-                    "npx skills add orenlion1/agent-tasks --skill adlc-task "
+                    "npx skills add orenlion1/agent-tasks --skill agent-task "
                     f"--global --agent {agent} --yes",
                     self.readme,
                 )
@@ -39,10 +44,58 @@ class SkillInstallersTest(unittest.TestCase):
         for _, agent in INSTALLERS:
             with self.subTest(agent=agent):
                 self.assertIn(
-                    "npx skills remove adlc-task --global "
+                    "npx skills remove agent-task --global "
                     f"--agent {agent} --yes",
                     self.readme,
                 )
+
+    def test_readme_documents_rehydrating_an_installed_skill(self) -> None:
+        section = self.rehydrate_section()
+        self.assertIn(
+            "npx skills add orenlion1/agent-tasks --skill agent-task "
+            "--global --agent claude-code --yes",
+            section,
+        )
+        self.assertIn("overwrites", section)
+        for _, agent in INSTALLERS:
+            with self.subTest(agent=agent):
+                self.assertIn(agent, section)
+
+    def test_readme_documents_removing_the_former_skill_name(self) -> None:
+        section = self.rehydrate_section()
+        self.assertIn(
+            "npx skills remove adlc-task --global --agent claude-code --yes", section
+        )
+        self.assertIn("former name", section)
+
+    def test_readme_documents_rehydrating_from_a_local_clone(self) -> None:
+        section = self.rehydrate_section()
+        self.assertIn(
+            "npx skills add /absolute/path/to/agent-tasks --skill agent-task "
+            "--global --agent claude-code --yes",
+            section,
+        )
+        self.assertIn("Source: local", section)
+        self.assertIn("~/.agents/.skill-lock.json", section)
+
+    def test_readme_states_that_update_does_not_repair_a_drifted_copy(self) -> None:
+        section = self.rehydrate_section()
+        flat = " ".join(section.split())
+        self.assertIn("npx skills update agent-task --global --yes", section)
+        self.assertIn("All global skills are up to date", flat)
+        self.assertIn("not the installed files against their source", flat)
+
+    def test_readme_documents_resetting_and_verifying_a_rehydration(self) -> None:
+        section = self.rehydrate_section()
+        self.assertIn(
+            "npx skills remove agent-task --global --agent claude-code --yes", section
+        )
+        self.assertIn(
+            "diff -r -x __pycache__ skills/agent-task ~/.claude/skills/agent-task",
+            section,
+        )
+        self.assertIn("npx skills list --global --agent claude-code", section)
+        self.assertIn("Start a new session", section)
 
     def test_readme_does_not_use_legacy_installers(self) -> None:
         self.assertNotIn('ln -s "$ADLC_SKILL_SOURCE"', self.readme)

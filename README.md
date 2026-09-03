@@ -13,18 +13,18 @@ five-axis review record, an exact-revision read-back — produced by gates the a
 to satisfy and that the repository's tests and review record check. It is a task workflow that
 takes a structured problem to a specified, planned, implemented, and verified change, keeping one
 hydrated task file as its durable identity and state anchor while the
-[`adlc-task`](skills/adlc-task/SKILL.md) skill orchestrates every stage.
+[`agent-task`](skills/agent-task/SKILL.md) skill orchestrates every stage.
 
 The point is not to make a coding agent faster. It is to make what the agent did **checkable**.
 
 Works with Codex, Claude Code, GitHub Copilot, and OpenCode. Installing it is one command:
 
 ```bash
-npx skills add orenlion1/agent-tasks --skill adlc-task --global --agent claude-code --yes
+npx skills add orenlion1/agent-tasks --skill agent-task --global --agent claude-code --yes
 ```
 
 Then run `init` with your requirements (it fills
-[`skills/adlc-task/assets/TASK.md`](skills/adlc-task/assets/TASK.md) for you) and run `build-all`
+[`skills/agent-task/assets/TASK.md`](skills/agent-task/assets/TASK.md) for you) and run `build-all`
 naming the authority you intend: commit, push, merge, Jira-write. `build-all` stops at the first
 operation whose authority the request did not name.
 
@@ -109,7 +109,7 @@ a transcript.
 
 ## The lifecycle
 
-| Stage | `adlc-task` mode | Input | Outcome |
+| Stage | `agent-task` mode | Input | Outcome |
 | --- | --- | --- | --- |
 | Initialize | `init` | Structured requirements or a completed task template | Validate dependencies, create the task checkout, normalize the task artifact, write the Initialization Record |
 | Specify | `spec` | `docs/tasks/TASK-{slug}.md` | Build or resume the task-matched specification |
@@ -190,7 +190,7 @@ Four consequences follow from that split, and they are why it is worth having:
 - **The artifacts live where the task is, not where the platform's commands look.** ADLC writes
   `docs/specs/SPEC-{slug}.md` and `docs/plans/PLAN-{slug}.md`, one pair per task, so a repository
   can carry several tasks at once. The platform's `/plan` and `/build` commands read a single
-  `SPEC.md` and `tasks/plan.md` and will not see them. Drive an ADLC task with `adlc-task` modes;
+  `SPEC.md` and `tasks/plan.md` and will not see them. Drive an ADLC task with `agent-task` modes;
   do not mix the platform's lifecycle commands into the same task.
 - **The platform has to be installed.** Routing resolves against the agent host's skill catalog,
   so without `agent-skills` installed for the agent in use, the gates have nothing to route to.
@@ -289,7 +289,7 @@ performance — with findings labeled by severity, and all Critical and Required
 before merge. The axes, the evidence to inspect for each, and the severity ladder are the
 platform's, in `code-review-and-quality`; ADLC ships no copy of them. What ADLC adds is the record:
 every Critical and Required finding and its resolution is written to the ticket's evidence section
-in the plan ([`skills/adlc-task/references/tickets.md`](skills/adlc-task/references/tickets.md))
+in the plan ([`skills/agent-task/references/tickets.md`](skills/agent-task/references/tickets.md))
 before the ticket's pull request is opened.
 
 ## Merge is not shipment
@@ -323,13 +323,13 @@ question of cost. A comment thread is a surface anyone with Jira access can writ
 point an authority-bearing phase at untrusted input. Comments summarize and link rather than
 pasting diffs or logs, a failed comment is reported rather than reversing a verified merge, and
 nothing re-reads a growing thread on resume. See
-[`skills/adlc-task/references/tickets.md`](skills/adlc-task/references/tickets.md).
+[`skills/agent-task/references/tickets.md`](skills/agent-task/references/tickets.md).
 
 ## See it in practice
 
-The recorded examples predate the `adlc-task` skill and were produced by invoking the platform
+The recorded examples predate the `agent-task` skill and were produced by invoking the platform
 directly (`$agent-skills spec`, then `$agent-skills build,push,merge,ship`). They demonstrate the
-evidence chain the skill is built to produce, not the skill itself. No recorded `adlc-task` run is
+evidence chain the skill is built to produce, not the skill itself. No recorded `agent-task` run is
 in this repository yet; the first one should be added here when it exists.
 
 - [`examples/code-modification-2026-08-25.md`](examples/code-modification-2026-08-25.md) — a
@@ -370,15 +370,15 @@ Its three recommendations, and their status:
    template.
 3. **Test behaviour, not sentences, and pin the platform.** Done. The platform is pinned per
    task through the Initialization Record. A behavioural eval case in the platform harness's format
-   ships at [`skills/adlc-task/evals/cases/adlc-task.json`](skills/adlc-task/evals/cases/adlc-task.json),
+   ships at [`skills/agent-task/evals/cases/agent-task.json`](skills/agent-task/evals/cases/agent-task.json),
    with fixtures that carry an observable fake Jira surface, and
-   [`skills/adlc-task/evals/run-harness.sh`](skills/adlc-task/evals/run-harness.sh) runs it in a
+   [`skills/agent-task/evals/run-harness.sh`](skills/agent-task/evals/run-harness.sh) runs it in a
    harness clone. The first two runs are recorded under
    [`docs/reviews/evals/`](docs/reviews/evals/README.md): run 1 passed the `verify` eval 5/5 and
    caught a real ambiguity in the inferred-`implement` eval (the verb "implement" was read as the
    mode name); the contract was tightened and run 2 passes 5/5 and 3/3.
 
-**Open:** no recorded `adlc-task` run against a live repository and Jira project exists yet. The
+**Open:** no recorded `agent-task` run against a live repository and Jira project exists yet. The
 first real task should be added under `examples/` with its task, specification, plan, and delivery
 evidence; it is also the first test of the Initialization Record, the single Jira surface, and the
 explicit-only `implement` rule against a live host.
@@ -395,5 +395,5 @@ upstream; the exploration plan is archived.
 
 ## Get started
 
-See the [skills guide](skills/README.md) for installation, dependency validation, lifecycle
-examples, and source-validation commands.
+See the [skills guide](skills/README.md) for installation, rehydration of an installed copy,
+dependency validation, lifecycle examples, and source-validation commands.

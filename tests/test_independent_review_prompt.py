@@ -27,7 +27,7 @@ class IndependentReviewPromptTest(unittest.TestCase):
         self.assertLess(pass_one, pass_two)
 
         first_pass = self.text[pass_one:pass_two]
-        self.assertIn("skills/adlc-task/SKILL.md", first_pass)
+        self.assertIn("skills/agent-task/SKILL.md", first_pass)
         self.assertIn("Do not open `README.md`", first_pass)
 
     def test_the_readme_is_treated_as_subject_not_evidence(self) -> None:

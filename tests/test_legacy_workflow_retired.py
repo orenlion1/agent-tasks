@@ -46,7 +46,7 @@ class LegacyWorkflowRetiredTest(unittest.TestCase):
 
     def test_readme_hands_users_the_skill_template(self) -> None:
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertIn("skills/adlc-task/assets/TASK.md", readme)
+        self.assertIn("skills/agent-task/assets/TASK.md", readme)
         self.assertNotIn("](TASK.md)", readme)
 
     def test_tracked_text_uses_plural_task_directory(self) -> None:
