@@ -1,9 +1,9 @@
 ---
 name: agent-task
-description: Initialize, specify, plan, ticket, execute, and verify ADLC tasks from structured requirements or an existing docs/tasks/TASK-{slug}.md artifact. Use when a request names an ADLC task mode or asks to run the ADLC task lifecycle; do not use for unrelated project work.
+description: Initialize, specify, plan, ticket, execute, and verify tasks through the agent-tasks workflow from structured requirements or an existing docs/tasks/TASK-{slug}.md artifact. Use when a request names an agent-task mode or asks to run the agent-tasks lifecycle; do not use for unrelated project work.
 ---
 
-# ADLC Task
+# agent-task
 
 ## Overview
 
@@ -18,9 +18,9 @@ review, the merge, and the deployment read-back.
 
 - The request names a mode: `init`, `spec`, `plan`, `implement`, `verify`, `build-all`, or
   `status`.
-- The request asks to run the ADLC task lifecycle, or hands over structured requirements or an
+- The request asks to run the agent-tasks lifecycle, or hands over structured requirements or an
   existing `docs/tasks/TASK-{slug}.md`.
-- Do not use for project work that is not an ADLC task; route that through `using-agent-skills`
+- Do not use for project work that is not part of an agent-tasks lifecycle; route that through `using-agent-skills`
   directly.
 
 ## Select a Mode

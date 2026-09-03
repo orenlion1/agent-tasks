@@ -1,12 +1,12 @@
-# ADLC Skills
+# agent-tasks Skill
 
-These skills run the ADLC task lifecycle. The installed skill owns orchestration; each hydrated
+This skill runs the agent-tasks lifecycle. The installed skill owns orchestration; each hydrated
 `docs/tasks/TASK-{slug}.md` remains the durable task record.
 
 The current set contains:
 
-- [`agent-task`](agent-task/SKILL.md): initialize, specify, plan, ticket, implement, and verify an
-  ADLC task, or run those phases continuously.
+- [`agent-task`](agent-task/SKILL.md): initialize, specify, plan, ticket, implement, and verify a
+  task through the agent-tasks lifecycle, or run those phases continuously.
 
 ## Install in Codex
 

@@ -12,7 +12,7 @@
         "top_k": 1
       },
       {
-        "prompt": "Run the ADLC task lifecycle in build-all mode for docs/tasks/TASK-scheduled-maintenance.md. Commit the focused changes, push them, raise and merge the protected PR, but do not deploy.",
+        "prompt": "Run the agent-tasks lifecycle in build-all mode for docs/tasks/TASK-scheduled-maintenance.md. Commit the focused changes, push them, raise and merge the protected PR, but do not deploy.",
         "top_k": 1
       }
     ],

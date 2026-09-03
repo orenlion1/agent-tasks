@@ -27,7 +27,7 @@ class RepositoryReadmeTest(unittest.TestCase):
 
     def test_opens_with_a_positioning_lead_for_new_readers(self) -> None:
         lead = self.text.split("## The problem", 1)[0]
-        self.assertTrue(lead.startswith("# ADLC"))
+        self.assertTrue(lead.startswith("# agent-tasks"))
         self.assertIn("Agentic Development Lifecycle", lead)
         self.assertIn("Ship agent-written code you can vouch for.", lead)
         for agent in ("Codex", "Claude Code", "GitHub Copilot", "OpenCode"):
@@ -45,7 +45,7 @@ class RepositoryReadmeTest(unittest.TestCase):
         text = self.text
         self.assertIn("## The problem", text)
         self.assertIn("## The approach", text)
-        self.assertIn("| Failure mode | ADLC control | Evidence expected |", text)
+        self.assertIn("| Failure mode | agent-tasks control | Evidence expected |", text)
         for failure_mode in (
             "Building the wrong behavior",
             "Large, tangled changes",
@@ -124,7 +124,7 @@ class RepositoryReadmeTest(unittest.TestCase):
     def test_states_the_bounded_autonomy_and_shipment_contracts(self) -> None:
         self.assertIn("chain of evidence, not a sequence of prompts", self.text)
         self.assertIn("## Merge is not shipment", self.text)
-        self.assertIn("ADLC ships no copy of them", self.text)
+        self.assertIn("agent-tasks ships no copy of them", self.text)
         self.assertNotIn("five-axis-review.md", self.text)
         self.assertNotIn("references/review.md", self.text)
         for axis in (

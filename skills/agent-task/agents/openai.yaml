@@ -1,4 +1,4 @@
 interface:
-  display_name: "ADLC Task"
-  short_description: "Run ADLC tasks through governed workflow phases"
+  display_name: "agent-task"
+  short_description: "Run tasks through the governed agent-tasks workflow"
   default_prompt: "Use $agent-task in init mode with the supplied requirements."

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Behavioral tests for deterministic ADLC task-name resolution."""
+"""Behavioral tests for deterministic agent-task name resolution."""
 
 from importlib.util import module_from_spec, spec_from_file_location
 import json

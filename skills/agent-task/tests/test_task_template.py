@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Behavioral contract for the user-facing ADLC task template."""
+"""Behavioral contract for the user-facing agent-task template."""
 
 from pathlib import Path
 import unittest

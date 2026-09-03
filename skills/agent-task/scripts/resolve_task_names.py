@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Resolve independent filesystem-safe names for an ADLC task.
+"""Resolve independent filesystem-safe names for an agent-tasks workflow task.
 
 The script only validates and prints JSON; it never writes to the filesystem.
 """
@@ -12,7 +12,7 @@ from typing import Sequence
 
 
 def normalize(value: str) -> str:
-    """Return the ADLC lowercase ASCII slug for a metadata value."""
+    """Return the agent-task lowercase ASCII slug for a metadata value."""
     return re.sub(r"[^a-z0-9]+", "-", value.lower()).strip("-")
 
 
@@ -48,7 +48,7 @@ def resolve_names(*, title: str, epic: str, repository: str) -> dict[str, str]:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Validate and resolve ADLC task, branch, and worktree names."
+        description="Validate and resolve agent-task branch, worktree, and artifact names."
     )
     parser.add_argument("--title", required=True, help="Completed task title")
     parser.add_argument("--epic", required=True, help="Epic name or ticket ID")

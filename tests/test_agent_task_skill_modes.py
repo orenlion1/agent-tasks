@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Contract tests for the public ADLC skill mode names."""
+"""Contract tests for the public agent-task mode names."""
 
 from pathlib import Path
 import unittest
@@ -8,7 +8,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 
 
-class AdlcSkillModesTest(unittest.TestCase):
+class AgentTaskSkillModesTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.skill = (ROOT / "skills" / "agent-task" / "SKILL.md").read_text(

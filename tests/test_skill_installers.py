@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Contract tests for installing the ADLC task skill with the skills CLI."""
+"""Contract tests for installing the agent-task skill with the skills CLI."""
 
 from pathlib import Path
 import unittest
@@ -24,7 +24,7 @@ class SkillInstallersTest(unittest.TestCase):
         self.assertIn(REHYDRATE_HEADING, self.readme)
         return self.readme.split(REHYDRATE_HEADING, 1)[1].split("\n## ", 1)[0]
 
-    def test_repository_exposes_the_adlc_skill(self) -> None:
+    def test_repository_exposes_the_agent_task_skill(self) -> None:
         self.assertTrue((ROOT / "skills" / "agent-task" / "SKILL.md").is_file())
 
     def test_readme_documents_supported_agent_installers(self) -> None:

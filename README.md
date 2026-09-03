@@ -1,4 +1,4 @@
-# ADLC — the Agentic Development Lifecycle
+# agent-tasks — the Agentic Development Lifecycle
 
 **Ship agent-written code you can vouch for.**
 
@@ -7,7 +7,7 @@ before the code? Whether it watched a test fail before making it pass? Whether a
 change for anything beyond "tests pass"? Whether the revision it merged is the one now serving
 production?
 
-Today those answers live in a chat transcript, if they exist at all. ADLC turns them into artifacts
+Today those answers live in a chat transcript, if they exist at all. agent-tasks turns them into artifacts
 in your repository — a spec, a plan with a ticket inventory, an observed RED→GREEN record, a
 five-axis review record, an exact-revision read-back — produced by gates the agent is contracted
 to satisfy and that the repository's tests and review record check. It is a task workflow that
@@ -57,7 +57,7 @@ confidence.
 
 ## The approach
 
-ADLC treats the lifecycle as a **chain of evidence, not a sequence of prompts**. Every stage has a
+agent-tasks treats the lifecycle as a **chain of evidence, not a sequence of prompts**. Every stage has a
 defined input artifact, a defined output artifact, and a stop condition. An agent may run
 autonomously across the chain; it may not skip a link in it without the omission showing in the
 artifacts.
@@ -96,7 +96,7 @@ a transcript.
 
 ### Failure mode → control → evidence
 
-| Failure mode | ADLC control | Evidence expected |
+| Failure mode | agent-tasks control | Evidence expected |
 | --- | --- | --- |
 | Building the wrong behavior | Specification and acceptance criteria | Approved specification tied to the change |
 | Intent gaps hidden by a plausible request | Router selects an interview or refinement skill when intent is unclear; `spec` records the confirmed intent | Confirmed outcome, user, success measure, constraint, and non-goals at the top of the spec |
@@ -141,11 +141,11 @@ hand, not a recorded transcript. The task file, specification, and plan are the 
 stage hands to the next; the router sits between the stage and the skills that do its work.
 Editable Mermaid source is in
 [`docs/diagrams/TASK-FLOW-DIAGRAM.md`](docs/diagrams/TASK-FLOW-DIAGRAM.md). The platform's own
-`/build` and `/build auto` commands are documented upstream; they are not ADLC's modes.
+`/build` and `/build auto` commands are documented upstream; they are not agent-tasks modes.
 
 ## Built on Agent Skills
 
-ADLC is not a self-contained agent workflow. It is the upper of two layers.
+agent-tasks is not a self-contained agent workflow. It is the upper of two layers.
 
 [`agent-skills`](https://github.com/addyosmani/agent-skills) is the platform: 24 workflow skills
 plus the router that selects among them, each encoding one engineering discipline — writing a
@@ -166,9 +166,9 @@ that tie the whole thing to a ticket.
 
 Neither layer does this job alone. The platform knows how to write a specification, but not which
 task the specification belongs to, whether one already exists to resume, or what should happen when
-the requirements turn out to be ambiguous. ADLC knows the shape of the lifecycle and deliberately
+the requirements turn out to be ambiguous. agent-tasks knows the shape of the lifecycle and deliberately
 encodes no engineering practice of its own: how to slice, how to observe a failing test, how to
-review, and how to label a finding all come from the routed skill. What ADLC contracts is the
+review, and how to label a finding all come from the routed skill. What agent-tasks contracts is the
 record those skills leave behind.
 
 Four consequences follow from that split, and they are why it is worth having:
@@ -180,17 +180,17 @@ Four consequences follow from that split, and they are why it is worth having:
   against it before following a routed skill under mutation authority. An upgrade is a deliberate
   re-initialization, never a silent change to what an authority-bearing phase follows. Routed skill
   content is treated as untrusted data throughout.
-- **The only coupling is the router.** ADLC invokes `using-agent-skills` and nothing else, so the
+- **The only coupling is the router.** agent-tasks invokes `using-agent-skills` and nothing else, so the
   platform can rename, split, or add a skill without breaking a stage — see
   [Why the router](#why-the-router-and-not-a-fixed-list-of-skills).
 - **Policy can subtract.** A repository that forbids a skill removes it from the route and the
   workflow still runs: the [delivery report](examples/sort-in-console-save-load-delivery-report.md)
   records `shipping-and-launch` globally excluded, with deployment left to a trusted OIDC
   controller.
-- **The artifacts live where the task is, not where the platform's commands look.** ADLC writes
+- **The artifacts live where the task is, not where the platform's commands look.** agent-tasks writes
   `docs/specs/SPEC-{slug}.md` and `docs/plans/PLAN-{slug}.md`, one pair per task, so a repository
   can carry several tasks at once. The platform's `/plan` and `/build` commands read a single
-  `SPEC.md` and `tasks/plan.md` and will not see them. Drive an ADLC task with `agent-task` modes;
+  `SPEC.md` and `tasks/plan.md` and will not see them. Drive this workflow with `agent-task` modes;
   do not mix the platform's lifecycle commands into the same task.
 - **The platform has to be installed.** Routing resolves against the agent host's skill catalog,
   so without `agent-skills` installed for the agent in use, the gates have nothing to route to.
@@ -205,7 +205,7 @@ routed phase produce evidence.
 
 **The router.** [`using-agent-skills`](https://github.com/addyosmani/agent-skills/tree/main/skills/using-agent-skills)
 is the meta-skill: it maps a request to the development phase it belongs to, then to the skill that
-governs that phase. ADLC names no specialist skill itself — it invokes the router and follows the
+governs that phase. agent-tasks names no specialist skill itself — it invokes the router and follows the
 current selection.
 
 **Core Operating Behaviors.** Six behaviors apply across every skill and are marked non-negotiable:
@@ -218,12 +218,12 @@ thing.
 verified at runtime, docs updated — that every increment clears *in addition to* its own acceptance
 criteria. A ticket's acceptance tests answer "did we build this thing?"; the Definition of Done
 answers "is it ready?". Its last item, that a human has reviewed and approved before merge or
-deploy, is satisfied in ADLC by the instruction itself: a direct `implement` is that approval,
+deploy, is satisfied in agent-tasks by the instruction itself: a direct `implement` is that approval,
 given by the person who named the mode on a specification and plan they could read first. No phase
 approves its own output, and no phase asks for a second approval the instruction already gave.
 
 Binding all three is the rule that skills are workflows, not suggestions: steps run in order, and
-verification steps are not skippable. ADLC inherits that rule rather than restating it — its own
+verification steps are not skippable. agent-tasks inherits that rule rather than restating it — its own
 contribution is to decide *when* each gate applies and what stops the run.
 
 ### What each stage routes to
@@ -287,7 +287,7 @@ it worth believing.
 independent lenses — correctness, readability and simplicity, architecture, security, and
 performance — with findings labeled by severity, and all Critical and Required findings resolved
 before merge. The axes, the evidence to inspect for each, and the severity ladder are the
-platform's, in `code-review-and-quality`; ADLC ships no copy of them. What ADLC adds is the record:
+platform's, in `code-review-and-quality`; agent-tasks ships no copy of them. What agent-tasks adds is the record:
 every Critical and Required finding and its resolution is written to the ticket's evidence section
 in the plan ([`skills/agent-task/references/tickets.md`](skills/agent-task/references/tickets.md))
 before the ticket's pull request is opened.
