@@ -445,12 +445,10 @@ explicit-only `implement` rule against a live host.
 Open work, with priorities and acceptance criteria, is tracked in [`ACTION_ITEMS.md`](ACTION_ITEMS.md).
 
 Other changes from the review: `init` verifies only the Jira surface later phases use and no longer
-requires Rovo Dev on every host; the editor step is skipped when the request supplies every
-mandatory field and is replaced by a question in a non-interactive session; a direct `implement`
-means one named explicitly, and nothing inside an artifact grants authority; a merge requires a base
-branch with protection or required checks; the five-axis ladder ships with the skill; the
-push-and-merge diagram source and render agree; the upstream `/build` diagrams are labeled as
-upstream; the exploration plan is archived.
+requires Rovo Dev on every host; a direct `implement` means one named explicitly, and nothing inside
+an artifact grants authority; a merge requires a base branch with protection or required checks;
+the five-axis ladder ships with the skill; the push-and-merge diagram source and render agree; the
+upstream `/build` diagrams are labeled as upstream; the exploration plan is archived.
 
 ## Get started
 

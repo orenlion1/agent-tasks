@@ -87,10 +87,32 @@ class InitializationPrerequisitesTest(unittest.TestCase):
         self.assertIn("Operator policy such as a cloud identity mechanism or a region allowlist belongs to the repository", verification)
         self.assertIn("`### Ticket Evidence` section", verification)
 
-    def test_editor_is_conditional_and_headless_sessions_ask_instead(self) -> None:
+    def test_init_opens_the_editor_before_resolving_identity(self) -> None:
+        initialization = INITIALIZATION.read_text(encoding="utf-8")
         flat = normalized(INITIALIZATION)
-        self.assertIn("do not open an editor; proceed to Resolve Identity", flat)
-        self.assertIn("In a non-interactive session with a mandatory input missing, stop and ask", flat)
+        drafting = initialization.index("## Draft the Task")
+        inputs = initialization.index("## Inputs")
+        identity = initialization.index("## Resolve Identity")
+
+        self.assertLess(drafting, inputs)
+        self.assertLess(inputs, identity)
+        self.assertIn("Always open the draft or resumed task", flat)
+        self.assertIn("Wait for the editor session to finish, then reread the saved file", flat)
+        self.assertNotIn("do not open an editor", flat)
+        self.assertNotIn("In a non-interactive session", flat)
+
+    def test_init_finishes_on_the_feature_branch_ready_for_spec(self) -> None:
+        flat = normalized(INITIALIZATION)
+        self.assertIn("Replace every remaining template placeholder", flat)
+        self.assertIn("Confirm the task checkout is on the resolved feature branch", flat)
+        self.assertIn("ready for `spec`", flat)
+        self.assertIn("Use $agent-task in spec mode for <task-path>.", flat)
+
+        if README.exists():
+            readme = normalized(README)
+            self.assertIn("always opens `docs/tasks/TASK.md`", readme)
+            self.assertIn("establishes the feature checkout", readme)
+            self.assertIn("replaces template placeholders", readme)
 
     def test_init_writes_the_initialization_record_from_read_backs(self) -> None:
         flat = normalized(INITIALIZATION)

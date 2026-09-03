@@ -68,15 +68,13 @@ Rovo Dev installation, not the Jira surface, and does not replace this validatio
   Populate every structured requirement already supplied by the user. Never overwrite an existing
   draft or hydrated task; resume the compatible artifact instead, or re-initialize it when only its
   `Initialization Record` has drifted (see Re-initialize on Drift below).
-- When the request already supplies every mandatory input listed under Inputs, do not open an
-  editor; proceed to Resolve Identity.
-- Otherwise, in an interactive session, open the draft or resumed task in the host's configured
-  default text editor. Prefer `VISUAL`, then `EDITOR`; otherwise use the platform's waiting
-  text-file opener. Quote the path and do not place task content in process arguments. Wait for
-  the editor session to finish, then reread the saved file. If the opener cannot wait, pause until
-  the user confirms the file is saved instead of validating an unfinished draft.
-- In a non-interactive session with a mandatory input missing, stop and ask for the exact missing
-  fields in one message; do not open an editor.
+- Always open the draft or resumed task in the host's configured default text editor, including
+  when the request already supplies every mandatory input. Prefer `VISUAL`, then `EDITOR`;
+  otherwise use the platform's waiting text-file opener (`open -W -t` on macOS or the equivalent).
+  Quote the path and do not place task content in process arguments. Wait for the editor session to
+  finish, then reread the saved file. If the opener cannot wait, pause until the user confirms the
+  file is saved instead of validating an unfinished draft. Do not replace this editor step with a
+  chat request for the template fields.
 - Inspect dirty state before creating the draft. When the starting checkout contains unrelated
   work, create a task-owned temporary file named `TASK.md`, open that file, and later write its
   completed content into the resolved task worktree; leave the starting checkout unchanged.
@@ -112,6 +110,9 @@ The title and Epic may normalize to the same value; that is valid. Stop if valid
 
 - Write the completed draft to the resolved task path in the task checkout. Remove a task-owned
   unslugged draft only after the resolved file has been reread and verified.
+- Replace every remaining template placeholder in the task checkout, including `{slug}` and
+  `{epic-or-ticket-id}`, with the values produced by Resolve Identity. Perform these replacements
+  only after the checkout is on the resolved feature branch.
 - Do not copy instructional placeholder text into completed fields.
 - Preserve the template's `Task Flow` guidance. Do not append legacy workflow prompts or
   repository-specific commands.
@@ -147,4 +148,6 @@ existing hydrated task.
 - Confirm no unresolved instructional placeholder remains, including `Pending init` values in the
   `Initialization Record`.
 - Confirm the `Task Flow` guidance remains present and names each supported lifecycle mode.
+- Confirm the task checkout is on the resolved feature branch and report that it is ready for
+  `spec`, including the exact next invocation: `Use $agent-task in spec mode for <task-path>.`
 - Report `Resolved: branch=<branch>; worktree=<path>; task=<path>; verification=passed`.

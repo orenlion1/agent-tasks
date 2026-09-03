@@ -316,11 +316,12 @@ Epic: Maintenance Window
 Affected repositories: example-service
 ```
 
-When every mandatory field is supplied like this, `init` does not open an editor. It resolves the
-title slug and Epic identifier independently, establishes the task checkout, writes the task
-artifact with concise task-flow guidance, and fills the Initialization Record from verified
-read-backs. When a mandatory field is missing it opens the draft in your editor in an interactive
-session, or asks for the exact missing fields in a non-interactive one.
+`init` prepopulates every supplied field, then always opens `docs/tasks/TASK.md` in your configured
+default editor and waits for it to close. It rereads the saved draft, resolves the title slug and
+Epic identifier independently, establishes the feature checkout, replaces template placeholders,
+writes the normalized task artifact, and fills the Initialization Record from verified read-backs.
+The completion report includes the exact task path and `spec` invocation so the next stage can
+start without reconstructing task identity.
 
 ### 2. Create the specification
 
