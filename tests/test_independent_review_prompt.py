@@ -12,7 +12,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PROMPT = ROOT / "docs" / "INDEPENDENT-REVIEW-PROMPT.md"
+PROMPT = ROOT / "docs" / "reviews" / "INDEPENDENT-REVIEW-PROMPT.md"
 
 
 class IndependentReviewPromptTest(unittest.TestCase):

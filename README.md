@@ -356,7 +356,7 @@ in this repository yet; the first one should be added here when it exists.
 ## Review and roadmap
 
 This repository was reviewed adversarially against its own claims using
-[`docs/INDEPENDENT-REVIEW-PROMPT.md`](docs/INDEPENDENT-REVIEW-PROMPT.md); the record is
+[`docs/reviews/INDEPENDENT-REVIEW-PROMPT.md`](docs/reviews/INDEPENDENT-REVIEW-PROMPT.md); the record is
 [`docs/reviews/independent-review-2026-09-03.md`](docs/reviews/independent-review-2026-09-03.md).
 Its three recommendations, and their status:
 

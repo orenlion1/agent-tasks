@@ -141,7 +141,7 @@ class RepositoryReadmeTest(unittest.TestCase):
         section = self.text.split("## Review and roadmap", 1)[1]
         self.assertIn("docs/reviews/independent-review-2026-09-03.md", section)
         self.assertTrue((self.root / "docs/reviews/independent-review-2026-09-03.md").is_file())
-        self.assertIn("docs/INDEPENDENT-REVIEW-PROMPT.md", section)
+        self.assertIn("docs/reviews/INDEPENDENT-REVIEW-PROMPT.md", section)
         self.assertIn("skills/agent-task/evals/cases/agent-task.json", section)
         self.assertIn("docs/reviews/evals/", section)
         self.assertTrue((self.root / "docs/reviews/evals/README.md").is_file())
