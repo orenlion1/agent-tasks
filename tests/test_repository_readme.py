@@ -133,6 +133,8 @@ class RepositoryReadmeTest(unittest.TestCase):
         self.assertIn("docs/reviews/evals/", section)
         self.assertTrue((self.root / "docs/reviews/evals/README.md").is_file())
         self.assertIn("Open", section)
+        self.assertIn("](ACTION_ITEMS.md)", section)
+        self.assertTrue((self.root / "ACTION_ITEMS.md").is_file())
 
     def test_is_honest_about_the_recorded_evidence(self) -> None:
         section = self.text.split("## See it in practice", 1)[1].split("## Review and roadmap", 1)[0]

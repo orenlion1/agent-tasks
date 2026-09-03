@@ -370,6 +370,8 @@ first real task should be added under `examples/` with its task, specification, 
 evidence; it is also the first test of the Initialization Record, the single Jira surface, and the
 explicit-only `implement` rule against a live host.
 
+Open work, with priorities and acceptance criteria, is tracked in [`ACTION_ITEMS.md`](ACTION_ITEMS.md).
+
 Other changes from the review: `init` verifies only the Jira surface later phases use and no longer
 requires Rovo Dev on every host; the editor step is skipped when the request supplies every
 mandatory field and is replaced by a question in a non-interactive session; a direct `implement`
