@@ -240,6 +240,12 @@ Four consequences follow from that split, and they are why it is worth having:
   can carry several tasks at once. The platform's `/plan` and `/build` commands read a single
   `SPEC.md` and `tasks/plan.md` and will not see them. Drive this workflow with `agent-task` modes;
   do not mix the platform's lifecycle commands into the same task.
+- **Supporting outputs remain task-addressable.** Until the planned work-item artifact registry is
+  available, routed workflow documents keep the producer-selected directory but include the task
+  slug in their basename: for example, `docs/decisions/ADR-{slug}.md`. The workflow creates a
+  missing parent directory as part of an authorized artifact write and records the resulting path
+  under the task's `## Supporting Artifacts` heading. Multiple outputs of one type add a
+  descriptive suffix instead of overwriting one another.
 - **The platform has to be installed.** Routing resolves against the agent host's skill catalog,
   so without `agent-skills` installed for the agent in use, the gates have nothing to route to.
   `init` checks for the router in its fail-closed preflight, alongside the one Jira surface later

@@ -9,6 +9,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 REFERENCES = ROOT / "skills" / "agent-task" / "references"
 KNOWN_HEADINGS = {
+    "artifacts.md": {"Scope", "Destination and Naming", "Durable Index", "Retirement"},
     "build-all.md": set(),
     "implementation.md": set(),
     "initialization.md": {

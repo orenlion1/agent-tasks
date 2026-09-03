@@ -32,8 +32,10 @@ Use this reference only for `implement` or when `build-all` reaches implementati
   Evidence` section in the plan (defined in [tickets.md](tickets.md)) records the observed failing
   command and its result, the passing rerun, and every review finding labeled Critical or
   Required with its resolution, as the routed skills produced them. A ticket does not proceed to
-  merge until its Critical and Required findings are resolved. Record the pull request, merge
-  revision, and any deployment or live read-back in the same section as each is read back.
+  merge until its Critical and Required findings are resolved. Record each slugged
+  supporting-artifact path in the task per [artifacts.md](artifacts.md) before its pull request is
+  opened. Record the pull request, merge revision, and any deployment or live read-back in the
+  same section as each is read back.
 - Use focused commits and the repository's protected path. A direct `implement` invocation already
   authorizes the required commit, push, pull-request, and protected-merge operations.
 - When a ticket reaches its terminal state and Jira-write authority exists, post that ticket's

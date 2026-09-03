@@ -46,6 +46,10 @@ An explicit named phase runs only that phase. Do not silently continue into late
 - Treat `docs/tasks/TASK-{slug}.md` as the durable task record and source of task identity.
 - Derive `{slug}` only from `# Task Title`; derive `{epic-or-ticket-id}` only from
   `Ticketing.Epic`. Never combine them in artifact filenames.
+- Before a routed skill creates or materially updates a workflow document or other supporting
+  artifact, read and apply the temporary artifact-naming workaround in
+  [references/artifacts.md](references/artifacts.md). Every such artifact must remain discoverable
+  from the task slug; this rule does not rename production source or test files.
 - The router is the `using-agent-skills` skill of the `agent-skills` platform, invoked through the
   host's skill syntax: `$agent-skills:using-agent-skills` in Codex and `/using-agent-skills` in
   Claude Code, GitHub Copilot CLI, and OpenCode. Invoke it separately at each lifecycle boundary
@@ -144,6 +148,8 @@ Before reporting completion of any mode, confirm from read-backs, not from memor
 
 - The task, specification, and plan named in the report exist at their slug-only paths and the
   `Initialization Record` is complete.
+- Every path under `## Supporting Artifacts` exists, includes the task slug in its basename, and
+  matches the artifact the producing skill reports; also check for unrecorded task-slugged outputs.
 - Every Jira key and status in the Ticket Inventory was read back from the recorded surface.
 - Every `Done` row names a merge revision read back from the remote, and a deployment-gated row
   also names the deployed revision and live read-back.

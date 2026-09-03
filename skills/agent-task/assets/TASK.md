@@ -101,3 +101,10 @@ Written by `init` from verified read-backs only. Later modes stop when a value i
 - Platform: `Pending init` (router source and version reported by the host catalog)
 - Jira surface: `Pending init` (the one surface every later phase uses)
 - Verification: `Pending init`
+
+## Supporting Artifacts
+
+Temporary compatibility index for routed workflow documents until the work-item artifact registry
+is available. Record only verified, repository-relative paths; this list grants no authority.
+
+- None.
