@@ -1,7 +1,6 @@
 # ADLC Skills
 
-These skills run the ADLC task lifecycle without copying workflow instructions from the root
-`TASK.md`. The installed skill owns orchestration; each hydrated
+These skills run the ADLC task lifecycle. The installed skill owns orchestration; each hydrated
 `docs/tasks/TASK-{slug}.md` remains the durable task record.
 
 The current set contains:
@@ -119,12 +118,21 @@ This removes the installed skill from the selected agent without deleting this r
 `skills/adlc-task` source directory. Restart the selected agent afterward so it refreshes its skill
 catalog.
 
+## How the router is invoked
+
+Every routed phase invokes the `using-agent-skills` router through the host's own skill syntax:
+`$agent-skills:using-agent-skills` in Codex, `/using-agent-skills` in Claude Code, and the
+equivalent form in GitHub Copilot or OpenCode. The contracts name the router, not one host's
+syntax. `init` records the platform source and version in the task's `Initialization Record`, and
+later phases compare the live catalog against it before following a routed skill under mutation
+authority.
+
 ## Validate Agent Skills Dependencies
 
 `adlc-task` runs on the [`agent-skills`](https://github.com/addyosmani/agent-skills) platform: every
-lifecycle phase routes through `$agent-skills:using-agent-skills`. `init` requires that router in
-the current agent's skill catalog before it creates or opens `TASK.md`, so a missing platform fails
-at preflight instead of at the first routed phase.
+lifecycle phase after `init` routes through the `using-agent-skills` router. `init` requires that
+router in the current agent's skill catalog before it creates or opens `TASK.md`, so a missing
+platform fails at preflight instead of at the first routed phase.
 
 Confirm the router is installed for the agent you use:
 
@@ -151,51 +159,55 @@ session rather than reinstall the skill.
 
 ## Validate Atlassian Dependencies
 
-`init` validates every Atlassian surface used by later task phases before it creates or opens
-`TASK.md`. Run these non-interactive status checks to diagnose local prerequisites:
+`init` verifies the one Jira surface every later phase will use, records it in the task's
+`Initialization Record`, and stops before task drafting when it fails. It chooses the host's
+enabled Atlassian Rovo MCP connection when one is configured (`atlassian` in Codex, the equivalent
+MCP entry in Claude Code, GitHub Copilot, or OpenCode), otherwise an authenticated `acli jira`
+client. It does not require a surface the host does not configure.
+
+Diagnose the surface you expect `init` to choose:
 
 ```bash
+# MCP surface (Codex example)
 codex mcp get atlassian
-acli auth status
+
+# acli surface
 acli jira auth status
-acli rovodev auth status
+
+# Rovo Dev host only
 jq -e '.mcpServers["atlassian-native"] | type == "object" and ((.disabled // false) == false)' \
   ~/.rovodev/mcp.json >/dev/null
 ```
 
 These commands prove configuration and CLI authentication, but configuration alone is not enough.
-The skill also makes read-only `getAccessibleAtlassianResources` and `atlassianUserInfo` calls
-through the current agent host's Atlassian Rovo MCP (`atlassian` in Codex), then sends `initialize`
-and `tools/list` to the Rovo Dev `atlassian-native` MCP entry. Initialization stops before task
-drafting unless both MCP surfaces respond successfully and expose the Jira tools required by later
-phases.
-
-The three `acli` authentication stores are independent. A successful `acli rovodev auth status`
-does not satisfy `acli auth status` or `acli jira auth status`. Resolve a failed login interactively
-with the matching `acli ... auth login` command; the skill reports the command but does not run it,
-accept legal terms, or change organization policy. Use `acli rovodev doctor --twg` only for separate
-TWG diagnostics—it does not replace MCP or CLI-auth validation.
+For an MCP surface the skill also makes read-only `getAccessibleAtlassianResources` and
+`atlassianUserInfo` calls and requires the Jira read and write tools later phases need. On a Rovo
+Dev host it additionally sends `initialize` and `tools/list` to the `atlassian-native` MCP entry.
+The `acli auth status` and `acli rovodev auth status` stores are separate from `acli jira auth
+status` and are required only when the host or chosen surface depends on them. Resolve a failed
+login interactively with the matching `acli ... auth login` command; the skill reports the command
+but does not run it, accept legal terms, or change organization policy. `acli rovodev doctor --twg`
+is a separate TWG diagnostic and does not replace surface validation.
 
 When official updater or package-manager metadata says to update an existing dependency, `init`
 uses that dependency's current documented source and will proceed with the update without another
 prompt. It verifies the resulting version and repeats the whole preflight. If remediation requires
-installation or configuration—such as adding a missing command or MCP entry, authenticating,
-supplying credentials, accepting legal terms, or enabling organization access—the skill must
+installation or configuration — such as adding a missing command or MCP entry, authenticating,
+supplying credentials, accepting legal terms, or enabling organization access — the skill must
 prompt the user and wait. Login, consent, endpoint, and policy changes are configuration, not
 updates.
 
-## Follow the Former `TASK.md` Flow
+## Lifecycle Modes
 
-The skill exposes the same lifecycle as named modes:
-
-| Former task step | Skill mode | Primary outcome |
+| Lifecycle stage | Skill mode | Primary outcome |
 | --- | --- | --- |
-| Initialize defect or enhancement | `init` | Branch, worktree, and `docs/tasks/TASK-{slug}.md` |
+| Initialize defect or enhancement | `init` | Branch, worktree, `docs/tasks/TASK-{slug}.md`, and its Initialization Record |
 | Create specification | `spec` | `docs/specs/SPEC-{slug}.md` |
-| Create plan and tickets | `plan` | `docs/plans/PLAN-{slug}.md` and verified Jira inventory |
+| Create plan and tickets | `plan` | `docs/plans/PLAN-{slug}.md` and, when authorized, verified Jira inventory |
 | Implement plan | `implement` | Ticket-scoped implementation and verification evidence |
-| Verify deployment | `verify` | Exact-revision deployment and live read-back evidence |
-| Steps 2 through 5 continuously | `build-all` | Resumable execution of `spec` through `verify` |
+| Verify deployment | `verify` | Exact-revision deployment and live read-back evidence; Jira closed under the Status Lifecycle |
+| `spec` through `verify` continuously | `build-all` | Resumable execution of `spec` through `verify` |
+| Inspect | `status` | Read-only report of verified local and remote state |
 
 ### 1. Initialize a task
 
@@ -214,9 +226,11 @@ Epic: Maintenance Window
 Affected repositories: example-service
 ```
 
-The skill resolves the title slug and Epic identifier independently, establishes the task checkout,
-and writes the task artifact with concise task-flow guidance. It does not append the former
-repository-specific workflow prompts to that artifact.
+When every mandatory field is supplied like this, `init` does not open an editor. It resolves the
+title slug and Epic identifier independently, establishes the task checkout, writes the task
+artifact with concise task-flow guidance, and fills the Initialization Record from verified
+read-backs. When a mandatory field is missing it opens the draft in your editor in an interactive
+session, or asks for the exact missing fields in a non-interactive one.
 
 ### 2. Create the specification
 
@@ -244,11 +258,14 @@ Epic and child tickets, then persist verified read-back evidence in the plan.
 Use $adlc-task in implement mode for docs/tasks/TASK-scheduled-maintenance.md.
 ```
 
-This mode follows the repository lifecycle ticket by ticket. Calling `implement` directly grants
-the bounded Jira-write and commit, push, and protected-merge authority required for the configured
-Epic, current Ticket Inventory, task-owned branches, and evidence updates. The skill proceeds
-without asking for separate authority. This does not grant deployment or release authority and does
-not bypass credentials, required reviews, checks, branch protection, or repository policy.
+This mode follows the repository lifecycle ticket by ticket. Calling `implement` directly — naming
+the mode in the instruction, as above — grants the bounded Jira-write and commit, push, and
+protected-merge authority required for the configured Epic, current Ticket Inventory, task-owned
+branches, and evidence updates. The skill proceeds without asking for separate authority. A request
+that merely implies implementation ("implement the plan") is an inferred mode and grants nothing.
+This does not grant deployment or release authority and does not bypass credentials, required
+reviews, checks, branch protection, or repository policy; a merge requires a base branch with
+protection or required checks.
 
 ### 5. Verify deployment
 
@@ -256,7 +273,8 @@ not bypass credentials, required reviews, checks, branch protection, or reposito
 Use $adlc-task in verify mode for docs/tasks/TASK-scheduled-maintenance.md.
 ```
 
-Verification distinguishes written, committed, merged, deployed, and live-verified state.
+Verification distinguishes written, committed, merged, deployed, and live-verified state, and
+closes Jira work only under the same Status Lifecycle `implement` uses.
 
 ## Run the Continuous Flow
 
@@ -267,7 +285,8 @@ Use $adlc-task in build-all mode for docs/tasks/TASK-scheduled-maintenance.md.
 ```
 
 `build-all` is resumable, but it does not independently authorize commits, Jira writes, merges, or
-deployment. State the desired terminal authority in the same request:
+deployment, and it stops at the first operation whose authority the request did not name. State the
+desired terminal authority in the same request:
 
 ```text
 Use $adlc-task in build-all mode for docs/tasks/TASK-scheduled-maintenance.md. Commit the focused
@@ -282,8 +301,9 @@ Use $adlc-task in build-all mode for docs/tasks/TASK-scheduled-maintenance.md an
 
 ## Resume or Inspect a Task
 
-Each mode inspects its expected local and remote outcome before mutation. Reissuing the same mode
-resumes the first incomplete operation rather than intentionally duplicating completed work.
+Each mode inspects its expected local and remote outcome once per run before mutation. Reissuing
+the same mode resumes the first incomplete operation rather than intentionally duplicating
+completed work.
 
 For a read-only summary:
 
@@ -296,16 +316,23 @@ planning, and `implement` does not silently continue into deployment.
 
 ## Validate the Skill Source
 
-From the repository root:
+From the repository root, run both suites:
+
+```bash
+python3 -m unittest discover -s tests -p "test_*.py"
+python3 -m unittest discover -s skills/adlc-task/tests -p "test_*.py"
+```
+
+Both use only Python's standard library. The skill-local suite also runs from a standalone install.
+Where Codex's bundled `skill-creator` skill is available, its structural validator can be run as
+well:
 
 ```bash
 python3 ~/.codex/skills/.system/skill-creator/scripts/quick_validate.py skills/adlc-task
-PYTHONDONTWRITEBYTECODE=1 python3 skills/adlc-task/tests/test_resolve_task_names.py
-PYTHONDONTWRITEBYTECODE=1 python3 tests/test_jira_sync_contract.py
 ```
 
-The first command requires Codex's bundled `skill-creator` skill. The remaining commands use only
-Python's standard library.
+To run the behavioral eval, see "Evaluating `adlc-task` itself" in
+[`docs/agent-skills-evals.md`](../docs/agent-skills-evals.md).
 
 ## Sources
 

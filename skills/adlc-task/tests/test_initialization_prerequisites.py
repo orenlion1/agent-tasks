@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Contract for fail-fast Atlassian dependencies during task initialization."""
+"""Contract for fail-fast platform and Jira-surface preflight during task initialization."""
 
 from pathlib import Path
 import unittest
@@ -10,79 +10,90 @@ INITIALIZATION = ROOT / "references" / "initialization.md"
 README = ROOT.parent / "README.md"
 
 
-class InitializationPrerequisitesTest(unittest.TestCase):
-    def test_init_proves_both_mcp_surfaces_and_cli_auth_before_drafting(self) -> None:
-        initialization = INITIALIZATION.read_text(encoding="utf-8")
+def normalized(path: Path) -> str:
+    return " ".join(path.read_text(encoding="utf-8").split())
 
+
+class InitializationPrerequisitesTest(unittest.TestCase):
+    def test_init_verifies_the_one_jira_surface_later_phases_use(self) -> None:
+        initialization = INITIALIZATION.read_text(encoding="utf-8")
         prerequisites = initialization.index("## Atlassian Prerequisites")
         drafting = initialization.index("## Draft the Task")
         self.assertLess(prerequisites, drafting)
 
+        flat = normalized(INITIALIZATION)
+        self.assertIn("Verify the one Jira surface that every later phase will use", flat)
+        self.assertIn("do not require a surface the host does not configure", flat)
         for required in (
             "getAccessibleAtlassianResources",
             "atlassianUserInfo",
-            "acli auth status",
             "acli jira auth status",
-            "acli rovodev auth status",
-            "atlassian-native",
-            "initialize",
-            "tools/list",
+            "Record the chosen surface in the task's `Initialization Record`",
         ):
             with self.subTest(required=required):
-                self.assertIn(required, initialization)
-
-        self.assertIn("Stop before creating or opening `TASK.md`", initialization)
-        self.assertIn("never start an interactive login", initialization.lower())
+                self.assertIn(required, flat)
+        self.assertIn("require them only when the host or chosen surface depends on them", flat)
+        self.assertIn("When the host is Rovo Dev", flat)
+        self.assertIn("atlassian-native", flat)
+        self.assertIn("Stop before creating or opening `TASK.md` when the chosen surface fails", flat)
+        self.assertIn("never start an interactive login", flat.lower())
 
     def test_init_requires_the_agent_skills_platform_before_drafting(self) -> None:
         initialization = INITIALIZATION.read_text(encoding="utf-8")
-
         platform = initialization.index("## Agent Skills Prerequisites")
         atlassian = initialization.index("## Atlassian Prerequisites")
         drafting = initialization.index("## Draft the Task")
         self.assertLess(platform, atlassian)
         self.assertLess(platform, drafting)
 
-        normalized = " ".join(initialization.split())
-        self.assertIn("using-agent-skills", normalized)
-        self.assertIn("npx skills list --global --agent", normalized)
-        self.assertIn("Do not invoke the router during `init`", normalized)
-        self.assertIn("Never vendor, copy, or inline a platform skill", normalized)
-        self.assertIn("excluded, not missing", normalized)
+        flat = normalized(INITIALIZATION)
+        self.assertIn("using-agent-skills", flat)
+        self.assertIn("npx skills list --global --agent", flat)
+        self.assertIn("Record the platform source and the version or revision", flat)
+        self.assertIn("Do not invoke the router during `init`", flat)
+        self.assertIn("Never vendor, copy, or inline a platform skill", flat)
+        self.assertIn("excluded, not missing", flat)
         self.assertIn(
-            "Stop before creating or opening `TASK.md` when the router is absent", normalized
+            "Stop before creating or opening `TASK.md` when the router is absent", flat
         )
+
+    def test_editor_is_conditional_and_headless_sessions_ask_instead(self) -> None:
+        flat = normalized(INITIALIZATION)
+        self.assertIn("do not open an editor; proceed to Resolve Identity", flat)
+        self.assertIn("In a non-interactive session with a mandatory input missing, stop and ask", flat)
+
+    def test_init_writes_the_initialization_record_from_read_backs(self) -> None:
+        flat = normalized(INITIALIZATION)
+        self.assertIn("Fill the template's `Initialization Record` from verified read-backs only", flat)
+        self.assertIn("including `Pending init` values", flat)
+        self.assertIn("The script only validates and prints; it never writes", flat)
 
     def test_skills_readme_documents_the_platform_dependency(self) -> None:
         if not README.exists():
             self.skipTest("repository-level skills/README.md is not installed with the skill")
-        normalized = " ".join(README.read_text(encoding="utf-8").split())
-
-        self.assertIn("## Validate Agent Skills Dependencies", normalized)
-        self.assertIn("npx skills add addyosmani/agent-skills --global --agent", normalized)
-        self.assertIn("Install the whole catalog, not individual skills", normalized)
+        flat = normalized(README)
+        self.assertIn("## Validate Agent Skills Dependencies", flat)
+        self.assertIn("npx skills add addyosmani/agent-skills --global --agent", flat)
+        self.assertIn("Install the whole catalog, not individual skills", flat)
 
     def test_readme_documents_the_same_dependency_check(self) -> None:
         if not README.exists():
             self.skipTest("repository-level skills/README.md is not installed with the skill")
         readme = README.read_text(encoding="utf-8")
-
         self.assertIn("## Validate Atlassian Dependencies", readme)
-        self.assertIn("acli auth status", readme)
         self.assertIn("acli jira auth status", readme)
-        self.assertIn("acli rovodev auth status", readme)
         self.assertIn("atlassian-native", readme)
+        self.assertIn("one Jira surface", readme)
 
     def test_updates_existing_dependencies_but_prompts_for_setup(self) -> None:
         documents = (INITIALIZATION, README) if README.exists() else (INITIALIZATION,)
         for document in documents:
-            text = document.read_text(encoding="utf-8")
-            normalized = " ".join(text.split())
+            flat = normalized(document)
             with self.subTest(document=document.name):
-                self.assertIn("update an existing dependency", normalized)
-                self.assertIn("proceed with the update without another prompt", normalized)
-                self.assertIn("installation or configuration", normalized)
-                self.assertIn("prompt the user", normalized)
+                self.assertIn("update an existing dependency", flat)
+                self.assertIn("proceed with the update without another prompt", flat)
+                self.assertIn("installation or configuration", flat)
+                self.assertIn("prompt the user", flat)
 
 
 if __name__ == "__main__":

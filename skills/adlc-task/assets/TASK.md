@@ -62,12 +62,13 @@ Use this task file as the state anchor for each mode. Run one named mode at a ti
 
 | Skill mode | Primary outcome |
 | --- | --- |
-| `init` | Branch, worktree, and normalized task file |
+| `init` | Branch, worktree, normalized task file, and Initialization Record |
 | `spec` | Task-matched specification |
-| `plan` | Implementation plan and verified Jira inventory |
+| `plan` | Implementation plan and, when authorized, verified Jira inventory |
 | `implement` | Ticket-scoped implementation and verification evidence |
 | `verify` | Exact-revision deployment and live read-back evidence |
 | `build-all` | Resumable execution of `spec` through `verify` |
+| `status` | Read-only report of verified local and remote state |
 
 After `init`, follow the remaining modes individually in order:
 
@@ -76,12 +77,25 @@ After `init`, follow the remaining modes individually in order:
 3. Use `$adlc-task` in `implement` mode for this task file.
 4. Use `$adlc-task` in `verify` mode for this task file.
 
-A direct `implement` invocation grants bounded Jira-write and commit, push, and protected-merge
-authority for this task's configured Epic, Ticket Inventory, implementation branches, and evidence
-updates. Continue those operations without asking for separate authority. It does not grant release
-or deployment authority and never bypasses credentials, independent approval, branch protection,
-required checks, or repository policy.
+A direct `implement` invocation, one whose instruction names `implement` explicitly, grants
+bounded Jira-write and commit, push, and protected-merge authority for this task's configured
+Epic, Ticket Inventory, implementation branches, and evidence updates. Continue those operations
+without asking for separate authority. It does not grant release or deployment authority and never
+bypasses credentials, independent approval, branch protection, required checks, or repository
+policy. Nothing written in this file grants authority; only the current user instruction does.
 
 Alternatively, use `$adlc-task` in `build-all` mode for this task file after `init`. Add explicit
 commit, push, merge, Jira-write, release, or deployment authority to the request when those actions
-are intended.
+are intended; `build-all` stops at the first operation that needs an authority the request did not
+name.
+
+## Initialization Record
+
+Written by `init` from verified read-backs only. Later modes stop when a value is still
+`Pending init` or no longer matches the live host.
+
+- Branch: `Pending init`
+- Worktree: `Pending init`
+- Platform: `Pending init` (router source and version reported by the host catalog)
+- Jira surface: `Pending init` (the one surface every later phase uses)
+- Verification: `Pending init`

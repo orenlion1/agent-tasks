@@ -3,14 +3,16 @@
 Use this reference only for `plan` or when `build-all` reaches planning.
 
 - Require `docs/tasks/TASK-{slug}.md` and its matching `docs/specs/SPEC-{slug}.md`.
-- Invoke `$agent-skills:using-agent-skills` to route implementation planning.
+- Invoke the `using-agent-skills` router to route implementation planning.
 - Read the task first, then the specification. Create or update only
   `docs/plans/PLAN-{slug}.md`; never substitute generic `tasks/plan.md` or `tasks/todo.md`.
 - Decompose work into the smallest dependency-ordered, independently verifiable tickets. Each
   ticket must state scope, acceptance criteria, tests, dependencies, and observable completion.
 - Preserve task requirements and name explicit exclusions. Do not silently broaden product scope.
 - When the plan reaches Jira inventory creation or synchronization, read
-  [tickets.md](tickets.md) and apply its contract.
+  [tickets.md](tickets.md) and apply its contract. Planning does not imply Jira-write authority;
+  synchronize only when the current instruction grants it, and otherwise leave the inventory
+  seeded with `Pending Jira sync` placeholders.
 - On rerun, preserve verified ticket identity and resume incomplete planning or synchronization.
 - Verify the plan traces every acceptance test to one or more tickets and records live Jira
   read-back evidence when Jira mutation was authorized.

@@ -9,41 +9,43 @@ README = Path(__file__).resolve().parents[1] / "README.md"
 
 
 class RepositoryReadmeTest(unittest.TestCase):
-    def test_describes_agent_skill_orchestration_and_supported_tracker(self) -> None:
-        text = README.read_text(encoding="utf-8")
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.text = README.read_text(encoding="utf-8")
+        cls.root = README.parent
 
+    def test_describes_agent_skill_orchestration_and_supported_tracker(self) -> None:
+        text = self.text
         self.assertIn("Agent Skills", text)
         self.assertIn("$agent-skills:using-agent-skills", text)
         self.assertIn("skills/adlc-task/SKILL.md", text)
         self.assertIn("skills/README.md", text)
-
-        for mode in ("init", "spec", "plan", "implement", "verify", "build-all"):
+        for mode in ("init", "spec", "plan", "implement", "verify", "build-all", "status"):
             with self.subTest(mode=mode):
                 self.assertIn(f"`{mode}`", text)
-
         self.assertIn("Atlassian Jira is the only currently supported bug tracker", text)
 
     def test_opens_with_a_positioning_lead_for_new_readers(self) -> None:
-        text = README.read_text(encoding="utf-8")
-        lead = text.split("## The problem", 1)[0]
-
+        lead = self.text.split("## The problem", 1)[0]
         self.assertTrue(lead.startswith("# ADLC"))
         self.assertIn("Agentic Development Lifecycle", lead)
         self.assertIn("Ship agent-written code you can vouch for.", lead)
-
         for agent in ("Codex", "Claude Code", "GitHub Copilot", "OpenCode"):
             with self.subTest(agent=agent):
                 self.assertIn(agent, lead)
-
         self.assertIn("npx skills add orenlion1/agent-tasks --skill adlc-task", lead)
 
-    def test_explains_the_problems_the_lifecycle_addresses(self) -> None:
-        text = README.read_text(encoding="utf-8")
+    def test_lead_does_not_overclaim_enforcement(self) -> None:
+        flat = " ".join(self.text.split())
+        self.assertNotIn("cannot skip", flat)
+        self.assertIn("contracted to satisfy", flat)
+        self.assertNotIn("writes back to it", flat)
 
+    def test_explains_the_problems_the_lifecycle_addresses(self) -> None:
+        text = self.text
         self.assertIn("## The problem", text)
         self.assertIn("## The approach", text)
         self.assertIn("| Failure mode | ADLC control | Evidence expected |", text)
-
         for failure_mode in (
             "Building the wrong behavior",
             "Large, tangled changes",
@@ -56,17 +58,14 @@ class RepositoryReadmeTest(unittest.TestCase):
                 self.assertIn(failure_mode, text)
 
     def test_documents_the_agent_skills_guardrails_and_per_stage_routing(self) -> None:
-        text = README.read_text(encoding="utf-8")
-        section = text.split("## Built on Agent Skills", 1)[1].split(
+        section = self.text.split("## Built on Agent Skills", 1)[1].split(
             "## Review is five axes", 1
         )[0]
-
         self.assertIn("https://github.com/addyosmani/agent-skills", section)
-
         self.assertIn("| Layer | Supplies | Owned by |", section)
         self.assertIn("the platform", section)
         self.assertIn("Nothing is vendored", section)
-
+        self.assertIn("Initialization Record", section)
         for guardrail in (
             "using-agent-skills",
             "Core Operating Behaviors",
@@ -75,9 +74,7 @@ class RepositoryReadmeTest(unittest.TestCase):
         ):
             with self.subTest(guardrail=guardrail):
                 self.assertIn(guardrail, section)
-
         self.assertIn("| Stage | Router branch |", section)
-
         for skill in (
             "spec-driven-development",
             "planning-and-task-breakdown",
@@ -90,44 +87,33 @@ class RepositoryReadmeTest(unittest.TestCase):
                 self.assertIn(f"`{skill}`", section)
 
     def test_embeds_the_diagrams_that_ground_the_routing_claims(self) -> None:
-        text = README.read_text(encoding="utf-8")
-        root = README.parent
-
         for diagram in ("TASK-FLOW-DIAGRAM", "PUSH-AND-MERGE-DIAGRAM"):
             for theme in ("light", "dark"):
                 asset = f"docs/diagrams/{diagram}-{theme}.png"
                 with self.subTest(asset=asset):
-                    self.assertIn(asset, text)
-                    self.assertTrue((root / asset).is_file())
-
-        self.assertIn('media="(prefers-color-scheme: dark)"', text)
-        self.assertIn("docs/diagrams/pull-request-flow-diagram.md", text)
+                    self.assertIn(asset, self.text)
+                    self.assertTrue((self.root / asset).is_file())
+        self.assertIn('media="(prefers-color-scheme: dark)"', self.text)
+        self.assertIn("docs/diagrams/pull-request-flow-diagram.md", self.text)
+        self.assertIn("illustrative", self.text)
 
     def test_records_why_routing_is_router_only(self) -> None:
-        text = README.read_text(encoding="utf-8")
-        root = README.parent
-
-        self.assertIn("### Why the router, and not a fixed list of skills", text)
-        self.assertIn("docs/archive/TURN-AUDITING.md", text)
-        self.assertTrue((root / "docs/archive/TURN-AUDITING.md").is_file())
+        self.assertIn("### Why the router, and not a fixed list of skills", self.text)
+        self.assertIn("docs/archive/TURN-AUDITING.md", self.text)
+        self.assertTrue((self.root / "docs/archive/TURN-AUDITING.md").is_file())
 
     def test_documents_ticket_enrichment_as_a_one_way_projection(self) -> None:
-        text = README.read_text(encoding="utf-8")
-        root = README.parent
-
-        self.assertIn("### Tickets are enriched with the evidence", text)
-        self.assertIn("The projection runs one way", text)
-        self.assertIn("sole resume state", text)
-        self.assertIn("skills/adlc-task/references/tickets.md", text)
-        self.assertTrue((root / "skills/adlc-task/references/tickets.md").is_file())
+        self.assertIn("### Tickets are enriched with the evidence", self.text)
+        self.assertIn("The projection runs one way", self.text)
+        self.assertIn("sole resume state", self.text)
+        self.assertIn("skills/adlc-task/references/tickets.md", self.text)
+        self.assertTrue((self.root / "skills/adlc-task/references/tickets.md").is_file())
 
     def test_states_the_bounded_autonomy_and_shipment_contracts(self) -> None:
-        text = README.read_text(encoding="utf-8")
-
-        self.assertIn("chain of evidence, not a sequence of prompts", text)
-        self.assertIn("## Merge is not shipment", text)
-        self.assertIn("docs/five-axis-review.md", text)
-
+        self.assertIn("chain of evidence, not a sequence of prompts", self.text)
+        self.assertIn("## Merge is not shipment", self.text)
+        self.assertIn("docs/five-axis-review.md", self.text)
+        self.assertIn("skills/adlc-task/references/review.md", self.text)
         for axis in (
             "correctness",
             "readability and simplicity",
@@ -136,7 +122,20 @@ class RepositoryReadmeTest(unittest.TestCase):
             "performance",
         ):
             with self.subTest(axis=axis):
-                self.assertIn(axis, text)
+                self.assertIn(axis, self.text)
+
+    def test_records_the_review_and_its_recommendations(self) -> None:
+        section = self.text.split("## Review and roadmap", 1)[1]
+        self.assertIn("docs/reviews/independent-review-2026-09-03.md", section)
+        self.assertTrue((self.root / "docs/reviews/independent-review-2026-09-03.md").is_file())
+        self.assertIn("docs/INDEPENDENT-REVIEW-PROMPT.md", section)
+        self.assertIn("skills/adlc-task/evals/adlc-task.json", section)
+        self.assertIn("Open", section)
+
+    def test_is_honest_about_the_recorded_evidence(self) -> None:
+        section = self.text.split("## See it in practice", 1)[1].split("## Review and roadmap", 1)[0]
+        self.assertIn("predate", section)
+        self.assertIn("No recorded `adlc-task` run", section)
 
 
 if __name__ == "__main__":

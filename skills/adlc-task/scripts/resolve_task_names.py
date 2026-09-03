@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Resolve independent filesystem-safe names for an ADLC task."""
+"""Resolve independent filesystem-safe names for an ADLC task.
+
+The script only validates and prints JSON; it never writes to the filesystem.
+"""
 
 import argparse
 import json
@@ -51,11 +54,6 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--epic", required=True, help="Epic name or ticket ID")
     parser.add_argument(
         "--repository", required=True, help="Verified repository-root basename"
-    )
-    parser.add_argument(
-        "--check",
-        action="store_true",
-        help="Validate and print the resolution without modifying anything",
     )
     return parser
 

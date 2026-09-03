@@ -8,6 +8,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 TICKETS = ROOT / "references" / "tickets.md"
 IMPLEMENTATION = ROOT / "references" / "implementation.md"
+VERIFICATION = ROOT / "references" / "verification.md"
 SKILL = ROOT / "SKILL.md"
 
 
@@ -20,6 +21,7 @@ class TicketCommentContractTest(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.tickets = normalized(TICKETS)
         cls.implementation = normalized(IMPLEMENTATION)
+        cls.verification = normalized(VERIFICATION)
         cls.skill = normalized(SKILL)
 
     def test_comments_are_write_mostly_and_never_workflow_state(self) -> None:
@@ -80,6 +82,14 @@ class TicketCommentContractTest(unittest.TestCase):
         self.assertIn("when ticket status tracking or a terminal-state", self.skill)
         self.assertIn("and when `implement` tracks a ticket's status", self.tickets)
         self.assertIn("Status Lifecycle in [tickets.md](tickets.md)", self.implementation)
+
+    def test_the_contract_is_reachable_from_verification(self) -> None:
+        self.assertIn("Status Lifecycle in [tickets.md](tickets.md)", self.verification)
+        self.assertIn("feedback comment per [tickets.md](tickets.md)", self.verification)
+        self.assertIn("and when `verify` closes or transitions Jira work", self.tickets)
+        verify_line = self.skill.split("For `verify`, read", 1)[1].split("For `build-all`", 1)[0]
+        self.assertIn("[references/tickets.md](references/tickets.md)", verify_line)
+        self.assertIn("in whichever mode that happens", self.tickets)
 
 
 if __name__ == "__main__":

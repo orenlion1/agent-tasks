@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""Contract for the Jira synchronization rules that ship inside the skill."""
+
+from pathlib import Path
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+TICKETS = ROOT / "references" / "tickets.md"
+
+
+class TicketSyncContractTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.text = TICKETS.read_text(encoding="utf-8")
+        cls.flat = " ".join(cls.text.split())
+
+    def test_preflight_precedes_the_first_write_and_is_bounded(self) -> None:
+        self.assertLess(self.text.index("## Synchronization Preflight"), self.text.index("## Synchronization\n"))
+        self.assertIn("Complete the entire read-only preflight before the first Jira write", self.flat)
+        self.assertIn("Search for the configured Epic within the configured project only", self.flat)
+        self.assertIn("Look up each non-placeholder Jira key already stored in the inventory first", self.flat)
+        self.assertIn("Never run an instance-wide query", self.flat)
+        self.assertIn("Map one unambiguous existing child instead of creating a duplicate", self.flat)
+        self.assertIn("before executing any create", self.flat)
+
+    def test_writes_use_the_recorded_surface_and_never_invent_metadata(self) -> None:
+        self.assertIn("through the surface recorded in the task's `Initialization Record`", self.flat)
+        self.assertIn("never invent a version, key, status, URL, or completion evidence", self.flat)
+        self.assertIn("never create a replacement because a local row is stale", self.flat)
+        self.assertIn("A partial batch is never complete", self.flat)
+
+    def test_blocked_has_a_rule(self) -> None:
+        self.assertIn("Set `Blocked` on both the issue and its row only when", self.flat)
+        self.assertIn("A failing test or an open review finding is the ticket's own work, never `Blocked`", self.flat)
+
+    def test_evidence_commits_are_bounded_and_closure_is_single(self) -> None:
+        self.assertIn("## Evidence Commits", self.text)
+        self.assertIn("Never open a pull request whose only content is a status row", self.flat)
+        self.assertIn("## Batch Closure", self.text)
+        self.assertIn("Commit the closure evidence as one change through the protected path", self.flat)
+        self.assertIn("Do not re-search the project for rows whose keys are already verified", self.flat)
+
+
+if __name__ == "__main__":
+    unittest.main()

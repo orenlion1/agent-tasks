@@ -77,7 +77,7 @@ class ResolveTaskNamesTest(unittest.TestCase):
                 title="!!!", epic="Maintenance Window", repository="example-service"
             )
 
-    def test_check_mode_emits_resolved_json_without_writing(self) -> None:
+    def test_cli_emits_resolved_json_and_has_no_write_mode(self) -> None:
         result = subprocess.run(
             [
                 sys.executable,
@@ -88,7 +88,6 @@ class ResolveTaskNamesTest(unittest.TestCase):
                 "Maintenance Window",
                 "--repository",
                 "example-service",
-                "--check",
             ],
             cwd=SKILL_ROOT,
             check=False,
@@ -102,6 +101,16 @@ class ResolveTaskNamesTest(unittest.TestCase):
             json.loads(result.stdout)["task"],
         )
         self.assertEqual("", result.stderr)
+
+        rejected = subprocess.run(
+            [sys.executable, str(SCRIPT), "--title", "T", "--epic", "E", "--repository", "r", "--check"],
+            cwd=SKILL_ROOT,
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        self.assertNotEqual(0, rejected.returncode)
+        self.assertIn("unrecognized arguments: --check", rejected.stderr)
 
 
 if __name__ == "__main__":
