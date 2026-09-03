@@ -2,11 +2,39 @@
 
 Use this reference only for `init`.
 
+## Draft the Task
+
+- Begin with only the minimal local safety inspection needed to find the repository root, inspect
+  dirty state, and detect an existing draft or hydrated task. Do not wait for network, platform,
+  or Jira checks before opening the editor.
+- For a new task, create `docs/tasks/TASK.md` from `assets/TASK.md` before resolving task identity.
+  Populate every structured requirement already supplied by the user. Never overwrite an existing
+  draft or hydrated task; resume the compatible artifact instead, or re-initialize it when only its
+  `Initialization Record` has drifted (see Re-initialize on Drift below).
+- When the starting checkout contains unrelated work, create a task-owned temporary file named
+  `TASK.md`, open that file, and later write its completed content into the resolved task worktree;
+  leave the starting checkout unchanged.
+- Always open the draft or resumed task in the host's configured default text editor, including
+  when the request already supplies every mandatory input. Prefer `VISUAL`, then `EDITOR`;
+  otherwise use the platform's waiting text-file opener (`open -W -t` on macOS or the equivalent).
+  Quote the path and do not place task content in process arguments.
+- Launch the waiting editor in a tracked asynchronous job or tool session. As soon as the opener
+  starts, run the Agent Skills and Atlassian preflights concurrently with the editor session; do
+  not synchronously wait for the editor before starting them. Retain handles for every task-owned
+  job. Preflight output must not modify the open draft or expose credentials.
+- Wait for both the editor and every concurrent preflight to finish before Resolve Identity. If the
+  editor finishes first, reread the saved file and await the preflights. If the preflights finish
+  first, await the editor. If the opener cannot report completion, pause until the user confirms
+  the file is saved. If any preflight fails, preserve the saved draft and stop before identity
+  resolution, checkout changes, or placeholder replacement. Join or terminate every task-owned
+  job before returning. No task-owned background process may survive `init`.
+
 ## Agent Skills Prerequisites
 
-Complete this fail-closed preflight before the Atlassian checks below and before creating or
-opening a task draft. Every later phase routes through the `using-agent-skills` router; without the
-platform installed for the agent in use, the lifecycle gates have nothing to route to.
+Start this fail-closed preflight as soon as the editor opener is running. It is independent of the
+Atlassian preflight, so run both concurrently while the user edits the draft. Every later phase
+routes through the `using-agent-skills` router; without the platform installed for the agent in
+use, the lifecycle gates have nothing to route to.
 
 - Require the `using-agent-skills` router in the current agent's skill catalog, for example with
   `npx skills list --global --agent <agent>`, and require the current session to discover it: a
@@ -20,19 +48,20 @@ platform installed for the agent in use, the lifecycle gates have nothing to rou
   for the router. Treat a skill the repository's policy excludes as excluded, not missing.
 - Remediate under the update-versus-configuration rule stated in the Atlassian section below.
 
-Stop before creating or opening `TASK.md` when the router is absent from the catalog or the session
-cannot discover it. Report the agent checked, the unresolved skill, and this exact remediation
-command: `npx skills add addyosmani/agent-skills --global --agent <agent> --yes`. Install the whole
-catalog because the router selects specialist skills and depends on the platform's shared
-references; installing only the router leaves it with nothing complete to route to. Never install
-into an agent scope the user did not ask for.
+Stop before resolving task identity when the router is absent from the catalog or the session
+cannot discover it. Preserve the draft, report the agent checked, the unresolved skill, and this
+exact remediation command: `npx skills add addyosmani/agent-skills --global --agent <agent> --yes`.
+Install the whole catalog because the router selects specialist skills and depends on the
+platform's shared references; installing only the router leaves it with nothing complete to route
+to. Never install into an agent scope the user did not ask for.
 
 ## Atlassian Prerequisites
 
-Complete this fail-closed preflight before creating or opening a task draft. Verify the one Jira
-surface that every later phase will use; do not require a surface the host does not configure or
-that no later phase consumes. Rovo Dev is the preferred surface: when the host is Rovo Dev, its
-native Atlassian MCP entry is the surface, and the alternatives below exist for other hosts.
+Start this fail-closed preflight alongside the Agent Skills preflight while the user edits the
+draft. Verify the one Jira surface that every later phase will use; do not require a surface the
+host does not configure or that no later phase consumes. Rovo Dev is the preferred surface: when
+the host is Rovo Dev, its native Atlassian MCP entry is the surface, and the alternatives below
+exist for other hosts.
 
 - Choose the surface in this order. Record the chosen surface in the task's `Initialization Record`;
   later phases perform every Jira read and write through it.
@@ -57,27 +86,10 @@ native Atlassian MCP entry is the surface, and the alternatives below exist for 
   authentication, credentials, legal consent, or organization enablement, prompt the user with the
   exact requirement and wait before changing state.
 
-Stop before creating or opening `TASK.md` when the chosen surface fails. Report the failed surface
-and its remediation, but never start an interactive login, accept legal terms, or weaken an
-organization policy without the requested user decision. `acli rovodev doctor --twg` diagnoses the
-Rovo Dev installation, not the Jira surface, and does not replace this validation.
-
-## Draft the Task
-
-- For a new task, create `docs/tasks/TASK.md` from `assets/TASK.md` before resolving task identity.
-  Populate every structured requirement already supplied by the user. Never overwrite an existing
-  draft or hydrated task; resume the compatible artifact instead, or re-initialize it when only its
-  `Initialization Record` has drifted (see Re-initialize on Drift below).
-- Always open the draft or resumed task in the host's configured default text editor, including
-  when the request already supplies every mandatory input. Prefer `VISUAL`, then `EDITOR`;
-  otherwise use the platform's waiting text-file opener (`open -W -t` on macOS or the equivalent).
-  Quote the path and do not place task content in process arguments. Wait for the editor session to
-  finish, then reread the saved file. If the opener cannot wait, pause until the user confirms the
-  file is saved instead of validating an unfinished draft. Do not replace this editor step with a
-  chat request for the template fields.
-- Inspect dirty state before creating the draft. When the starting checkout contains unrelated
-  work, create a task-owned temporary file named `TASK.md`, open that file, and later write its
-  completed content into the resolved task worktree; leave the starting checkout unchanged.
+Stop before resolving task identity when the chosen surface fails. Preserve the draft and report
+the failed surface and its remediation, but never start an interactive login, accept legal terms,
+or weaken an organization policy without the requested user decision. `acli rovodev doctor --twg`
+diagnoses the Rovo Dev installation, not the Jira surface, and does not replace this validation.
 
 ## Inputs
 

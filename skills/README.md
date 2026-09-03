@@ -219,9 +219,9 @@ read-back.
 ## Validate Agent Skills Dependencies
 
 `agent-task` runs on the [`agent-skills`](https://github.com/addyosmani/agent-skills) platform: every
-lifecycle phase after `init` routes through the `using-agent-skills` router. `init` requires that
-router in the current agent's skill catalog before it creates or opens `TASK.md`, so a missing
-platform fails at preflight instead of at the first routed phase.
+lifecycle phase after `init` routes through the `using-agent-skills` router. As soon as `init`
+opens `TASK.md`, it checks for that router concurrently with the Jira preflight. A missing platform
+preserves the draft but blocks identity resolution, branch creation, and later routed phases.
 
 Confirm the router is installed for the agent you use:
 
@@ -248,9 +248,10 @@ session rather than reinstall the skill.
 
 ## Validate Atlassian Dependencies
 
-`init` verifies the one Jira surface every later phase will use, records it in the task's
-`Initialization Record`, and stops before task drafting when it fails. Rovo Dev is the preferred
-surface. `init` chooses, in order: on a Rovo Dev host, its native `atlassian-native` MCP entry; on
+`init` verifies the one Jira surface every later phase will use and records it in the task's
+`Initialization Record`. The check runs while the draft is open; a failure preserves that draft
+but blocks identity resolution and checkout changes. Rovo Dev is the preferred surface. `init`
+chooses, in order: on a Rovo Dev host, its native `atlassian-native` MCP entry; on
 any other host, the enabled Atlassian Rovo MCP connection (`atlassian` in Codex, the equivalent MCP
 entry in Claude Code, GitHub Copilot, or OpenCode); otherwise an authenticated `acli jira` client.
 It does not require a surface the host does not configure.
@@ -316,12 +317,14 @@ Epic: Maintenance Window
 Affected repositories: example-service
 ```
 
-`init` prepopulates every supplied field, then always opens `docs/tasks/TASK.md` in your configured
-default editor and waits for it to close. It rereads the saved draft, resolves the title slug and
-Epic identifier independently, establishes the feature checkout, replaces template placeholders,
-writes the normalized task artifact, and fills the Initialization Record from verified read-backs.
-The completion report includes the exact task path and `spec` invocation so the next stage can
-start without reconstructing task identity.
+`init` prepopulates every supplied field, immediately opens `docs/tasks/TASK.md` in your configured
+default editor, and runs the Agent Skills and Jira preflights concurrently while you edit. It waits
+for both the editor and the checks, then rereads the saved draft, resolves the title slug and Epic
+identifier independently, establishes the feature checkout, replaces template placeholders, writes
+the normalized task artifact, and fills the Initialization Record from verified read-backs. A
+failed preflight preserves the draft but blocks those later steps. The completion report includes
+the exact task path and `spec` invocation so the next stage can start without reconstructing task
+identity.
 
 ### 2. Create the specification
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Contract for fail-fast platform and Jira-surface preflight during task initialization."""
+"""Contract for concurrent drafting and fail-closed task initialization."""
 
 from pathlib import Path
 import unittest
@@ -19,7 +19,7 @@ class InitializationPrerequisitesTest(unittest.TestCase):
         initialization = INITIALIZATION.read_text(encoding="utf-8")
         prerequisites = initialization.index("## Atlassian Prerequisites")
         drafting = initialization.index("## Draft the Task")
-        self.assertLess(prerequisites, drafting)
+        self.assertLess(drafting, prerequisites)
 
         flat = normalized(INITIALIZATION)
         self.assertIn("Verify the one Jira surface that every later phase will use", flat)
@@ -39,16 +39,16 @@ class InitializationPrerequisitesTest(unittest.TestCase):
         self.assertLess(flat.index("2. On any other host"), flat.index("3. Otherwise: an authenticated `acli jira` client"))
         self.assertIn("`initialize` and `tools/list`", flat)
         self.assertNotIn("install TWG", flat)
-        self.assertIn("Stop before creating or opening `TASK.md` when the chosen surface fails", flat)
+        self.assertIn("Stop before resolving task identity when the chosen surface fails", flat)
         self.assertIn("never start an interactive login", flat.lower())
 
-    def test_init_requires_the_agent_skills_platform_before_drafting(self) -> None:
+    def test_init_requires_the_agent_skills_platform_before_identity_resolution(self) -> None:
         initialization = INITIALIZATION.read_text(encoding="utf-8")
         platform = initialization.index("## Agent Skills Prerequisites")
         atlassian = initialization.index("## Atlassian Prerequisites")
         drafting = initialization.index("## Draft the Task")
+        self.assertLess(drafting, platform)
         self.assertLess(platform, atlassian)
-        self.assertLess(platform, drafting)
 
         flat = normalized(INITIALIZATION)
         self.assertIn("using-agent-skills", flat)
@@ -58,7 +58,7 @@ class InitializationPrerequisitesTest(unittest.TestCase):
         self.assertIn("Never vendor, copy, or inline a platform skill", flat)
         self.assertIn("excluded, not missing", flat)
         self.assertIn(
-            "Stop before creating or opening `TASK.md` when the router is absent", flat
+            "Stop before resolving task identity when the router is absent", flat
         )
         self.assertIn(
             "npx skills add addyosmani/agent-skills --global --agent <agent> --yes",
@@ -97,9 +97,31 @@ class InitializationPrerequisitesTest(unittest.TestCase):
         self.assertLess(drafting, inputs)
         self.assertLess(inputs, identity)
         self.assertIn("Always open the draft or resumed task", flat)
-        self.assertIn("Wait for the editor session to finish, then reread the saved file", flat)
+        self.assertIn("If the editor finishes first, reread the saved file", flat)
         self.assertNotIn("do not open an editor", flat)
         self.assertNotIn("In a non-interactive session", flat)
+
+    def test_editor_work_overlaps_preflight_and_all_work_is_joined(self) -> None:
+        initialization = INITIALIZATION.read_text(encoding="utf-8")
+        flat = normalized(INITIALIZATION)
+        editor = initialization.index("Always open the draft or resumed task")
+        platform = initialization.index("## Agent Skills Prerequisites")
+        identity = initialization.index("## Resolve Identity")
+
+        self.assertLess(editor, platform)
+        self.assertLess(platform, identity)
+        self.assertIn("run the Agent Skills and Atlassian preflights concurrently", flat)
+        self.assertIn("do not synchronously wait for the editor before starting them", flat)
+        self.assertIn("Wait for both the editor and every concurrent preflight to finish", flat)
+        self.assertIn("before Resolve Identity", flat)
+        self.assertIn("preserve the saved draft and stop before identity resolution", flat)
+        self.assertIn("No task-owned background process may survive `init`", flat)
+
+        if README.exists():
+            readme = normalized(README)
+            self.assertIn("immediately opens `docs/tasks/TASK.md`", readme)
+            self.assertIn("runs the Agent Skills and Jira preflights concurrently", readme)
+            self.assertIn("waits for both the editor and the checks", readme)
 
     def test_init_finishes_on_the_feature_branch_ready_for_spec(self) -> None:
         flat = normalized(INITIALIZATION)
@@ -110,7 +132,7 @@ class InitializationPrerequisitesTest(unittest.TestCase):
 
         if README.exists():
             readme = normalized(README)
-            self.assertIn("always opens `docs/tasks/TASK.md`", readme)
+            self.assertIn("immediately opens `docs/tasks/TASK.md`", readme)
             self.assertIn("establishes the feature checkout", readme)
             self.assertIn("replaces template placeholders", readme)
 

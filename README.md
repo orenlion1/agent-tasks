@@ -248,9 +248,9 @@ Four consequences follow from that split, and they are why it is worth having:
   descriptive suffix instead of overwriting one another.
 - **The platform has to be installed.** Routing resolves against the agent host's skill catalog,
   so without `agent-skills` installed for the agent in use, the gates have nothing to route to.
-  `init` checks for the router in its fail-closed preflight, alongside the one Jira surface later
-  phases will use, so a missing platform stops the run before a task is created rather than at the
-  first routed phase.
+  `init` opens the task draft first, then checks for the router alongside the one Jira surface while
+  the user edits. A missing platform preserves that draft but stops identity resolution and branch
+  creation rather than failing at the first routed phase.
 
 ### The guardrails it inherits
 
@@ -289,7 +289,7 @@ same plan pick up different specialists.
 
 | Stage | Router branch | Skills typically selected | What the stage must produce |
 | --- | --- | --- | --- |
-| Initialize | *none — deliberately unrouted* | — | `init` is mechanical: preflight, resolve names, establish the branch or sibling worktree, normalize the task file, write the Initialization Record. No engineering skill loads, so nothing gets built under the guise of setup. |
+| Initialize | *none — deliberately unrouted* | — | `init` is mechanical: open the draft, run independent preflights concurrently with editing, join both, resolve names, establish the branch or sibling worktree, normalize the task file, and write the Initialization Record. No engineering skill loads, so nothing gets built under the guise of setup. |
 | Specify | "New project/feature/change?" | `spec-driven-development`; `interview-me` or `idea-refine` when intent is unclear; `constraint-driven-development` when no quality bar is written down; `documentation-and-adrs`, `api-and-interface-design`, and `browser-testing-with-devtools` for decisions, contracts, and observed behavior | `docs/specs/SPEC-{slug}.md`, with the task's requirements block preserved byte-for-byte at the end |
 | Plan | "Have a spec, need tasks?" | `planning-and-task-breakdown` | `docs/plans/PLAN-{slug}.md`: smallest dependency-ordered tickets, each stating scope, acceptance criteria, tests, dependencies, and observable completion, with every acceptance test traced to a ticket |
 | Implement | "Implementing code?" and "Writing/running tests?" | `incremental-implementation` and `test-driven-development` as the spine; `frontend-ui-engineering`, `api-and-interface-design`, `source-driven-development`, `context-engineering`, and `doubt-driven-development` as the ticket demands; `debugging-and-error-recovery` when something breaks | one complete vertical slice per ticket, an observed failing test before production code, and focused commits |
