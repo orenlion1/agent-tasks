@@ -10,9 +10,13 @@ Use this reference only for `verify` or when `build-all` reaches deployment veri
 - Identify the repository-configured release and deployment path. A merge is not a deployment.
 - Verify the exact revision, successful build artifact, deployment result, and proportionate live
   read-back. Do not infer live state from a workflow dispatch or merge event.
-- If GitHub Actions with AWS OIDC is configured, use it for AWS deployment. Do not fall back to a
-  local AWS write without the user's separate, specifically scoped authorization.
-- Resolve the AWS Region before regional operations and remain within the configured allowlist.
+- Deploy and read back only through the repository's configured release path and the constraints
+  the repository writes down for it (a constraints file, a workflow, a documented target
+  allowlist). Never substitute a local write to the target platform for that path without the
+  user's separate, specifically scoped authorization. Operator policy such as a cloud identity
+  mechanism or a region allowlist belongs to the repository, not to this skill.
+- Record the deployed revision and the live read-back in the ticket's `### Ticket Evidence` section
+  per [tickets.md](tickets.md).
 - Monitor required checks and deployments to a terminal state when the current instruction grants
   that authority.
 - Close or transition Jira work only per the Status Lifecycle in [tickets.md](tickets.md): read it

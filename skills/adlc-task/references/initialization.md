@@ -70,7 +70,8 @@ a separate TWG diagnostic and does not replace surface validation.
 
 - For a new task, create `docs/tasks/TASK.md` from `assets/TASK.md` before resolving task identity.
   Populate every structured requirement already supplied by the user. Never overwrite an existing
-  draft or hydrated task; resume the compatible artifact instead.
+  draft or hydrated task; resume the compatible artifact instead, or re-initialize it when only its
+  `Initialization Record` has drifted (see Re-initialize on Drift below).
 - When the request already supplies every mandatory input listed under Inputs, do not open an
   editor; proceed to Resolve Identity.
 - Otherwise, in an interactive session, open the draft or resumed task in the host's configured
@@ -123,6 +124,25 @@ The title and Epic may normalize to the same value; that is valid. Stop if valid
   value is missing or no longer matches the live host.
 - If the target exists, compare identity and content before editing. Resume compatible work and
   stop on a conflict.
+
+## Re-initialize on Drift
+
+Re-initialization is the only recovery for a hydrated task whose `Initialization Record` no longer
+matches the live host. It is a branch of `init`, selected when the request names `init` for an
+existing hydrated task.
+
+- Enter this branch only when the existing task's title, Epic, and resolved path match the
+  request, every section other than the `Initialization Record` is complete, and the only
+  mismatch is the record's platform or Jira-surface value against the live host. Any other
+  difference is a conflict: stop and report it.
+- Re-run the complete Agent Skills and Atlassian preflights above. Do not skip a preflight because
+  its value has not changed.
+- Rewrite only the drifted `Initialization Record` values from the new read-backs, and refresh the
+  record's `Verification` result. Leave every other section byte-identical; never regenerate the
+  requirements, the `Task Flow` guidance, the specification, or the plan.
+- Report each rewritten value as `old -> new`, naming the field. A later phase that stopped on
+  drift resumes from its first incomplete operation after this branch completes; nothing in this
+  branch grants that phase any authority.
 
 ## Verify
 

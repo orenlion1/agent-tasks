@@ -332,8 +332,7 @@ well:
 python3 ~/.codex/skills/.system/skill-creator/scripts/quick_validate.py skills/adlc-task
 ```
 
-To run the behavioral eval, see "Evaluating `adlc-task` itself" in
-[`docs/agent-skills-evals.md`](../docs/agent-skills-evals.md).
+To run the behavioral eval, see [`docs/reviews/evals/README.md`](../docs/reviews/evals/README.md).
 
 ## Sources
 

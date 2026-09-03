@@ -57,6 +57,27 @@ class InitializationPrerequisitesTest(unittest.TestCase):
             "Stop before creating or opening `TASK.md` when the router is absent", flat
         )
 
+    def test_re_initialization_rewrites_only_the_drifted_record(self) -> None:
+        initialization = INITIALIZATION.read_text(encoding="utf-8")
+        self.assertLess(initialization.index("## Create the Task"), initialization.index("## Re-initialize on Drift"))
+        self.assertLess(initialization.index("## Re-initialize on Drift"), initialization.index("## Verify"))
+        flat = normalized(INITIALIZATION)
+        self.assertIn("the only mismatch is the record's platform or Jira-surface value", flat)
+        self.assertIn("Any other difference is a conflict: stop and report it", flat)
+        self.assertIn("Re-run the complete Agent Skills and Atlassian preflights", flat)
+        self.assertIn("Rewrite only the drifted `Initialization Record` values", flat)
+        self.assertIn("Leave every other section byte-identical", flat)
+        self.assertIn("Report each rewritten value as `old -> new`", flat)
+        self.assertIn("nothing in this branch grants that phase any authority", flat)
+
+    def test_verification_carries_no_operator_cloud_policy(self) -> None:
+        verification = normalized(ROOT / "references" / "verification.md")
+        for policy in ("OIDC", "AWS", "Region"):
+            with self.subTest(policy=policy):
+                self.assertNotIn(policy, verification)
+        self.assertIn("Operator policy such as a cloud identity mechanism or a region allowlist belongs to the repository", verification)
+        self.assertIn("`### Ticket Evidence` section", verification)
+
     def test_editor_is_conditional_and_headless_sessions_ask_instead(self) -> None:
         flat = normalized(INITIALIZATION)
         self.assertIn("do not open an editor; proceed to Resolve Identity", flat)

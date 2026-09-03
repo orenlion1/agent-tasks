@@ -20,10 +20,34 @@ transitions Jira work.
 
 - Maintain one `## Ticket Inventory` in `docs/plans/PLAN-{slug}.md`.
 - Give every row a stable, unique local Ticket ID. Record each ticket's sequence, dependency,
-  summary, Jira key, type, status, and verification evidence. Use explicit pending values; never
-  invent Jira identifiers. Status follows the lifecycle below.
+  summary, Jira key, type, and status. Use explicit pending values; never invent Jira
+  identifiers. Status follows the lifecycle below.
+- The table's last column, `Evidence`, links to that ticket's `### Ticket Evidence` section; it
+  never holds the evidence itself.
 - Keep dependencies sequential unless verified independence makes parallel execution safe.
 - Map blocking tickets from the task and preserve their stated direction.
+
+### Ticket Evidence
+
+Every ticket owns one `### Ticket Evidence: {Ticket ID}` section under `## Ticket Inventory`,
+after the table. It is the durable record the README promises and the only container the lifecycle
+writes evidence to. Each field is a list item; a field whose value does not exist yet reads
+`Pending`, never a guess.
+
+- `Failing command`: the exact focused-test command observed failing before production changes,
+  and the observed result.
+- `Passing rerun`: the same command and its passing result after the minimum change.
+- `Review findings`: every Critical or Required finding from the routed review, one item each,
+  with its resolution; `None` when the routed review recorded none.
+- `Pull request`: the pull request URL or number.
+- `Merge revision`: the merge revision read back from the remote.
+- `Deployment revision`: the exact deployed revision, for a deployment-gated ticket.
+- `Live read-back`: what was read from the running system and when, for a deployment-gated ticket.
+- `Feedback comment`: the returned comment ID, or the recorded reason it could not be posted.
+
+`implement` fills the first five fields as each is observed or read back; `verify` fills the
+deployment and live read-back fields; whichever mode posts the comment fills the last. Nothing else
+in the plan duplicates these values.
 
 ## Synchronization Preflight
 

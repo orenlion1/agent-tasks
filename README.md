@@ -140,10 +140,8 @@ The boxed group is illustrative: it shows the kind of selection a `spec` phase m
 hand, not a recorded transcript. The task file, specification, and plan are the artifacts each
 stage hands to the next; the router sits between the stage and the skills that do its work.
 Editable Mermaid source is in
-[`docs/diagrams/TASK-FLOW-DIAGRAM.md`](docs/diagrams/TASK-FLOW-DIAGRAM.md).
-[`docs/build-all-command/`](docs/build-all-command/) and [`docs/build-command/`](docs/build-command/)
-diagram the *upstream* `/build` and `/build all` commands of the platform for reference; they are
-not ADLC's modes.
+[`docs/diagrams/TASK-FLOW-DIAGRAM.md`](docs/diagrams/TASK-FLOW-DIAGRAM.md). The platform's own
+`/build` and `/build auto` commands are documented upstream; they are not ADLC's modes.
 
 ## Built on Agent Skills
 
@@ -169,8 +167,9 @@ that tie the whole thing to a ticket.
 Neither layer does this job alone. The platform knows how to write a specification, but not which
 task the specification belongs to, whether one already exists to resume, or what should happen when
 the requirements turn out to be ambiguous. ADLC knows the shape of the lifecycle and deliberately
-encodes almost no engineering practice of its own — the one exception is the five-axis review
-ladder, which it ships inside the skill so a standalone install can name a blocking finding.
+encodes no engineering practice of its own: how to slice, how to observe a failing test, how to
+review, and how to label a finding all come from the routed skill. What ADLC contracts is the
+record those skills leave behind.
 
 Four consequences follow from that split, and they are why it is worth having:
 
@@ -188,6 +187,11 @@ Four consequences follow from that split, and they are why it is worth having:
   workflow still runs: the [delivery report](examples/sort-in-console-save-load-delivery-report.md)
   records `shipping-and-launch` globally excluded, with deployment left to a trusted OIDC
   controller.
+- **The artifacts live where the task is, not where the platform's commands look.** ADLC writes
+  `docs/specs/SPEC-{slug}.md` and `docs/plans/PLAN-{slug}.md`, one pair per task, so a repository
+  can carry several tasks at once. The platform's `/plan` and `/build` commands read a single
+  `SPEC.md` and `tasks/plan.md` and will not see them. Drive an ADLC task with `adlc-task` modes;
+  do not mix the platform's lifecycle commands into the same task.
 - **The platform has to be installed.** Routing resolves against the agent host's skill catalog,
   so without `agent-skills` installed for the agent in use, the gates have nothing to route to.
   `init` checks for the router in its fail-closed preflight, alongside the one Jira surface later
@@ -213,7 +217,10 @@ thing.
 **Definition of Done.** A standing, project-wide bar — tests pass, no regressions, behavior
 verified at runtime, docs updated — that every increment clears *in addition to* its own acceptance
 criteria. A ticket's acceptance tests answer "did we build this thing?"; the Definition of Done
-answers "is it ready?".
+answers "is it ready?". Its last item, that a human has reviewed and approved before merge or
+deploy, is satisfied in ADLC by the instruction itself: a direct `implement` is that approval,
+given by the person who named the mode on a specification and plan they could read first. No phase
+approves its own output, and no phase asks for a second approval the instruction already gave.
 
 Binding all three is the rule that skills are workflows, not suggestions: steps run in order, and
 verification steps are not skippable. ADLC inherits that rule rather than restating it — its own
@@ -232,7 +239,7 @@ same plan pick up different specialists.
 | Specify | "New project/feature/change?" | `spec-driven-development`; `interview-me` or `idea-refine` when intent is unclear; `constraint-driven-development` when no quality bar is written down; `documentation-and-adrs`, `api-and-interface-design`, and `browser-testing-with-devtools` for decisions, contracts, and observed behavior | `docs/specs/SPEC-{slug}.md`, with the task's requirements block preserved byte-for-byte at the end |
 | Plan | "Have a spec, need tasks?" | `planning-and-task-breakdown` | `docs/plans/PLAN-{slug}.md`: smallest dependency-ordered tickets, each stating scope, acceptance criteria, tests, dependencies, and observable completion, with every acceptance test traced to a ticket |
 | Implement | "Implementing code?" and "Writing/running tests?" | `incremental-implementation` and `test-driven-development` as the spine; `frontend-ui-engineering`, `api-and-interface-design`, `source-driven-development`, `context-engineering`, and `doubt-driven-development` as the ticket demands; `debugging-and-error-recovery` when something breaks | one complete vertical slice per ticket, an observed failing test before production code, and focused commits |
-| Review (inside `implement`) | "Reviewing code?" | `code-review-and-quality`, plus `code-simplification`, `security-and-hardening`, and `performance-optimization` on its sub-branches | five-axis findings on the complete ticket diff, labeled by the ladder in [`references/review.md`](skills/adlc-task/references/review.md), with every Critical and Required finding resolved |
+| Review (inside `implement`) | "Reviewing code?" | `code-review-and-quality`, plus `code-simplification`, `security-and-hardening`, and `performance-optimization` on its sub-branches | five-axis findings on the complete ticket diff, labeled by that skill's severity ladder, with every Critical and Required finding resolved and recorded in the ticket's evidence |
 | Finalize | "Committing/branching?" | `git-workflow-and-versioning` | focused commits on the repository's protected path, with no bypassed checks |
 | Verify | "Runtime verification" for the repository's configured deployment path | `ci-cd-and-automation` and runtime-verification skills where selected and not excluded | exact revision, build artifact, deployment result, and proportionate live read-back; Jira closed only under the same Status Lifecycle `implement` uses |
 
@@ -279,10 +286,11 @@ it worth believing.
 "Tests pass" addresses part of correctness and nothing else. Every change is reviewed through five
 independent lenses — correctness, readability and simplicity, architecture, security, and
 performance — with findings labeled by severity, and all Critical and Required findings resolved
-before merge. [`docs/five-axis-review.md`](docs/five-axis-review.md) defines the axes, the evidence
-to inspect for each, and the severity ladder; the identical text ships inside the skill as
-[`skills/adlc-task/references/review.md`](skills/adlc-task/references/review.md) so a standalone
-install carries it, and a test keeps the two copies byte-identical.
+before merge. The axes, the evidence to inspect for each, and the severity ladder are the
+platform's, in `code-review-and-quality`; ADLC ships no copy of them. What ADLC adds is the record:
+every Critical and Required finding and its resolution is written to the ticket's evidence section
+in the plan ([`skills/adlc-task/references/tickets.md`](skills/adlc-task/references/tickets.md))
+before the ticket's pull request is opened.
 
 ## Merge is not shipment
 
@@ -330,18 +338,18 @@ in this repository yet; the first one should be added here when it exists.
 - [`examples/sort-in-console-save-load-delivery-report.md`](examples/sort-in-console-save-load-delivery-report.md)
   — an end-to-end delivery report with specification, incremental slices, TDD, desktop and mobile
   browser coverage, five-axis review, protected merge, and deployment evidence.
-- [`comparison/codex/`](comparison/codex/) — paired ticket, specification, and plan artifacts for
-  the same scenario, produced by Codex with the `agent-skills` platform and by Codex without it.
-  Neither side used `adlc-task`; the pair shows how routed specification and planning differ from
-  unrouted output on the same prompt, and the reader is meant to judge which they would rather
-  implement from.
-- [`docs/agent-skills-evals.md`](docs/agent-skills-evals.md) — how skills themselves are evaluated:
-  structural validity, routing accuracy, and whether an agent actually follows a selected skill.
+- [`docs/reviews/evals/`](docs/reviews/evals/README.md) — the recorded runs of the skill's own
+  behavioral eval in the platform's harness, and how to reproduce them.
 - [`docs/comparison/agent-tasks-vs-agent-skills.md`](docs/comparison/agent-tasks-vs-agent-skills.md)
   — whether this repository is needed once the platform is installed: a coverage matrix of every
   contract mechanism against its upstream counterpart, with what to keep, remove, and upstream.
   The prompt it was written from is [`docs/comparison/PROMPT.md`](docs/comparison/PROMPT.md), and an
-  independent fresh-context run of that prompt is recorded beside it.
+  independent fresh-context run of that prompt is recorded beside it. Its recommendations were
+  applied in the change that followed; what remains is listed in the document's status note and in
+  [`ACTION_ITEMS.md`](ACTION_ITEMS.md).
+- [`docs/comparison/upstream-proposal.md`](docs/comparison/upstream-proposal.md) — the
+  tracker-agnostic rules this repository proposes to contribute to the platform, written as a
+  ready-to-submit change.
 - `agentic-development-lifecycle-fluency.pptx` — the fluency briefing this workflow came from
   (stored via Git LFS; run `git lfs pull` to fetch it).
 

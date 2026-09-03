@@ -68,12 +68,15 @@ class ReferenceReachabilityTest(unittest.TestCase):
         initialization = normalized(REFERENCES / "initialization.md")
         self.assertIn("Do not invoke the router during `init`", initialization)
 
-    def test_review_severity_ladder_is_reachable_from_implementation(self) -> None:
+    def test_review_is_routed_and_its_findings_are_recorded_not_restated(self) -> None:
         implementation = normalized(REFERENCES / "implementation.md")
-        self.assertIn("[review.md](review.md)", implementation)
+        self.assertIn("The routed skills own the practice", implementation)
+        self.assertIn("This contract does not restate them", implementation)
+        self.assertIn("`### Ticket Evidence` section", implementation)
         self.assertIn("Critical and Required", implementation)
-        skill = normalized(SKILL)
-        self.assertIn("[references/review.md](references/review.md)", skill)
+        self.assertFalse((REFERENCES / "review.md").exists())
+        self.assertFalse((ROOT / "docs" / "five-axis-review.md").exists())
+        self.assertNotIn("review.md", normalized(SKILL))
 
 
 if __name__ == "__main__":

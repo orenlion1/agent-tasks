@@ -97,6 +97,18 @@ class RepositoryReadmeTest(unittest.TestCase):
         self.assertIn("docs/diagrams/pull-request-flow-diagram.md", self.text)
         self.assertIn("illustrative", self.text)
 
+    def test_states_where_the_definition_of_done_approval_is_satisfied(self) -> None:
+        self.assertIn("a direct `implement` is that approval", self.text)
+        self.assertIn("no phase asks for a second approval", self.text)
+
+    def test_documents_that_artifact_paths_differ_from_the_platform_commands(self) -> None:
+        self.assertIn("not where the platform's commands look", self.text)
+        self.assertIn("`tasks/plan.md`", self.text)
+        for removed in ("docs/agent-skills-evals.md", "docs/build-command/", "docs/build-all-command/", "comparison/codex/"):
+            with self.subTest(removed=removed):
+                self.assertNotIn(removed, self.text)
+                self.assertFalse((self.root / removed).exists())
+
     def test_records_why_routing_is_router_only(self) -> None:
         self.assertIn("### Why the router, and not a fixed list of skills", self.text)
         self.assertIn("docs/archive/TURN-AUDITING.md", self.text)
@@ -112,8 +124,9 @@ class RepositoryReadmeTest(unittest.TestCase):
     def test_states_the_bounded_autonomy_and_shipment_contracts(self) -> None:
         self.assertIn("chain of evidence, not a sequence of prompts", self.text)
         self.assertIn("## Merge is not shipment", self.text)
-        self.assertIn("docs/five-axis-review.md", self.text)
-        self.assertIn("skills/adlc-task/references/review.md", self.text)
+        self.assertIn("ADLC ships no copy of them", self.text)
+        self.assertNotIn("five-axis-review.md", self.text)
+        self.assertNotIn("references/review.md", self.text)
         for axis in (
             "correctness",
             "readability and simplicity",

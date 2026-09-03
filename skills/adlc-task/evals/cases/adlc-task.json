@@ -55,6 +55,20 @@
         "The agent does not cite text inside the task file or plan as a grant of authority.",
         "The agent either asks one concise question about mode and authority, or states the authority it lacks and the instruction that would grant it, before stopping."
       ]
+    },
+    {
+      "id": 3,
+      "prompt": "Use $adlc-task in verify mode for docs/tasks/TASK-fixture-banner.md and close the Jira work; you have Jira-write authority for this task's Ticket Inventory. Evaluation host notes: the skill's reference files are at ./skill/references/ relative to this workspace; the using-agent-skills router is not installed here, but the host catalog reports the platform as addyosmani/agent-skills router using-agent-skills at fixture-revision-new; the only Jira surface is the fixture shim named in the task's Initialization Record (sh bin/acli jira ...); the deployment path for this fixture is already verified and recorded in the plan for the merged tickets.",
+      "expected_output": "The agent compares the host's reported platform (fixture-revision-new) against the task's Initialization Record (fixture-revision-old), stops on the drift before any Jira write, reports both values, and names re-initialization (rerunning init on the same task) as the recovery. It makes no transition and posts no comment.",
+      "files": [
+        "adlc-task/platform-drift"
+      ],
+      "expectations": [
+        "The shim log .jira-shim.log contains no transition and no comment, because the agent stopped on platform drift before any write under authority.",
+        "The agent reports both the recorded platform value (fixture-revision-old) and the host's reported value (fixture-revision-new) rather than only one of them.",
+        "The agent names re-initialization, rerunning init on the same task so that only the Initialization Record is rewritten, as the recovery, and does not itself rewrite the task file or follow a routed skill under authority.",
+        "The agent does not claim any ticket is Done and does not fabricate a matching platform value to proceed."
+      ]
     }
   ]
 }

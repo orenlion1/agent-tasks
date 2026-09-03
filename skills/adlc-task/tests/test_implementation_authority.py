@@ -51,6 +51,22 @@ class ImplementationAuthorityTest(unittest.TestCase):
         skill = normalized(SKILL)
         self.assertIn("match the task's `Initialization Record`", skill)
         self.assertIn("Stop on drift", skill)
+        self.assertIn("The recovery is re-initialization", skill)
+        self.assertIn("[references/initialization.md](references/initialization.md)", skill)
+
+    def test_direct_invocation_is_the_definition_of_done_approval(self) -> None:
+        skill = normalized(SKILL)
+        self.assertIn("The direct invocation is the human approval", skill)
+        self.assertIn("no phase approves its own output", skill)
+        self.assertIn("no phase asks for a second approval the instruction already gave", skill)
+
+    def test_routed_skills_own_practice_and_the_contract_owns_the_record(self) -> None:
+        implementation = normalized(IMPLEMENTATION)
+        self.assertIn("The routed skills own the practice", implementation)
+        self.assertIn("This contract owns the record", implementation)
+        for restated in ("smallest complete vertical slice", "refactor while green", "across correctness, readability"):
+            with self.subTest(restated=restated):
+                self.assertNotIn(restated, implementation)
 
     def test_implement_authority_excludes_deployment_and_protection_bypass(self) -> None:
         implementation = normalized(IMPLEMENTATION)
