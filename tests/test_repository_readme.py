@@ -35,6 +35,29 @@ class RepositoryReadmeTest(unittest.TestCase):
                 self.assertIn(agent, lead)
         self.assertIn("npx skills add orenlion1/agent-tasks --skill agent-task", lead)
 
+    def test_documents_installation_for_every_supported_coding_agent(self) -> None:
+        section = self.text.split("## Install", 1)[1].split("## The problem", 1)[0]
+        for display_name, agent in (
+            ("Codex", "codex"),
+            ("Claude Code", "claude-code"),
+            ("GitHub Copilot", "github-copilot"),
+            ("OpenCode", "opencode"),
+        ):
+            with self.subTest(agent=agent):
+                self.assertIn(f"### {display_name}", section)
+                self.assertIn(
+                    "npx skills add orenlion1/agent-tasks --skill agent-task "
+                    f"--global --agent {agent} --yes",
+                    section,
+                )
+                self.assertIn(
+                    f"npx skills list --global --agent {agent}", section
+                )
+
+        self.assertIn("npx skills add orenlion1/agent-tasks --list", section)
+        self.assertIn("Start a new", section)
+        self.assertIn("[skills guide](skills/README.md)", section)
+
     def test_lead_does_not_overclaim_enforcement(self) -> None:
         flat = " ".join(self.text.split())
         self.assertNotIn("cannot skip", flat)

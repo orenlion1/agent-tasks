@@ -7,23 +7,67 @@ before the code? Whether it watched a test fail before making it pass? Whether a
 change for anything beyond "tests pass"? Whether the revision it merged is the one now serving
 production?
 
-Today those answers live in a chat transcript, if they exist at all. agent-tasks turns them into artifacts
-in your repository — a spec, a plan with a ticket inventory, an observed RED→GREEN record, a
-five-axis review record, an exact-revision read-back — produced by gates the agent is contracted
-to satisfy and that the repository's tests and review record check. It is a task workflow that
-takes a structured problem to a specified, planned, implemented, and verified change, keeping one
-hydrated task file as its durable identity and state anchor while the
+Today those answers live in a chat transcript, if they exist at all. agent-tasks turns them into
+artifacts in your repository — a spec, a plan with a ticket inventory, an observed RED→GREEN
+record, a five-axis review record, an exact-revision read-back — produced by gates the agent is
+contracted to satisfy and that the repository's tests and review record check. It is a task
+workflow that takes a structured problem to a specified, planned, implemented, and verified
+change, keeping one hydrated task file as its durable identity and state anchor while the
 [`agent-task`](skills/agent-task/SKILL.md) skill orchestrates every stage.
 
 The point is not to make a coding agent faster. It is to make what the agent did **checkable**.
 
-Works with Codex, Claude Code, GitHub Copilot, and OpenCode. Installing it is one command:
+Works with Codex, Claude Code, GitHub Copilot, and OpenCode.
+
+## Install
+
+The open `skills` CLI installs `agent-task` globally for the coding agent you select. To inspect
+the repository's available skills before installing:
+
+```bash
+npx skills add orenlion1/agent-tasks --list
+```
+
+### Codex
+
+```bash
+npx skills add orenlion1/agent-tasks --skill agent-task --global --agent codex --yes
+npx skills list --global --agent codex
+```
+
+Start a new Codex session, confirm discovery with `/skills`, then invoke `$agent-task`.
+
+### Claude Code
 
 ```bash
 npx skills add orenlion1/agent-tasks --skill agent-task --global --agent claude-code --yes
+npx skills list --global --agent claude-code
 ```
 
-Then run `init` with your requirements (it fills
+Start a new Claude Code session, then invoke `/agent-task`.
+
+### GitHub Copilot
+
+```bash
+npx skills add orenlion1/agent-tasks --skill agent-task --global --agent github-copilot --yes
+npx skills list --global --agent github-copilot
+```
+
+Start a new GitHub Copilot agent session so it discovers the installed skill.
+
+### OpenCode
+
+```bash
+npx skills add orenlion1/agent-tasks --skill agent-task --global --agent opencode --yes
+npx skills list --global --agent opencode
+```
+
+Start a new OpenCode session so it discovers the installed skill.
+
+Each verification command should list `agent-task`. The [skills guide](skills/README.md) covers
+installation locations, rehydration, removal, platform dependencies, and source validation.
+
+After installation, run `init` with your requirements (it fills
 [`skills/agent-task/assets/TASK.md`](skills/agent-task/assets/TASK.md) for you) and run `build-all`
 naming the authority you intend: commit, push, merge, Jira-write. `build-all` stops at the first
 operation whose authority the request did not name.

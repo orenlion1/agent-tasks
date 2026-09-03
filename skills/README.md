@@ -103,13 +103,6 @@ to it, so an installed copy keeps running the source it was installed from. Rehy
 reinstall over itself from the source it should match — after this repository changes, after
 anything edits the installed copy in place, or whenever the installed files and the source disagree.
 
-A rename is not a rehydration: a copy installed under the skill's former name, `adlc-task`, stays
-in the agent's catalog alongside `agent-task` until it is removed by that former name.
-
-```bash
-npx skills remove adlc-task --global --agent claude-code --yes
-```
-
 ### Rehydrate from the published repository
 
 Re-run the same install command for the agent whose copy is stale:

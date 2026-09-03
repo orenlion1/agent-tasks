@@ -61,13 +61,6 @@ class SkillInstallersTest(unittest.TestCase):
             with self.subTest(agent=agent):
                 self.assertIn(agent, section)
 
-    def test_readme_documents_removing_the_former_skill_name(self) -> None:
-        section = self.rehydrate_section()
-        self.assertIn(
-            "npx skills remove adlc-task --global --agent claude-code --yes", section
-        )
-        self.assertIn("former name", section)
-
     def test_readme_documents_rehydrating_from_a_local_clone(self) -> None:
         section = self.rehydrate_section()
         self.assertIn(
