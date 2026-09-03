@@ -337,6 +337,11 @@ in this repository yet; the first one should be added here when it exists.
   implement from.
 - [`docs/agent-skills-evals.md`](docs/agent-skills-evals.md) — how skills themselves are evaluated:
   structural validity, routing accuracy, and whether an agent actually follows a selected skill.
+- [`docs/comparison/agent-tasks-vs-agent-skills.md`](docs/comparison/agent-tasks-vs-agent-skills.md)
+  — whether this repository is needed once the platform is installed: a coverage matrix of every
+  contract mechanism against its upstream counterpart, with what to keep, remove, and upstream.
+  The prompt it was written from is [`docs/comparison/PROMPT.md`](docs/comparison/PROMPT.md), and an
+  independent fresh-context run of that prompt is recorded beside it.
 - `agentic-development-lifecycle-fluency.pptx` — the fluency briefing this workflow came from
   (stored via Git LFS; run `git lfs pull` to fetch it).
 
