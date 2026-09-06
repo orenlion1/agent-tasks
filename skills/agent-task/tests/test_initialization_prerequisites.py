@@ -149,6 +149,42 @@ class InitializationPrerequisitesTest(unittest.TestCase):
             with self.subTest(required=required):
                 self.assertIn(required, codegraph)
 
+    def test_stock_prerequisites_prepare_playwright_for_frontend_changes(self) -> None:
+        text = STOCK_PREREQUISITES.read_text(encoding="utf-8")
+        ids = re.findall(r"^## Prerequisite: `([a-z0-9-]+)`$", text, re.MULTILINE)
+        parts = re.split(
+            r"^## Prerequisite: `([a-z0-9-]+)`$", text, flags=re.MULTILINE
+        )[1:]
+        blocks = dict(zip(parts[0::2], parts[1::2]))
+        playwright = " ".join(blocks.get("playwright", "").split())
+
+        self.assertEqual(1, ids.count("playwright"))
+        for required in (
+            "- **After:** `editor-open`",
+            "- **Provides:** `playwright-ready`",
+            "- **Applies when:** The task changes a browser frontend application or package.",
+            "project's declared package manager",
+            "declared Playwright test dependency",
+            "declared browser projects",
+            "operating-system dependencies",
+            "`npx playwright --version`",
+            "`npx playwright install --with-deps`",
+            "`npx playwright install --list`",
+            "https://playwright.dev/docs/intro",
+            "https://playwright.dev/docs/browsers",
+            "https://playwright.dev/docs/ci",
+            "fail closed before implementation",
+            "credentials, billing, `sudo`, or other system-wide authority",
+        ):
+            with self.subTest(required=required):
+                self.assertIn(required, playwright)
+
+        self.assertNotIn("playwright", normalized(PREREQUISITES).lower())
+        readme = normalized(README).lower()
+        self.assertIn("## validate playwright readiness", readme)
+        self.assertIn("existing persistent prerequisite configurations", readme)
+        self.assertIn("do not receive this stock block automatically", readme)
+
     def test_generic_execution_has_no_stock_prerequisite_special_cases(self) -> None:
         text = PREREQUISITES.read_text(encoding="utf-8")
         flat = normalized(PREREQUISITES)

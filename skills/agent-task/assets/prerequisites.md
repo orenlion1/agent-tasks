@@ -55,6 +55,41 @@ accelerator.
   repository intentionally tracks it, and recoverably clean or locally exclude it if
   initialization dirties the worktree.
 
+## Prerequisite: `playwright`
+
+- **After:** `editor-open`
+- **Provides:** `playwright-ready`
+- **Applies when:** The task changes a browser frontend application or package.
+
+Inspect the saved task draft and repository manifests to decide applicability. A frontend change
+includes source, styles, assets, routing, client behavior, dependencies, build/runtime
+configuration, and tests inside a browser frontend application or package. When none of those
+surfaces is in scope, record the prerequisite as not applicable without installing Playwright.
+
+When applicable, use the project's declared package manager and lockfile; do not introduce a
+second package manager or bypass its reproducible install command.
+
+- Require a declared Playwright test dependency. A globally available binary does not satisfy a
+  missing repository dependency. Configuration, scripts, and coverage belong to the implementation
+  gate so a task that introduces its repository's first suite is not blocked before implementation.
+- Install the repository dependencies, then install every browser named by the declared browser
+  projects together with their operating-system dependencies. For an npm-based project whose
+  configuration uses all default projects, the documented commands are `npm ci` followed by
+  `npx playwright install --with-deps`; adapt them to the repository's package manager and declared
+  projects rather than hard-coding npm or one browser.
+- Verify the repository-local runner with `npx playwright --version` or the package manager's
+  equivalent, list the resolved version, and verify the expected browser binaries with
+  `npx playwright install --list` or its equivalent. Do not treat a frontend-unit command as this
+  Playwright read-back.
+- Follow the official installation, browser, and CI contracts at
+  `https://playwright.dev/docs/intro`, `https://playwright.dev/docs/browsers`, and
+  `https://playwright.dev/docs/ci`. Never use a globally installed Playwright CLI as evidence for
+  the repository's declared test dependency.
+
+If readiness needs credentials, billing, `sudo`, or other system-wide authority, stop and report
+that exact boundary. If installation, browser discovery, or the configured command still fails,
+fail closed before implementation; never waive or defer the Playwright end-to-end layer.
+
 ## Prerequisite: `jira-surface`
 
 - **After:** `editor-open`

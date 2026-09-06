@@ -243,6 +243,32 @@ The external file survives rehydration and is never overwritten, merged, or rese
 refreshes the packaged stock configuration, so an existing configuration does not receive new stock
 checks implicitly; reconcile them manually only when you intend to change local policy.
 
+## Validate Playwright Readiness
+
+The stock `playwright` prerequisite applies only when the saved task changes a browser frontend
+application or package. It requires that repository to declare its Playwright test dependency and
+browser projects, then installs through the declared package manager and verifies the
+repository-local runner and browser binaries. Configuration, scripts, and coverage remain work for
+the implementation gate, allowing the task itself to introduce a repository's first suite.
+Backend-only and documentation-only tasks record the block as not applicable and do not install
+Playwright.
+
+For an npm repository using all configured Playwright projects, the official baseline is:
+
+```bash
+npm ci
+npx playwright install --with-deps
+npx playwright --version
+npx playwright install --list
+```
+
+Use the repository's package manager and only its configured browser projects when they differ.
+The Playwright documentation covers [installation](https://playwright.dev/docs/intro),
+[browser binaries](https://playwright.dev/docs/browsers), and
+[continuous integration](https://playwright.dev/docs/ci). Existing persistent prerequisite
+configurations do not receive this stock block automatically; reconcile
+`~/.config/agent-task/prerequisites.md` deliberately when adopting the new gate.
+
 ## Migrate a legacy prerequisite configuration
 
 The former `agent-task-prerequisites/v1` format represented only a user customization layer. An
