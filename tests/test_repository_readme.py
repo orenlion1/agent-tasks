@@ -181,6 +181,25 @@ class RepositoryReadmeTest(unittest.TestCase):
         self.assertIn("skills/agent-task/references/tickets.md", self.text)
         self.assertTrue((self.root / "skills/agent-task/references/tickets.md").is_file())
 
+    def test_documents_turn_logs_and_live_jira_resume_signal(self) -> None:
+        for phrase in (
+            "`logs/LOG-{slug}`",
+            "every user-visible agent feedback message",
+            "nested skill invocation",
+            "tool calls and tool results",
+            "one logical Jira comment per turn and corresponding ticket",
+            "`Turn status: In Progress`",
+            "`Last activity`",
+            "absence of newer status messages",
+            "signal to inspect and resume",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, self.text)
+        self.assertIn("skills/agent-task/references/turn-logging.md", self.text)
+        self.assertTrue(
+            (self.root / "skills/agent-task/references/turn-logging.md").is_file()
+        )
+
     def test_states_the_bounded_autonomy_and_shipment_contracts(self) -> None:
         self.assertIn("chain of evidence, not a sequence of prompts", self.text)
         self.assertIn("## Merge is not shipment", self.text)

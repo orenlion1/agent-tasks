@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Contracts for ticket status tracking and write-mostly Jira feedback comments."""
+"""Contracts for ticket status tracking and write-mostly Jira turn comments."""
 
 from pathlib import Path
 import unittest
@@ -34,19 +34,48 @@ class TicketCommentContractTest(unittest.TestCase):
             self.tickets,
         )
 
-    def test_posting_is_bounded_linked_and_idempotent(self) -> None:
-        self.assertIn("Post one comment per ticket", self.tickets)
-        self.assertIn("Do not stream a comment per event", self.tickets)
-        self.assertIn("Never paste diffs, test output, logs, or file contents", self.tickets)
-        self.assertIn("never fetch a whole comment thread", self.tickets)
+    def test_posting_is_turn_scoped_complete_and_idempotent(self) -> None:
+        self.assertIn("one logical comment per turn and corresponding ticket", self.tickets)
+        self.assertIn("Do not create one comment per tool event", self.tickets)
+        self.assertIn(
+            "Never paste diffs, file contents, raw command output, tool calls, or tool results",
+            self.tickets,
+        )
+        self.assertIn("bounded recent comments", self.tickets)
         self.assertIn("returned comment ID only", self.tickets)
+
+    def test_comments_show_live_turn_status_and_resume_guidance(self) -> None:
+        self.assertIn("`Turn status: In Progress`", self.tickets)
+        self.assertIn("refresh it with each user-visible status message", self.tickets)
+        self.assertIn("`Last activity`", self.tickets)
+        self.assertIn("exact resume invocation", self.tickets)
+        self.assertIn("absence of newer status messages", self.tickets)
+        self.assertIn("signal to inspect and resume", self.tickets)
+        self.assertIn("never proof of failure", self.tickets)
+
+    def test_projection_adapts_when_the_surface_cannot_update_comments(self) -> None:
+        for phrase in (
+            "update-in-place",
+            "ordered append-only status segments",
+            "lack of comment-update capability is not a blocker",
+            "Use `Event 0`",
+            "`Event {sequence}`",
+            "new feedback and skill invocations",
+            "`:part:{part}` for `update-in-place`",
+            "`:event:{sequence}:part:{part}`",
+            "do not recursively project",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, self.tickets)
 
     def test_posting_requires_authority_and_never_blocks_verified_work(self) -> None:
         self.assertIn("same Jira-write authority as any other write", self.tickets)
         self.assertIn("Never post under read-only authority", self.tickets)
-        self.assertIn("reported, not fatal", self.tickets)
+        self.assertIn("record the turn as `Degraded`", self.tickets)
+        self.assertIn("does not reverse a verified merge", self.tickets)
         self.assertIn(
-            "Never write credentials, tokens, customer data, or personal data", self.tickets
+            "Never write credentials, tokens, customer data, regulated data, or personal data",
+            self.tickets,
         )
 
     def test_status_lifecycle_is_self_contained_in_the_skill(self) -> None:
@@ -74,12 +103,12 @@ class TicketCommentContractTest(unittest.TestCase):
         self.assertIn("keep the last verified status", self.tickets)
 
     def test_the_contract_is_reachable_from_implementation(self) -> None:
-        self.assertIn("feedback comment per [tickets.md](tickets.md)", self.implementation)
+        self.assertIn("turn-log comment per [tickets.md](tickets.md)", self.implementation)
         self.assertIn("never read back as state", self.implementation)
         self.assertIn("does not reverse a verified merge", self.implementation)
 
         self.assertIn("[references/tickets.md](references/tickets.md)", self.skill)
-        self.assertIn("when ticket status tracking or a terminal-state", self.skill)
+        self.assertIn("before ticket status tracking or live turn-log", self.skill)
         self.assertIn("and when `implement` tracks a ticket's status", self.tickets)
         self.assertIn("Status Lifecycle in [tickets.md](tickets.md)", self.implementation)
 

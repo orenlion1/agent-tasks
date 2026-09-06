@@ -25,6 +25,10 @@ KNOWN_HEADINGS = {
         "Status Lifecycle", "Evidence Commits", "Batch Closure",
         "Implementation Feedback Comments", "Boundaries",
     },
+    "turn-logging.md": {
+        "Resolve and Initialize", "Turn Entry", "Agent Feedback", "Skill Invocations",
+        "Safety and Trust", "Jira Projection", "Completion and Recovery",
+    },
     "verification.md": set(),
 }
 

@@ -29,7 +29,8 @@ Use this reference only for `implement` or when `build-all` reaches implementati
 - Work ticket by ticket in dependency order. Before each ticket, verify prerequisites, live Jira
   identity when applicable, repository/worktree state, and the expected base revision. Transition
   the ticket and record its status per the Status Lifecycle in [tickets.md](tickets.md), committing
-  the evidence per its Evidence Commits rule.
+  the evidence per its Evidence Commits rule; initialize that ticket's live turn-log comment per
+  [tickets.md](tickets.md) before the first ticket-scoped feedback.
 - This contract owns the record. Before a ticket's pull request is opened, its `### Ticket
   Evidence` section in the plan (defined in [tickets.md](tickets.md)) records the observed failing
   command and its result, the passing rerun, and every review finding labeled Critical or
@@ -40,9 +41,10 @@ Use this reference only for `implement` or when `build-all` reaches implementati
   same section as each is read back.
 - Use focused commits and the repository's protected path. A direct `implement` invocation already
   authorizes the required commit, push, pull-request, and protected-merge operations.
-- When a ticket reaches its terminal state and Jira-write authority exists, post that ticket's
-  feedback comment per [tickets.md](tickets.md). The comment projects evidence the plan already
-  records; it is never read back as state, and a failed comment does not reverse a verified merge.
+- Throughout the ticket action, append each eligible feedback event to the local log and refresh
+  its turn-log comment per [tickets.md](tickets.md) before sending the feedback. Close the logical
+  comment with the observed turn outcome. The comment is never read back as state; a failed
+  projection records the turn as degraded and does not reverse a verified merge.
 - Update the Ticket Inventory only from verified local and remote outcomes. Under direct
   `implement` or direct `build-all` authority, transition Jira status only after its required
   evidence exists.

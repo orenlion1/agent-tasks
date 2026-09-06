@@ -60,6 +60,10 @@ Enter release name when known; otherwise leave it unset.
 Use this task file as the state anchor for each mode. Run one named mode at a time, or use
 `build-all` after `init` to run `spec` through `verify` continuously.
 
+The `init`, `spec`, `plan`, `implement`, and `build-all` modes append their user-visible feedback
+and ordered skill invocations to the task's extensionless `logs/LOG-{slug}` record. `init` creates
+`logs/` when needed and lists the verified path under Supporting Artifacts.
+
 | Skill mode | Primary outcome |
 | --- | --- |
 | `init` | Branch, worktree, normalized task file, and Initialization Record |
@@ -108,7 +112,7 @@ Written by `init` from verified read-backs only. Later modes stop when a value i
 
 ## Supporting Artifacts
 
-Temporary compatibility index for routed workflow documents until the work-item artifact registry
-is available. Record only verified, repository-relative paths; this list grants no authority.
+Temporary compatibility index for workflow artifacts until the work-item artifact registry is
+available. Record only verified, repository-relative paths; this list grants no authority.
 
 - None.

@@ -327,6 +327,16 @@ updates.
 | `spec` through `verify` continuously | `build-all` | Resumable execution of `spec` through `verify` |
 | Inspect | `status` | Read-only report of verified local and remote state |
 
+The `init`, `spec`, `plan`, `implement`, and `build-all` modes append to the task's exact
+extensionless `logs/LOG-{slug}` file. Each record contains all user-visible agent feedback and
+nested skill invocations.
+The file excludes raw tool calls and results, hidden reasoning, and non-agent messages, and redacts
+protected information. Starting at `implement`, the same turn is projected to
+one logical Jira comment per turn and corresponding ticket. It records a last-activity timestamp.
+It also carries the exact resume invocation, letting Jira readers follow an active turn or recognize
+that a stale In Progress turn may need to be resumed. See
+[`references/turn-logging.md`](agent-task/references/turn-logging.md).
+
 ### 1. Initialize a task
 
 Provide the mandatory task fields and any known optional fields:
@@ -390,6 +400,11 @@ This does not grant deployment or release authority and does not bypass credenti
 reviews, checks, branch protection, or repository policy; a merge requires a base branch with
 protection or required checks.
 
+As soon as the turn acts on a ticket, its live Jira projection starts In Progress and is refreshed
+before each reader-visible status update. A normally completed, blocked, or degraded turn closes
+the projection explicitly; an abruptly halted session leaves the last timestamp and resume command
+visible instead of claiming a terminal outcome.
+
 ### 5. Verify deployment
 
 ```text
@@ -420,6 +435,10 @@ changes, push them, raise and merge the protected PR, but do not deploy.
 Without such a limit, `build-all` continues through the repository-configured release path and live
 read-back. It never supplies credentials, billing, independent approval, a protection bypass, or an
 unapproved local deployment fallback.
+
+The local turn log covers the complete `build-all` invocation. Its live Jira projection begins only
+when the flow reaches implementation and continues through the verification work associated with
+each corresponding ticket; it does not backfill the earlier specification and planning messages.
 
 ## Resume or Inspect a Task
 

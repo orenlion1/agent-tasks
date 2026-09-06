@@ -97,24 +97,28 @@ An explicit named phase runs only that phase. Do not silently continue into late
 
 ## Run the Selected Mode
 
-- For `init`, read [references/initialization.md](references/initialization.md) and
+- For `init`, read [references/turn-logging.md](references/turn-logging.md), then read
+  [references/initialization.md](references/initialization.md) and
   [references/prerequisites.md](references/prerequisites.md), then use
   [assets/TASK.md](assets/TASK.md) as the task template. Keep any preflight update to one concise
   sentence naming the skill and immediate outcome. Do not recite phase selection, skill routing,
   planned inspections, authorization boundaries, or tentative assumptions; inspect first and
   surface only an unresolved material ambiguity.
-- For `spec`, read [references/specification.md](references/specification.md).
-- For `plan`, read [references/planning.md](references/planning.md), then read
+- For `spec`, read [references/turn-logging.md](references/turn-logging.md), then read
+  [references/specification.md](references/specification.md).
+- For `plan`, read [references/turn-logging.md](references/turn-logging.md), then read
+  [references/planning.md](references/planning.md), then read
   [references/tickets.md](references/tickets.md) only when Jira inventory work is reached.
-- For `implement`, read [references/implementation.md](references/implementation.md), then read
-  [references/tickets.md](references/tickets.md) when ticket status tracking or a terminal-state
-  feedback comment is reached; the ticket's review is routed, and its findings are recorded per
-  that reference.
+- For `implement`, read [references/turn-logging.md](references/turn-logging.md), then read
+  [references/implementation.md](references/implementation.md), then read
+  [references/tickets.md](references/tickets.md) before ticket status tracking or live turn-log
+  projection; the ticket's review is routed, and its findings are recorded per that reference.
 - For `verify`, read [references/verification.md](references/verification.md), then read
   [references/tickets.md](references/tickets.md) when ticket status tracking or a terminal-state
   feedback comment is reached.
-- For `build-all`, read [references/build-all.md](references/build-all.md), then load each phase
-  reference only when that phase begins.
+- For `build-all`, read [references/turn-logging.md](references/turn-logging.md), then read
+  [references/build-all.md](references/build-all.md), then load each phase reference only when that
+  phase begins.
 - For `status`, read [references/tickets.md](references/tickets.md), inspect the outcomes named in
   the task, and report verified local and remote state; do not infer completion from file presence
   alone.

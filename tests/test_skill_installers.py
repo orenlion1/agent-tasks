@@ -118,6 +118,19 @@ class SkillInstallersTest(unittest.TestCase):
             with self.subTest(host=host):
                 self.assertIn(host, section)
 
+    def test_lifecycle_guide_documents_turn_log_outputs(self) -> None:
+        for phrase in (
+            "`logs/LOG-{slug}`",
+            "`init`, `spec`, `plan`, `implement`, and `build-all`",
+            "all user-visible agent feedback",
+            "nested skill invocations",
+            "one logical Jira comment per turn and corresponding ticket",
+            "last-activity timestamp",
+            "exact resume invocation",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, self.readme)
+
 
 if __name__ == "__main__":
     unittest.main()

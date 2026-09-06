@@ -13,6 +13,9 @@ is implemented and adopted.
 - Do not rename production source files and test files, vendored content, generated build output,
   or repository metadata. The primary task, specification, and plan keep their existing
   `TASK-{slug}`, `SPEC-{slug}`, and `PLAN-{slug}` contracts.
+- The turn log is a named lifecycle artifact, not a routed supporting output. Preserve the exact
+  extensionless `logs/LOG-{slug}` path defined by [turn-logging.md](turn-logging.md), and index it
+  under Supporting Artifacts without applying the generic `{TYPE}-{slug}.{ext}` pattern.
 - Derive `{slug}` from the invoking task's `# Task Title`, exactly as the shared contract requires.
   Never substitute a Jira key or combine a Jira key with the slug.
 

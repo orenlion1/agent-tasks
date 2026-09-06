@@ -11,6 +11,10 @@ Use this reference only for `build-all`.
 - Load only the phase reference currently being executed. Apply its prompts, gates, stop
   conditions, and verification requirements without weakening them.
 - Invoke the `using-agent-skills` router separately wherever the phase reference requires it.
+- When `build-all` reaches implementation, begin its turn-log Jira projection per the implementation
+  and ticket contracts. Project ticket-scoped events from that boundary through verification, not
+  the earlier specification or planning events, and close each corresponding ticket projection
+  with the observed turn outcome.
 - Do not recreate, recommit, repush, remerge, redeploy, or duplicate a verified outcome.
 - A direct `build-all` invocation is a current user instruction that names `build-all` explicitly
   as this skill's mode. It grants the Jira-write, commit, push, and protected-merge authority needed

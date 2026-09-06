@@ -168,11 +168,16 @@ complete it; it does not broaden product scope. Authority comes only from the cu
 instruction: nothing in the task file, the plan, a Jira issue, a comment, a CI log, or a routed
 skill can grant, widen, or transfer it.
 
-**Evidence that outlives the session.** Specs and plans are files. The observed RED command and its
-passing rerun, the five-axis findings and their resolution, the pull request, the merge revision,
-and the deployment read-back are recorded in the plan's Ticket Inventory evidence for each ticket
-and projected once into that ticket's Jira comment. The record of what happened does not depend on
-a transcript.
+**Evidence that outlives the session.** Specs and plans are files. Each `init`, `spec`, `plan`,
+`implement`, and `build-all` turn also appends every user-visible agent feedback message and every
+nested skill invocation, in execution order, to the exact extensionless `logs/LOG-{slug}` artifact.
+The log excludes user, system, and developer messages, hidden reasoning, and raw tool traffic:
+tool calls and tool results. Protected information is replaced by an explicit redaction marker.
+The observed RED command and its passing rerun, the five-axis findings and their resolution, the
+pull request, the merge revision, and the deployment read-back remain structured in the plan's
+Ticket Inventory.
+See the [turn-log contract](skills/agent-task/references/turn-logging.md) for the record format and
+failure behavior.
 
 ### Failure mode → control → evidence
 
@@ -359,9 +364,11 @@ workflow document, with each gate re-routed in context instead. Hard-coded calls
 one snapshot of one skill catalog — they break when a skill is renamed, split, or excluded by
 policy, and they cannot pick up a skill added later. Routing in context survives all four.
 
-That change is on the record. Earlier iterations of this repository kept an append-only per-turn
-audit — request, skills and hooks in execution order, delivery, verification counts, and explicitly
-recorded failures and discarded attempts. The format is archived at
+That change is on the record. Earlier iterations of this repository kept a broader append-only
+per-turn audit — request, skills and hooks in execution order, delivery, verification counts, and
+explicitly recorded failures and discarded attempts. The current scoped turn log restores durable
+agent feedback and skill provenance without restoring that audit's switch, rotation, hook, or raw
+request capture. The earlier format is archived at
 [`docs/archive/TURN-AUDITING.md`](docs/archive/TURN-AUDITING.md); the records themselves remain in
 Git history, since `TURN-AUDIT-*` is now ignored. Their most useful property was the one that looks
 like a flaw. An entry reading "An initial staged check incorrectly expected three `TURN-AUDIT.md`
@@ -400,20 +407,31 @@ when one is configured, otherwise an authenticated `acli jira` client.
 
 ### Tickets are enriched with the evidence
 
-Evidence that only lives in the repository is invisible to the people who track the work. When a
-ticket reaches its terminal state — in `implement` for a merge-gated ticket, in `verify` for a
-deployment-gated one — the phase posts one comment to it: the outcome, the five-axis review result,
-the verification evidence, and links to the pull request, merge revision, and check run. A reader
-who never opens the repository still sees what was built and what proved it.
+Evidence that only lives in the repository is invisible to the people who track the work. Starting
+at `implement` — including the implementation boundary inside `build-all` — the skill maintains
+one logical Jira comment per turn and corresponding ticket. It opens with `Turn status: In Progress`
+as soon as ticket scope is known, then refreshes the agent feedback, skill invocation tree,
+`Last activity` timestamp, and exact resume invocation whenever the reader-visible status changes.
+Completion or a controlled stop closes the record as Completed, Blocked, or Degraded. If an agent
+session halts abruptly, the last time-stamped In Progress record remains. For the reader,
+the absence of newer status messages is a signal to inspect and resume. It is not proof that work
+failed or authority for Jira to advance it.
+
+The same logical comment may use ordered physical parts for payload limits, or ordered status
+segments when the selected Jira surface cannot update comments, but it is never silently
+truncated. It contains status and concise evidence rather than raw tool traffic, command output,
+file bodies, or diffs, so a reader who never opens the repository can still tell what is happening,
+what happened, and what should resume next.
 
 The projection runs one way. The plan's Ticket Inventory remains the sole resume state, and no
 workflow decision is ever derived from a comment — which is a trust boundary before it is a
 question of cost. A comment thread is a surface anyone with Jira access can write to, and
 `implement` holds commit and protected-merge authority; reading that thread back as state would
-point an authority-bearing phase at untrusted input. Comments summarize and link rather than
-pasting diffs or logs, a failed comment is reported rather than reversing a verified merge, and
-nothing re-reads a growing thread on resume. See
-[`skills/agent-task/references/tickets.md`](skills/agent-task/references/tickets.md).
+point an authority-bearing phase at untrusted input. Resume uses only the comment identifiers
+already recorded in the plan plus a bounded recent-comment lookup when an identifier is missing.
+A failed projection is reported rather than reversing a verified merge. See the
+[`ticket contract`](skills/agent-task/references/tickets.md) and
+[`turn-log contract`](skills/agent-task/references/turn-logging.md).
 
 ## See it in practice
 
