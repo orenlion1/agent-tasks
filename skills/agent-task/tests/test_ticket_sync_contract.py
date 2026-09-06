@@ -34,6 +34,20 @@ class TicketSyncContractTest(unittest.TestCase):
         self.assertIn("Set `Blocked` on both the issue and its row only when", self.flat)
         self.assertIn("A failing test or an open review finding is the ticket's own work, never `Blocked`", self.flat)
 
+    def test_pull_request_transition_is_optional_and_read_back(self) -> None:
+        self.assertIn("`To Do`, `In Progress`, `Pull Request`, `Blocked`, and `Done`", self.flat)
+        self.assertIn("After the pull request is opened and read back", self.flat)
+        self.assertIn("inspect the issue's available transitions", self.flat)
+        self.assertIn("exact `Pull Request` target", self.flat)
+        self.assertIn("read the issue back and record `Pull Request`", self.flat)
+        self.assertIn("keep the last verified status in Jira and the inventory", self.flat)
+        self.assertIn("continue the protected merge lifecycle", self.flat)
+        self.assertIn("Authentication, authorization, connector, mutation, and read-back failures", self.flat)
+        self.assertLess(
+            self.text.index("After the pull request is opened and read back"),
+            self.text.index("Never mark a ticket `Done`"),
+        )
+
     def test_evidence_commits_are_bounded_and_closure_is_single(self) -> None:
         self.assertIn("## Evidence Commits", self.text)
         self.assertIn("Never open a pull request whose only content is a status row", self.flat)

@@ -99,21 +99,28 @@ the whole batch and prevents an avoidable partial prefix.
 The inventory's `Status` column is a record of verified remote state, not a plan for it. A status
 is only ever written from a read-back.
 
-- Valid statuses are `To Do`, `In Progress`, `Blocked`, and `Done`. Use no other value.
+- Valid statuses are `To Do`, `In Progress`, `Pull Request`, `Blocked`, and `Done`. Use no other
+  value.
 - Planning seeds placeholders: `Jira Key: Pending Jira sync` and `Status: To Do`. Execution replaces
   a placeholder only with a live, read-back-verified value.
 - Transition at pickup, not at planning. At execution start, verify or transition the parent Epic to
   `In Progress` and leave queued children `To Do`. Transition each child to `In Progress` when its
   work is picked up, and read it back before implementing.
+- After the pull request is opened and read back, inspect the issue's available transitions for an
+  exact `Pull Request` target. When that available target exists, attempt it once through the
+  initialized Jira surface, then read the issue back and record `Pull Request` in the inventory.
+  When the exact target is absent, keep the last verified status in Jira and the inventory, record
+  that the optional transition was unavailable, and continue the protected merge lifecycle. This
+  absence is not a blocker and does not permit inventing or creating a workflow status.
 - Never mark a ticket `Done` until its pull request is merged through the protected path and the
   merge is read back from the remote. When the ticket requires deployment, also require the exact
   deployed-revision and live read-back evidence first. Do not mark the parent Epic `Done` until
   every child and every scope-wide gate is verified.
 - Set `Blocked` on both the issue and its row only when the ticket cannot proceed for a reason
-  outside the task's authority: a missing credential, an unavailable connector or transition,
-  a required external approval, or a failed dependency. Record the exact blocker and next safe
-  action. Return to `In Progress` from a read-back when the blocker clears. A failing test or an
-  open review finding is the ticket's own work, never `Blocked`.
+  outside the task's authority: a missing credential, an unavailable connector or required
+  transition, a required external approval, or a failed dependency. Record the exact blocker and
+  next safe action. Return to `In Progress` from a read-back when the blocker clears. A failing test
+  or an open review finding is the ticket's own work, never `Blocked`.
 - Work one ticket at a time unless the inventory explicitly identifies independently mergeable
   parallel tickets.
 - Preserve real transition history. A newly created child keeps a genuine `To Do` to `In Progress`
@@ -121,9 +128,10 @@ is only ever written from a read-back.
   issue backward to synthesize a plausible trail; record a reconciliation note instead.
 - When Jira is ahead of the merge or deployment evidence, leave it unchanged and stop. Reconcile
   only to evidence-backed state.
-- Fail closed on an unavailable transition or connector operation: keep the last verified status, do
-  not claim completion, and report the exact ticket, the attempted operation, the observed state,
-  and the next safe action.
+- Authentication, authorization, connector, mutation, and read-back failures remain fail-closed;
+  they are not evidence that the optional `Pull Request` target is absent. For those failures, or
+  for an unavailable required transition, keep the last verified status, do not claim completion,
+  and report the exact ticket, attempted operation, observed state, and next safe action.
 - Keep the inventory and its Jira issue synchronized after every verified change. A partial batch is
   never complete.
 
