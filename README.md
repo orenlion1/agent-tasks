@@ -71,6 +71,24 @@ Start a new OpenCode session so it discovers the installed skill.
 Each verification command should list `agent-task`. The [skills guide](skills/README.md) covers
 installation locations, rehydration, removal, platform dependencies, and source validation.
 
+### Rehydrate an installed skill
+
+Reinstall the skill after this repository changes, after an installed copy is edited in place, or
+whenever the installed files drift from their source. Run the command for each agent whose copy
+needs refreshing:
+
+```bash
+npx skills add orenlion1/agent-tasks --skill agent-task --global --agent codex --yes
+npx skills add orenlion1/agent-tasks --skill agent-task --global --agent claude-code --yes
+npx skills add orenlion1/agent-tasks --skill agent-task --global --agent github-copilot --yes
+npx skills add orenlion1/agent-tasks --skill agent-task --global --agent opencode --yes
+```
+
+The persistent prerequisite configuration at `~/.config/agent-task/prerequisites.md` survives
+rehydration. Start a new agent session afterward so the refreshed skill enters its catalog. See the
+[skills guide](skills/README.md#rehydrate-an-installed-skill) for local-clone rehydration, reset,
+update, and byte-comparison details.
+
 ### Configure initialization prerequisites
 
 `~/.config/agent-task/prerequisites.md` is the only prerequisite source that `init` executes. On the

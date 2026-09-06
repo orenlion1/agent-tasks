@@ -58,6 +58,31 @@ class RepositoryReadmeTest(unittest.TestCase):
         self.assertIn("Start a new", section)
         self.assertIn("[skills guide](skills/README.md)", section)
 
+    def test_places_rehydration_guidance_upfront_for_every_supported_agent(self) -> None:
+        upfront = self.text.split("## The problem", 1)[0]
+        heading = "### Rehydrate an installed skill"
+        self.assertIn(heading, upfront)
+        self.assertLess(upfront.index("### OpenCode"), upfront.index(heading))
+        self.assertLess(
+            upfront.index(heading),
+            upfront.index("### Configure initialization prerequisites"),
+        )
+
+        for agent in ("codex", "claude-code", "github-copilot", "opencode"):
+            with self.subTest(agent=agent):
+                self.assertIn(
+                    "npx skills add orenlion1/agent-tasks --skill agent-task "
+                    f"--global --agent {agent} --yes",
+                    upfront,
+                )
+
+        self.assertIn("survives rehydration", upfront)
+        self.assertIn("Start a new", upfront)
+        self.assertIn(
+            "[skills guide](skills/README.md#rehydrate-an-installed-skill)",
+            upfront,
+        )
+
     def test_lead_does_not_overclaim_enforcement(self) -> None:
         flat = " ".join(self.text.split())
         self.assertNotIn("cannot skip", flat)
