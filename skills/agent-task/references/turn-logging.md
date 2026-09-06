@@ -1,6 +1,6 @@
 # Turn Logging
 
-Use this reference for `init`, `spec`, `plan`, `implement`, and `build-all`. It defines the durable
+Use this reference for `spec`, `plan`, `implement`, and `build-all`. It defines the durable
 record of one agent turn. Jira projection is an additional boundary for the modes that explicitly
 load that contract; it never replaces this local record.
 
@@ -16,10 +16,6 @@ load that contract; it never replaces this local record.
 - Inspect the resolved path before writing. Resume a matching task log and stop on conflicting
   ownership, a case-folded collision, traversal outside the repository, or unrelated dirty work at
   that path.
-- During `init`, buffer eligible events until the saved title can be resolved safely, then create
-  the log and flush those events in their original order. If `init` stops before `{slug}` can be
-  resolved, report that the log could not be created; never invent a path or write into another
-  task's log.
 - After the first successful append, record the exact path under `## Supporting Artifacts` in the
   task and replace the template's `- None.` entry. Never index a planned or failed write.
 - Treat the file as append-only. Never overwrite, truncate, reorder, or rewrite an earlier event;
@@ -96,7 +92,7 @@ this turn. Append status changes with their timestamps; do not edit away an earl
 - Use the comment operations exposed by the initialized Jira surface: update one comment in place
   when supported, or append stable, ordered status segments when update is unavailable. Never
   recursively project the feedback that reports a projection failure.
-- Keep `init`, `spec`, and `plan` file-only. A `build-all` Jira projection starts at its
+- Keep `spec` and `plan` file-only. A `build-all` Jira projection starts at its
   implementation boundary and does not backfill its earlier specification or planning events.
 
 ## Completion and Recovery

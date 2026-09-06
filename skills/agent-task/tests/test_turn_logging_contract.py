@@ -30,11 +30,11 @@ class TurnLoggingContractTest(unittest.TestCase):
         skill = SKILL.read_text(encoding="utf-8")
         mode_lines = {mode: " ".join(body.split()) for mode, body in MODE_LINE.findall(skill)}
 
-        for mode in ("init", "spec", "plan", "implement", "build-all"):
+        for mode in ("spec", "plan", "implement", "build-all"):
             with self.subTest(mode=mode):
                 self.assertIn("references/turn-logging.md", mode_lines[mode])
 
-        for mode in ("verify", "status"):
+        for mode in ("init", "verify", "status"):
             with self.subTest(mode=mode):
                 self.assertNotIn("references/turn-logging.md", mode_lines[mode])
 
@@ -111,10 +111,18 @@ class TurnLoggingContractTest(unittest.TestCase):
         contract = self.logging_contract()
 
         self.assertIn("`logs/LOG-{slug}.md`", template)
-        self.assertIn("`init`, `spec`, `plan`, `implement`, and `build-all`", template)
+        self.assertIn("`spec`, `plan`, `implement`, and `build-all`", template)
+        self.assertIn("Initialization does not load or perform turn logging", template)
         self.assertIn("compatibility index for workflow artifacts", template)
         self.assertIn("under `## Supporting Artifacts`", contract)
         self.assertIn("replace the template's `- None.` entry", contract)
+
+    def test_initialization_does_not_load_or_perform_turn_logging(self) -> None:
+        contract = self.logging_contract()
+
+        self.assertNotIn("During `init`", contract)
+        self.assertNotIn("buffer eligible events", contract)
+        self.assertNotIn("Keep `init`, `spec`, and `plan` file-only", contract)
 
     def test_markdown_log_is_a_named_artifact_exception(self) -> None:
         artifacts = normalized(ARTIFACTS)

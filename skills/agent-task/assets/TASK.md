@@ -60,9 +60,9 @@ Enter release name when known; otherwise leave it unset.
 Use this task file as the state anchor for each mode. Run one named mode at a time, or use
 `build-all` after `init` to run `spec` through `verify` continuously.
 
-The `init`, `spec`, `plan`, `implement`, and `build-all` modes append their user-visible feedback
-and ordered skill invocations to the task's Markdown `logs/LOG-{slug}.md` record. `init` creates
-`logs/` when needed and lists the verified path under Supporting Artifacts.
+The `spec`, `plan`, `implement`, and `build-all` modes append their user-visible feedback and
+ordered skill invocations to the task's Markdown `logs/LOG-{slug}.md` record. Initialization does
+not load or perform turn logging, create a log, or list one under Supporting Artifacts.
 
 | Skill mode | Primary outcome |
 | --- | --- |
