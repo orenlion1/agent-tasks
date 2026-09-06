@@ -217,8 +217,11 @@ class RepositoryReadmeTest(unittest.TestCase):
         self.assertTrue((self.root / "skills/agent-task/references/tickets.md").is_file())
 
     def test_documents_turn_logs_and_live_jira_resume_signal(self) -> None:
+        flat = " ".join(self.text.split())
         for phrase in (
-            "`logs/LOG-{slug}`",
+            "`logs/LOG-{slug}.md`",
+            "Initialization does not create or update this log",
+            "`spec`, `plan`, `implement`, and `build-all`",
             "every user-visible agent feedback message",
             "nested skill invocation",
             "tool calls and tool results",
@@ -229,7 +232,7 @@ class RepositoryReadmeTest(unittest.TestCase):
             "signal to inspect and resume",
         ):
             with self.subTest(phrase=phrase):
-                self.assertIn(phrase, self.text)
+                self.assertIn(phrase, flat)
         self.assertIn("skills/agent-task/references/turn-logging.md", self.text)
         self.assertTrue(
             (self.root / "skills/agent-task/references/turn-logging.md").is_file()

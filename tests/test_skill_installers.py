@@ -134,9 +134,11 @@ class SkillInstallersTest(unittest.TestCase):
                 self.assertIn(host, section)
 
     def test_lifecycle_guide_documents_turn_log_outputs(self) -> None:
+        flat = " ".join(self.readme.split())
         for phrase in (
-            "`logs/LOG-{slug}`",
-            "`init`, `spec`, `plan`, `implement`, and `build-all`",
+            "`logs/LOG-{slug}.md`",
+            "`spec`, `plan`, `implement`, and `build-all`",
+            "Initialization does not create or update this log",
             "all user-visible agent feedback",
             "nested skill invocations",
             "one logical Jira comment per turn and corresponding ticket",
@@ -144,7 +146,7 @@ class SkillInstallersTest(unittest.TestCase):
             "exact resume invocation",
         ):
             with self.subTest(phrase=phrase):
-                self.assertIn(phrase, self.readme)
+                self.assertIn(phrase, flat)
 
 
 if __name__ == "__main__":

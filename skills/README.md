@@ -342,9 +342,10 @@ updates.
 | `spec` through `verify` continuously | `build-all` | Resumable execution of `spec` through `verify` |
 | Inspect | `status` | Read-only report of verified local and remote state |
 
-The `init`, `spec`, `plan`, `implement`, and `build-all` modes append to the task's exact
-extensionless `logs/LOG-{slug}` file. Each record contains all user-visible agent feedback and
-nested skill invocations.
+The `spec`, `plan`, `implement`, and `build-all` modes append to the task's exact Markdown
+`logs/LOG-{slug}.md` file. Each record contains all user-visible agent feedback and nested skill
+invocations. Initialization does not create or update this log, keeping task setup independent of
+the logging path.
 The file excludes raw tool calls and results, hidden reasoning, and non-agent messages, and redacts
 protected information. Starting at `implement`, the same turn is projected to
 one logical Jira comment per turn and corresponding ticket. It records a last-activity timestamp.
