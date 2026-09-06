@@ -9,6 +9,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 INITIALIZATION = ROOT / "references" / "initialization.md"
 PREREQUISITES = ROOT / "references" / "prerequisites.md"
+STOCK_PREREQUISITES = ROOT / "assets" / "prerequisites.md"
 README = ROOT.parent / "README.md"
 
 
@@ -17,12 +18,20 @@ def normalized(path: Path) -> str:
 
 
 class InitializationPrerequisitesTest(unittest.TestCase):
-    def test_init_loads_prerequisites_without_embedding_them(self) -> None:
+    def test_init_calls_generic_prerequisites_with_one_runtime_config(self) -> None:
         initialization = INITIALIZATION.read_text(encoding="utf-8")
         flat = normalized(INITIALIZATION)
 
         self.assertIn("## Prerequisite Preflight", initialization)
         self.assertIn("[prerequisites.md](prerequisites.md)", initialization)
+        self.assertIn("`~/.config/agent-task/prerequisites.md`", flat)
+        self.assertIn("[../assets/prerequisites.md](../assets/prerequisites.md)", flat)
+        self.assertIn("**Ready anchor:** `editor-open`", flat)
+        self.assertIn(
+            "**Required outputs:** `platform-source`, `platform-version`, `jira-surface`",
+            flat,
+        )
+        self.assertIn("the only prerequisite source to execute", flat)
         self.assertNotIn("## Agent Skills Prerequisites", initialization)
         self.assertNotIn("## Atlassian Prerequisites", initialization)
         for embedded_detail in (
@@ -35,7 +44,7 @@ class InitializationPrerequisitesTest(unittest.TestCase):
                 self.assertNotIn(embedded_detail, flat)
 
     def test_init_verifies_the_one_jira_surface_later_phases_use(self) -> None:
-        flat = normalized(PREREQUISITES)
+        flat = normalized(STOCK_PREREQUISITES)
         self.assertIn("Verify the one Jira surface that every later phase will use", flat)
         self.assertIn("do not require a surface the host does not configure", flat)
         for required in (
@@ -54,7 +63,7 @@ class InitializationPrerequisitesTest(unittest.TestCase):
         self.assertIn("`initialize` and `tools/list`", flat)
         self.assertNotIn("install TWG", flat)
         self.assertIn("Stop before resolving task identity when the chosen surface fails", flat)
-        self.assertIn("never start an interactive login", flat.lower())
+        self.assertIn("never start an interactive login", normalized(PREREQUISITES).lower())
 
     def test_init_requires_the_agent_skills_platform_before_identity_resolution(self) -> None:
         initialization = INITIALIZATION.read_text(encoding="utf-8")
@@ -64,25 +73,25 @@ class InitializationPrerequisitesTest(unittest.TestCase):
         self.assertLess(drafting, prerequisite_preflight)
         self.assertLess(prerequisite_preflight, inputs)
 
-        flat = normalized(PREREQUISITES)
-        self.assertIn("using-agent-skills", flat)
-        self.assertIn("npx skills list --global --agent", flat)
-        self.assertIn("Record the platform source and the version or revision", flat)
-        self.assertIn("Do not invoke the router during `init`", flat)
-        self.assertIn("Never vendor, copy, or inline a platform skill", flat)
-        self.assertIn("excluded, not missing", flat)
+        stock = normalized(STOCK_PREREQUISITES)
+        self.assertIn("using-agent-skills", stock)
+        self.assertIn("npx skills list --global --agent", stock)
+        self.assertIn("Record the platform source and the version or revision", stock)
+        self.assertIn("Do not invoke the router during `init`", normalized(INITIALIZATION))
+        self.assertIn("Never vendor, copy, or inline a platform skill", stock)
+        self.assertIn("excluded, not missing", stock)
         self.assertIn(
-            "Stop before resolving task identity when the router is absent", flat
+            "Stop before resolving task identity when the router is absent", stock
         )
         self.assertIn(
             "npx skills add addyosmani/agent-skills --global --agent <agent> --yes",
-            flat,
+            stock,
         )
-        self.assertIn("whole catalog", flat)
+        self.assertIn("whole catalog", stock)
 
-    def test_bundled_prerequisites_have_stable_composable_blocks(self) -> None:
-        text = PREREQUISITES.read_text(encoding="utf-8")
-        flat = normalized(PREREQUISITES)
+    def test_stock_prerequisites_use_the_same_schema_as_customized_config(self) -> None:
+        text = STOCK_PREREQUISITES.read_text(encoding="utf-8")
+        flat = normalized(STOCK_PREREQUISITES)
         ids = re.findall(r"^## Prerequisite: `([a-z0-9-]+)`$", text, re.MULTILINE)
 
         self.assertEqual(len(ids), len(set(ids)))
@@ -91,17 +100,9 @@ class InitializationPrerequisitesTest(unittest.TestCase):
             ids,
         )
         self.assertGreaterEqual(text.count("- **After:** `editor-open`"), 2)
-        self.assertIn("Schema: `agent-task-prerequisites/v1`", flat)
-        self.assertIn("Layer: `bundled`", flat)
-        self.assertIn("`~/.config/agent-task/prerequisites.md`", flat)
-        self.assertIn("`add`", flat)
-        self.assertIn("`replace`", flat)
-        self.assertIn("full block", flat)
-        self.assertIn("same `Provides` values", flat)
-        self.assertIn("run concurrently", flat)
-        self.assertIn("depends on a non-applicable block", flat)
-        self.assertIn("Fail closed before running any prerequisite", flat)
-        self.assertIn("cannot grant or widen authority", flat)
+        self.assertIn("Schema: `agent-task-prerequisites/v2`", flat)
+        self.assertNotIn("Layer:", text)
+        self.assertNotIn("**Operation:**", text)
 
         blocks = re.split(r"^## Prerequisite: `([a-z0-9-]+)`$", text, flags=re.MULTILINE)[1:]
         for prerequisite_id, body in zip(blocks[0::2], blocks[1::2]):
@@ -110,38 +111,66 @@ class InitializationPrerequisitesTest(unittest.TestCase):
                 self.assertIn("- **Provides:**", body)
                 self.assertIn("- **Applies when:**", body)
 
-    def test_composition_invariants_survive_default_replacement(self) -> None:
+    def test_generic_execution_has_no_stock_prerequisite_special_cases(self) -> None:
         text = PREREQUISITES.read_text(encoding="utf-8")
-        configuration = text.split("## Configuration and Composition", 1)[1].split(
-            "## Prerequisite:", 1
-        )[0]
-        flat = " ".join(configuration.split())
+        flat = normalized(PREREQUISITES)
 
-        self.assertIn("Do not invoke the router during `init`", flat)
+        for special_case in (
+            "agent-skills-platform",
+            "jira-surface",
+            "Layer:",
+            "Operation",
+            "bundled",
+            "replace",
+        ):
+            with self.subTest(special_case=special_case):
+                self.assertNotIn(special_case, text)
+        self.assertIn("Treat every configured prerequisite block identically", flat)
+        self.assertIn("never retain or infer stock provenance", flat)
+
+    def test_missing_configuration_is_seeded_once_without_overwrite(self) -> None:
+        flat = normalized(PREREQUISITES)
+
+        self.assertIn("When no filesystem entry exists at `Configuration`", flat)
+        self.assertIn("exclusive no-clobber create", flat)
+        self.assertIn("copy `Stock` byte-for-byte", flat)
+        self.assertIn("When any filesystem entry already exists at `Configuration`", flat)
+        self.assertIn("never overwrite, merge, reset, or refresh it", flat)
+        self.assertIn("Installation, update, and rehydration never write `Configuration`", flat)
+        self.assertIn("execute only `Configuration`", flat)
+
+    def test_generic_authority_invariants_apply_to_every_block(self) -> None:
+        flat = normalized(PREREQUISITES)
+
         self.assertIn("update an existing dependency", flat)
         self.assertIn("proceed with the update without another prompt", flat)
         self.assertIn("installation or configuration", flat)
         self.assertIn("prompt the user", flat)
         self.assertIn("never start an interactive login", flat.lower())
+        self.assertIn("cannot grant or widen authority", flat)
 
-    def test_composition_order_is_deterministic_across_layers(self) -> None:
+    def test_configuration_order_is_deterministic_without_layers(self) -> None:
         flat = normalized(PREREQUISITES)
 
-        self.assertIn("surviving bundled blocks retain their bundled positions", flat)
-        self.assertIn("replacement retains the replaced block's position", flat)
-        self.assertIn("added blocks follow in user-file order", flat)
-        self.assertIn("effective block order", flat)
+        self.assertIn("configuration file order", flat)
+        self.assertIn("run concurrently", flat)
+        self.assertIn("depends on a non-applicable block", flat)
 
     def test_schema_rejects_ambiguous_composition(self) -> None:
         flat = normalized(PREREQUISITES)
 
         self.assertIn(
-            "exactly one `Operation`, `After`, `Provides`, and `Applies when` field",
+            "exactly one `After`, `Provides`, and `Applies when` field",
             flat,
         )
         self.assertIn("lowercase kebab-case", flat)
-        self.assertIn("each provided value has exactly one effective provider", flat)
-        self.assertIn("unknown layer", flat)
+        self.assertIn("each provided value has exactly one provider", flat)
+        self.assertIn("every required output has one applicable provider", flat.lower())
+        self.assertIn(
+            "No other top-level metadata or block metadata field is valid",
+            flat,
+        )
+        self.assertIn("Fail closed before running any prerequisite", flat)
         self.assertIn("invalid identifier", flat)
 
     def test_re_initialization_rewrites_only_the_drifted_record(self) -> None:
@@ -198,7 +227,7 @@ class InitializationPrerequisitesTest(unittest.TestCase):
         if README.exists():
             readme = normalized(README)
             self.assertIn("immediately opens `docs/tasks/TASK.md`", readme)
-            self.assertIn("runs the bundled Agent Skills and Jira preflights concurrently", readme)
+            self.assertIn("runs the configured Agent Skills and Jira preflights concurrently", readme)
             self.assertIn("waits for both the editor and the checks", readme)
 
     def test_init_finishes_on_the_feature_branch_ready_for_spec(self) -> None:
@@ -233,9 +262,10 @@ class InitializationPrerequisitesTest(unittest.TestCase):
             self.skipTest("repository-level skills/README.md is not installed with the skill")
         text = normalized(README)
         self.assertIn("`~/.config/agent-task/prerequisites.md`", text)
-        self.assertIn("bundled defaults", text)
+        self.assertIn("stock configuration", text)
         self.assertIn("stable prerequisite ID", text)
         self.assertIn("survives rehydration", text)
+        self.assertIn("never overwritten", text)
 
     def test_readme_documents_the_same_dependency_check(self) -> None:
         if not README.exists():

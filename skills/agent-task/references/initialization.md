@@ -32,10 +32,18 @@ Use this reference only for `init`.
 
 ## Prerequisite Preflight
 
-Read and compose [prerequisites.md](prerequisites.md) as soon as the editor opener is running. Start
-every block that is eligible at `editor-open`; run eligible prerequisite blocks concurrently when
-their `After` dependencies permit it. Retain each preflight handle so the editor and all configured
-checks can be joined before Resolve Identity. A configuration error is a failed preflight.
+As soon as the editor opener is running, call the generic procedure in
+[prerequisites.md](prerequisites.md) with these inputs:
+
+- **Configuration:** `~/.config/agent-task/prerequisites.md`
+- **Stock:** [../assets/prerequisites.md](../assets/prerequisites.md)
+- **Ready anchor:** `editor-open`
+- **Required outputs:** `platform-source`, `platform-version`, `jira-surface`
+
+`Configuration` is the only prerequisite source to execute. `Stock` may only create it when no
+filesystem entry exists at that path. Do not invoke the router during `init`; prerequisites verify
+its discovery only. Retain each preflight handle so the editor and all configured checks can be
+joined before Resolve Identity. A configuration error is a failed preflight.
 
 ## Inputs
 

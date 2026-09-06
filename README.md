@@ -73,22 +73,18 @@ installation locations, rehydration, removal, platform dependencies, and source 
 
 ### Configure initialization prerequisites
 
-`init` loads the [bundled defaults](skills/agent-task/references/prerequisites.md), which define the
-current Agent Skills platform and Jira-surface checks. To extend or replace a default, create
-`~/.config/agent-task/prerequisites.md` with schema `agent-task-prerequisites/v1`. Each block has a
-stable prerequisite ID, dependency position, provided values, host condition, and an `add` or
-`replace` operation. For example:
+`~/.config/agent-task/prerequisites.md` is the only prerequisite source that `init` executes. On the
+first `init`, when no filesystem entry exists there, the skill copies the
+[stock configuration](skills/agent-task/assets/prerequisites.md) to that path with a no-clobber
+write. The stock file contains the current Agent Skills platform and Jira-surface checks. Each
+configured block has a stable prerequisite ID, dependency position, provided values, and host
+condition. The file begins with `# Prerequisites` and
+`Schema: agent-task-prerequisites/v2`. To customize the checks, edit the persistent file directly;
+for example, append:
 
 ```markdown
-# Prerequisites
-
-Schema: `agent-task-prerequisites/v1`
-
-Layer: `user`
-
 ## Prerequisite: `repository-toolchain`
 
-- **Operation:** `add`
 - **After:** `agent-skills-platform`
 - **Provides:** `none`
 - **Applies when:** The task repository contains a `Makefile`.
@@ -96,11 +92,13 @@ Layer: `user`
 Require `make --version` to succeed. Stop before identity resolution when it fails.
 ```
 
-The user file is composed over the bundled defaults and is outside the installed skill directory,
-so it survives rehydration. A replacement must keep the default block's `Provides` values; invalid
-schemas, IDs, dependencies, or cycles fail closed before any prerequisite runs. Configuration may
-change prerequisite checks, but cannot grant authority or weaken repository or global policy. See
-the [skills guide](skills/README.md#configure-prerequisites) for the complete composition rules.
+The configuration is outside the installed skill directory, so it survives rehydration. A
+rehydration refreshes the packaged stock file but never overwrites, merges, or resets the persistent
+configuration; existing users receive no implicit stock changes. The v2 schema is the single-file
+format; an older v1 file also remains untouched and fails closed until it is migrated manually.
+Invalid schemas, IDs, outputs, dependencies, or cycles fail closed before any prerequisite runs.
+Configuration may change checks, but cannot grant authority or weaken repository or global policy.
+See the [skills guide](skills/README.md#configure-prerequisites) for the complete execution rules.
 
 After installation, run `init` with your requirements (it fills
 [`skills/agent-task/assets/TASK.md`](skills/agent-task/assets/TASK.md) for you) and run `build-all`

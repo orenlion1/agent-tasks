@@ -76,11 +76,21 @@ class RepositoryReadmeTest(unittest.TestCase):
     def test_documents_configurable_persistent_prerequisites(self) -> None:
         install = self.text.split("## Install", 1)[1].split("## The problem", 1)[0]
         self.assertIn("### Configure initialization prerequisites", install)
-        self.assertIn("skills/agent-task/references/prerequisites.md", install)
+        self.assertIn("skills/agent-task/assets/prerequisites.md", install)
         self.assertIn("~/.config/agent-task/prerequisites.md", install)
-        self.assertIn("Layer: `user`", install)
+        self.assertIn("`Schema: agent-task-prerequisites/v2`", install)
         self.assertIn("stable prerequisite ID", install)
+        self.assertIn("only prerequisite source", install)
+        self.assertIn("first `init`", install)
         self.assertIn("survives rehydration", install)
+        self.assertIn("never overwrites", install)
+        self.assertNotIn("Layer:", install)
+        self.assertNotIn("Operation:", install)
+
+        example = install.split("```markdown", 1)[1].split("```", 1)[0]
+        self.assertIn("## Prerequisite: `repository-toolchain`", example)
+        self.assertNotIn("# Prerequisites", example)
+        self.assertNotIn("Schema:", example)
 
     def test_links_all_sort_in_console_examples(self) -> None:
         for example in (

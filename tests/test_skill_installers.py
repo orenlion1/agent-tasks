@@ -62,16 +62,31 @@ class SkillInstallersTest(unittest.TestCase):
                 self.assertIn(agent, section)
         self.assertIn("~/.config/agent-task/prerequisites.md", section)
         self.assertIn("survives rehydration", section)
-        self.assertIn("bundled defaults", section)
+        self.assertIn("stock configuration", section)
+        self.assertIn("never overwrites", section)
 
-    def test_readme_documents_the_user_prerequisite_layer(self) -> None:
+    def test_readme_documents_the_single_prerequisite_configuration(self) -> None:
         section = self.readme.split("## Configure Prerequisites", 1)[1].split("\n## ", 1)[0]
-        self.assertIn("agent-task-prerequisites/v1", section)
-        self.assertIn("Layer: user", section)
-        self.assertIn("Operation", section)
+        self.assertIn("agent-task-prerequisites/v2", section)
+        self.assertIn("only prerequisite source", section)
+        self.assertIn("stock configuration", section)
         self.assertIn("After", section)
         self.assertIn("Provides", section)
         self.assertIn("Applies when", section)
+        self.assertNotIn("Layer:", section)
+        self.assertNotIn("Operation", section)
+        self.assertNotIn("replace", section.lower())
+
+    def test_readme_documents_manual_v1_prerequisite_migration(self) -> None:
+        section = self.readme.split(
+            "## Migrate a legacy prerequisite configuration", 1
+        )[1].split("\n## ", 1)[0]
+        flat = " ".join(section.split())
+        self.assertIn("agent-task-prerequisites/v1", section)
+        self.assertIn("agent-task-prerequisites/v2", section)
+        self.assertIn("remains untouched", flat)
+        self.assertIn("fails closed", flat)
+        self.assertIn("manually", flat)
 
     def test_readme_documents_rehydrating_from_a_local_clone(self) -> None:
         section = self.rehydrate_section()

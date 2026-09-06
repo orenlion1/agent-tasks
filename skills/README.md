@@ -115,9 +115,10 @@ The installer replaces the installed directory instead of merging into it: the s
 it `overwrites` that agent's copy, and a file that exists only in the installed copy does not
 survive the replace. Substitute `codex`, `github-copilot`, or `opencode` for the agent you run —
 one agent per command, and rehydrating one agent's copy leaves every other agent's copy untouched.
-The optional user prerequisite layer lives at `~/.config/agent-task/prerequisites.md`, outside every
-installed copy. It survives rehydration: the reinstall refreshes the bundled defaults while the
-next `init` composes the unchanged user layer over them.
+The prerequisite configuration lives at `~/.config/agent-task/prerequisites.md`, outside every
+installed copy. The first `init` seeds a missing file from the packaged stock configuration.
+Afterward it survives rehydration: reinstalling never overwrites, merges, or resets the persistent
+configuration; it only refreshes the packaged stock file.
 
 ### Rehydrate from a local clone
 
@@ -221,29 +222,43 @@ read-back.
 
 ## Configure Prerequisites
 
-The bundled defaults are maintained in
-[`agent-task/references/prerequisites.md`](agent-task/references/prerequisites.md). They preserve the
-current Agent Skills platform and Jira-surface preflights. `init` always loads that file first, then
-loads `~/.config/agent-task/prerequisites.md` when the user file exists. Do not edit the installed
-bundled file for local policy: the installer owns that directory and replaces it on rehydration.
+`~/.config/agent-task/prerequisites.md` is the only prerequisite source that `init` executes. When
+no filesystem entry exists at that path, `init` copies the packaged
+[`agent-task/assets/prerequisites.md`](agent-task/assets/prerequisites.md) stock configuration there
+with a no-clobber write. Once the external file exists, edit it directly to add, remove, reorder, or
+change checks; the installed stock file is no longer part of execution.
 
-The optional user file uses schema `agent-task-prerequisites/v1` and declares `Layer: user`. Each
-level-two `Prerequisite: <id>` block has a stable prerequisite ID and declares `Operation`, `After`,
-`Provides`, and `Applies when`. Use `add` for a new ID or `replace` for a full block replacement. A
-replacement must expose the same `Provides` values on every host where the default applied so the
-surrounding initialization flow remains unchanged. `After` creates the dependency graph;
-independent eligible blocks run concurrently. The top-level
-[configuration example](../README.md#configure-initialization-prerequisites) is ready to copy.
+The file uses schema `agent-task-prerequisites/v2`. Each level-two `Prerequisite: <id>` block has a
+stable prerequisite ID and declares `After`, `Provides`, and `Applies when`. `After` creates the
+dependency graph, and independent eligible blocks run concurrently. The platform and Jira values
+listed as required by initialization must retain one applicable provider. The top-level
+[configuration example](../README.md#configure-initialization-prerequisites) is ready to append.
 
-Unknown schemas or operations, duplicate or missing IDs, changed outputs, missing dependencies,
-and cycles fail closed before any prerequisite runs. The file can configure checks but cannot grant
-authority, select another lifecycle mode, or weaken repository or global policy. Because it is
-outside the installed skill directory, it survives rehydration and composes with updated bundled
-defaults without backup or restore steps.
+The generic [execution contract](agent-task/references/prerequisites.md) rejects an unknown schema,
+duplicate or missing IDs, output conflicts, missing dependencies, applicability gaps, and cycles
+before any check runs. Configuration can change checks but cannot grant authority, select another
+lifecycle mode, or weaken repository or global policy.
+
+The external file survives rehydration and is never overwritten, merged, or reset. Rehydration only
+refreshes the packaged stock configuration, so an existing configuration does not receive new stock
+checks implicitly; reconcile them manually only when you intend to change local policy.
+
+## Migrate a legacy prerequisite configuration
+
+The former `agent-task-prerequisites/v1` format represented only a user customization layer. An
+existing v1 file remains untouched during installation, update, and rehydration, so `init` fails
+closed on its unsupported schema instead of guessing how to reinterpret it.
+
+Migrate manually: start a separate draft with the current
+[`agent-task/assets/prerequisites.md`](agent-task/assets/prerequisites.md)
+`agent-task-prerequisites/v2` stock configuration, carry forward the intended custom blocks without
+the legacy layer or operation fields, validate IDs, dependencies, and required-output providers,
+and replace the persistent file only when the draft is complete. The lifecycle never performs that
+replacement for you.
 
 ## Validate Agent Skills Dependencies
 
-The `agent-skills-platform` bundled default requires the
+The stock `agent-skills-platform` prerequisite requires the
 [`agent-skills`](https://github.com/addyosmani/agent-skills) platform: every
 lifecycle phase after `init` routes through the `using-agent-skills` router. As soon as `init`
 opens `TASK.md`, it checks for that router concurrently with the Jira preflight. A missing platform
@@ -274,7 +289,7 @@ session rather than reinstall the skill.
 
 ## Validate Atlassian Dependencies
 
-The `jira-surface` bundled default verifies the one Jira surface every later phase will use and
+The stock `jira-surface` prerequisite verifies the one Jira surface every later phase will use and
 records it in the task's `Initialization Record`. The check runs while the draft is open; a failure
 preserves that draft
 but blocks identity resolution and checkout changes. Rovo Dev is the preferred surface. `init`
@@ -355,8 +370,8 @@ Affected repositories: example-service
 ```
 
 `init` prepopulates every supplied field, immediately opens `docs/tasks/TASK.md` in your configured
-default editor, composes the configured prerequisite blocks, and runs the bundled Agent Skills and
-Jira preflights concurrently while you edit. It waits
+default editor, materializes the persistent prerequisite configuration when missing, and runs the
+configured Agent Skills and Jira preflights concurrently while you edit. It waits
 for both the editor and the checks, then rereads the saved draft, resolves the title slug and Epic
 identifier independently, establishes the feature checkout, replaces template placeholders, writes
 the normalized task artifact, and fills the Initialization Record from verified read-backs. A
