@@ -11,7 +11,7 @@ REFERENCES = ROOT / "skills" / "agent-task" / "references"
 KNOWN_HEADINGS = {
     "artifacts.md": {"Scope", "Destination and Naming", "Durable Index", "Retirement"},
     "build-all.md": set(),
-    "implementation.md": set(),
+    "implementation.md": {"Mandatory Frontend Quality Gate"},
     "initialization.md": {
         "Prerequisite Preflight", "Draft the Task",
         "Inputs", "Resolve Identity", "Establish the Checkout", "Create the Task",

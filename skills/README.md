@@ -245,6 +245,11 @@ checks implicitly; reconcile them manually only when you intend to change local 
 
 ## Validate Playwright Readiness
 
+**Mandatory frontend quality gate.** Initialization prepares the toolchain; implementation still
+requires distinct frontend-unit and Playwright end-to-end layers, with both CI results
+merge-blocking through the repository's normal controls. One layer never substitutes for the
+other.
+
 The stock `playwright` prerequisite applies only when the saved task changes a browser frontend
 application or package. It requires that repository to declare its Playwright test dependency and
 browser projects, then installs through the declared package manager and verifies the

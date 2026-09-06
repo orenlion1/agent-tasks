@@ -407,6 +407,25 @@ every Critical and Required finding and its resolution is written to the ticket'
 in the plan ([`skills/agent-task/references/tickets.md`](skills/agent-task/references/tickets.md))
 before the ticket's pull request is opened.
 
+## Mandatory frontend quality gate
+
+Any change inside a browser frontend application or package — including source, styles, assets,
+routing, client behavior, dependencies, build/runtime configuration, and tests — must pass two
+distinct layers before merge: the frontend-unit suite and the Playwright end-to-end suite. This is
+required regardless of change size or whether the repository already has either layer. Playwright
+is never classified as a unit test, and one layer's result is never evidence for the other.
+
+If a layer is missing, the same change adds its dependency, configuration, scripts, maintainable
+minimum coverage, and CI job. Playwright CI installs the declared browsers and OS dependencies,
+runs every configured project relevant to supported browsers and viewports, and retains failure
+diagnostics. Both jobs cover pull requests, enabled merge queues, and protected target-branch
+updates without path filters that omit frontend changes.
+
+Both CI results must be merge-blocking through the repository's normal controls. Implementation
+reads back the ruleset or required-check configuration and final-revision results before merge; a
+missing permission or unsatisfied result is a blocker, not a reason to waive the gate. See the
+[implementation contract](skills/agent-task/references/implementation.md#mandatory-frontend-quality-gate).
+
 ## Merge is not shipment
 
 The lifecycle keeps merge, build, deploy, and runtime proof as separate facts. A change is done
