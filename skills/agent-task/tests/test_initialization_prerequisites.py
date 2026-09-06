@@ -111,6 +111,44 @@ class InitializationPrerequisitesTest(unittest.TestCase):
                 self.assertIn("- **Provides:**", body)
                 self.assertIn("- **Applies when:**", body)
 
+    def test_stock_prerequisites_require_codegraph_before_repository_inspection(self) -> None:
+        text = STOCK_PREREQUISITES.read_text(encoding="utf-8")
+        ids = re.findall(r"^## Prerequisite: `([a-z0-9-]+)`$", text, re.MULTILINE)
+        parts = re.split(r"^## Prerequisite: `([a-z0-9-]+)`$", text, flags=re.MULTILINE)[1:]
+        blocks = dict(zip(parts[0::2], parts[1::2]))
+        codegraph = " ".join(blocks["codegraph"].split())
+        providers = [
+            provider.strip(" `")
+            for values in re.findall(r"^- \*\*Provides:\*\* (.+)$", text, re.MULTILINE)
+            for provider in values.split(",")
+        ]
+
+        self.assertEqual(1, ids.count("codegraph"))
+        self.assertEqual(len(providers), len(set(providers)))
+        for required in (
+            "- **After:** `editor-open`",
+            "- **Provides:** `codegraph-ready`",
+            "- **Applies when:** Every host.",
+            "Before inspecting a codebase or repository, run `codegraph init` at its root",
+            "Resolve the repository root before running the command",
+            "https://github.com/colbymchenry/codegraph",
+            "released version at user scope",
+            "verify the installed version",
+            "rerun `codegraph init`",
+            "report the exact blocker",
+            "Never fall back to grep/find or direct reads",
+            "`codegraph_explore` when available",
+            '`codegraph explore "<question or symbols>"`',
+            "current line-numbered source",
+            "dynamic dispatch",
+            "load deferred symbols by name",
+            "Treat generated `.codegraph` data as task-created local state",
+            "do not stage it unless the repository intentionally tracks it",
+            "recoverably clean or locally exclude it",
+        ):
+            with self.subTest(required=required):
+                self.assertIn(required, codegraph)
+
     def test_generic_execution_has_no_stock_prerequisite_special_cases(self) -> None:
         text = PREREQUISITES.read_text(encoding="utf-8")
         flat = normalized(PREREQUISITES)

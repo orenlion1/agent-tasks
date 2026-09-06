@@ -30,6 +30,31 @@ Install the whole catalog because the router selects specialist skills and depen
 platform's shared references; installing only the router leaves it with nothing complete to route
 to. Never install into an agent scope the user did not ask for.
 
+## Prerequisite: `codegraph`
+
+- **After:** `editor-open`
+- **Provides:** `codegraph-ready`
+- **Applies when:** Every host.
+
+Before inspecting a codebase or repository, run `codegraph init` at its root. Resolve the
+repository root before running the command. CodeGraph is a required dependency, not an optional
+accelerator.
+
+- When the command is missing or initialization fails, follow the governing Tooling Dependencies
+  policy to install a released version at user scope from the official
+  `https://github.com/colbymchenry/codegraph` distribution, verify the installed version with
+  `codegraph --version`, then rerun `codegraph init` at the repository root. Stop at any boundary
+  requiring elevated or external authority.
+- If installation or initialization still fails, report the exact blocker and fail closed. Never
+  fall back to grep/find or direct reads merely because CodeGraph is absent or unavailable.
+- For code location or understanding, use `codegraph_explore` when available; otherwise use
+  `codegraph explore "<question or symbols>"`. Name a file or symbol to retrieve current
+  line-numbered source and call paths, including dynamic dispatch, and load deferred symbols by
+  name.
+- Treat generated `.codegraph` data as task-created local state: do not stage it unless the
+  repository intentionally tracks it, and recoverably clean or locally exclude it if
+  initialization dirties the worktree.
+
 ## Prerequisite: `jira-surface`
 
 - **After:** `editor-open`
