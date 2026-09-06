@@ -38,12 +38,12 @@ class TurnLoggingContractTest(unittest.TestCase):
             with self.subTest(mode=mode):
                 self.assertNotIn("references/turn-logging.md", mode_lines[mode])
 
-    def test_local_log_is_exactly_named_append_only_and_turn_scoped(self) -> None:
+    def test_local_log_uses_markdown_extension_and_is_append_only_and_turn_scoped(self) -> None:
         contract = self.logging_contract()
 
         for phrase in (
-            "`logs/LOG-{slug}`",
-            "extensionless",
+            "`logs/LOG-{slug}.md`",
+            "Markdown",
             "append-only",
             "`# Agent Task Turn Log: {slug}`",
             "`Schema: agent-task-turn-log/v1`",
@@ -110,17 +110,17 @@ class TurnLoggingContractTest(unittest.TestCase):
         template = normalized(TASK_TEMPLATE)
         contract = self.logging_contract()
 
-        self.assertIn("`logs/LOG-{slug}`", template)
+        self.assertIn("`logs/LOG-{slug}.md`", template)
         self.assertIn("`init`, `spec`, `plan`, `implement`, and `build-all`", template)
         self.assertIn("compatibility index for workflow artifacts", template)
         self.assertIn("under `## Supporting Artifacts`", contract)
         self.assertIn("replace the template's `- None.` entry", contract)
 
-    def test_extensionless_log_is_a_named_artifact_exception(self) -> None:
+    def test_markdown_log_is_a_named_artifact_exception(self) -> None:
         artifacts = normalized(ARTIFACTS)
 
         self.assertIn("named lifecycle artifact", artifacts)
-        self.assertIn("extensionless `logs/LOG-{slug}`", artifacts)
+        self.assertIn("Markdown `logs/LOG-{slug}.md`", artifacts)
         self.assertIn("[turn-logging.md](turn-logging.md)", artifacts)
 
     def test_jira_projection_is_live_turn_scoped_and_ticket_scoped(self) -> None:

@@ -7,7 +7,7 @@ load that contract; it never replaces this local record.
 ## Resolve and Initialize
 
 - Derive `{slug}` from the hydrated task's `# Task Title` by the shared resolver contract. The only
-  log path is the extensionless repository-relative path `logs/LOG-{slug}`.
+  log path is the Markdown repository-relative path `logs/LOG-{slug}.md`.
 - Create the `logs/` directory when it is absent. Directory creation is part of the authorized log
   write and needs no separate prompt.
 - Initialize a new file once with the heading `# Agent Task Turn Log: {slug}` and

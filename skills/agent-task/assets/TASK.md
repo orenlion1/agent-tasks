@@ -61,7 +61,7 @@ Use this task file as the state anchor for each mode. Run one named mode at a ti
 `build-all` after `init` to run `spec` through `verify` continuously.
 
 The `init`, `spec`, `plan`, `implement`, and `build-all` modes append their user-visible feedback
-and ordered skill invocations to the task's extensionless `logs/LOG-{slug}` record. `init` creates
+and ordered skill invocations to the task's Markdown `logs/LOG-{slug}.md` record. `init` creates
 `logs/` when needed and lists the verified path under Supporting Artifacts.
 
 | Skill mode | Primary outcome |
