@@ -73,6 +73,15 @@ class RepositoryReadmeTest(unittest.TestCase):
         self.assertLess(access, first_command)
         self.assertIn("access", install[access:first_command].lower())
 
+    def test_documents_configurable_persistent_prerequisites(self) -> None:
+        install = self.text.split("## Install", 1)[1].split("## The problem", 1)[0]
+        self.assertIn("### Configure initialization prerequisites", install)
+        self.assertIn("skills/agent-task/references/prerequisites.md", install)
+        self.assertIn("~/.config/agent-task/prerequisites.md", install)
+        self.assertIn("Layer: `user`", install)
+        self.assertIn("stable prerequisite ID", install)
+        self.assertIn("survives rehydration", install)
+
     def test_links_all_sort_in_console_examples(self) -> None:
         for example in (
             "examples/sort-in-console-optimize.md",

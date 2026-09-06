@@ -97,7 +97,8 @@ An explicit named phase runs only that phase. Do not silently continue into late
 
 ## Run the Selected Mode
 
-- For `init`, read [references/initialization.md](references/initialization.md) and use
+- For `init`, read [references/initialization.md](references/initialization.md) and
+  [references/prerequisites.md](references/prerequisites.md), then use
   [assets/TASK.md](assets/TASK.md) as the task template. Keep any preflight update to one concise
   sentence naming the skill and immediate outcome. Do not recite phase selection, skill routing,
   planned inspections, authorization boundaries, or tentative assumptions; inspect first and

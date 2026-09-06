@@ -65,8 +65,15 @@ class ReferenceReachabilityTest(unittest.TestCase):
         for name in ("specification", "planning", "implementation", "verification", "build-all"):
             with self.subTest(reference=name):
                 self.assertIn("using-agent-skills", normalized(REFERENCES / f"{name}.md"))
-        initialization = normalized(REFERENCES / "initialization.md")
-        self.assertIn("Do not invoke the router during `init`", initialization)
+        prerequisites = normalized(REFERENCES / "prerequisites.md")
+        self.assertIn("Do not invoke the router during `init`", prerequisites)
+
+    def test_init_loads_the_prerequisite_contract(self) -> None:
+        skill = SKILL.read_text(encoding="utf-8")
+        mode_lines = {mode: " ".join(body.split()) for mode, body in MODE_LINE.findall(skill)}
+
+        self.assertIn("references/initialization.md", mode_lines["init"])
+        self.assertIn("references/prerequisites.md", mode_lines["init"])
 
     def test_review_is_routed_and_its_findings_are_recorded_not_restated(self) -> None:
         implementation = normalized(REFERENCES / "implementation.md")

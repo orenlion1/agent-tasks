@@ -13,10 +13,11 @@ KNOWN_HEADINGS = {
     "build-all.md": set(),
     "implementation.md": set(),
     "initialization.md": {
-        "Agent Skills Prerequisites", "Atlassian Prerequisites", "Draft the Task",
+        "Prerequisite Preflight", "Draft the Task",
         "Inputs", "Resolve Identity", "Establish the Checkout", "Create the Task",
         "Re-initialize on Drift", "Verify",
     },
+    "prerequisites.md": {"Configuration and Composition"},
     "planning.md": set(),
     "specification.md": set(),
     "tickets.md": {
@@ -37,6 +38,14 @@ class ReferenceContractsTest(unittest.TestCase):
                 for line in (REFERENCES / name).read_text(encoding="utf-8").splitlines()
                 if line.startswith("## ")
             }
+            if name == "prerequisites.md":
+                prerequisite_headings = {
+                    heading for heading in actual if heading.startswith("Prerequisite:")
+                }
+                self.assertTrue(prerequisite_headings)
+                for heading in prerequisite_headings:
+                    self.assertRegex(heading, r"^Prerequisite: `[a-z0-9-]+`$")
+                actual -= prerequisite_headings
             with self.subTest(reference=name):
                 self.assertEqual(expected, actual)
 

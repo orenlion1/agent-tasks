@@ -71,6 +71,37 @@ Start a new OpenCode session so it discovers the installed skill.
 Each verification command should list `agent-task`. The [skills guide](skills/README.md) covers
 installation locations, rehydration, removal, platform dependencies, and source validation.
 
+### Configure initialization prerequisites
+
+`init` loads the [bundled defaults](skills/agent-task/references/prerequisites.md), which define the
+current Agent Skills platform and Jira-surface checks. To extend or replace a default, create
+`~/.config/agent-task/prerequisites.md` with schema `agent-task-prerequisites/v1`. Each block has a
+stable prerequisite ID, dependency position, provided values, host condition, and an `add` or
+`replace` operation. For example:
+
+```markdown
+# Prerequisites
+
+Schema: `agent-task-prerequisites/v1`
+
+Layer: `user`
+
+## Prerequisite: `repository-toolchain`
+
+- **Operation:** `add`
+- **After:** `agent-skills-platform`
+- **Provides:** `none`
+- **Applies when:** The task repository contains a `Makefile`.
+
+Require `make --version` to succeed. Stop before identity resolution when it fails.
+```
+
+The user file is composed over the bundled defaults and is outside the installed skill directory,
+so it survives rehydration. A replacement must keep the default block's `Provides` values; invalid
+schemas, IDs, dependencies, or cycles fail closed before any prerequisite runs. Configuration may
+change prerequisite checks, but cannot grant authority or weaken repository or global policy. See
+the [skills guide](skills/README.md#configure-prerequisites) for the complete composition rules.
+
 After installation, run `init` with your requirements (it fills
 [`skills/agent-task/assets/TASK.md`](skills/agent-task/assets/TASK.md) for you) and run `build-all`
 to complete the lifecycle. A direct invocation has the bounded Jira, Git, deployment, and live
@@ -160,7 +191,7 @@ a transcript.
 
 | Stage | `agent-task` mode | Input | Outcome |
 | --- | --- | --- | --- |
-| Initialize | `init` | Structured requirements or a completed task template | Validate dependencies, create the task checkout, normalize the task artifact, write the Initialization Record |
+| Initialize | `init` | Structured requirements or a completed task template | Compose and validate configured prerequisites, create the task checkout, normalize the task artifact, write the Initialization Record |
 | Specify | `spec` | `docs/tasks/TASK-{slug}.md` | Build or resume the task-matched specification |
 | Plan | `plan` | `docs/specs/SPEC-{slug}.md` | Build the implementation plan; synchronize its Jira inventory when the request grants Jira-write authority |
 | Implement | `implement` | `docs/plans/PLAN-{slug}.md` | Execute the plan ticket by ticket with the routed engineering and test skills |

@@ -60,6 +60,18 @@ class SkillInstallersTest(unittest.TestCase):
         for _, agent in INSTALLERS:
             with self.subTest(agent=agent):
                 self.assertIn(agent, section)
+        self.assertIn("~/.config/agent-task/prerequisites.md", section)
+        self.assertIn("survives rehydration", section)
+        self.assertIn("bundled defaults", section)
+
+    def test_readme_documents_the_user_prerequisite_layer(self) -> None:
+        section = self.readme.split("## Configure Prerequisites", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("agent-task-prerequisites/v1", section)
+        self.assertIn("Layer: user", section)
+        self.assertIn("Operation", section)
+        self.assertIn("After", section)
+        self.assertIn("Provides", section)
+        self.assertIn("Applies when", section)
 
     def test_readme_documents_rehydrating_from_a_local_clone(self) -> None:
         section = self.rehydrate_section()

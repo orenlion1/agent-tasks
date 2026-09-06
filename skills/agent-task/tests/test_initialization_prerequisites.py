@@ -2,11 +2,13 @@
 """Contract for concurrent drafting and fail-closed task initialization."""
 
 from pathlib import Path
+import re
 import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
 INITIALIZATION = ROOT / "references" / "initialization.md"
+PREREQUISITES = ROOT / "references" / "prerequisites.md"
 README = ROOT.parent / "README.md"
 
 
@@ -15,13 +17,25 @@ def normalized(path: Path) -> str:
 
 
 class InitializationPrerequisitesTest(unittest.TestCase):
-    def test_init_verifies_the_one_jira_surface_later_phases_use(self) -> None:
+    def test_init_loads_prerequisites_without_embedding_them(self) -> None:
         initialization = INITIALIZATION.read_text(encoding="utf-8")
-        prerequisites = initialization.index("## Atlassian Prerequisites")
-        drafting = initialization.index("## Draft the Task")
-        self.assertLess(drafting, prerequisites)
-
         flat = normalized(INITIALIZATION)
+
+        self.assertIn("## Prerequisite Preflight", initialization)
+        self.assertIn("[prerequisites.md](prerequisites.md)", initialization)
+        self.assertNotIn("## Agent Skills Prerequisites", initialization)
+        self.assertNotIn("## Atlassian Prerequisites", initialization)
+        for embedded_detail in (
+            "getAccessibleAtlassianResources",
+            "atlassianUserInfo",
+            "acli jira auth status",
+            "npx skills list --global --agent",
+        ):
+            with self.subTest(embedded_detail=embedded_detail):
+                self.assertNotIn(embedded_detail, flat)
+
+    def test_init_verifies_the_one_jira_surface_later_phases_use(self) -> None:
+        flat = normalized(PREREQUISITES)
         self.assertIn("Verify the one Jira surface that every later phase will use", flat)
         self.assertIn("do not require a surface the host does not configure", flat)
         for required in (
@@ -44,13 +58,13 @@ class InitializationPrerequisitesTest(unittest.TestCase):
 
     def test_init_requires_the_agent_skills_platform_before_identity_resolution(self) -> None:
         initialization = INITIALIZATION.read_text(encoding="utf-8")
-        platform = initialization.index("## Agent Skills Prerequisites")
-        atlassian = initialization.index("## Atlassian Prerequisites")
+        prerequisite_preflight = initialization.index("## Prerequisite Preflight")
         drafting = initialization.index("## Draft the Task")
-        self.assertLess(drafting, platform)
-        self.assertLess(platform, atlassian)
+        inputs = initialization.index("## Inputs")
+        self.assertLess(drafting, prerequisite_preflight)
+        self.assertLess(prerequisite_preflight, inputs)
 
-        flat = normalized(INITIALIZATION)
+        flat = normalized(PREREQUISITES)
         self.assertIn("using-agent-skills", flat)
         self.assertIn("npx skills list --global --agent", flat)
         self.assertIn("Record the platform source and the version or revision", flat)
@@ -66,6 +80,70 @@ class InitializationPrerequisitesTest(unittest.TestCase):
         )
         self.assertIn("whole catalog", flat)
 
+    def test_bundled_prerequisites_have_stable_composable_blocks(self) -> None:
+        text = PREREQUISITES.read_text(encoding="utf-8")
+        flat = normalized(PREREQUISITES)
+        ids = re.findall(r"^## Prerequisite: `([a-z0-9-]+)`$", text, re.MULTILINE)
+
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertTrue(
+            {"agent-skills-platform", "jira-surface"}.issubset(ids),
+            ids,
+        )
+        self.assertGreaterEqual(text.count("- **After:** `editor-open`"), 2)
+        self.assertIn("Schema: `agent-task-prerequisites/v1`", flat)
+        self.assertIn("Layer: `bundled`", flat)
+        self.assertIn("`~/.config/agent-task/prerequisites.md`", flat)
+        self.assertIn("`add`", flat)
+        self.assertIn("`replace`", flat)
+        self.assertIn("full block", flat)
+        self.assertIn("same `Provides` values", flat)
+        self.assertIn("run concurrently", flat)
+        self.assertIn("depends on a non-applicable block", flat)
+        self.assertIn("Fail closed before running any prerequisite", flat)
+        self.assertIn("cannot grant or widen authority", flat)
+
+        blocks = re.split(r"^## Prerequisite: `([a-z0-9-]+)`$", text, flags=re.MULTILINE)[1:]
+        for prerequisite_id, body in zip(blocks[0::2], blocks[1::2]):
+            with self.subTest(prerequisite_id=prerequisite_id):
+                self.assertIn("- **After:**", body)
+                self.assertIn("- **Provides:**", body)
+                self.assertIn("- **Applies when:**", body)
+
+    def test_composition_invariants_survive_default_replacement(self) -> None:
+        text = PREREQUISITES.read_text(encoding="utf-8")
+        configuration = text.split("## Configuration and Composition", 1)[1].split(
+            "## Prerequisite:", 1
+        )[0]
+        flat = " ".join(configuration.split())
+
+        self.assertIn("Do not invoke the router during `init`", flat)
+        self.assertIn("update an existing dependency", flat)
+        self.assertIn("proceed with the update without another prompt", flat)
+        self.assertIn("installation or configuration", flat)
+        self.assertIn("prompt the user", flat)
+        self.assertIn("never start an interactive login", flat.lower())
+
+    def test_composition_order_is_deterministic_across_layers(self) -> None:
+        flat = normalized(PREREQUISITES)
+
+        self.assertIn("surviving bundled blocks retain their bundled positions", flat)
+        self.assertIn("replacement retains the replaced block's position", flat)
+        self.assertIn("added blocks follow in user-file order", flat)
+        self.assertIn("effective block order", flat)
+
+    def test_schema_rejects_ambiguous_composition(self) -> None:
+        flat = normalized(PREREQUISITES)
+
+        self.assertIn(
+            "exactly one `Operation`, `After`, `Provides`, and `Applies when` field",
+            flat,
+        )
+        self.assertIn("lowercase kebab-case", flat)
+        self.assertIn("each provided value has exactly one effective provider", flat)
+        self.assertIn("unknown layer", flat)
+        self.assertIn("invalid identifier", flat)
+
     def test_re_initialization_rewrites_only_the_drifted_record(self) -> None:
         initialization = INITIALIZATION.read_text(encoding="utf-8")
         self.assertLess(initialization.index("## Create the Task"), initialization.index("## Re-initialize on Drift"))
@@ -73,7 +151,7 @@ class InitializationPrerequisitesTest(unittest.TestCase):
         flat = normalized(INITIALIZATION)
         self.assertIn("the only mismatch is the record's platform or Jira-surface value", flat)
         self.assertIn("Any other difference is a conflict: stop and report it", flat)
-        self.assertIn("Re-run every Agent Skills and Atlassian preflight", flat)
+        self.assertIn("Re-run every configured prerequisite preflight", flat)
         self.assertIn("Rewrite only the drifted `Initialization Record` values", flat)
         self.assertIn("Leave every other section byte-identical", flat)
         self.assertIn("Report each rewritten value as `old -> new`", flat)
@@ -105,12 +183,12 @@ class InitializationPrerequisitesTest(unittest.TestCase):
         initialization = INITIALIZATION.read_text(encoding="utf-8")
         flat = normalized(INITIALIZATION)
         editor = initialization.index("Always open the draft or resumed task")
-        platform = initialization.index("## Agent Skills Prerequisites")
+        prerequisite_preflight = initialization.index("## Prerequisite Preflight")
         identity = initialization.index("## Resolve Identity")
 
-        self.assertLess(editor, platform)
-        self.assertLess(platform, identity)
-        self.assertIn("run the Agent Skills and Atlassian preflights concurrently", flat)
+        self.assertLess(editor, prerequisite_preflight)
+        self.assertLess(prerequisite_preflight, identity)
+        self.assertIn("run eligible prerequisite blocks concurrently", flat)
         self.assertIn("do not synchronously wait for the editor before starting them", flat)
         self.assertIn("Wait for both the editor and every concurrent preflight to finish", flat)
         self.assertIn("before Resolve Identity", flat)
@@ -120,7 +198,7 @@ class InitializationPrerequisitesTest(unittest.TestCase):
         if README.exists():
             readme = normalized(README)
             self.assertIn("immediately opens `docs/tasks/TASK.md`", readme)
-            self.assertIn("runs the Agent Skills and Jira preflights concurrently", readme)
+            self.assertIn("runs the bundled Agent Skills and Jira preflights concurrently", readme)
             self.assertIn("waits for both the editor and the checks", readme)
 
     def test_init_finishes_on_the_feature_branch_ready_for_spec(self) -> None:
@@ -150,6 +228,15 @@ class InitializationPrerequisitesTest(unittest.TestCase):
         self.assertIn("npx skills add addyosmani/agent-skills --global --agent", flat)
         self.assertIn("Install the whole catalog, not individual skills", flat)
 
+    def test_skills_readme_documents_prerequisite_configuration_and_persistence(self) -> None:
+        if not README.exists():
+            self.skipTest("repository-level skills/README.md is not installed with the skill")
+        text = normalized(README)
+        self.assertIn("`~/.config/agent-task/prerequisites.md`", text)
+        self.assertIn("bundled defaults", text)
+        self.assertIn("stable prerequisite ID", text)
+        self.assertIn("survives rehydration", text)
+
     def test_readme_documents_the_same_dependency_check(self) -> None:
         if not README.exists():
             self.skipTest("repository-level skills/README.md is not installed with the skill")
@@ -161,7 +248,7 @@ class InitializationPrerequisitesTest(unittest.TestCase):
         self.assertIn("Rovo Dev is the preferred surface", normalized(README))
 
     def test_updates_existing_dependencies_but_prompts_for_setup(self) -> None:
-        documents = (INITIALIZATION, README) if README.exists() else (INITIALIZATION,)
+        documents = (PREREQUISITES, README) if README.exists() else (PREREQUISITES,)
         for document in documents:
             flat = normalized(document)
             with self.subTest(document=document.name):

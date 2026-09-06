@@ -115,6 +115,9 @@ The installer replaces the installed directory instead of merging into it: the s
 it `overwrites` that agent's copy, and a file that exists only in the installed copy does not
 survive the replace. Substitute `codex`, `github-copilot`, or `opencode` for the agent you run —
 one agent per command, and rehydrating one agent's copy leaves every other agent's copy untouched.
+The optional user prerequisite layer lives at `~/.config/agent-task/prerequisites.md`, outside every
+installed copy. It survives rehydration: the reinstall refreshes the bundled defaults while the
+next `init` composes the unchanged user layer over them.
 
 ### Rehydrate from a local clone
 
@@ -216,9 +219,32 @@ These are discovery probes, not evidence that a full lifecycle phase completed. 
 Code probe after authenticating that CLI, and replace its blocked row with the successful
 read-back.
 
+## Configure Prerequisites
+
+The bundled defaults are maintained in
+[`agent-task/references/prerequisites.md`](agent-task/references/prerequisites.md). They preserve the
+current Agent Skills platform and Jira-surface preflights. `init` always loads that file first, then
+loads `~/.config/agent-task/prerequisites.md` when the user file exists. Do not edit the installed
+bundled file for local policy: the installer owns that directory and replaces it on rehydration.
+
+The optional user file uses schema `agent-task-prerequisites/v1` and declares `Layer: user`. Each
+level-two `Prerequisite: <id>` block has a stable prerequisite ID and declares `Operation`, `After`,
+`Provides`, and `Applies when`. Use `add` for a new ID or `replace` for a full block replacement. A
+replacement must expose the same `Provides` values on every host where the default applied so the
+surrounding initialization flow remains unchanged. `After` creates the dependency graph;
+independent eligible blocks run concurrently. The top-level
+[configuration example](../README.md#configure-initialization-prerequisites) is ready to copy.
+
+Unknown schemas or operations, duplicate or missing IDs, changed outputs, missing dependencies,
+and cycles fail closed before any prerequisite runs. The file can configure checks but cannot grant
+authority, select another lifecycle mode, or weaken repository or global policy. Because it is
+outside the installed skill directory, it survives rehydration and composes with updated bundled
+defaults without backup or restore steps.
+
 ## Validate Agent Skills Dependencies
 
-`agent-task` runs on the [`agent-skills`](https://github.com/addyosmani/agent-skills) platform: every
+The `agent-skills-platform` bundled default requires the
+[`agent-skills`](https://github.com/addyosmani/agent-skills) platform: every
 lifecycle phase after `init` routes through the `using-agent-skills` router. As soon as `init`
 opens `TASK.md`, it checks for that router concurrently with the Jira preflight. A missing platform
 preserves the draft but blocks identity resolution, branch creation, and later routed phases.
@@ -248,8 +274,9 @@ session rather than reinstall the skill.
 
 ## Validate Atlassian Dependencies
 
-`init` verifies the one Jira surface every later phase will use and records it in the task's
-`Initialization Record`. The check runs while the draft is open; a failure preserves that draft
+The `jira-surface` bundled default verifies the one Jira surface every later phase will use and
+records it in the task's `Initialization Record`. The check runs while the draft is open; a failure
+preserves that draft
 but blocks identity resolution and checkout changes. Rovo Dev is the preferred surface. `init`
 chooses, in order: on a Rovo Dev host, its native `atlassian-native` MCP entry; on
 any other host, the enabled Atlassian Rovo MCP connection (`atlassian` in Codex, the equivalent MCP
@@ -318,7 +345,8 @@ Affected repositories: example-service
 ```
 
 `init` prepopulates every supplied field, immediately opens `docs/tasks/TASK.md` in your configured
-default editor, and runs the Agent Skills and Jira preflights concurrently while you edit. It waits
+default editor, composes the configured prerequisite blocks, and runs the bundled Agent Skills and
+Jira preflights concurrently while you edit. It waits
 for both the editor and the checks, then rereads the saved draft, resolves the title slug and Epic
 identifier independently, establishes the feature checkout, replaces template placeholders, writes
 the normalized task artifact, and fills the Initialization Record from verified read-backs. A
