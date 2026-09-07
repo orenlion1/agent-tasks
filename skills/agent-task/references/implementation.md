@@ -2,8 +2,9 @@
 
 Use this reference only for `implement` or when `build-all` reaches implementation.
 
-- Require the hydrated task with a completed `Initialization Record`, the matching specification,
-  and the matching plan with a Ticket Inventory.
+- Require the hydrated task with a completed `Initialization Record`, including its `Ticket
+  surface`, the matching specification, and the matching plan with a Ticket Inventory. Use that
+  recorded provider for every ticket read and write; never infer or switch it.
 - When this reference is loaded by a direct `implement` invocation (one whose user instruction
   names `implement` explicitly as this skill's mode, not merely as a verb such as "implement the
   plan"), treat that invocation as bounded Jira-write and commit, push, and
