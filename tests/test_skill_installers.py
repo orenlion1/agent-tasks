@@ -88,6 +88,21 @@ class SkillInstallersTest(unittest.TestCase):
         self.assertIn("fails closed", flat)
         self.assertIn("manually", flat)
 
+    def test_readme_documents_ticket_surface_migration_without_overwrite(self) -> None:
+        flat = " ".join(self.readme.split())
+        for phrase in (
+            "`jira-surface`",
+            "`ticket-surface`",
+            "`Ticket surface`",
+            "change only its `Provides` value",
+            "retain the `jira-surface` ID",
+            "keep its Jira-specific body",
+            "rerun `init`",
+            "never edits the persistent file for you",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, flat)
+
     def test_readme_documents_rehydrating_from_a_local_clone(self) -> None:
         section = self.rehydrate_section()
         self.assertIn(

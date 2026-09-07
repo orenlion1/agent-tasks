@@ -243,6 +243,13 @@ The external file survives rehydration and is never overwritten, merged, or rese
 refreshes the packaged stock configuration, so an existing configuration does not receive new stock
 checks implicitly; reconcile them manually only when you intend to change local policy.
 
+The stock block ID `jira-surface` identifies the current Jira implementation. Its
+`ticket-surface` output is the provider-neutral lifecycle capability, and successful initialization
+records the chosen provider as `Ticket surface`. For an existing persistent block that still
+provides `jira-surface`, change only its `Provides` value to `ticket-surface`, retain the
+`jira-surface` ID, keep its Jira-specific body, and rerun `init`. The lifecycle never edits the
+persistent file for you during installation or rehydration.
+
 ## Validate Playwright Readiness
 
 **Mandatory frontend quality gate.** Initialization prepares the toolchain; implementation still
@@ -320,9 +327,9 @@ session rather than reinstall the skill.
 
 ## Validate Atlassian Dependencies
 
-The stock `jira-surface` prerequisite verifies the one Jira surface every later phase will use and
-records it in the task's `Initialization Record`. The check runs while the draft is open; a failure
-preserves that draft
+The stock `jira-surface` prerequisite provides `ticket-surface`, verifies the one Jira surface
+every later phase will use, and records the chosen provider as `Ticket surface` in the task's
+`Initialization Record`. The check runs while the draft is open; a failure preserves that draft
 but blocks identity resolution and checkout changes. Rovo Dev is the preferred surface. `init`
 chooses, in order: on a Rovo Dev host, its native `atlassian-native` MCP entry; on
 any other host, the enabled Atlassian Rovo MCP connection (`atlassian` in Codex, the equivalent MCP

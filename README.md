@@ -87,6 +87,12 @@ Customize the persistent file directly; the
 [prerequisite guide](skills/README.md#configure-prerequisites) defines the schema, concurrency,
 update, installation, and authority rules.
 
+The stock `jira-surface` block is the Jira implementation, while its `ticket-surface` output is the
+capability the lifecycle consumes and records as `Ticket surface`. If an existing persistent block
+still provides `jira-surface`, change only its `Provides` value to `ticket-surface`, keep the
+`jira-surface` ID, preserve the Jira-specific body, and rerun `init`. Rehydration never rewrites
+that persistent file, so this migration is an explicit owner edit.
+
 ## The workflow
 
 Start with requirements or the [task template](skills/agent-task/assets/TASK.md):
@@ -186,9 +192,10 @@ revision to be built, deployed through the configured path, and read back from t
 
 ## Jira integration
 
-Atlassian Jira is the only currently supported bug tracker. `init` verifies one Jira surface and
-later phases use only that surface: the host's Atlassian MCP connection when configured, otherwise
-an authenticated `acli jira` client.
+Atlassian Jira is the only currently supported bug tracker. The stock `jira-surface` prerequisite
+provides the generic `ticket-surface` capability. `init` records the verified provider under
+`Ticket surface`, and later phases use only that provider: the host's Atlassian MCP connection when
+configured, otherwise an authenticated `acli jira` client.
 
 The plan's Ticket Inventory is the sole resume state. Jira comments are a one-way projection of
 status and concise evidence; workflow decisions are never derived from comment text. During

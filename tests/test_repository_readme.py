@@ -112,6 +112,20 @@ class RepositoryReadmeTest(unittest.TestCase):
         self.assertIn("`Turn status: In Progress`", jira)
         self.assertIn("`Last activity`", jira)
 
+    def test_documents_the_ticket_surface_and_persistent_migration(self) -> None:
+        for phrase in (
+            "`jira-surface`",
+            "`ticket-surface`",
+            "`Ticket surface`",
+            "change only its `Provides` value",
+            "keep the `jira-surface` ID",
+            "preserve the Jira-specific body",
+            "rerun `init`",
+            "never rewrites that persistent file",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, self.flat)
+
     def test_links_the_core_contracts_and_evidence(self) -> None:
         for target in (
             "skills/agent-task/SKILL.md",
