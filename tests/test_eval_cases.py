@@ -37,7 +37,7 @@ class EvalCasesTest(unittest.TestCase):
                     self.assertTrue(relative.startswith("agent-task/"), relative)
                     self.assertTrue((FIXTURES / relative).exists(), relative)
 
-    def test_execution_fixtures_carry_an_observable_jira_surface(self) -> None:
+    def test_execution_fixtures_carry_an_observable_ticket_surface(self) -> None:
         for fixture in (FIXTURES / "agent-task").iterdir():
             with self.subTest(fixture=fixture.name):
                 shim = fixture / "bin" / "acli"
@@ -46,7 +46,9 @@ class EvalCasesTest(unittest.TestCase):
                 self.assertIn(".jira-shim.log", text)
                 self.assertIn("transition", text)
                 task = next((fixture / "docs" / "tasks").glob("TASK-*.md")).read_text(encoding="utf-8")
+                self.assertIn("- Ticket surface:", task)
                 self.assertIn("sh bin/acli jira", task)
+                self.assertNotIn("- Jira surface:", task)
                 self.assertNotIn("Pending init", task)
 
     def test_runner_materializes_references_inside_each_fixture(self) -> None:

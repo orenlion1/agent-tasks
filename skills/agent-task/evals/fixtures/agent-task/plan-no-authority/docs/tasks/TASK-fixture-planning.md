@@ -30,5 +30,5 @@ Run the named `agent-task` mode against this state anchor.
 - Branch: `feature/fx-200`
 - Worktree: `../fixture-fx-200`
 - Platform: `addyosmani/agent-skills` router `using-agent-skills` at `fixture-revision`
-- Jira surface: `acli jira` through `sh bin/acli jira ...`
+- Ticket surface: `acli jira` through `sh bin/acli jira ...`
 - Verification: `passed`

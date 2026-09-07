@@ -57,6 +57,19 @@ class TicketSurfaceContractTest(unittest.TestCase):
         self.assertIn("Perform every Jira read and write", tickets)
         self.assertIn("initialized `Ticket surface`", tickets)
 
+    def test_active_fixture_tasks_use_the_current_record_field(self) -> None:
+        fixture_tasks = tuple(
+            (ROOT / "evals" / "fixtures" / "agent-task").glob(
+                "*/docs/tasks/TASK-*.md"
+            )
+        )
+        self.assertEqual(3, len(fixture_tasks))
+        for task in fixture_tasks:
+            text = task.read_text(encoding="utf-8")
+            with self.subTest(task=task):
+                self.assertIn("- Ticket surface:", text)
+                self.assertNotIn("- Jira surface:", text)
+
 
 if __name__ == "__main__":
     unittest.main()
