@@ -193,6 +193,44 @@ class InitializationPrerequisitesTest(unittest.TestCase):
         self.assertIn("existing persistent prerequisite configurations", readme)
         self.assertIn("do not receive this stock block automatically", readme)
 
+    def test_stock_prerequisites_require_live_chrome_devtools_mcp_readiness(self) -> None:
+        text = STOCK_PREREQUISITES.read_text(encoding="utf-8")
+        ids = re.findall(r"^## Prerequisite: `([a-z0-9-]+)`$", text, re.MULTILINE)
+        parts = re.split(
+            r"^## Prerequisite: `([a-z0-9-]+)`$", text, flags=re.MULTILINE
+        )[1:]
+        blocks = dict(zip(parts[0::2], parts[1::2]))
+        chrome_devtools = " ".join(blocks.get("chrome-devtools-mcp", "").split())
+
+        self.assertEqual(1, ids.count("chrome-devtools-mcp"))
+        for required in (
+            "- **After:** `editor-open`",
+            "- **Provides:** `chrome-devtools-mcp-ready`",
+            "- **Applies when:** The task requires live browser inspection or browser-based verification.",
+            "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+            "Node.js LTS",
+            "current published package engine range",
+            "`node --version`",
+            "`npm --version`",
+            "Google Chrome or Chrome for Testing",
+            "current stable version or newer",
+            "`npx -y chrome-devtools-mcp@latest`",
+            "`npm view chrome-devtools-mcp version`",
+            "update an existing server through its documented npm source",
+            "current host's enabled `chrome-devtools` MCP entry",
+            "`initialize` and `tools/list`",
+            "`list_pages`, `take_snapshot`, `take_screenshot`, `list_console_messages`, `list_network_requests`, and `performance_start_trace`",
+            "`list_pages`",
+            "Configuration presence, process startup, and tool discovery are not live-browser evidence",
+            "Join or terminate every process started by the preflight",
+            "fail closed before the lifecycle continues",
+            "credentials, billing, `sudo`, system-wide state, legal consent, or other external authority",
+        ):
+            with self.subTest(required=required):
+                self.assertIn(required, chrome_devtools)
+
+        self.assertNotIn("chrome-devtools-mcp", normalized(PREREQUISITES))
+
     def test_generic_execution_has_no_stock_prerequisite_special_cases(self) -> None:
         text = PREREQUISITES.read_text(encoding="utf-8")
         flat = normalized(PREREQUISITES)
