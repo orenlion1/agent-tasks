@@ -2,8 +2,8 @@
 
 Use this reference only for `verify` or when `build-all` reaches deployment verification.
 
-- Require the hydrated task with a completed `Initialization Record` and the matching plan with a
-  Ticket Inventory that records each ticket's merge evidence.
+- Require the hydrated task with a completed `Initialization Record`, including `Ticket surface`,
+  and the matching plan with a Ticket Inventory that records each ticket's merge evidence.
 - Invoke the `using-agent-skills` router to route runtime verification for the configured
   deployment path. The path itself is the repository's, not a skill's; routed skills inform how to
   read it back, never whether to deploy.

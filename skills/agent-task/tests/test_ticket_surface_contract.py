@@ -12,6 +12,12 @@ CORE_CONSUMERS = (
     ROOT / "references" / "implementation.md",
     ROOT / "references" / "tickets.md",
 )
+REMAINING_CONSUMERS = (
+    ROOT / "references" / "specification.md",
+    ROOT / "references" / "turn-logging.md",
+    ROOT / "references" / "build-all.md",
+    ROOT / "references" / "verification.md",
+)
 
 
 def normalized(path: Path) -> str:
@@ -25,6 +31,22 @@ class TicketSurfaceContractTest(unittest.TestCase):
             with self.subTest(document=document.relative_to(ROOT)):
                 self.assertIn("`Ticket surface`", text)
                 self.assertNotIn("`Jira surface`", text)
+
+    def test_remaining_phases_read_the_recorded_ticket_surface(self) -> None:
+        for document in REMAINING_CONSUMERS:
+            text = normalized(document)
+            with self.subTest(document=document.relative_to(ROOT)):
+                self.assertIn("`Ticket surface`", text)
+                self.assertNotIn("`Jira surface`", text)
+
+    def test_current_lifecycle_prose_does_not_call_every_ticket_a_jira_ticket(self) -> None:
+        governed = (ROOT / "SKILL.md", *(ROOT / "references").glob("*.md"))
+        self.assertEqual(11, len(governed), "classify every current lifecycle contract")
+        for document in governed:
+            text = normalized(document)
+            with self.subTest(document=document.relative_to(ROOT)):
+                self.assertNotIn("Jira ticket", text)
+                self.assertNotIn("Jira tickets", text)
 
     def test_jira_specific_authority_and_operations_remain_explicit(self) -> None:
         implementation = normalized(ROOT / "references" / "implementation.md")

@@ -89,8 +89,8 @@ this turn. Append status changes with their timestamps; do not edit away an earl
   [tickets.md](tickets.md). The local file remains the complete record.
 - Append an event locally before attempting its Jira projection. Record returned comment IDs and
   every projection failure as metadata; those tool results are not agent feedback.
-- Use the comment operations exposed by the initialized Jira surface: update one comment in place
-  when supported, or append stable, ordered status segments when update is unavailable. Never
+- Use the comment operations exposed by the initialized `Ticket surface`: update one comment in
+  place when supported, or append stable, ordered status segments when update is unavailable. Never
   recursively project the feedback that reports a projection failure.
 - Keep `spec` and `plan` file-only. A `build-all` Jira projection starts at its
   implementation boundary and does not backfill its earlier specification or planning events.

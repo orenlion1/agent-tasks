@@ -2,8 +2,8 @@
 
 Use this reference only for `build-all`.
 
-- Require an initialized `docs/tasks/TASK-{slug}.md` with a completed `Initialization Record` and
-  treat it as the identity anchor.
+- Require an initialized `docs/tasks/TASK-{slug}.md` with a completed `Initialization Record`,
+  including `Ticket surface`, and treat it as the identity anchor.
 - Execute `spec`, `plan`, `implement`, and `verify` in order.
 - Before each phase, inspect its expected local and remote outcome once per run. Reuse verified
   completed work and resume the first incomplete phase. Do not re-inspect a phase already verified
