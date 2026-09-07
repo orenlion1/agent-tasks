@@ -136,7 +136,7 @@ class RepositoryReadmeTest(unittest.TestCase):
             "examples/sort-in-console-optimize.md",
             "examples/sort-in-console-save-load.md",
             "docs/reviews/evals/README.md",
-            "docs/comparison/agent-tasks-vs-agent-skills.md",
+            "docs/conflicts/agent-tasks-vs-agent-skills.md",
             "ACTION_ITEMS.md",
         ):
             with self.subTest(target=target):

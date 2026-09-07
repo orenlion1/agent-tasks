@@ -183,7 +183,7 @@ regardless of size or existing repository setup. Missing layers are added in the
 run in CI, and both results are merge-blocking. Never call Playwright a unit test or use either
 layer as evidence that the other passed. See the
 [implementation contract](skills/agent-task/references/implementation.md#mandatory-frontend-quality-gate)
-and the [Playwright/DevTools comparison](docs/comparison/playwright-vs-browser-testing-with-devtools.md).
+and the [Playwright/DevTools comparison](docs/conflicts/playwright-vs-browser-testing-with-devtools.md).
 
 ### Merge is not shipment
 
@@ -213,8 +213,8 @@ resume, not proof of failure. See the
 - [Save/load task](examples/sort-in-console-save-load.md)
 - [Behavioral evaluation records](docs/reviews/evals/README.md)
 - [Independent review](docs/reviews/independent-review-2026-09-03.md)
-- [Comparison with Agent Skills](docs/comparison/agent-tasks-vs-agent-skills.md)
-- [Proposed upstream changes](docs/comparison/upstream-proposal.md)
+- [Comparison with Agent Skills](docs/conflicts/agent-tasks-vs-agent-skills.md)
+- [Proposed upstream changes](docs/conflicts/upstream-proposal.md)
 - [Open work](ACTION_ITEMS.md)
 
 The recorded examples predate the `agent-task` skill and demonstrate the evidence chain it is
