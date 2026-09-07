@@ -38,7 +38,7 @@ As soon as the editor opener is running, call the generic procedure in
 - **Configuration:** `~/.config/agent-task/prerequisites.md`
 - **Stock:** [../assets/prerequisites.md](../assets/prerequisites.md)
 - **Ready anchor:** `editor-open`
-- **Required outputs:** `platform-source`, `platform-version`, `jira-surface`
+- **Required outputs:** `platform-source`, `platform-version`, `ticket-surface`
 
 `Configuration` is the only prerequisite source to execute. `Stock` may only create it when no
 filesystem entry exists at that path. Do not invoke the router during `init`; prerequisites verify
@@ -83,7 +83,7 @@ The title and Epic may normalize to the same value; that is valid. Stop if valid
 - Preserve the template's `Task Flow` guidance. Do not append legacy workflow prompts or
   repository-specific commands.
 - Fill the template's `Initialization Record` from verified read-backs only: the branch, worktree,
-  platform source and version, Jira surface, and the verification result. Later modes stop when a
+  platform source and version, ticket surface, and the verification result. Later modes stop when a
   value is missing or no longer matches the live host.
 - If the target exists, compare identity and content before editing. Resume compatible work and
   stop on a conflict.
@@ -96,12 +96,14 @@ existing hydrated task.
 
 - Enter this branch only when the existing task's title, Epic, and resolved path match the
   request, every section other than the `Initialization Record` is complete, and the only
-  mismatch is the record's platform or Jira-surface value against the live host. Any other
+  mismatch is the record's platform or ticket-surface value against the live host. Any other
   difference is a conflict: stop and report it.
 - Re-run every configured prerequisite preflight, including checks whose values have not changed.
 - Rewrite only the drifted `Initialization Record` values from the new read-backs, and refresh the
-  record's `Verification` result. Leave every other section byte-identical; never regenerate the
-  requirements, the `Task Flow` guidance, the specification, or the plan.
+  record's `Verification` result. For a legacy task, replace only the legacy `Jira surface` field
+  with `Ticket surface` and the newly verified provider description. Leave every other section
+  byte-identical; never regenerate the requirements, the `Task Flow` guidance, the specification,
+  or the plan.
 - Report each rewritten value as `old -> new`, naming the field. A later phase that stopped on
   drift resumes from its first incomplete operation after this branch completes; nothing in this
   branch grants that phase any authority.

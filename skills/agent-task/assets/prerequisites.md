@@ -93,7 +93,7 @@ fail closed before implementation; never waive or defer the Playwright end-to-en
 ## Prerequisite: `jira-surface`
 
 - **After:** `editor-open`
-- **Provides:** `jira-surface`
+- **Provides:** `ticket-surface`
 - **Applies when:** Every host.
 
 Start this fail-closed preflight as soon as the editor opener is running. Verify the one Jira
@@ -101,8 +101,8 @@ surface that every later phase will use; do not require a surface the host does 
 that no later phase consumes. Rovo Dev is the preferred surface: when the host is Rovo Dev, its
 native Atlassian MCP entry is the surface, and the alternatives below exist for other hosts.
 
-- Choose the surface in this order. Record the chosen surface in the task's `Initialization Record`;
-  later phases perform every Jira read and write through it.
+- Choose the surface in this order. Record the chosen surface as `Ticket surface` in the task's
+  `Initialization Record`; later phases perform every Jira read and write through it.
   1. When the host is Rovo Dev: its `atlassian-native` MCP entry. Read `~/.rovodev/mcp.json`
      without printing headers or secrets and require the entry to be present and enabled.
   2. On any other host: the host's enabled Atlassian Rovo MCP connection (`atlassian` in Codex,

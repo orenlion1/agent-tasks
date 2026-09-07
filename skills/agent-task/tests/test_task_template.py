@@ -26,9 +26,10 @@ class TaskTemplateTest(unittest.TestCase):
         self.assertLess(text.index("### Release (Optional)"), text.index("## Task Flow"))
         self.assertLess(text.index("## Task Flow"), text.index("## Initialization Record"))
         record = text.split("## Initialization Record", 1)[1]
-        for field in ("Branch", "Worktree", "Platform", "Jira surface", "Verification"):
+        for field in ("Branch", "Worktree", "Platform", "Ticket surface", "Verification"):
             with self.subTest(field=field):
                 self.assertIn(f"- {field}: `Pending init`", record)
+        self.assertNotIn("- Jira surface:", record)
 
     def test_explains_that_direct_build_all_needs_no_second_authority_prompt(self) -> None:
         flat = " ".join(TEMPLATE.read_text(encoding="utf-8").split())

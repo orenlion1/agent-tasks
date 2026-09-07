@@ -28,6 +28,10 @@ class InitializationPrerequisitesTest(unittest.TestCase):
         self.assertIn("[../assets/prerequisites.md](../assets/prerequisites.md)", flat)
         self.assertIn("**Ready anchor:** `editor-open`", flat)
         self.assertIn(
+            "**Required outputs:** `platform-source`, `platform-version`, `ticket-surface`",
+            flat,
+        )
+        self.assertNotIn(
             "**Required outputs:** `platform-source`, `platform-version`, `jira-surface`",
             flat,
         )
@@ -51,7 +55,7 @@ class InitializationPrerequisitesTest(unittest.TestCase):
             "getAccessibleAtlassianResources",
             "atlassianUserInfo",
             "acli jira auth status",
-            "Record the chosen surface in the task's `Initialization Record`",
+            "Record the chosen surface as `Ticket surface` in the task's `Initialization Record`",
         ):
             with self.subTest(required=required):
                 self.assertIn(required, flat)
@@ -105,6 +109,10 @@ class InitializationPrerequisitesTest(unittest.TestCase):
         self.assertNotIn("**Operation:**", text)
 
         blocks = re.split(r"^## Prerequisite: `([a-z0-9-]+)`$", text, flags=re.MULTILINE)[1:]
+        blocks_by_id = dict(zip(blocks[0::2], blocks[1::2]))
+        jira_surface = " ".join(blocks_by_id["jira-surface"].split())
+        self.assertIn("- **Provides:** `ticket-surface`", jira_surface)
+        self.assertNotIn("- **Provides:** `jira-surface`", jira_surface)
         for prerequisite_id, body in zip(blocks[0::2], blocks[1::2]):
             with self.subTest(prerequisite_id=prerequisite_id):
                 self.assertIn("- **After:**", body)
@@ -192,6 +200,9 @@ class InitializationPrerequisitesTest(unittest.TestCase):
         for special_case in (
             "agent-skills-platform",
             "jira-surface",
+            "Jira",
+            "Atlassian",
+            "acli",
             "Layer:",
             "Operation",
             "bundled",
@@ -252,7 +263,11 @@ class InitializationPrerequisitesTest(unittest.TestCase):
         self.assertLess(initialization.index("## Create the Task"), initialization.index("## Re-initialize on Drift"))
         self.assertLess(initialization.index("## Re-initialize on Drift"), initialization.index("## Verify"))
         flat = normalized(INITIALIZATION)
-        self.assertIn("the only mismatch is the record's platform or Jira-surface value", flat)
+        self.assertIn("the only mismatch is the record's platform or ticket-surface value", flat)
+        self.assertIn(
+            "replace only the legacy `Jira surface` field with `Ticket surface`",
+            flat,
+        )
         self.assertIn("Any other difference is a conflict: stop and report it", flat)
         self.assertIn("Re-run every configured prerequisite preflight", flat)
         self.assertIn("Rewrite only the drifted `Initialization Record` values", flat)

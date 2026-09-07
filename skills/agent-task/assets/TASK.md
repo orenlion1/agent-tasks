@@ -107,7 +107,7 @@ Written by `init` from verified read-backs only. Later modes stop when a value i
 - Branch: `Pending init`
 - Worktree: `Pending init`
 - Platform: `Pending init` (router source and version reported by the host catalog)
-- Jira surface: `Pending init` (the one surface every later phase uses)
+- Ticket surface: `Pending init` (the one surface every later phase uses)
 - Verification: `Pending init`
 
 ## Supporting Artifacts
