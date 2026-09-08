@@ -1,36 +1,46 @@
 #!/usr/bin/env python3
-"""Behavioral tests for deterministic agent-task name resolution."""
+"""Black-box tests for deterministic agent-task name resolution."""
 
-from importlib.util import module_from_spec, spec_from_file_location
 import json
 from pathlib import Path
 import subprocess
-import sys
 import unittest
 
 
 SKILL_ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = SKILL_ROOT / "scripts" / "resolve_task_names.py"
-
-
-def load_resolver():
-    spec = spec_from_file_location("resolve_task_names", SCRIPT)
-    if spec is None or spec.loader is None:
-        raise RuntimeError(f"Unable to load {SCRIPT}")
-    module = module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+SCRIPT = SKILL_ROOT / "scripts" / "resolve_task_names.sh"
 
 
 class ResolveTaskNamesTest(unittest.TestCase):
-    def test_resolves_title_and_epic_independently(self) -> None:
-        resolver = load_resolver()
-
-        resolved = resolver.resolve_names(
-            title="Scheduled Maintenance",
-            epic="Maintenance Window",
-            repository="example-service",
+    def run_resolver(
+        self,
+        *,
+        title: str = "Scheduled Maintenance",
+        epic: str = "Maintenance Window",
+        repository: str = "example-service",
+        extra: tuple[str, ...] = (),
+    ) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [
+                str(SCRIPT),
+                "--title",
+                title,
+                "--epic",
+                epic,
+                "--repository",
+                repository,
+                *extra,
+            ],
+            cwd=SKILL_ROOT,
+            check=False,
+            capture_output=True,
+            text=True,
         )
+
+    def test_resolves_title_and_epic_independently(self) -> None:
+        result = self.run_resolver()
+        self.assertEqual(0, result.returncode, result.stderr)
+        resolved = json.loads(result.stdout)
 
         self.assertEqual("scheduled-maintenance", resolved["slug"])
         self.assertEqual("maintenance-window", resolved["epic_or_ticket_id"])
@@ -43,13 +53,12 @@ class ResolveTaskNamesTest(unittest.TestCase):
         )
 
     def test_accepts_identical_normalized_title_and_epic(self) -> None:
-        resolver = load_resolver()
-
-        resolved = resolver.resolve_names(
+        result = self.run_resolver(
             title="Load Search Recommendations",
             epic="Load--Search / Recommendations",
-            repository="example-service",
         )
+        self.assertEqual(0, result.returncode, result.stderr)
+        resolved = json.loads(result.stdout)
 
         self.assertEqual("load-search-recommendations", resolved["slug"])
         self.assertEqual(
@@ -57,43 +66,43 @@ class ResolveTaskNamesTest(unittest.TestCase):
         )
 
     def test_accepts_safe_repository_basename_characters(self) -> None:
-        resolver = load_resolver()
-
-        resolved = resolver.resolve_names(
-            title="Scheduled Maintenance",
-            epic="Maintenance Window",
-            repository="example_service.v2",
-        )
+        result = self.run_resolver(repository="example_service.v2")
+        self.assertEqual(0, result.returncode, result.stderr)
+        resolved = json.loads(result.stdout)
 
         self.assertEqual(
             "../example_service.v2-maintenance-window", resolved["worktree"]
         )
 
     def test_rejects_values_that_normalize_to_empty(self) -> None:
-        resolver = load_resolver()
+        for title in ("!!!", ""):
+            with self.subTest(title=title):
+                result = self.run_resolver(title=title)
+                self.assertNotEqual(0, result.returncode)
+                self.assertIn("title normalizes to an empty value", result.stderr)
+                self.assertEqual("", result.stdout)
 
-        with self.assertRaisesRegex(ValueError, "title normalizes to an empty value"):
-            resolver.resolve_names(
-                title="!!!", epic="Maintenance Window", repository="example-service"
-            )
+    def test_rejects_an_empty_repository_as_an_invalid_basename(self) -> None:
+        result = self.run_resolver(repository="")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("repository must be a non-empty basename", result.stderr)
+        self.assertEqual("", result.stdout)
 
-    def test_cli_emits_resolved_json_and_has_no_write_mode(self) -> None:
+    def test_rejects_an_option_used_as_another_options_value(self) -> None:
         result = subprocess.run(
-            [
-                sys.executable,
-                str(SCRIPT),
-                "--title",
-                "Scheduled Maintenance",
-                "--epic",
-                "Maintenance Window",
-                "--repository",
-                "example-service",
-            ],
+            [str(SCRIPT), "--title", "--epic", "Maintenance Window", "--repository", "repo"],
             cwd=SKILL_ROOT,
             check=False,
             capture_output=True,
             text=True,
         )
+
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("argument --title requires a value", result.stderr)
+        self.assertEqual("", result.stdout)
+
+    def test_cli_emits_resolved_json_and_has_no_write_mode(self) -> None:
+        result = self.run_resolver()
 
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertEqual(
@@ -102,15 +111,9 @@ class ResolveTaskNamesTest(unittest.TestCase):
         )
         self.assertEqual("", result.stderr)
 
-        rejected = subprocess.run(
-            [sys.executable, str(SCRIPT), "--title", "T", "--epic", "E", "--repository", "r", "--check"],
-            cwd=SKILL_ROOT,
-            check=False,
-            capture_output=True,
-            text=True,
-        )
+        rejected = self.run_resolver(title="T", epic="E", repository="r", extra=("--check",))
         self.assertNotEqual(0, rejected.returncode)
-        self.assertIn("unrecognized arguments: --check", rejected.stderr)
+        self.assertIn("unrecognized argument: --check", rejected.stderr)
 
 
 if __name__ == "__main__":

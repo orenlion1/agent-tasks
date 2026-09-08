@@ -85,7 +85,7 @@ have finished successfully. Re-initialization never enters this section.
 
 ## Resolve Identity
 
-Run `scripts/resolve_task_names.py` from this skill with `--title`, `--epic`, and `--repository`.
+Run `scripts/resolve_task_names.sh` from this skill with `--title`, `--epic`, and `--repository`.
 The script only validates and prints; it never writes. Read its JSON output:
 
 - Branch: `feature/{epic-or-ticket-id}`

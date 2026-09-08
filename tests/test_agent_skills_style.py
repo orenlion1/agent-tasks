@@ -8,6 +8,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills" / "agent-task" / "SKILL.md"
+SCRIPTS = ROOT / "skills" / "agent-task" / "scripts"
 
 
 class AgentSkillsStyleTest(unittest.TestCase):
@@ -46,6 +47,24 @@ class AgentSkillsStyleTest(unittest.TestCase):
         checks = re.findall(r"^- \[ \] .+$", verification, re.MULTILINE)
         self.assertGreaterEqual(len(checks), 5)
         self.assertIn("read-back", verification.lower())
+
+    def test_runnable_helpers_follow_agent_skills_script_conventions(self) -> None:
+        helpers = sorted(path for path in SCRIPTS.iterdir() if path.is_file())
+        self.assertEqual(["resolve_task_names.sh"], [path.name for path in helpers])
+        helper = helpers[0]
+        text = helper.read_text(encoding="utf-8")
+        self.assertTrue(text.startswith("#!/bin/bash\nset -e\n"))
+        self.assertTrue(helper.stat().st_mode & 0o111)
+
+    def test_active_docs_name_the_bash_resolver(self) -> None:
+        for relative in (
+            "skills/agent-task/references/initialization.md",
+            "docs/conflicts/what-belongs-in-agent-tasks.md",
+        ):
+            with self.subTest(relative=relative):
+                text = (ROOT / relative).read_text(encoding="utf-8")
+                self.assertIn("resolve_task_names.sh", text)
+                self.assertNotIn("resolve_task_names.py", text)
 
 
 if __name__ == "__main__":
