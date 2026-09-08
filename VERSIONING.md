@@ -15,7 +15,7 @@ Evidence labels used below are literal:
 ## Version source of truth
 
 **Enforced by code or CI.** `VERSION:1` contains the stable, unprefixed semantic version. For release
-`0.1.0`, the same value appears in `plugin.json:3`, `.codex-plugin/plugin.json:3`,
+`0.1.1`, the same value appears in `plugin.json:3`, `.codex-plugin/plugin.json:3`,
 `.claude-plugin/plugin.json:3`, `.claude-plugin/marketplace.json:12`,
 `.agents/plugins/marketplace.json:9`, and the installed skill metadata in
 `skills/agent-task/SKILL.md:5`. `scripts/validate-versions.js` rejects malformed `VERSION` content,
@@ -38,7 +38,7 @@ can pass only after its future tag is already reachable.
 
 ## Release workflow
 
-Prepare and publish `0.1.0` from a clean checkout of the protected default branch:
+Prepare and publish `0.1.1` from a clean checkout of the protected default branch:
 
 ```bash
 # 1. Edit VERSION, all five manifest values, and skills/agent-task/SKILL.md together.
@@ -55,11 +55,11 @@ git diff --check
 # 3. Read back the merge, then tag that exact protected-main revision.
 git fetch --prune origin
 git rev-parse origin/main
-git tag -a 0.1.0 <verified-origin-main-sha> -m "Release 0.1.0"
-git push origin 0.1.0
+git tag -a 0.1.1 <verified-origin-main-sha> -m "Release 0.1.1"
+git push origin 0.1.1
 
 # 4. Read back the immutable ref and the tag-triggered workflow.
-git ls-remote --tags origin refs/tags/0.1.0 refs/tags/0.1.0^{}
+git ls-remote --tags origin refs/tags/0.1.1 refs/tags/0.1.1^{}
 gh run list --workflow release.yml --event push --limit 10
 gh run view <run-id> --json headSha,conclusion,event,url
 ```
@@ -74,7 +74,11 @@ Manifest edits belong in the version-preparation pull request, before the tag. A
 fails before installation. CI proves a tag; it does not create or move one. To recover from a bad
 unpublished preparation commit, correct the version-bearing files in another protected pull
 request. If a tag has been pushed, do not silently move it: fix forward with a new semantic version,
-or explicitly document and coordinate any tag deletion as a destructive release operation.
+or explicitly document and coordinate any tag deletion as a destructive release operation. Release
+`0.1.0` demonstrated that rule: metadata validation passed, but its private-repository install clone
+lacked credentials. The tag remains as failed release history, and `0.1.1` fixes forward by giving
+the read-only release job a token-backed Git credential helper that stores no token value in Git
+configuration.
 
 ## What the model workflow validates
 
@@ -120,7 +124,7 @@ being promoted to supported release evidence.
 
 | Mechanism | Input and artifact | Scope and location | Pin, update, verify | Evidence |
 | --- | --- | --- | --- | --- |
-| `npx skills add` | Discovers `skills/agent-task/SKILL.md`; copies that individual skill, including its local `references/`, assets, tests, and evals | `--global --agent <host>` selects that host's user scope; omit `--global` for project scope; use the path printed by the CLI | Unqualified `orenlion1/agent-tasks` follows the current default branch; `@0.1.0`, a branch, or a commit pins a ref. Re-run `add` to replace the copy; use `skills list`, read `metadata.version`, and compare files | **Enforced by code or CI** for the tag workflow; local Codex project copy observed with `skills@1.5.25`; other targets not exercised |
+| `npx skills add` | Discovers `skills/agent-task/SKILL.md`; copies that individual skill, including its local `references/`, assets, tests, and evals | `--global --agent <host>` selects that host's user scope; omit `--global` for project scope; use the path printed by the CLI | Unqualified `orenlion1/agent-tasks` follows the current default branch; `@0.1.1`, a branch, or a commit pins a ref. Re-run `add` to replace the copy; use `skills list`, read `metadata.version`, and compare files | **Enforced by code or CI** for the tag workflow; local Codex project copy observed with `skills@1.5.25`; other targets not exercised |
 | Claude Code marketplace/plugin | `.claude-plugin/marketplace.json` locates the plugin and `.claude-plugin/plugin.json` exposes `./skills`; installs the complete declared plugin | Persistent marketplace plus user/project/local plugin scope selected by Claude Code; exact cache/install path is host-managed | `/plugin marketplace add orenlion1/agent-tasks`, then `/plugin install agent-tasks@agent-tasks`; verify with `/plugin` and a fresh session. Tag/branch/commit pin behavior is **Not established** | **Inference** from the model; this repository has not run Claude installation CI |
 | Codex marketplace/plugin | `.agents/plugins/marketplace.json` points at the repo root; `.codex-plugin/plugin.json` exposes `./skills/`; complete declared plugin | Persistent Codex marketplace/plugin state; start a new session for discovery | `codex plugin marketplace add orenlion1/agent-tasks`, then `codex plugin add agent-tasks@agent-tasks`; local marketplace paths are documented by the model. Ref pin and exact installed path are **Not established** | **Inference**; native Codex route not exercised here |
 | GitHub Copilot CLI plugin | Root `plugin.json` takes precedence and defaults to `skills/`; complete declared plugin | Marketplace/direct install is persistent; `copilot --plugin-dir /absolute/path/to/agent-tasks` is session-scoped | Register then `copilot plugin install agent-tasks@agent-tasks`, or install `orenlion1/agent-tasks` directly; verify `copilot plugin list` and `copilot skill list`. Ref pin is **Not established** | **Inference** from model docs; not exercised here |
@@ -133,7 +137,7 @@ being promoted to supported release evidence.
 
 For a normal refresh, run the same unqualified `npx skills add orenlion1/agent-tasks ...` command.
 In observed `skills` CLI behavior this resolves repository default-branch content; it is not proof of
-the highest semantic-version tag. Use `@0.1.0` when reproducibility matters. `npx skills update`
+the highest semantic-version tag. Use `@0.1.1` when reproducibility matters. `npx skills update`
 compares recorded source state with its remote and may report up to date even if installed files
 were edited, so reinstall to repair drift.
 
@@ -141,7 +145,7 @@ The installed skill version is readable in its frontmatter:
 
 ```yaml
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
 ```
 
 Verification should include all applicable layers: list the host entry, read that installed file,
@@ -213,4 +217,4 @@ branch content or use `owner/repo@version` for a deterministic release.
 Add pinned, isolated native-host smoke tests; validate each manifest schema independently; emit
 machine-readable release provenance; test upgrades as well as clean installs; and document tag,
 branch, and commit syntax only after each host path proves it. These are recommendations only and
-are not implemented by release `0.1.0`.
+are not implemented by release `0.1.1`.

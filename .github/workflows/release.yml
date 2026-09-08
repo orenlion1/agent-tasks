@@ -22,7 +22,11 @@ jobs:
           node scripts/validate-versions.js --tag "$GITHUB_REF_NAME"
           node --test scripts/validate-versions-test.js
       - name: Install and compare the exact tagged skill
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
+          git config --global credential.https://github.com.helper \
+            '!f() { test "$1" = get && echo username=x-access-token && echo "password=$GITHUB_TOKEN"; }; f'
           release_ref="orenlion1/agent-tasks@${GITHUB_REF_NAME}"
           npx --yes skills@1.5.25 add "$release_ref" --skill agent-task --global --agent codex --yes --copy
           npx --yes skills@1.5.25 list --global --agent codex

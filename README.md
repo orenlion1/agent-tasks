@@ -45,8 +45,8 @@ Install the skill for your coding agent and verify that it is discoverable:
 npx skills add orenlion1/agent-tasks --skill agent-task --global --agent codex --yes
 npx skills list --global --agent codex
 
-# Pin the verified 0.1.0 release instead of following the default branch
-npx skills add orenlion1/agent-tasks@0.1.0 --skill agent-task --global --agent codex --yes
+# Pin the verified 0.1.1 release instead of following the default branch
+npx skills add orenlion1/agent-tasks@0.1.1 --skill agent-task --global --agent codex --yes
 
 # Claude Code
 npx skills add orenlion1/agent-tasks --skill agent-task --global --agent claude-code --yes

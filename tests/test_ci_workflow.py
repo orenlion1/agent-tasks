@@ -37,6 +37,9 @@ class CiWorkflowTest(unittest.TestCase):
         self.assertIn("--skill agent-task --global --agent codex --yes --copy", flattened)
         self.assertIn('$HOME/.agents/skills/agent-task/SKILL.md', text)
         self.assertIn("diff -r", text)
+        self.assertIn("GITHUB_TOKEN: ${{ github.token }}", text)
+        self.assertIn("credential.https://github.com.helper", text)
+        self.assertNotIn("x-access-token:${GITHUB_TOKEN}@github.com", text)
 
     def test_contract_edits_require_eval_evidence_or_a_reason(self) -> None:
         text = PULL_REQUEST_TEMPLATE.read_text(encoding="utf-8")

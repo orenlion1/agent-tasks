@@ -121,10 +121,10 @@ Append a Git tag to the repository source when you need a deterministic release 
 current default branch:
 
 ```bash
-npx skills add orenlion1/agent-tasks@0.1.0 --skill agent-task --global --agent claude-code --yes
+npx skills add orenlion1/agent-tasks@0.1.1 --skill agent-task --global --agent claude-code --yes
 ```
 
-The installed `skills/agent-task/SKILL.md` frontmatter carries `version: "0.1.0"`. Confirm the
+The installed `skills/agent-task/SKILL.md` frontmatter carries `version: "0.1.1"`. Confirm the
 version by reading that file at the installed path reported by `npx skills list`. The repository's
 [`VERSIONING.md`](../VERSIONING.md) explains tag validation, the release gate, and which other host
 installers can or cannot pin a ref.

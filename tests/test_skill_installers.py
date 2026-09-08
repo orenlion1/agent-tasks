@@ -136,8 +136,8 @@ class SkillInstallersTest(unittest.TestCase):
     def test_readme_retires_rehydration_and_documents_pinning(self) -> None:
         self.assertNotIn("rehydrat", self.readme.lower())
         section = self.latest_section()
-        self.assertIn("orenlion1/agent-tasks@0.1.0", section)
-        self.assertIn('version: "0.1.0"', section)
+        self.assertIn("orenlion1/agent-tasks@0.1.1", section)
+        self.assertIn('version: "0.1.1"', section)
         self.assertIn("../VERSIONING.md", section)
 
     def test_versioning_guide_covers_release_and_distribution_boundaries(self) -> None:
@@ -172,8 +172,8 @@ class SkillInstallersTest(unittest.TestCase):
             self.assertIn(mechanism, text)
         for command in (
             "node scripts/validate-versions.js",
-            "git tag -a 0.1.0",
-            "git push origin 0.1.0",
+            "git tag -a 0.1.1",
+            "git push origin 0.1.1",
             "gh run list --workflow release.yml",
         ):
             self.assertIn(command, text)
