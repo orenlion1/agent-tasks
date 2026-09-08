@@ -96,16 +96,11 @@ npx skills list --global --agent opencode
 
 The output should show `agent-task` for OpenCode.
 
-## Rehydrate an Installed Skill
+## Install or Refresh the Latest Skill
 
-Installation copies `skills/agent-task` into the agent's global skill directory rather than linking
-to it, so an installed copy keeps running the source it was installed from. Rehydrate it —
-reinstall over itself from the source it should match — after this repository changes, after
-anything edits the installed copy in place, or whenever the installed files and the source disagree.
-
-### Rehydrate from the published repository
-
-Re-run the same install command for the agent whose copy is stale:
+Installation copies `skills/agent-task` into the selected agent's skill directory. Run the ordinary
+install command again whenever you want the current default-branch version or need to repair an
+edited or incomplete copy:
 
 ```bash
 npx skills add orenlion1/agent-tasks --skill agent-task --global --agent claude-code --yes
@@ -114,13 +109,27 @@ npx skills add orenlion1/agent-tasks --skill agent-task --global --agent claude-
 The installer replaces the installed directory instead of merging into it: the summary reports that
 it `overwrites` that agent's copy, and a file that exists only in the installed copy does not
 survive the replace. Substitute `codex`, `github-copilot`, or `opencode` for the agent you run —
-one agent per command, and rehydrating one agent's copy leaves every other agent's copy untouched.
+one agent per command, and reinstalling one agent's copy leaves every other agent's copy untouched.
 The prerequisite configuration lives at `~/.config/agent-task/prerequisites.md`, outside every
 installed copy. The first `init` seeds a missing file from the packaged stock configuration.
-Afterward it survives rehydration: reinstalling never overwrites, merges, or resets the persistent
+Afterward it survives a reinstall: installing never overwrites, merges, or resets the persistent
 configuration; it only refreshes the packaged stock file.
 
-### Rehydrate from a local clone
+### Pin and identify a release
+
+Append a Git tag to the repository source when you need a deterministic release instead of the
+current default branch:
+
+```bash
+npx skills add orenlion1/agent-tasks@0.1.0 --skill agent-task --global --agent claude-code --yes
+```
+
+The installed `skills/agent-task/SKILL.md` frontmatter carries `version: "0.1.0"`. Confirm the
+version by reading that file at the installed path reported by `npx skills list`. The repository's
+[`VERSIONING.md`](../VERSIONING.md) explains tag validation, the release gate, and which other host
+installers can or cannot pin a ref.
+
+### Install from a local clone
 
 To install a clone's working tree, including changes that are not pushed yet, pass its absolute
 path instead of the repository slug:
@@ -132,7 +141,7 @@ npx skills add /absolute/path/to/agent-tasks --skill agent-task --global --agent
 `npx skills list --global --agent claude-code` then reports `Source: local` for `agent-task`. A
 local-path install records no entry in the CLI's `~/.agents/.skill-lock.json`, so `npx skills
 update` has no source to track it by and will not refresh it. Use this to try local edits, and
-rehydrate from the published repository once those edits are merged.
+install from the published repository once those edits are merged.
 
 ### `update` does not repair a drifted copy
 
@@ -155,7 +164,7 @@ npx skills remove agent-task --global --agent claude-code --yes
 npx skills add orenlion1/agent-tasks --skill agent-task --global --agent claude-code --yes
 ```
 
-### Verify the rehydration
+### Verify the reinstall
 
 List the install, then compare its contents against this repository's source from the repository
 root:
@@ -171,10 +180,11 @@ its row in `npx skills list`. The `-x __pycache__` exclusion drops the byte-code
 running the skill-local test suite leaves in the source tree; the installed copy never carries
 them. Comparing against a clone that is behind `main` proves only that the two agree, so fetch
 first when the published source is what you mean to match. Start a new session afterwards: a
-rehydrated skill is not in a running session's catalog until the agent refreshes it.
+reinstalled skill is not in a running session's catalog until the agent refreshes it.
 
-The behavior described here was exercised with `skills` CLI 1.5.23 against the `claude-code` target
-on Linux. The same commands are documented for the other agents but were not separately exercised.
+The local-copy path and content comparison were exercised with `skills` CLI 1.5.25 against the
+`codex` target on macOS. The same commands are documented for the other agents but were not
+separately exercised.
 
 ## Uninstall
 
@@ -239,7 +249,7 @@ duplicate or missing IDs, output conflicts, missing dependencies, applicability 
 before any check runs. Configuration can change checks but cannot grant authority, select another
 lifecycle mode, or weaken repository or global policy.
 
-The external file survives rehydration and is never overwritten, merged, or reset. Rehydration only
+The external file survives a reinstall and is never overwritten, merged, or reset. Reinstalling only
 refreshes the packaged stock configuration, so an existing configuration does not receive new stock
 checks implicitly; reconcile them manually only when you intend to change local policy.
 
@@ -248,7 +258,7 @@ The stock block ID `jira-surface` identifies the current Jira implementation. It
 records the chosen provider as `Ticket surface`. For an existing persistent block that still
 provides `jira-surface`, change only its `Provides` value to `ticket-surface`, retain the
 `jira-surface` ID, keep its Jira-specific body, and rerun `init`. The lifecycle never edits the
-persistent file for you during installation or rehydration.
+persistent file for you during installation or reinstall.
 
 ## Validate Playwright Readiness
 
@@ -284,7 +294,7 @@ configurations do not receive this stock block automatically; reconcile
 ## Migrate a legacy prerequisite configuration
 
 The former `agent-task-prerequisites/v1` format represented only a user customization layer. An
-existing v1 file remains untouched during installation, update, and rehydration, so `init` fails
+existing v1 file remains untouched during installation, update, and reinstall, so `init` fails
 closed on its unsupported schema instead of guessing how to reinterpret it.
 
 Migrate manually: start a separate draft with the current

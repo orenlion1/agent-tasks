@@ -12,7 +12,8 @@ INSTALLERS = (
     ("GitHub Copilot", "github-copilot"),
     ("OpenCode", "opencode"),
 )
-REHYDRATE_HEADING = "## Rehydrate an Installed Skill"
+LATEST_HEADING = "## Install or Refresh the Latest Skill"
+VERSIONING = ROOT / "VERSIONING.md"
 
 
 class SkillInstallersTest(unittest.TestCase):
@@ -20,9 +21,9 @@ class SkillInstallersTest(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.readme = (ROOT / "skills" / "README.md").read_text(encoding="utf-8")
 
-    def rehydrate_section(self) -> str:
-        self.assertIn(REHYDRATE_HEADING, self.readme)
-        return self.readme.split(REHYDRATE_HEADING, 1)[1].split("\n## ", 1)[0]
+    def latest_section(self) -> str:
+        self.assertIn(LATEST_HEADING, self.readme)
+        return self.readme.split(LATEST_HEADING, 1)[1].split("\n## ", 1)[0]
 
     def test_repository_exposes_the_agent_task_skill(self) -> None:
         self.assertTrue((ROOT / "skills" / "agent-task" / "SKILL.md").is_file())
@@ -49,8 +50,8 @@ class SkillInstallersTest(unittest.TestCase):
                     self.readme,
                 )
 
-    def test_readme_documents_rehydrating_an_installed_skill(self) -> None:
-        section = self.rehydrate_section()
+    def test_readme_documents_installing_or_refreshing_latest(self) -> None:
+        section = self.latest_section()
         self.assertIn(
             "npx skills add orenlion1/agent-tasks --skill agent-task "
             "--global --agent claude-code --yes",
@@ -61,7 +62,7 @@ class SkillInstallersTest(unittest.TestCase):
             with self.subTest(agent=agent):
                 self.assertIn(agent, section)
         self.assertIn("~/.config/agent-task/prerequisites.md", section)
-        self.assertIn("survives rehydration", section)
+        self.assertIn("survives a reinstall", section)
         self.assertIn("stock configuration", section)
         self.assertIn("never overwrites", section)
 
@@ -103,8 +104,8 @@ class SkillInstallersTest(unittest.TestCase):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, flat)
 
-    def test_readme_documents_rehydrating_from_a_local_clone(self) -> None:
-        section = self.rehydrate_section()
+    def test_readme_documents_installing_from_a_local_clone(self) -> None:
+        section = self.latest_section()
         self.assertIn(
             "npx skills add /absolute/path/to/agent-tasks --skill agent-task "
             "--global --agent claude-code --yes",
@@ -114,14 +115,14 @@ class SkillInstallersTest(unittest.TestCase):
         self.assertIn("~/.agents/.skill-lock.json", section)
 
     def test_readme_states_that_update_does_not_repair_a_drifted_copy(self) -> None:
-        section = self.rehydrate_section()
+        section = self.latest_section()
         flat = " ".join(section.split())
         self.assertIn("npx skills update agent-task --global --yes", section)
         self.assertIn("All global skills are up to date", flat)
         self.assertIn("not the installed files against their source", flat)
 
-    def test_readme_documents_resetting_and_verifying_a_rehydration(self) -> None:
-        section = self.rehydrate_section()
+    def test_readme_documents_resetting_and_verifying_a_reinstall(self) -> None:
+        section = self.latest_section()
         self.assertIn(
             "npx skills remove agent-task --global --agent claude-code --yes", section
         )
@@ -131,6 +132,68 @@ class SkillInstallersTest(unittest.TestCase):
         )
         self.assertIn("npx skills list --global --agent claude-code", section)
         self.assertIn("Start a new session", section)
+
+    def test_readme_retires_rehydration_and_documents_pinning(self) -> None:
+        self.assertNotIn("rehydrat", self.readme.lower())
+        section = self.latest_section()
+        self.assertIn("orenlion1/agent-tasks@0.1.0", section)
+        self.assertIn('version: "0.1.0"', section)
+        self.assertIn("../VERSIONING.md", section)
+
+    def test_versioning_guide_covers_release_and_distribution_boundaries(self) -> None:
+        text = VERSIONING.read_text(encoding="utf-8")
+        for label in (
+            "Enforced by code or CI",
+            "Observed from Git history",
+            "Inference",
+            "Not established",
+        ):
+            self.assertIn(label, text)
+        for path in (
+            "plugin.json",
+            ".codex-plugin/plugin.json",
+            ".claude-plugin/plugin.json",
+            ".claude-plugin/marketplace.json",
+            ".agents/plugins/marketplace.json",
+            ".github/workflows/test-plugin-install.yml",
+            "skills/agent-task/SKILL.md",
+        ):
+            self.assertIn(path, text)
+        for mechanism in (
+            "npx skills add",
+            "Claude Code",
+            "Codex",
+            "GitHub Copilot CLI",
+            "Gemini CLI",
+            "Antigravity",
+            "Command Code",
+            "Local clone",
+        ):
+            self.assertIn(mechanism, text)
+        for command in (
+            "node scripts/validate-versions.js",
+            "git tag -a 0.1.0",
+            "git push origin 0.1.0",
+            "gh run list --workflow release.yml",
+        ):
+            self.assertIn(command, text)
+        self.assertIn("#361", text)
+        self.assertIn("source checkout", text.lower())
+        self.assertIn("actual installed copy", text.lower())
+        self.assertIn("## End-to-end versioning flow", text)
+        self.assertIn("## Installation mechanism comparison", text)
+        self.assertIn("## Ambiguities and unsupported assumptions", text)
+        self.assertIn("## Recommendations", text)
+        closing = tuple(
+            text.rindex(heading)
+            for heading in (
+                "## End-to-end versioning flow",
+                "## Installation mechanism comparison",
+                "## Ambiguities and unsupported assumptions",
+                "## Recommendations",
+            )
+        )
+        self.assertEqual(closing, tuple(sorted(closing)))
 
     def test_readme_does_not_use_legacy_installers(self) -> None:
         self.assertNotIn('ln -s "$ADLC_SKILL_SOURCE"', self.readme)

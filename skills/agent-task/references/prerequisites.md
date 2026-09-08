@@ -26,7 +26,7 @@ it back and comparing its bytes with `Stock`.
 
 When any filesystem entry already exists at `Configuration`, never overwrite, merge, reset, or
 refresh it. Do not change its permissions or resolve a broken entry by writing through it. Fail
-closed when it cannot be read as a file. Installation, update, and rehydration never write
+closed when it cannot be read as a file. Installation, update, and reinstall never write
 `Configuration`; they may refresh `Stock` inside the installed skill, but an existing configuration
 is not migrated implicitly.
 

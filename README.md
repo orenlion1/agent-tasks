@@ -45,6 +45,9 @@ Install the skill for your coding agent and verify that it is discoverable:
 npx skills add orenlion1/agent-tasks --skill agent-task --global --agent codex --yes
 npx skills list --global --agent codex
 
+# Pin the verified 0.1.0 release instead of following the default branch
+npx skills add orenlion1/agent-tasks@0.1.0 --skill agent-task --global --agent codex --yes
+
 # Claude Code
 npx skills add orenlion1/agent-tasks --skill agent-task --global --agent claude-code --yes
 npx skills list --global --agent claude-code
@@ -60,8 +63,9 @@ npx skills list --global --agent opencode
 
 Start a new agent session after installation. Invoke `$agent-task` in Codex or `/agent-task` in
 the other supported hosts. The [skills guide](skills/README.md) covers installation, updates, and
-removal. The first `init` also verifies the required Agent Skills platform and prompts before any
-missing first-time setup.
+removal; the [versioning and release guide](VERSIONING.md) explains release preparation, pinning,
+and installer boundaries. The first `init` also verifies the required Agent Skills platform and
+prompts before any missing first-time setup.
 
 ## Customize prerequisites
 

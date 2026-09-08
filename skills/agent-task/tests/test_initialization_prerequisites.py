@@ -316,7 +316,7 @@ class InitializationPrerequisitesTest(unittest.TestCase):
         self.assertIn("copy `Stock` byte-for-byte", flat)
         self.assertIn("When any filesystem entry already exists at `Configuration`", flat)
         self.assertIn("never overwrite, merge, reset, or refresh it", flat)
-        self.assertIn("Installation, update, and rehydration never write `Configuration`", flat)
+        self.assertIn("Installation, update, and reinstall never write `Configuration`", flat)
         self.assertIn("execute only `Configuration`", flat)
 
     def test_generic_authority_invariants_apply_to_every_block(self) -> None:
@@ -448,7 +448,7 @@ class InitializationPrerequisitesTest(unittest.TestCase):
         self.assertIn("`~/.config/agent-task/prerequisites.md`", text)
         self.assertIn("stock configuration", text)
         self.assertIn("stable prerequisite ID", text)
-        self.assertIn("survives rehydration", text)
+        self.assertIn("survives a reinstall", text)
         self.assertIn("never overwritten", text)
 
     def test_readme_documents_the_same_dependency_check(self) -> None:
