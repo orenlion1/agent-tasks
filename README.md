@@ -4,15 +4,16 @@
 
 Agent Skills makes the agent capable. **agent-tasks makes the work traceable.**
 
-Use `agent-task` when you are an engineer responsible for completing a defect or enhancement and
-need more than a good answer in a chat window. It gives the work a repeatable route through
-specification, planning, implementation, review, delivery, and verification. Each step leaves a
-durable artifact so another session—or another engineer—can see what happened and resume safely.
+Use `agent-task` when you are an engineer, product manager, or product owner responsible for a
+defect or enhancement and the work must follow your company's standards. It applies a repeatable
+route through specification, planning, implementation, review, delivery, and verification while
+keeping artifact names and Jira transitions consistent. Each step leaves a durable record so
+another session—or another team member—can see what happened and resume safely.
 
 [`agent-skills`](https://github.com/addyosmani/agent-skills) supplies the engineering workflows.
 [`agent-task`](skills/agent-task/SKILL.md) is the customization layer that applies those workflows
-to one task. It lets your organization customize prerequisites while applying its repository
-conventions and ticket process consistently.
+to one task. It provides a default lifecycle and a persistent prerequisite configuration your
+organization can customize for its required tools and checks.
 
 The workflow adds:
 
@@ -61,7 +62,8 @@ npx skills list --global --agent opencode
 
 Start a new agent session after installation. Invoke `$agent-task` in Codex or `/agent-task` in
 the other supported hosts. The [skills guide](skills/README.md) covers installation, updates, and
-removal.
+removal. The first `init` also verifies the required Agent Skills platform and prompts before any
+missing first-time setup.
 
 ## Customize prerequisites
 
