@@ -10,6 +10,12 @@ At least one acceptance test is required.
 
 - [ ] Enter an observable, testable condition.
 
+## Interview Me
+
+Extracts what the user actually wants instead of what they think they should want.
+
+To proceed to interview, enter yes:
+
 ## Root Cause
 
 Optional.

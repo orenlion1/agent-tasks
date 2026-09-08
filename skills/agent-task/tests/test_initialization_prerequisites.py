@@ -18,6 +18,54 @@ def normalized(path: Path) -> str:
 
 
 class InitializationPrerequisitesTest(unittest.TestCase):
+    def test_new_task_interview_is_exact_case_insensitive_and_routed_before_identity(self) -> None:
+        text = INITIALIZATION.read_text(encoding="utf-8")
+        flat = normalized(INITIALIZATION)
+
+        self.assertIn("## Optional Intent Interview", text)
+        self.assertIn("Trim surrounding whitespace", flat)
+        self.assertIn("compare the complete response case-insensitively", flat)
+        for affirmative in ("`yes`", "`proceed`", "`interview me`"):
+            with self.subTest(affirmative=affirmative):
+                self.assertIn(affirmative, flat)
+        self.assertIn("Do not use substring or fuzzy matching", flat)
+        self.assertIn("invoke `using-agent-skills`", flat)
+        self.assertIn("route to `interview-me`", flat)
+        self.assertLess(
+            text.index("Wait for both the editor and every concurrent preflight to finish"),
+            text.index("## Optional Intent Interview"),
+        )
+        self.assertLess(
+            text.index("## Optional Intent Interview"), text.index("## Resolve Identity")
+        )
+
+    def test_interview_merge_is_additive_atomic_and_excluded_from_reinitialization(self) -> None:
+        text = INITIALIZATION.read_text(encoding="utf-8")
+        flat = normalized(INITIALIZATION)
+
+        for field in (
+            "Outcome",
+            "User",
+            "Why now",
+            "Success",
+            "Constraint",
+            "Out of scope",
+        ):
+            with self.subTest(field=field):
+                self.assertIn(field, flat)
+        self.assertIn("`### Confirmed Intent`", flat)
+        self.assertIn("Preserve the original `## Problem` content byte-for-byte", flat)
+        self.assertIn("new, non-duplicate acceptance-test checklist items", flat)
+        self.assertIn("Never leave a partially merged interview result", flat)
+        self.assertIn("stop before Resolve Identity", flat)
+        self.assertIn("Every other value", flat)
+
+        reinitialization = text.split("## Re-initialize on Drift", 1)[1].split(
+            "## Verify", 1
+        )[0]
+        self.assertIn("Never evaluate or invoke the optional intent interview", reinitialization)
+        self.assertIn("Problem or Acceptance Tests", reinitialization)
+
     def test_init_calls_generic_prerequisites_with_one_runtime_config(self) -> None:
         initialization = INITIALIZATION.read_text(encoding="utf-8")
         flat = normalized(INITIALIZATION)
@@ -81,7 +129,10 @@ class InitializationPrerequisitesTest(unittest.TestCase):
         self.assertIn("using-agent-skills", stock)
         self.assertIn("npx skills list --global --agent", stock)
         self.assertIn("Record the platform source and the version or revision", stock)
-        self.assertIn("Do not invoke the router during `init`", normalized(INITIALIZATION))
+        self.assertIn(
+            "Do not invoke the router during prerequisite execution",
+            normalized(INITIALIZATION),
+        )
         self.assertIn("Never vendor, copy, or inline a platform skill", stock)
         self.assertIn("excluded, not missing", stock)
         self.assertIn(

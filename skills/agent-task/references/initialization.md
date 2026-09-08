@@ -41,9 +41,10 @@ As soon as the editor opener is running, call the generic procedure in
 - **Required outputs:** `platform-source`, `platform-version`, `ticket-surface`
 
 `Configuration` is the only prerequisite source to execute. `Stock` may only create it when no
-filesystem entry exists at that path. Do not invoke the router during `init`; prerequisites verify
-its discovery only. Retain each preflight handle so the editor and all configured checks can be
-joined before Resolve Identity. A configuration error is a failed preflight.
+filesystem entry exists at that path. Do not invoke the router during prerequisite execution;
+prerequisites verify its discovery only. Retain each preflight handle so the editor and all
+configured checks can be joined before Resolve Identity. A configuration error is a failed
+preflight.
 
 ## Inputs
 
@@ -51,6 +52,36 @@ joined before Resolve Identity. A configuration error is a failed preflight.
   observable acceptance test, Jira project, and Epic name or existing Epic ticket ID.
 - Leave unstated optional values unset. Do not infer them.
 - Resolve the verified repository-root basename.
+
+## Optional Intent Interview
+
+Apply this section only to a new task after both the waiting editor and every prerequisite preflight
+have finished successfully. Re-initialization never enters this section.
+
+1. Read only the saved response following the template's literal
+   `To proceed to interview, enter yes:` prompt. Trim surrounding whitespace and compare the
+   complete response case-insensitively with exactly `yes`, `proceed`, and `interview me`. Case
+   variants such as `YES`, `Proceed`, and `INTERVIEW ME` are affirmative. Do not use substring or
+   fuzzy matching.
+2. For a blank, negative, or unrecognized response, do not invoke an interview skill or change the
+   Problem or Acceptance Tests. Every other value preserves the existing task content and
+   continues normal initialization.
+3. For an affirmative response, invoke `using-agent-skills` and route to `interview-me`. Conduct
+   the routed interview one question at a time until the user explicitly confirms its intent
+   summary. Do not invoke `interview-me` directly or treat an unconfirmed summary as output.
+4. After confirmation, prepare one complete additive update without writing the draft yet:
+   - Preserve the original `## Problem` content byte-for-byte and append a
+     `### Confirmed Intent` subsection with concise `Outcome`, `User`, `Why now`, `Success`,
+     `Constraint`, and `Out of scope` list items in the form `- Outcome: <confirmed text>`.
+   - Preserve every existing acceptance-test item. Append only new, non-duplicate acceptance-test
+     checklist items. Compare checklist text case-insensitively after trimming and collapsing
+     whitespace; ignore the checkbox marker when detecting duplicates.
+5. Write the complete update through a task-owned temporary file in the draft's directory, reread
+   and verify it, then atomically replace the saved draft. Never leave a partially merged
+   interview result.
+6. If routing, interviewing, explicit confirmation, staging, writing, or verification fails,
+   preserve the saved draft and stop before Resolve Identity. Otherwise continue to Resolve
+   Identity with the verified merged draft.
 
 ## Resolve Identity
 
@@ -104,6 +135,8 @@ existing hydrated task.
   with `Ticket surface` and the newly verified provider description. Leave every other section
   byte-identical; never regenerate the requirements, the `Task Flow` guidance, the specification,
   or the plan.
+- Never evaluate or invoke the optional intent interview during re-initialization, and never change
+  the Problem or Acceptance Tests.
 - Report each rewritten value as `old -> new`, naming the field. A later phase that stopped on
   drift resumes from its first incomplete operation after this branch completes; nothing in this
   branch grants that phase any authority.

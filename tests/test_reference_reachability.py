@@ -66,7 +66,8 @@ class ReferenceReachabilityTest(unittest.TestCase):
             with self.subTest(reference=name):
                 self.assertIn("using-agent-skills", normalized(REFERENCES / f"{name}.md"))
         initialization = normalized(REFERENCES / "initialization.md")
-        self.assertIn("Do not invoke the router during `init`", initialization)
+        self.assertIn("Do not invoke the router during prerequisite execution", initialization)
+        self.assertIn("invoke `using-agent-skills` and route to `interview-me`", initialization)
 
     def test_init_loads_the_prerequisite_contract(self) -> None:
         skill = SKILL.read_text(encoding="utf-8")

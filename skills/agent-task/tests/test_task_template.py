@@ -9,6 +9,21 @@ TEMPLATE = Path(__file__).resolve().parents[1] / "assets" / "TASK.md"
 
 
 class TaskTemplateTest(unittest.TestCase):
+    def test_offers_the_optional_interview_immediately_after_acceptance_tests(self) -> None:
+        text = TEMPLATE.read_text(encoding="utf-8")
+
+        acceptance_tests = text.index("## Acceptance Tests")
+        interview = text.index("## Interview Me")
+        root_cause = text.index("## Root Cause")
+
+        self.assertLess(acceptance_tests, interview)
+        self.assertLess(interview, root_cause)
+        self.assertIn(
+            "Extracts what the user actually wants instead of what they think they should want.",
+            text,
+        )
+        self.assertIn("To proceed to interview, enter yes:", text)
+
     def test_embeds_ordered_skill_mode_guidance_without_legacy_step_names(self) -> None:
         text = TEMPLATE.read_text(encoding="utf-8")
 

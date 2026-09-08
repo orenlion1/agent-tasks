@@ -14,8 +14,8 @@ KNOWN_HEADINGS = {
     "implementation.md": {"Mandatory Frontend Quality Gate"},
     "initialization.md": {
         "Prerequisite Preflight", "Draft the Task",
-        "Inputs", "Resolve Identity", "Establish the Checkout", "Create the Task",
-        "Re-initialize on Drift", "Verify",
+        "Inputs", "Optional Intent Interview", "Resolve Identity", "Establish the Checkout",
+        "Create the Task", "Re-initialize on Drift", "Verify",
     },
     "prerequisites.md": {
         "Inputs", "Materialize Configuration", "Validate Configuration",
