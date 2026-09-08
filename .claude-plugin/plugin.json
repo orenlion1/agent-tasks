@@ -1,0 +1,11 @@
+{
+  "name": "agent-tasks",
+  "version": "0.1.0",
+  "description": "A governed task lifecycle for specifying, planning, implementing, and verifying agent-written software changes.",
+  "author": {
+    "name": "Oren Lion"
+  },
+  "homepage": "https://github.com/orenlion1/agent-tasks",
+  "repository": "https://github.com/orenlion1/agent-tasks",
+  "skills": "./skills"
+}

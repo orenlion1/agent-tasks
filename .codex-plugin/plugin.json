@@ -1,0 +1,28 @@
+{
+  "name": "agent-tasks",
+  "version": "0.1.0",
+  "description": "A governed task lifecycle for specifying, planning, implementing, and verifying agent-written software changes.",
+  "author": {
+    "name": "Oren Lion",
+    "url": "https://github.com/orenlion1"
+  },
+  "homepage": "https://github.com/orenlion1/agent-tasks",
+  "repository": "https://github.com/orenlion1/agent-tasks",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Agent Tasks",
+    "shortDescription": "A governed task lifecycle for agent-written software changes.",
+    "longDescription": "Agent Tasks carries work from a hydrated task through specification, planning, ticket execution, protected merge, and verified delivery evidence.",
+    "developerName": "Oren Lion",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Initialize an Agent Task from these requirements",
+      "Run build-all for this Agent Task"
+    ]
+  }
+}

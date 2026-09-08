@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "agent-tasks",
+  "description": "A governed task lifecycle for agent-written software changes.",
+  "owner": {
+    "name": "Oren Lion",
+    "url": "https://github.com/orenlion1"
+  },
+  "plugins": [
+    {
+      "name": "agent-tasks",
+      "version": "0.1.0",
+      "source": {
+        "source": "github",
+        "repo": "orenlion1/agent-tasks"
+      },
+      "description": "A governed task lifecycle from requirements through verified delivery evidence.",
+      "homepage": "https://github.com/orenlion1/agent-tasks",
+      "keywords": [
+        "agents",
+        "skills",
+        "planning",
+        "jira",
+        "delivery"
+      ]
+    }
+  ]
+}

@@ -4,7 +4,13 @@
 
 const { readFileSync } = require("node:fs");
 
-const manifestPaths = ["plugin.json"];
+const manifestPaths = [
+  "plugin.json",
+  ".codex-plugin/plugin.json",
+  ".claude-plugin/plugin.json",
+  ".claude-plugin/marketplace.json",
+  ".agents/plugins/marketplace.json",
+];
 const stableSemver = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 
 function readText(filePath) {

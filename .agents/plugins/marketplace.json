@@ -1,0 +1,22 @@
+{
+  "name": "agent-tasks",
+  "interface": {
+    "displayName": "Agent Tasks"
+  },
+  "plugins": [
+    {
+      "name": "agent-tasks",
+      "version": "0.1.0",
+      "description": "A governed task lifecycle from requirements through verified delivery evidence.",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
