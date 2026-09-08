@@ -20,13 +20,13 @@ class RepositoryReadmeTest(unittest.TestCase):
         self.assertTrue(lead.startswith("# agent-tasks — the Agentic Development Lifecycle"))
         self.assertIn("Ship agent-written code you can vouch for.", lead)
         self.assertIn("Agent Skills makes the agent capable", lead)
-        self.assertIn("agent-tasks makes the work traceable", lead)
+        self.assertIn("agent-tasks makes the work follow your standards", lead)
         self.assertIn("defect or enhancement", lead)
         self.assertIn("customize", lead.lower())
 
     def test_states_the_ready_to_try_defaults_without_promising_status_customization(self) -> None:
         section = self.text.split("## Ready to try", 1)[1].split("## Install", 1)[0]
-        self.assertIn("Jira", section)
+        self.assertIn("bug tracker", section)
         for status in ("To Do", "In Progress", "Blocked", "Pull Request", "Done"):
             with self.subTest(status=status):
                 self.assertIn(status, section)
@@ -83,7 +83,7 @@ class RepositoryReadmeTest(unittest.TestCase):
         ):
             with self.subTest(artifact=artifact):
                 self.assertIn(artifact, outputs)
-        self.assertIn("Jira", outputs)
+        self.assertIn("Bug-tracking issues", outputs)
         self.assertIn(
             "code, tests, review, pull request, merge, and deployment evidence",
             flat_outputs,
@@ -93,7 +93,7 @@ class RepositoryReadmeTest(unittest.TestCase):
         section = " ".join(self.text.split("## Turn logging", 1)[1].split())
         self.assertIn("`spec`, `plan`, `implement`, and `build-all`", section)
         self.assertIn("`logs/LOG-{slug}.md`", section)
-        self.assertIn("Jira", section)
+        self.assertIn("bug-tracking tickets", section)
         self.assertIn("planned default", section.lower())
         self.assertIn("ticket-only", section)
         self.assertIn("only when explicitly enabled", section)

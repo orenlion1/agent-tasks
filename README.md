@@ -2,13 +2,13 @@
 
 **Ship agent-written code you can vouch for.**
 
-Agent Skills makes the agent capable. **agent-tasks makes the work traceable.**
+Agent Skills makes the agent capable. **agent-tasks makes the work follow your standards.**
 
 Use `agent-task` when you are an engineer, product manager, or product owner responsible for a
 defect or enhancement and the work must follow your company's standards. It applies a repeatable
 route through specification, planning, implementation, review, delivery, and verification while
-keeping artifact names and Jira transitions consistent. Each step leaves a durable record so
-another session—or another team member—can see what happened and resume safely.
+keeping artifact names and bug-tracking transitions consistent. Each step leaves a durable record
+so another session—or another team member—can see what happened and resume safely.
 
 [`agent-skills`](https://github.com/addyosmani/agent-skills) supplies the engineering workflows.
 [`agent-task`](skills/agent-task/SKILL.md) is the customization layer that applies those workflows
@@ -20,7 +20,7 @@ The workflow adds:
 - consistent task, specification, plan, and log locations;
 - prerequisite checks before dependent work begins;
 - feature-branch or isolated-worktree setup;
-- Jira tickets and lifecycle transitions;
+- bug-tracking tickets and lifecycle transitions;
 - resumable status in durable files; and
 - explicit boundaries around what each invocation may do.
 
@@ -28,10 +28,8 @@ It supports Codex, Claude Code, GitHub Copilot, and OpenCode.
 
 ## Ready to try
 
-You can use the default workflow immediately if:
-
-- Jira is your bug tracker; and
-- your Jira workflow includes `To Do`, `In Progress`, `Blocked`, `Pull Request`, and `Done`.
+You can use the default workflow immediately if your bug tracker uses `To Do`, `In Progress`,
+`Blocked`, `Pull Request`, and `Done`.
 
 The normal path is `To Do` → `In Progress` → `Pull Request` → `Done`. `Blocked` records work that
 cannot advance until an external condition changes.
@@ -100,7 +98,7 @@ when you want to inspect or direct each handoff:
 | --- | --- |
 | `init` | Create or resume the task and its feature checkout |
 | `spec` | Turn the confirmed task into an implementable specification |
-| `plan` | Break the specification into ordered work and synchronize Jira |
+| `plan` | Break the specification into ordered work and synchronize bug-tracking tickets |
 | `implement` | Complete planned tickets through the required engineering workflows |
 | `verify` | Verify configured deployment and live behavior, then close eligible work |
 | `build-all` | Run `spec` through `verify` without stopping between modes |
@@ -118,9 +116,9 @@ the work:
 | --- | --- |
 | `docs/tasks/TASK-{slug}.md` | Requirements, identity, initialization evidence, and current handoff |
 | `docs/specs/SPEC-{slug}.md` | Behavior and acceptance criteria |
-| `docs/plans/PLAN-{slug}.md` | Ordered work, Jira inventory, status, and delivery evidence |
+| `docs/plans/PLAN-{slug}.md` | Ordered work, bug-tracking inventory, status, and delivery evidence |
 | `logs/LOG-{slug}.md` | User-visible feedback and the engineering skills invoked for the task |
-| Jira issues | Team-visible work items that move through the default lifecycle |
+| Bug-tracking issues | Team-visible work items that move through the default lifecycle |
 
 The repository also contains the resulting code, tests, review, pull request, merge, and deployment
 evidence when those outcomes apply to the task. Together, these outputs provide a checkable record
@@ -129,6 +127,6 @@ of what was requested, what was built, and how it was verified.
 ## Turn logging
 
 Today, `spec`, `plan`, `implement`, and `build-all` append user-visible feedback and invoked skills
-to `logs/LOG-{slug}.md`; implementation work also projects ticket-scoped updates to Jira. The
-planned default is ticket-only turn logging, with the local file written only when explicitly
-enabled. See the [turn-logging contract](skills/agent-task/references/turn-logging.md).
+to `logs/LOG-{slug}.md`; implementation work also projects ticket-scoped updates to bug-tracking
+tickets. The planned default is ticket-only turn logging, with the local file written only when
+explicitly enabled. See the [turn-logging contract](skills/agent-task/references/turn-logging.md).
