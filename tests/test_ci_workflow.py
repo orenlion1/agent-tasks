@@ -7,6 +7,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github" / "workflows" / "tests.yml"
+RELEASE_WORKFLOW = ROOT / ".github" / "workflows" / "release.yml"
 PULL_REQUEST_TEMPLATE = ROOT / ".github" / "pull_request_template.md"
 
 
@@ -23,6 +24,19 @@ class CiWorkflowTest(unittest.TestCase):
             'python3 -m unittest discover -s skills/agent-task/tests -p "test_*.py"',
             text,
         )
+        self.assertIn("node scripts/validate-versions.js", text)
+        self.assertIn("node --test scripts/validate-versions-test.js", text)
+
+    def test_tag_workflow_validates_and_installs_the_exact_release(self) -> None:
+        text = RELEASE_WORKFLOW.read_text(encoding="utf-8")
+        flattened = " ".join(text.split())
+
+        self.assertIn("tags:", text)
+        self.assertIn('node scripts/validate-versions.js --tag "$GITHUB_REF_NAME"', text)
+        self.assertIn('orenlion1/agent-tasks@${GITHUB_REF_NAME}', text)
+        self.assertIn("--skill agent-task --global --agent codex --yes --copy", flattened)
+        self.assertIn('$HOME/.agents/skills/agent-task/SKILL.md', text)
+        self.assertIn("diff -r", text)
 
     def test_contract_edits_require_eval_evidence_or_a_reason(self) -> None:
         text = PULL_REQUEST_TEMPLATE.read_text(encoding="utf-8")

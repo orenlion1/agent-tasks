@@ -12,6 +12,7 @@ const manifestPaths = [
   ".agents/plugins/marketplace.json",
 ];
 const stableSemver = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+const skillPath = "skills/agent-task/SKILL.md";
 
 function readText(filePath) {
   try {
@@ -31,6 +32,13 @@ function readManifestVersion(manifestPath) {
   return manifest.version ?? manifest.plugins?.[0]?.version;
 }
 
+function readSkillVersion() {
+  const text = readText(skillPath);
+  const frontmatter = text.match(/^---\n([\s\S]*?)\n---(?:\n|$)/);
+  const metadata = frontmatter?.[1].match(/^metadata:\s*\n((?:^[ \t]+.*(?:\n|$))*)/m);
+  return metadata?.[1].match(/^[ \t]+version:\s*["']?([^"'#\s]+)["']?\s*$/m)?.[1];
+}
+
 function validate() {
   const expectedVersion = readText("VERSION");
   if (!stableSemver.test(expectedVersion)) {
@@ -48,7 +56,22 @@ function validate() {
     }
   }
 
-  console.log(`All plugin manifests use version ${expectedVersion}.`);
+  const skillVersion = readSkillVersion();
+  if (skillVersion !== expectedVersion) {
+    throw new Error(
+      `${skillPath} has version ${skillVersion ?? "<missing>"}; expected ${expectedVersion}`,
+    );
+  }
+
+  const args = process.argv.slice(2);
+  if (args.length !== 0 && (args.length !== 2 || args[0] !== "--tag")) {
+    throw new Error("usage: node scripts/validate-versions.js [--tag <version>]");
+  }
+  if (args[0] === "--tag" && args[1] !== expectedVersion) {
+    throw new Error(`release tag ${args[1]} does not match VERSION ${expectedVersion}`);
+  }
+
+  console.log(`All plugin manifests and installed skill metadata use version ${expectedVersion}.`);
 }
 
 try {

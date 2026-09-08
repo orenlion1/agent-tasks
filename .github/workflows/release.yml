@@ -1,0 +1,30 @@
+name: Verify Release
+
+on:
+  push:
+    tags:
+      - "*.*.*"
+
+permissions:
+  contents: read
+
+jobs:
+  verify-release:
+    name: Verify tagged installation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903 # v6.0.0
+        with:
+          node-version: "24"
+      - name: Validate tag and versioned artifacts
+        run: |
+          node scripts/validate-versions.js --tag "$GITHUB_REF_NAME"
+          node --test scripts/validate-versions-test.js
+      - name: Install and compare the exact tagged skill
+        run: |
+          release_ref="orenlion1/agent-tasks@${GITHUB_REF_NAME}"
+          npx --yes skills@1.5.25 add "$release_ref" --skill agent-task --global --agent codex --yes --copy
+          npx --yes skills@1.5.25 list --global --agent codex
+          test -f "$HOME/.agents/skills/agent-task/SKILL.md"
+          diff -r skills/agent-task "$HOME/.agents/skills/agent-task"

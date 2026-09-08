@@ -32,6 +32,14 @@ function makeSandbox(version = "0.1.0", drift = {}) {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, `${JSON.stringify(manifest, null, 2)}\n`);
   }
+  const skillPath = "skills/agent-task/SKILL.md";
+  const skill = path.join(root, skillPath);
+  const skillVersion = drift[skillPath] ?? version;
+  fs.mkdirSync(path.dirname(skill), { recursive: true });
+  fs.writeFileSync(
+    skill,
+    `---\nname: agent-task\nmetadata:\n  version: "${skillVersion}"\n---\n`,
+  );
   return root;
 }
 
@@ -52,7 +60,7 @@ test("accepts one valid semantic version across source and manifest", () => {
   const result = run(makeSandbox());
 
   assert.equal(result.status, 0, result.stdout + result.stderr);
-  assert.match(result.stdout, /All plugin manifests use version 0\.1\.0\./);
+  assert.match(result.stdout, /All plugin manifests and installed skill metadata use version 0\.1\.0\./);
 });
 
 test("rejects a malformed source version", () => {
@@ -83,6 +91,22 @@ test("validates every plugin and marketplace manifest", () => {
     assert.equal(result.status, 1, `${manifestPath} was not validated`);
     assert.match(result.stderr, new RegExp(`${manifestPath.replaceAll(".", "\\.")} has version`));
   }
+});
+
+test("rejects installed skill metadata that drifts from the source", () => {
+  const result = run(makeSandbox("0.1.0", { "skills/agent-task/SKILL.md": "0.2.0" }));
+
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /skills\/agent-task\/SKILL\.md has version 0\.2\.0; expected 0\.1\.0/);
+});
+
+test("requires a release tag to match the version source", () => {
+  const matching = run(makeSandbox(), "--tag", "0.1.0");
+  const drifting = run(makeSandbox(), "--tag", "0.2.0");
+
+  assert.equal(matching.status, 0, matching.stdout + matching.stderr);
+  assert.equal(drifting.status, 1);
+  assert.match(drifting.stderr, /release tag 0\.2\.0 does not match VERSION 0\.1\.0/);
 });
 
 test("repository host manifests expose only the agent-task skill package", () => {

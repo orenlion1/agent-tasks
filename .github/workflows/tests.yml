@@ -22,3 +22,7 @@ jobs:
         run: python3 -m unittest discover -s tests -p "test_*.py"
       - name: Run skill tests
         run: python3 -m unittest discover -s skills/agent-task/tests -p "test_*.py"
+      - name: Validate release metadata
+        run: |
+          node scripts/validate-versions.js
+          node --test scripts/validate-versions-test.js
