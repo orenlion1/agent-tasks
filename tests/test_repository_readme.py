@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Contract for the repository's concise public workflow overview."""
+"""Contract for the repository's reader-focused introduction."""
 
 from pathlib import Path
 import re
@@ -14,38 +14,36 @@ class RepositoryReadmeTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.text = README.read_text(encoding="utf-8")
-        cls.flat = " ".join(cls.text.split())
 
-    def test_opens_with_the_pitch_and_supported_hosts(self) -> None:
-        lead = self.text.split("## What agent-tasks adds", 1)[0]
+    def test_explains_why_an_engineer_should_use_agent_tasks(self) -> None:
+        lead = self.text.split("## Ready to try", 1)[0]
         self.assertTrue(lead.startswith("# agent-tasks — the Agentic Development Lifecycle"))
         self.assertIn("Ship agent-written code you can vouch for.", lead)
         self.assertIn("Agent Skills makes the agent capable", lead)
         self.assertIn("agent-tasks makes the work traceable", lead)
-        self.assertIn("customization layer", lead)
-        for host in ("Codex", "Claude Code", "GitHub Copilot", "OpenCode"):
-            with self.subTest(host=host):
-                self.assertIn(host, lead)
+        self.assertIn("defect or enhancement", lead)
+        self.assertIn("customize", lead.lower())
 
-    def test_keeps_the_pitch_differentiators(self) -> None:
-        section = self.text.split("## What agent-tasks adds", 1)[1].split("## Install", 1)[0]
-        for point in (
-            "Conventions",
-            "Dependency checks",
-            "Branch automation",
-            "Bug tracking integration",
-            "Durable state",
-            "Bounded autonomy",
-        ):
-            with self.subTest(point=point):
-                self.assertIn(point, section)
+    def test_states_the_ready_to_try_defaults_without_promising_status_customization(self) -> None:
+        section = self.text.split("## Ready to try", 1)[1].split("## Install", 1)[0]
+        self.assertIn("Jira", section)
+        for status in ("To Do", "In Progress", "Blocked", "Pull Request", "Done"):
+            with self.subTest(status=status):
+                self.assertIn(status, section)
+        self.assertNotIn("customize ticket statuses", self.text.lower())
+        self.assertNotIn("configure ticket statuses", self.text.lower())
 
     def test_documents_installation_for_every_supported_host(self) -> None:
-        install = self.text.split("## Install", 1)[1].split("## The workflow", 1)[0]
+        install = self.text.split("## Install", 1)[1].split("## Customize prerequisites", 1)[0]
         self.assertLess(install.index("private"), install.index("npx skills add"))
-        self.assertIn("npx skills add orenlion1/agent-tasks --list", install)
-        for agent in ("codex", "claude-code", "github-copilot", "opencode"):
+        for display_name, agent in (
+            ("Codex", "codex"),
+            ("Claude Code", "claude-code"),
+            ("GitHub Copilot", "github-copilot"),
+            ("OpenCode", "opencode"),
+        ):
             with self.subTest(agent=agent):
+                self.assertIn(display_name, install)
                 self.assertIn(
                     "npx skills add orenlion1/agent-tasks --skill agent-task "
                     f"--global --agent {agent} --yes",
@@ -53,102 +51,67 @@ class RepositoryReadmeTest(unittest.TestCase):
                 )
                 self.assertIn(f"npx skills list --global --agent {agent}", install)
         self.assertIn("[skills guide](skills/README.md)", install)
-        self.assertIn("~/.config/agent-task/prerequisites.md", install)
-        self.assertIn("Schema: agent-task-prerequisites/v2", install)
 
-    def test_documents_every_mode_and_artifact_handoff(self) -> None:
-        workflow = self.text.split("## The workflow", 1)[1].split(
-            "## Built on Agent Skills", 1
+    def test_points_to_the_one_prerequisite_customization_file(self) -> None:
+        section = self.text.split("## Customize prerequisites", 1)[1].split(
+            "## Run the workflow", 1
         )[0]
+        self.assertIn("skills/agent-task/assets/prerequisites.md", section)
+        self.assertIn("~/.config/agent-task/prerequisites.md", section)
+        self.assertIn("first `init`", section)
+        self.assertIn("persistent", section)
+
+    def test_gives_the_shortest_complete_workflow_and_all_named_modes(self) -> None:
+        workflow = self.text.split("## Run the workflow", 1)[1].split(
+            "## Understand the outputs", 1
+        )[0]
+        self.assertIn("skills/agent-task/assets/TASK.md", workflow)
+        self.assertIn("Use $agent-task init", workflow)
+        self.assertIn("Use $agent-task build-all", workflow)
         for mode in ("init", "spec", "plan", "implement", "verify", "build-all", "status"):
             with self.subTest(mode=mode):
                 self.assertIn(f"`{mode}`", workflow)
+
+    def test_names_the_durable_outputs(self) -> None:
+        outputs = self.text.split("## Understand the outputs", 1)[1]
+        flat_outputs = " ".join(outputs.split())
         for artifact in (
             "docs/tasks/TASK-{slug}.md",
             "docs/specs/SPEC-{slug}.md",
             "docs/plans/PLAN-{slug}.md",
+            "logs/LOG-{slug}.md",
         ):
             with self.subTest(artifact=artifact):
-                self.assertIn(artifact, workflow)
-        self.assertIn("skills/agent-task/assets/TASK.md", workflow)
-        self.assertIn("`tasks/plan.md`", workflow)
-        self.assertIn("do not mix", workflow)
+                self.assertIn(artifact, outputs)
+        self.assertIn("Jira", outputs)
+        self.assertIn(
+            "code, tests, review, pull request, merge, and deployment evidence",
+            flat_outputs,
+        )
 
-    def test_explains_the_platform_boundary_and_router(self) -> None:
-        section = self.text.split("## Built on Agent Skills", 1)[1].split(
-            "## Authority and evidence", 1
-        )[0]
-        self.assertIn("https://github.com/addyosmani/agent-skills", self.text)
-        self.assertIn("| Layer | Supplies | Owned by |", section)
-        self.assertIn("$agent-skills:using-agent-skills", section)
-        self.assertIn("Core Operating Behaviors", section)
-        self.assertIn("Definition of Done", section)
-        self.assertIn("Skills are workflows, not suggestions", section)
-        self.assertIn("Nothing is vendored", section)
+    def test_calls_out_current_and_planned_turn_logging(self) -> None:
+        section = " ".join(self.text.split("## Turn logging", 1)[1].split())
+        self.assertIn("`spec`, `plan`, `implement`, and `build-all`", section)
+        self.assertIn("`logs/LOG-{slug}.md`", section)
+        self.assertIn("Jira", section)
+        self.assertIn("planned default", section.lower())
+        self.assertIn("ticket-only", section)
+        self.assertIn("only when explicitly enabled", section)
+        self.assertIn("skills/agent-task/references/turn-logging.md", section)
 
-    def test_states_bounded_authority_without_conflating_shipment(self) -> None:
-        section = self.text.split("## Authority and evidence", 1)[1].split(
-            "## Jira integration", 1
-        )[0]
-        flat = " ".join(section.split())
-        self.assertIn("A direct `implement` invocation grants", flat)
-        self.assertIn("A direct `build-all` invocation grants", flat)
-        self.assertIn("No phase approves its own output", flat)
-        self.assertIn("Mandatory frontend quality gate", flat)
-        self.assertIn("frontend-unit and Playwright end-to-end gates", flat)
-        self.assertIn("merge-blocking", flat)
-        self.assertIn("Merge is not shipment", flat)
-        self.assertIn("exact merged revision", flat)
-
-    def test_documents_durable_logs_and_one_way_jira_projection(self) -> None:
-        self.assertIn("`logs/LOG-{slug}.md`", self.text)
-        jira = self.text.split("## Jira integration", 1)[1].split(
-            "## Evidence and further reading", 1
-        )[0]
-        self.assertIn("Atlassian Jira is the only currently supported bug tracker", jira)
-        self.assertIn("sole resume state", jira)
-        self.assertIn("one-way projection", jira)
-        self.assertIn("one logical Jira comment per turn and corresponding ticket", jira)
-        self.assertIn("`Turn status: In Progress`", jira)
-        self.assertIn("`Last activity`", jira)
-
-    def test_documents_the_ticket_surface_and_persistent_migration(self) -> None:
-        for phrase in (
-            "`jira-surface`",
-            "`ticket-surface`",
-            "`Ticket surface`",
-            "change only its `Provides` value",
-            "keep the `jira-surface` ID",
-            "preserve the Jira-specific body",
-            "rerun `init`",
-            "never rewrites that persistent file",
-        ):
-            with self.subTest(phrase=phrase):
-                self.assertIn(phrase, self.flat)
-
-    def test_links_the_core_contracts_and_evidence(self) -> None:
-        for target in (
-            "skills/agent-task/SKILL.md",
-            "skills/README.md",
-            "skills/agent-task/references/implementation.md",
-            "skills/agent-task/references/tickets.md",
-            "skills/agent-task/references/turn-logging.md",
-            "examples/sort-in-console-optimize.md",
-            "examples/sort-in-console-save-load.md",
-            "docs/reviews/evals/README.md",
-            "docs/conflicts/agent-tasks-vs-agent-skills.md",
-            "ACTION_ITEMS.md",
-        ):
-            with self.subTest(target=target):
-                self.assertIn(target, self.text)
-                self.assertTrue((ROOT / target.split("#", 1)[0]).is_file())
-
-    def test_readme_is_concise_and_has_no_duplicate_sections(self) -> None:
-        words = len(self.text.split())
-        self.assertLess(words, 2_500)
+    def test_is_concise_and_avoids_the_old_reference_manual_shape(self) -> None:
+        self.assertLess(len(self.text.split()), 1_200)
         headings = re.findall(r"^## (.+)$", self.text, re.MULTILINE)
         self.assertEqual(len(headings), len(set(headings)))
-        self.assertEqual(1, self.text.count("Agent Skills makes the agent capable"))
+        for removed_heading in (
+            "Built on Agent Skills",
+            "Authority and evidence",
+            "Quality gates",
+            "Jira integration",
+            "Evidence and further reading",
+        ):
+            with self.subTest(removed_heading=removed_heading):
+                self.assertNotIn(f"## {removed_heading}", self.text)
         self.assertFalse((ROOT / "agent-tasks-pitch.md").exists())
 
 

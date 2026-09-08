@@ -7,7 +7,6 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 IMPLEMENTATION = ROOT / "references" / "implementation.md"
-REPOSITORY_README = ROOT.parents[1] / "README.md"
 SKILLS_README = ROOT.parent / "README.md"
 
 
@@ -67,14 +66,12 @@ class FrontendQualityGateTest(unittest.TestCase):
             with self.subTest(required=required):
                 self.assertIn(required, self.contract)
 
-    def test_public_docs_explain_the_mandatory_gate(self) -> None:
-        for path in (REPOSITORY_README, SKILLS_README):
-            text = normalized(path)
-            with self.subTest(path=path.name):
-                self.assertIn("Mandatory frontend quality gate", text)
-                self.assertIn("frontend-unit", text)
-                self.assertIn("Playwright end-to-end", text)
-                self.assertIn("merge-blocking", text)
+    def test_skill_docs_explain_the_mandatory_gate(self) -> None:
+        text = normalized(SKILLS_README)
+        self.assertIn("Mandatory frontend quality gate", text)
+        self.assertIn("frontend-unit", text)
+        self.assertIn("Playwright end-to-end", text)
+        self.assertIn("merge-blocking", text)
 
 
 if __name__ == "__main__":
