@@ -42,6 +42,7 @@ jobs:
           # shellcheck disable=SC2016 # Git expands these when it invokes the helper.
           git config --global credential.https://github.com.helper \
             '!f() { test "$1" = get && echo username=x-access-token && echo "password=$GITHUB_TOKEN"; }; f'
+          git config --global url."https://github.com/".insteadOf git@github.com:
           npm install --global @openai/codex@0.153.4 @anthropic-ai/claude-code@2.1.263
 
           mkdir -p "$RUNNER_TEMP/codex-home" "$RUNNER_TEMP/claude-home"

@@ -166,10 +166,10 @@ test("rejects a Codex marketplace entry without required policy metadata", () =>
   assert.match(result.stderr, /\.agents\/plugins\/marketplace\.json must define plugin policy/);
 });
 
-test("repository release metadata uses the 0.2.0 plugin feature version", () => {
+test("repository release metadata uses the 0.2.1 plugin feature version", () => {
   const root = path.resolve(__dirname, "..");
 
-  assert.equal(fs.readFileSync(path.join(root, "VERSION"), "utf8").trim(), "0.2.0");
+  assert.equal(fs.readFileSync(path.join(root, "VERSION"), "utf8").trim(), "0.2.1");
 });
 
 test("repository host manifests expose only the agent-task skill package", () => {

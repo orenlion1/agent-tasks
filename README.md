@@ -53,7 +53,7 @@ opencode2 plugin add github:orenlion1/agent-tasks
 opencode2 plugin list
 ```
 
-Each list command reports plugin version `0.2.0`. Start a new host session, confirm `agent-task` is
+Each list command reports plugin version `0.2.1`. Start a new host session, confirm `agent-task` is
 in the skill catalog, then invoke `$agent-task` in Codex or `/agent-task` in Claude Code and
 OpenCode.
 
@@ -92,7 +92,7 @@ npx skills add orenlion1/agent-tasks --skill agent-task --global --agent opencod
 npx skills list --global --agent opencode
 
 # Pin the verified feature release instead of following the default branch
-npx skills add orenlion1/agent-tasks@0.2.0 --skill agent-task --global --agent codex --yes
+npx skills add orenlion1/agent-tasks@0.2.1 --skill agent-task --global --agent codex --yes
 ```
 
 The installed `SKILL.md` frontmatter reports `metadata.version`. Start a new agent session after

@@ -46,6 +46,12 @@ class CiWorkflowTest(unittest.TestCase):
         self.assertIn("node --test tests/test_opencode_plugin.mjs", text)
         self.assertIn("GITHUB_TOKEN: ${{ github.token }}", text)
         self.assertIn("credential.https://github.com.helper", text)
+        ssh_rewrite = 'url."https://github.com/".insteadOf git@github.com:'
+        self.assertIn(ssh_rewrite, text)
+        self.assertLess(
+            text.index(ssh_rewrite),
+            text.index("claude plugin marketplace add"),
+        )
         self.assertNotIn("x-access-token:${GITHUB_TOKEN}@github.com", text)
 
     def test_contract_edits_require_eval_evidence_or_a_reason(self) -> None:
