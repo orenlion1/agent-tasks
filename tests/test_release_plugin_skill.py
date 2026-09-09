@@ -1,0 +1,190 @@
+#!/usr/bin/env python3
+"""Contracts for the repository-local plugin release skill."""
+
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SKILL = ROOT / ".agents" / "skills" / "release-plugin" / "SKILL.md"
+BUMPER = SKILL.parent / "scripts" / "bump_version.py"
+
+
+class ReleasePluginSkillTest(unittest.TestCase):
+    def make_release_fixture(self, root: Path, version: str = "1.2.3") -> None:
+        (root / ".codex-plugin").mkdir(parents=True)
+        (root / ".claude-plugin").mkdir()
+        (root / ".agents" / "plugins").mkdir(parents=True)
+        (root / "skills" / "agent-task").mkdir(parents=True)
+        (root / "VERSION").write_text(f"{version}\n", encoding="utf-8")
+
+        for relative in (
+            "plugin.json",
+            "package.json",
+            ".codex-plugin/plugin.json",
+            ".claude-plugin/plugin.json",
+        ):
+            (root / relative).write_text(
+                json.dumps({"name": "agent-tasks", "version": version}, indent=2)
+                + "\n",
+                encoding="utf-8",
+            )
+
+        for relative in (
+            ".claude-plugin/marketplace.json",
+            ".agents/plugins/marketplace.json",
+        ):
+            (root / relative).write_text(
+                json.dumps(
+                    {"name": "agent-tasks", "plugins": [{"version": version}]},
+                    indent=2,
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+
+        (root / "skills" / "agent-task" / "SKILL.md").write_text(
+            "---\n"
+            "name: agent-task\n"
+            "description: Fixture\n"
+            "metadata:\n"
+            f'  version: "{version}"\n'
+            "---\n\n"
+            "# Agent Task\n",
+            encoding="utf-8",
+        )
+
+    def run_bumper(self, root: Path, *arguments: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            ["python3", str(BUMPER), "--root", str(root), *arguments],
+            cwd=ROOT,
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+
+    def test_skill_is_repo_local_and_not_part_of_plugin_packages(self) -> None:
+        self.assertTrue(SKILL.is_file())
+        self.assertFalse((ROOT / "skills" / "release-plugin").exists())
+
+        versioning = (ROOT / "VERSIONING.md").read_text(encoding="utf-8")
+        self.assertIn("`release plugin`", versioning)
+        self.assertIn("`.agents/skills/release-plugin`", versioning)
+        self.assertIn("excluded from the distributed plugin", versioning)
+
+        package_files = json.loads((ROOT / "package.json").read_text())["files"]
+        self.assertFalse(any(path.startswith(".agents/") for path in package_files))
+
+        codex_manifest = json.loads(
+            (ROOT / ".codex-plugin" / "plugin.json").read_text()
+        )
+        claude_manifest = json.loads(
+            (ROOT / ".claude-plugin" / "plugin.json").read_text()
+        )
+        self.assertEqual("./skills/", codex_manifest["skills"])
+        self.assertEqual("./skills", claude_manifest["skills"])
+
+    def test_skill_routes_release_plugin_and_requires_complete_release_evidence(self) -> None:
+        text = SKILL.read_text(encoding="utf-8")
+        frontmatter = text.split("---", 2)[1]
+        self.assertIn('release plugin', frontmatter.lower())
+        for required in (
+            "VERSIONING.md",
+            "next patch",
+            "greatest reachable stable SemVer tag",
+            "--match-head-commit",
+            "git tag -a",
+            "Verify Release",
+            "codex plugin marketplace upgrade agent-tasks",
+            "claude plugin update agent-tasks@agent-tasks",
+            "version read-back",
+        ):
+            with self.subTest(required=required):
+                self.assertIn(required, text)
+
+    def test_bumper_updates_every_canonical_version_source(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self.make_release_fixture(root)
+
+            result = self.run_bumper(root, "--bump", "patch")
+
+            self.assertEqual(0, result.returncode, result.stderr)
+            self.assertIn("1.2.3 -> 1.2.4", result.stdout)
+            self.assertEqual("1.2.4", (root / "VERSION").read_text().strip())
+            for relative in (
+                "plugin.json",
+                "package.json",
+                ".codex-plugin/plugin.json",
+                ".claude-plugin/plugin.json",
+            ):
+                self.assertEqual(
+                    "1.2.4", json.loads((root / relative).read_text())["version"]
+                )
+            for relative in (
+                ".claude-plugin/marketplace.json",
+                ".agents/plugins/marketplace.json",
+            ):
+                self.assertEqual(
+                    "1.2.4",
+                    json.loads((root / relative).read_text())["plugins"][0]["version"],
+                )
+            self.assertIn(
+                'version: "1.2.4"',
+                (root / "skills" / "agent-task" / "SKILL.md").read_text(),
+            )
+
+    def test_bumper_check_defaults_to_next_patch_without_writing(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self.make_release_fixture(root)
+            before = {
+                path.relative_to(root): path.read_bytes()
+                for path in root.rglob("*")
+                if path.is_file()
+            }
+
+            result = self.run_bumper(root, "--check")
+
+            self.assertEqual(0, result.returncode, result.stderr)
+            self.assertIn("1.2.3 -> 1.2.4", result.stdout)
+            after = {
+                path.relative_to(root): path.read_bytes()
+                for path in root.rglob("*")
+                if path.is_file()
+            }
+            self.assertEqual(before, after)
+
+    def test_bumper_fails_without_writing_when_versions_have_drifted(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self.make_release_fixture(root)
+            manifest = root / "plugin.json"
+            manifest.write_text(
+                json.dumps({"name": "agent-tasks", "version": "9.9.9"}, indent=2)
+                + "\n",
+                encoding="utf-8",
+            )
+            before = {
+                path.relative_to(root): path.read_bytes()
+                for path in root.rglob("*")
+                if path.is_file()
+            }
+
+            result = self.run_bumper(root, "--bump", "patch")
+
+            self.assertNotEqual(0, result.returncode)
+            self.assertIn("version drift", result.stderr.lower())
+            after = {
+                path.relative_to(root): path.read_bytes()
+                for path in root.rglob("*")
+                if path.is_file()
+            }
+            self.assertEqual(before, after)
+
+
+if __name__ == "__main__":
+    unittest.main()

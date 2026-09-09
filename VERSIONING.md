@@ -40,6 +40,10 @@ can pass only after its future tag is already reachable.
 
 Prepare and publish a release from a clean checkout of the protected default branch:
 
+In a Codex session rooted in this repository, the prompt `release plugin` invokes the repo-local
+`.agents/skills/release-plugin` workflow to execute and verify these steps. That skill is maintainer
+tooling and is excluded from the distributed plugin.
+
 ```bash
 # 1. Choose the next stable SemVer for the release.
 RELEASE_VERSION="<major.minor.patch>"
