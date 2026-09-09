@@ -11,6 +11,7 @@ const validator = path.join(__dirname, "validate-versions.js");
 const sandboxes = [];
 const manifestPaths = [
   "plugin.json",
+  "package.json",
   ".codex-plugin/plugin.json",
   ".claude-plugin/plugin.json",
   ".claude-plugin/marketplace.json",

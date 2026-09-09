@@ -1,0 +1,14 @@
+{
+  "name": "agent-tasks",
+  "version": "0.2.0",
+  "description": "A governed task lifecycle for agent-written software changes.",
+  "exports": "./opencode-plugin.mjs",
+  "files": [
+    "opencode-plugin.mjs",
+    "skills/agent-task/SKILL.md",
+    "skills/agent-task/agents",
+    "skills/agent-task/assets",
+    "skills/agent-task/references",
+    "skills/agent-task/scripts"
+  ]
+}
