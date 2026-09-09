@@ -137,8 +137,8 @@ class SkillInstallersTest(unittest.TestCase):
     def test_readme_retires_rehydration_and_documents_pinning(self) -> None:
         self.assertNotIn("rehydrat", self.readme.lower())
         section = self.latest_section()
-        self.assertIn("orenlion1/agent-tasks@0.2.3", section)
-        self.assertIn('version: "0.2.3"', section)
+        self.assertIn("orenlion1/agent-tasks@0.2.4", section)
+        self.assertIn('version: "0.2.4"', section)
         self.assertIn("../VERSIONING.md", section)
 
     def test_root_readme_leads_with_native_plugin_choices(self) -> None:

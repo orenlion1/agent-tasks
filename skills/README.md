@@ -24,7 +24,7 @@ codex plugin add agent-tasks@agent-tasks
 codex plugin list --json
 ```
 
-The JSON list reports `version: "0.2.3"`, `installed: true`, and `enabled: true`. Refresh the Git
+The JSON list reports `version: "0.2.4"`, `installed: true`, and `enabled: true`. Refresh the Git
 marketplace, or remove the installed copy, with:
 
 ```bash
@@ -190,10 +190,10 @@ Append a Git tag to the repository source when you need a deterministic release 
 current default branch:
 
 ```bash
-npx skills add orenlion1/agent-tasks@0.2.3 --skill agent-task --global --agent claude-code --yes
+npx skills add orenlion1/agent-tasks@0.2.4 --skill agent-task --global --agent claude-code --yes
 ```
 
-The installed `skills/agent-task/SKILL.md` frontmatter carries `version: "0.2.3"`. Confirm the
+The installed `skills/agent-task/SKILL.md` frontmatter carries `version: "0.2.4"`. Confirm the
 version by reading that file at the installed path reported by `npx skills list`. The repository's
 [`VERSIONING.md`](../VERSIONING.md) explains tag validation, the release gate, and which other host
 installers can or cannot pin a ref.

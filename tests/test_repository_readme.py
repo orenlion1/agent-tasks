@@ -56,7 +56,7 @@ class RepositoryReadmeTest(unittest.TestCase):
                 self.assertIn(f"npx skills list --global --agent {agent}", install)
         self.assertIn("[skills guide](skills/README.md)", install)
         self.assertIn("[versioning and release guide](VERSIONING.md)", install)
-        self.assertIn("orenlion1/agent-tasks@0.2.3", install)
+        self.assertIn("orenlion1/agent-tasks@0.2.4", install)
 
     def test_points_to_the_one_prerequisite_customization_file(self) -> None:
         section = self.text.split("## Customize prerequisites", 1)[1].split(

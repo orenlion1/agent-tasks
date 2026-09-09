@@ -2,7 +2,7 @@
 name: agent-task
 description: Run agent-tasks workflow (`init`-`status`). Load by concatenating the catalog alias root and entire listed suffix verbatim; never deduplicate `agent-tasks/agent-tasks`.
 metadata:
-  version: "0.2.3"
+  version: "0.2.4"
 ---
 
 # Agent Task
