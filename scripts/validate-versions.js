@@ -23,13 +23,41 @@ function readText(filePath) {
 }
 
 function readManifestVersion(manifestPath) {
-  let manifest;
+  const manifest = readManifest(manifestPath);
+  return manifest.version ?? manifest.plugins?.[0]?.version;
+}
+
+function readManifest(manifestPath) {
   try {
-    manifest = JSON.parse(readText(manifestPath));
+    return JSON.parse(readText(manifestPath));
   } catch (error) {
     throw new Error(`cannot read ${manifestPath}: ${error.message}`);
   }
-  return manifest.version ?? manifest.plugins?.[0]?.version;
+}
+
+function validateHostContracts() {
+  const skillPaths = new Map([
+    [".codex-plugin/plugin.json", "./skills/"],
+    [".claude-plugin/plugin.json", "./skills"],
+  ]);
+  for (const [manifestPath, expectedSkills] of skillPaths) {
+    const manifest = readManifest(manifestPath);
+    if (manifest.skills !== expectedSkills) {
+      throw new Error(
+        `${manifestPath} must expose the canonical skill directory as ${expectedSkills}`,
+      );
+    }
+  }
+
+  const marketplacePath = ".agents/plugins/marketplace.json";
+  const plugin = readManifest(marketplacePath).plugins?.[0];
+  if (
+    plugin?.policy?.installation !== "AVAILABLE" ||
+    plugin?.policy?.authentication !== "ON_INSTALL" ||
+    plugin?.category !== "Productivity"
+  ) {
+    throw new Error(`${marketplacePath} must define plugin policy and category metadata`);
+  }
 }
 
 function readSkillVersion() {
@@ -62,6 +90,8 @@ function validate() {
       `${skillPath} has version ${skillVersion ?? "<missing>"}; expected ${expectedVersion}`,
     );
   }
+
+  validateHostContracts();
 
   const args = process.argv.slice(2);
   if (args.length !== 0 && (args.length !== 2 || args[0] !== "--tag")) {

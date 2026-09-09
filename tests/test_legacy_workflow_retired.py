@@ -30,11 +30,15 @@ class LegacyWorkflowRetiredTest(unittest.TestCase):
                 self.assertFalse((ROOT / name).exists())
         self.assertTrue((ROOT / "docs" / "archive" / "EXPLORATION-PLAN.md").is_file())
 
-    def test_no_tracked_text_points_at_a_home_directory_checkout(self) -> None:
+    def test_no_product_text_points_at_a_home_directory_checkout(self) -> None:
+        # Task initialization and audit records deliberately preserve the exact
+        # task-owned worktree. The legacy guard applies to executable and
+        # reader-facing repository content, not lifecycle evidence.
         result = subprocess.run(
             [
                 "git", "grep", "-n", "-I", "-e", "~/dev/agent-tasks", "-e", "/Users/example-user",
-                "--", ".", ":!docs/archive", ":!docs/reviews", ":!comparison", ":!*.png",
+                "--", ".", ":!docs/archive", ":!docs/reviews", ":!docs/tasks", ":!logs",
+                ":!comparison", ":!*.png",
                 ":!tests/test_legacy_workflow_retired.py",
             ],
             cwd=ROOT,

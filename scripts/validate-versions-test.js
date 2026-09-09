@@ -26,9 +26,36 @@ function makeSandbox(version = "0.1.0", drift = {}) {
   for (const manifestPath of manifestPaths) {
     const file = path.join(root, manifestPath);
     const manifestVersion = drift[manifestPath] ?? version;
-    const manifest = manifestPath.endsWith("marketplace.json")
-      ? { name: "agent-tasks", plugins: [{ name: "agent-tasks", version: manifestVersion }] }
-      : { name: "agent-tasks", version: manifestVersion };
+    let manifest = { name: "agent-tasks", version: manifestVersion };
+    if (manifestPath === ".codex-plugin/plugin.json") {
+      manifest.skills = "./skills/";
+    } else if (manifestPath === ".claude-plugin/plugin.json") {
+      manifest.skills = "./skills";
+    } else if (manifestPath === ".claude-plugin/marketplace.json") {
+      manifest = {
+        name: "agent-tasks",
+        plugins: [
+          {
+            name: "agent-tasks",
+            version: manifestVersion,
+            source: { source: "github", repo: "orenlion1/agent-tasks" },
+          },
+        ],
+      };
+    } else if (manifestPath === ".agents/plugins/marketplace.json") {
+      manifest = {
+        name: "agent-tasks",
+        plugins: [
+          {
+            name: "agent-tasks",
+            version: manifestVersion,
+            source: { source: "local", path: "./" },
+            policy: { installation: "AVAILABLE", authentication: "ON_INSTALL" },
+            category: "Productivity",
+          },
+        ],
+      };
+    }
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, `${JSON.stringify(manifest, null, 2)}\n`);
   }
@@ -107,6 +134,41 @@ test("requires a release tag to match the version source", () => {
   assert.equal(matching.status, 0, matching.stdout + matching.stderr);
   assert.equal(drifting.status, 1);
   assert.match(drifting.stderr, /release tag 0\.2\.0 does not match VERSION 0\.1\.0/);
+});
+
+test("rejects plugin manifests that do not expose the canonical skill directory", () => {
+  for (const manifestPath of [".codex-plugin/plugin.json", ".claude-plugin/plugin.json"]) {
+    const root = makeSandbox();
+    const file = path.join(root, manifestPath);
+    const manifest = JSON.parse(fs.readFileSync(file, "utf8"));
+    delete manifest.skills;
+    fs.writeFileSync(file, `${JSON.stringify(manifest, null, 2)}\n`);
+
+    const result = run(root);
+
+    assert.equal(result.status, 1, `${manifestPath} was not structurally validated`);
+    assert.match(result.stderr, new RegExp(`${manifestPath.replaceAll(".", "\\.")} must expose`));
+  }
+});
+
+test("rejects a Codex marketplace entry without required policy metadata", () => {
+  const root = makeSandbox();
+  const manifestPath = ".agents/plugins/marketplace.json";
+  const file = path.join(root, manifestPath);
+  const manifest = JSON.parse(fs.readFileSync(file, "utf8"));
+  delete manifest.plugins[0].policy;
+  fs.writeFileSync(file, `${JSON.stringify(manifest, null, 2)}\n`);
+
+  const result = run(root);
+
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /\.agents\/plugins\/marketplace\.json must define plugin policy/);
+});
+
+test("repository release metadata uses the 0.2.0 plugin feature version", () => {
+  const root = path.resolve(__dirname, "..");
+
+  assert.equal(fs.readFileSync(path.join(root, "VERSION"), "utf8").trim(), "0.2.0");
 });
 
 test("repository host manifests expose only the agent-task skill package", () => {

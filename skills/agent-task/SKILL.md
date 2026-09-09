@@ -2,7 +2,7 @@
 name: agent-task
 description: Initialize, specify, plan, ticket, execute, and verify tasks through the agent-tasks workflow from structured requirements or an existing docs/tasks/TASK-{slug}.md artifact. Use when a request names an agent-task mode or asks to run the agent-tasks lifecycle; do not use for unrelated project work.
 metadata:
-  version: "0.1.1"
+  version: "0.2.0"
 ---
 
 # Agent Task
