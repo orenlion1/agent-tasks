@@ -6,6 +6,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
+ROOT_README = ROOT / "README.md"
 INSTALLERS = (
     ("Codex", "codex"),
     ("Claude Code", "claude-code"),
@@ -136,9 +137,42 @@ class SkillInstallersTest(unittest.TestCase):
     def test_readme_retires_rehydration_and_documents_pinning(self) -> None:
         self.assertNotIn("rehydrat", self.readme.lower())
         section = self.latest_section()
-        self.assertIn("orenlion1/agent-tasks@0.1.1", section)
-        self.assertIn('version: "0.1.1"', section)
+        self.assertIn("orenlion1/agent-tasks@0.2.0", section)
+        self.assertIn('version: "0.2.0"', section)
         self.assertIn("../VERSIONING.md", section)
+
+    def test_root_readme_leads_with_native_plugin_choices(self) -> None:
+        text = ROOT_README.read_text(encoding="utf-8")
+        self.assertLess(text.index("## Quick Start"), text.index("## Per-skill fallback"))
+        self.assertIn("## Prefer a native integration?", text)
+        for command in (
+            "codex plugin marketplace add orenlion1/agent-tasks",
+            "codex plugin add agent-tasks@agent-tasks",
+            "claude plugin marketplace add orenlion1/agent-tasks",
+            "claude plugin install agent-tasks@agent-tasks",
+            "opencode2 plugin add github:orenlion1/agent-tasks",
+        ):
+            with self.subTest(command=command):
+                self.assertIn(command, text)
+
+    def test_native_plugin_docs_cover_version_update_and_removal(self) -> None:
+        text = self.readme
+        for command in (
+            "codex plugin list --json",
+            "codex plugin marketplace upgrade agent-tasks",
+            "codex plugin remove agent-tasks@agent-tasks",
+            "claude plugin list --json",
+            "claude plugin update agent-tasks@agent-tasks",
+            "claude plugin uninstall agent-tasks@agent-tasks",
+            "opencode2 plugin list",
+            "opencode2 plugin update agent-tasks",
+            "opencode2 plugin remove agent-tasks",
+        ):
+            with self.subTest(command=command):
+                self.assertIn(command, text)
+        self.assertIn("OpenCode 1.18", text)
+        self.assertIn("V2", text)
+        self.assertIn("stable fallback", text.lower())
 
     def test_versioning_guide_covers_release_and_distribution_boundaries(self) -> None:
         text = VERSIONING.read_text(encoding="utf-8")
@@ -155,6 +189,8 @@ class SkillInstallersTest(unittest.TestCase):
             ".claude-plugin/plugin.json",
             ".claude-plugin/marketplace.json",
             ".agents/plugins/marketplace.json",
+            "package.json",
+            "opencode-plugin.mjs",
             ".github/workflows/test-plugin-install.yml",
             "skills/agent-task/SKILL.md",
         ):
@@ -172,8 +208,8 @@ class SkillInstallersTest(unittest.TestCase):
             self.assertIn(mechanism, text)
         for command in (
             "node scripts/validate-versions.js",
-            "git tag -a 0.1.1",
-            "git push origin 0.1.1",
+            "git tag -a 0.2.0",
+            "git push origin 0.2.0",
             "gh run list --workflow release.yml",
         ):
             self.assertIn(command, text)

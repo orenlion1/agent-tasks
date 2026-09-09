@@ -26,7 +26,7 @@ The workflow adds:
 
 It supports Codex, Claude Code, GitHub Copilot, and OpenCode.
 
-## Ready to try
+## Quick Start
 
 You can use the default workflow immediately if your bug tracker uses `To Do`, `In Progress`,
 `Blocked`, `Pull Request`, and `Done`.
@@ -34,38 +34,70 @@ You can use the default workflow immediately if your bug tracker uses `To Do`, `
 The normal path is `To Do` → `In Progress` → `Pull Request` → `Done`. `Blocked` records work that
 cannot advance until an external condition changes.
 
-## Install
+This repository is private, so the host must use Git credentials that can read
+`orenlion1/agent-tasks`. Prefer the host's native plugin when it supports this package:
 
-This repository is private. You must already have GitHub access to `orenlion1/agent-tasks`.
+```bash
+# Codex 0.153.4+
+codex plugin marketplace add orenlion1/agent-tasks
+codex plugin add agent-tasks@agent-tasks
+codex plugin list --json
 
-Install the skill for your coding agent and verify that it is discoverable:
+# Claude Code 2.1.263+
+claude plugin marketplace add orenlion1/agent-tasks
+claude plugin install agent-tasks@agent-tasks
+claude plugin list --json
+
+# OpenCode V2 beta
+opencode2 plugin add github:orenlion1/agent-tasks
+opencode2 plugin list
+```
+
+Each list command reports plugin version `0.2.0`. Start a new host session, confirm `agent-task` is
+in the skill catalog, then invoke `$agent-task` in Codex or `/agent-task` in Claude Code and
+OpenCode.
+
+## Prefer a native integration?
+
+Codex and Claude Code install the complete repository-declared plugin while still reading the one
+canonical `skills/agent-task` implementation. OpenCode V2 loads `opencode-plugin.mjs`, which
+registers that same file through the V2 skill transform. The current stable OpenCode 1.18 plugin API
+does not expose that transform, so use the per-skill fallback below on stable OpenCode. The package
+adds no hooks, commands, MCP servers, or copied workflow source.
+
+The [skills guide](skills/README.md) includes native update/removal commands, exact version
+read-back, and the stable OpenCode boundary. The [versioning and release guide](VERSIONING.md)
+separates observed smoke evidence from unverified host behavior.
+
+## Per-skill fallback
+
+Use the open `skills` CLI when you want only `agent-task`, need stable OpenCode support, or use a
+host without a native plugin route:
 
 ```bash
 # Codex
 npx skills add orenlion1/agent-tasks --skill agent-task --global --agent codex --yes
 npx skills list --global --agent codex
 
-# Pin the verified 0.1.1 release instead of following the default branch
-npx skills add orenlion1/agent-tasks@0.1.1 --skill agent-task --global --agent codex --yes
+# GitHub Copilot
+npx skills add orenlion1/agent-tasks --skill agent-task --global --agent github-copilot --yes
+npx skills list --global --agent github-copilot
 
 # Claude Code
 npx skills add orenlion1/agent-tasks --skill agent-task --global --agent claude-code --yes
 npx skills list --global --agent claude-code
 
-# GitHub Copilot
-npx skills add orenlion1/agent-tasks --skill agent-task --global --agent github-copilot --yes
-npx skills list --global --agent github-copilot
-
-# OpenCode
+# OpenCode stable
 npx skills add orenlion1/agent-tasks --skill agent-task --global --agent opencode --yes
 npx skills list --global --agent opencode
+
+# Pin the verified feature release instead of following the default branch
+npx skills add orenlion1/agent-tasks@0.2.0 --skill agent-task --global --agent codex --yes
 ```
 
-Start a new agent session after installation. Invoke `$agent-task` in Codex or `/agent-task` in
-the other supported hosts. The [skills guide](skills/README.md) covers installation, updates, and
-removal; the [versioning and release guide](VERSIONING.md) explains release preparation, pinning,
-and installer boundaries. The first `init` also verifies the required Agent Skills platform and
-prompts before any missing first-time setup.
+The installed `SKILL.md` frontmatter reports `metadata.version`. Start a new agent session after
+installation. The first `init` also verifies the required Agent Skills platform and prompts before
+any missing first-time setup.
 
 ## Customize prerequisites
 

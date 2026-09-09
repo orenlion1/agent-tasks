@@ -16,7 +16,7 @@ class RepositoryReadmeTest(unittest.TestCase):
         cls.text = README.read_text(encoding="utf-8")
 
     def test_explains_why_an_engineer_should_use_agent_tasks(self) -> None:
-        lead = self.text.split("## Ready to try", 1)[0]
+        lead = self.text.split("## Quick Start", 1)[0]
         self.assertTrue(lead.startswith("# agent-tasks — the Agentic Development Lifecycle"))
         self.assertIn("Ship agent-written code you can vouch for.", lead)
         self.assertIn("Agent Skills makes the agent capable", lead)
@@ -24,8 +24,10 @@ class RepositoryReadmeTest(unittest.TestCase):
         self.assertIn("defect or enhancement", lead)
         self.assertIn("customize", lead.lower())
 
-    def test_states_the_ready_to_try_defaults_without_promising_status_customization(self) -> None:
-        section = self.text.split("## Ready to try", 1)[1].split("## Install", 1)[0]
+    def test_states_the_quick_start_defaults_without_promising_status_customization(self) -> None:
+        section = self.text.split("## Quick Start", 1)[1].split(
+            "## Prefer a native integration?", 1
+        )[0]
         self.assertIn("bug tracker", section)
         for status in ("To Do", "In Progress", "Blocked", "Pull Request", "Done"):
             with self.subTest(status=status):
@@ -34,7 +36,9 @@ class RepositoryReadmeTest(unittest.TestCase):
         self.assertNotIn("configure ticket statuses", self.text.lower())
 
     def test_documents_installation_for_every_supported_host(self) -> None:
-        install = self.text.split("## Install", 1)[1].split("## Customize prerequisites", 1)[0]
+        install = self.text.split("## Quick Start", 1)[1].split(
+            "## Customize prerequisites", 1
+        )[0]
         self.assertLess(install.index("private"), install.index("npx skills add"))
         for display_name, agent in (
             ("Codex", "codex"),
@@ -52,7 +56,7 @@ class RepositoryReadmeTest(unittest.TestCase):
                 self.assertIn(f"npx skills list --global --agent {agent}", install)
         self.assertIn("[skills guide](skills/README.md)", install)
         self.assertIn("[versioning and release guide](VERSIONING.md)", install)
-        self.assertIn("orenlion1/agent-tasks@0.1.1", install)
+        self.assertIn("orenlion1/agent-tasks@0.2.0", install)
 
     def test_points_to_the_one_prerequisite_customization_file(self) -> None:
         section = self.text.split("## Customize prerequisites", 1)[1].split(

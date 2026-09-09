@@ -26,6 +26,8 @@ class CiWorkflowTest(unittest.TestCase):
         )
         self.assertIn("node scripts/validate-versions.js", text)
         self.assertIn("node --test scripts/validate-versions-test.js", text)
+        self.assertIn("node --test tests/test_opencode_plugin.mjs", text)
+        self.assertIn("npm pack --dry-run", text)
 
     def test_tag_workflow_validates_and_installs_the_exact_release(self) -> None:
         text = RELEASE_WORKFLOW.read_text(encoding="utf-8")
@@ -37,6 +39,11 @@ class CiWorkflowTest(unittest.TestCase):
         self.assertIn("--skill agent-task --global --agent codex --yes --copy", flattened)
         self.assertIn('$HOME/.agents/skills/agent-task/SKILL.md', text)
         self.assertIn("diff -r", text)
+        self.assertIn("@openai/codex@0.153.4", text)
+        self.assertIn("@anthropic-ai/claude-code@2.1.263", text)
+        self.assertIn("codex plugin add agent-tasks@agent-tasks", text)
+        self.assertIn("claude plugin install agent-tasks@agent-tasks", text)
+        self.assertIn("node --test tests/test_opencode_plugin.mjs", text)
         self.assertIn("GITHUB_TOKEN: ${{ github.token }}", text)
         self.assertIn("credential.https://github.com.helper", text)
         self.assertNotIn("x-access-token:${GITHUB_TOKEN}@github.com", text)

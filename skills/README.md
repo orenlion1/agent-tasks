@@ -8,6 +8,70 @@ The current set contains:
 - [`agent-task`](agent-task/SKILL.md): initialize, specify, plan, ticket, implement, and verify a
   task through the agent-tasks lifecycle, or run those phases continuously.
 
+## Native plugin installations
+
+The repository is a native Codex and Claude Code marketplace and an OpenCode V2 package. These
+unqualified commands follow each host's current/default source rather than pinning a release. The
+package shapes follow the official [Codex plugin](https://learn.chatgpt.com/docs/build-plugins),
+[Claude Code marketplace](https://code.claude.com/docs/en/plugin-marketplaces), and
+[OpenCode V2 plugin](https://opencode.ai/v2/docs/build/plugins) contracts.
+
+### Codex
+
+```bash
+codex plugin marketplace add orenlion1/agent-tasks
+codex plugin add agent-tasks@agent-tasks
+codex plugin list --json
+```
+
+The JSON list reports `version: "0.2.0"`, `installed: true`, and `enabled: true`. Refresh the Git
+marketplace, or remove the installed copy, with:
+
+```bash
+codex plugin marketplace upgrade agent-tasks
+codex plugin remove agent-tasks@agent-tasks
+```
+
+Codex CLI 0.153.4 was exercised with an isolated `CODEX_HOME`: it added the repository as a local
+marketplace, installed `agent-tasks@agent-tasks`, reported version `0.2.0`, and exposed the packaged
+`skills/agent-task/SKILL.md`. Start a new session before checking `/skills`.
+
+### Claude Code
+
+```bash
+claude plugin marketplace add orenlion1/agent-tasks
+claude plugin install agent-tasks@agent-tasks
+claude plugin list --json
+```
+
+The JSON list reports the installed plugin version. Update or remove it with:
+
+```bash
+claude plugin update agent-tasks@agent-tasks
+claude plugin uninstall agent-tasks@agent-tasks
+```
+
+Claude Code 2.1.263 was exercised with an isolated `CLAUDE_CONFIG_DIR`: marketplace add, user-scope
+install, and JSON read-back all succeeded at version `0.2.0`. Start a new session before invoking
+`/agent-task`.
+
+### OpenCode
+
+OpenCode V2 beta can install the repository directly with its npm-compatible Git source syntax:
+
+```bash
+opencode2 plugin add github:orenlion1/agent-tasks
+opencode2 plugin list
+opencode2 plugin update agent-tasks
+opencode2 plugin remove agent-tasks
+```
+
+`opencode-plugin.mjs` registers the canonical skill with the V2 `ctx.skill.transform` API. The
+installed OpenCode 1.18.27 stable CLI and its [plugin contract](https://opencode.ai/docs/plugins/)
+do not expose that V2 skill-registration API; its supported stable fallback is the per-skill `npx skills` route in
+[Install in OpenCode](#install-in-opencode). The V2 package was verified with a mocked host contract
+and an isolated packed-package load because `opencode2` was not installed locally.
+
 ## Install in Codex
 
 Install the skill globally for Codex with the open `skills` CLI:
@@ -121,10 +185,10 @@ Append a Git tag to the repository source when you need a deterministic release 
 current default branch:
 
 ```bash
-npx skills add orenlion1/agent-tasks@0.1.1 --skill agent-task --global --agent claude-code --yes
+npx skills add orenlion1/agent-tasks@0.2.0 --skill agent-task --global --agent claude-code --yes
 ```
 
-The installed `skills/agent-task/SKILL.md` frontmatter carries `version: "0.1.1"`. Confirm the
+The installed `skills/agent-task/SKILL.md` frontmatter carries `version: "0.2.0"`. Confirm the
 version by reading that file at the installed path reported by `npx skills list`. The repository's
 [`VERSIONING.md`](../VERSIONING.md) explains tag validation, the release gate, and which other host
 installers can or cannot pin a ref.
