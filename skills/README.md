@@ -36,6 +36,10 @@ Codex CLI 0.153.4 was exercised with an isolated `CODEX_HOME`: it added the repo
 marketplace, installed `agent-tasks@agent-tasks`, reported version `0.2.0`, and exposed the packaged
 `skills/agent-task/SKILL.md`. Start a new session before checking `/skills`.
 
+Codex catalog file locations may use a short skill-root alias. Expand the alias and the listed file
+suffix literally. Because both the marketplace and plugin are named `agent-tasks`, an installed
+cache path contains two consecutive `agent-tasks` segments; neither segment is redundant.
+
 ### Claude Code
 
 ```bash

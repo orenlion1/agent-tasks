@@ -1,6 +1,6 @@
 ---
 name: agent-task
-description: Initialize, specify, plan, ticket, execute, and verify tasks through the agent-tasks workflow from structured requirements or an existing docs/tasks/TASK-{slug}.md artifact. Use when a request names an agent-task mode or asks to run the agent-tasks lifecycle; do not use for unrelated project work.
+description: Run agent-tasks workflow modes (`init` through `status`). Expand catalog skill-root aliases and file suffixes literally, preserving repeated marketplace/plugin path segments.
 metadata:
   version: "0.2.2"
 ---
