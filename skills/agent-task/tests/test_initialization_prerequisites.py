@@ -392,6 +392,15 @@ class InitializationPrerequisitesTest(unittest.TestCase):
         self.assertNotIn("do not open an editor", flat)
         self.assertNotIn("In a non-interactive session", flat)
 
+    def test_init_opens_vscode_in_a_dedicated_window_and_retains_generic_fallback(self) -> None:
+        flat = normalized(INITIALIZATION)
+
+        self.assertIn('`code --new-window --wait "<file>"`', flat)
+        self.assertIn("exactly one `--new-window` and one `--wait`", flat)
+        self.assertIn("For every other configured editor", flat)
+        self.assertIn("use the selected command as the waiting editor", flat)
+        self.assertIn("`open -W -t` on macOS or the equivalent", flat)
+
     def test_editor_work_overlaps_preflight_and_all_work_is_joined(self) -> None:
         initialization = INITIALIZATION.read_text(encoding="utf-8")
         flat = normalized(INITIALIZATION)

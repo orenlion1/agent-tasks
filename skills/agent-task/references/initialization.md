@@ -15,9 +15,13 @@ Use this reference only for `init`.
   `TASK.md`, open that file, and later write its completed content into the resolved task worktree;
   leave the starting checkout unchanged.
 - Always open the draft or resumed task in the host's configured default text editor, including
-  when the request already supplies every mandatory input. Prefer `VISUAL`, then `EDITOR`;
-  otherwise use the platform's waiting text-file opener (`open -W -t` on macOS or the equivalent).
-  Quote the path and do not place task content in process arguments.
+  when the request already supplies every mandatory input. Prefer `VISUAL`, then `EDITOR`. When
+  the selected command's executable is VS Code's `code`, normalize its window and wait flags and
+  launch it as `code --new-window --wait "<file>"`; preserve other configured flags while ensuring
+  exactly one `--new-window` and one `--wait`. For every other configured editor, use the selected
+  command as the waiting editor. When neither variable is configured, use the platform's waiting
+  text-file opener (`open -W -t` on macOS or the equivalent). Quote the path and do not place task
+  content in process arguments.
 - Launch the waiting editor in a tracked asynchronous job or tool session. As soon as the opener
   starts, resolve the configured prerequisite blocks and run eligible prerequisite blocks
   concurrently with the editor session; do not synchronously wait for the editor before starting
