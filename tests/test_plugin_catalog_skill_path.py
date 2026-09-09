@@ -25,9 +25,10 @@ class PluginCatalogSkillPathTest(unittest.TestCase):
         description = match.group(1)
 
         self.assertLessEqual(len(description), 180)
-        self.assertIn("skill-root aliases", description)
-        self.assertIn("file suffixes literally", description)
-        self.assertIn("repeated marketplace/plugin path segments", description)
+        self.assertIn("concatenating", description)
+        self.assertIn("entire listed suffix verbatim", description)
+        self.assertIn("never deduplicate", description)
+        self.assertIn("`agent-tasks/agent-tasks`", description)
 
 
 if __name__ == "__main__":

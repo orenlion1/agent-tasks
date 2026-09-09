@@ -1,6 +1,6 @@
 ---
 name: agent-task
-description: Run agent-tasks workflow modes (`init` through `status`). Expand catalog skill-root aliases and file suffixes literally, preserving repeated marketplace/plugin path segments.
+description: Run agent-tasks workflow (`init`-`status`). Load by concatenating the catalog alias root and entire listed suffix verbatim; never deduplicate `agent-tasks/agent-tasks`.
 metadata:
   version: "0.2.3"
 ---
