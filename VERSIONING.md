@@ -38,10 +38,14 @@ can pass only after its future tag is already reachable.
 
 ## Release workflow
 
-Prepare and publish `0.2.1` from a clean checkout of the protected default branch:
+Prepare and publish a release from a clean checkout of the protected default branch:
 
 ```bash
-# 1. Edit VERSION, all six manifest/package values, and skills/agent-task/SKILL.md together.
+# 1. Choose the next stable SemVer for the release.
+RELEASE_VERSION="<major.minor.patch>"
+
+# 2. Set RELEASE_VERSION in VERSION, all six manifest/package values, and
+# skills/agent-task/SKILL.md. Update pinned-version documentation and its tests together.
 node scripts/validate-versions.js
 node --test scripts/validate-versions-test.js
 python3 -m unittest discover -s tests -p "test_*.py"
@@ -49,17 +53,18 @@ python3 -m unittest discover -s skills/agent-task/tests -p "test_*.py"
 python3 ~/.codex/skills/.system/skill-creator/scripts/quick_validate.py skills/agent-task
 git diff --check
 
-# 2. Commit, push, open a pull request, and merge only after the required Tests check succeeds.
+# 3. Commit, push, open a pull request, and merge only after the required Tests check succeeds.
 # Use the repository's normal protected-merge procedure; do not push the release commit to main.
 
-# 3. Read back the merge, then tag that exact protected-main revision.
+# 4. Read back the merge, then tag that exact protected-main revision.
 git fetch --prune origin
-git rev-parse origin/main
-git tag -a 0.2.1 <verified-origin-main-sha> -m "Release 0.2.1"
-git push origin 0.2.1
+RELEASE_SHA="$(git rev-parse origin/main)"
+git tag -a "$RELEASE_VERSION" "$RELEASE_SHA" -m "Release $RELEASE_VERSION"
+git push origin "$RELEASE_VERSION"
 
-# 4. Read back the immutable ref and the tag-triggered workflow.
-git ls-remote --tags origin refs/tags/0.2.1 refs/tags/0.2.1^{}
+# 5. Read back the immutable ref and the tag-triggered workflow.
+git ls-remote --tags origin \
+  "refs/tags/$RELEASE_VERSION" "refs/tags/$RELEASE_VERSION^{}"
 gh run list --workflow release.yml --event push --limit 10
 gh run view <run-id> --json headSha,conclusion,event,url
 ```

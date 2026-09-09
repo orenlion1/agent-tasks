@@ -57,6 +57,23 @@ Each list command reports plugin version `0.2.1`. Start a new host session, conf
 in the skill catalog, then invoke `$agent-task` in Codex or `/agent-task` in Claude Code and
 OpenCode.
 
+After completing release steps 1–5 in the
+[versioning and release guide](VERSIONING.md), refresh installed native plugins and read back the
+released version:
+
+```bash
+# 6a. Upgrade Codex and verify its installed plugin version.
+codex plugin marketplace upgrade agent-tasks
+codex plugin list --json
+
+# 6b. Upgrade Claude Code and verify its installed plugin version.
+claude plugin update agent-tasks@agent-tasks
+claude plugin list --json
+```
+
+Start a new Codex or Claude Code session after the upgrade and confirm `agent-task` is present in
+the host's skill catalog.
+
 ## Prefer a native integration?
 
 Codex and Claude Code install the complete repository-declared plugin while still reading the one

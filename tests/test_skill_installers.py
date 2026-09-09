@@ -208,11 +208,21 @@ class SkillInstallersTest(unittest.TestCase):
             self.assertIn(mechanism, text)
         for command in (
             "node scripts/validate-versions.js",
-            "git tag -a 0.2.1",
-            "git push origin 0.2.1",
+            'git tag -a "$RELEASE_VERSION"',
+            'git push origin "$RELEASE_VERSION"',
             "gh run list --workflow release.yml",
         ):
             self.assertIn(command, text)
+        readme = ROOT_README.read_text(encoding="utf-8")
+        for command in (
+            "# 6a. Upgrade Codex and verify its installed plugin version.",
+            "codex plugin marketplace upgrade agent-tasks",
+            "codex plugin list --json",
+            "# 6b. Upgrade Claude Code and verify its installed plugin version.",
+            "claude plugin update agent-tasks@agent-tasks",
+            "claude plugin list --json",
+        ):
+            self.assertIn(command, readme)
         self.assertIn("#361", text)
         self.assertIn("source checkout", text.lower())
         self.assertIn("actual installed copy", text.lower())
