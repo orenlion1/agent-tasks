@@ -7,6 +7,7 @@ const path = require("node:path");
 const root = path.resolve(__dirname, "..");
 const distribution = path.join(root, "plugin");
 const files = [
+  "LICENSE",
   ".claude-plugin/plugin.json",
   ".codex-plugin/plugin.json",
   "skills/agent-task/SKILL.md",

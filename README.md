@@ -76,7 +76,7 @@ the host's skill catalog.
 
 ## Prefer a native integration?
 
-Codex and Claude Code install the dedicated 17-file runtime distribution under `plugin/`, generated
+Codex and Claude Code install the dedicated 18-file runtime distribution under `plugin/`, generated
 from the one canonical `skills/agent-task` implementation. Repository-only maintenance files are
 not part of that installed tree, and CI verifies both a clean install and a pristine reinstall after
 seeding an unexpected prior file. OpenCode V2 loads `opencode-plugin.mjs`, which registers the same
@@ -185,3 +185,7 @@ Today, `spec`, `plan`, `implement`, and `build-all` append user-visible feedback
 to `logs/LOG-{slug}.md`; implementation work also projects ticket-scoped updates to bug-tracking
 tickets. The planned default is ticket-only turn logging, with the local file written only when
 explicitly enabled. See the [turn-logging contract](skills/agent-task/references/turn-logging.md).
+
+## License
+
+This project is available under the [MIT License](LICENSE).

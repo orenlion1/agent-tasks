@@ -31,6 +31,7 @@ RUNTIME_SKILL_FILES = (
     "scripts/resolve_task_names.sh",
 )
 ALLOWED_FILES = {
+    "LICENSE",
     ".claude-plugin/plugin.json",
     ".codex-plugin/plugin.json",
     *(f"skills/agent-task/{path}" for path in RUNTIME_SKILL_FILES),
@@ -49,6 +50,7 @@ class PluginDistributionTest(unittest.TestCase):
 
     def test_distribution_files_match_canonical_sources(self) -> None:
         pairs = {
+            "LICENSE": "LICENSE",
             ".claude-plugin/plugin.json": ".claude-plugin/plugin.json",
             ".codex-plugin/plugin.json": ".codex-plugin/plugin.json",
             **{
