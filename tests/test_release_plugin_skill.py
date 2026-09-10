@@ -19,6 +19,9 @@ class ReleasePluginSkillTest(unittest.TestCase):
         (root / ".claude-plugin").mkdir()
         (root / ".agents" / "plugins").mkdir(parents=True)
         (root / "skills" / "agent-task").mkdir(parents=True)
+        (root / "plugin" / ".codex-plugin").mkdir(parents=True)
+        (root / "plugin" / ".claude-plugin").mkdir(parents=True)
+        (root / "plugin" / "skills" / "agent-task").mkdir(parents=True)
         (root / "VERSION").write_text(f"{version}\n", encoding="utf-8")
 
         for relative in (
@@ -26,6 +29,8 @@ class ReleasePluginSkillTest(unittest.TestCase):
             "package.json",
             ".codex-plugin/plugin.json",
             ".claude-plugin/plugin.json",
+            "plugin/.codex-plugin/plugin.json",
+            "plugin/.claude-plugin/plugin.json",
         ):
             (root / relative).write_text(
                 json.dumps({"name": "agent-tasks", "version": version}, indent=2)
@@ -46,16 +51,20 @@ class ReleasePluginSkillTest(unittest.TestCase):
                 encoding="utf-8",
             )
 
-        (root / "skills" / "agent-task" / "SKILL.md").write_text(
+        skill_text = (
             "---\n"
             "name: agent-task\n"
             "description: Fixture\n"
             "metadata:\n"
             f'  version: "{version}"\n'
             "---\n\n"
-            "# Agent Task\n",
-            encoding="utf-8",
+            "# Agent Task\n"
         )
+        for relative in (
+            "skills/agent-task/SKILL.md",
+            "plugin/skills/agent-task/SKILL.md",
+        ):
+            (root / relative).write_text(skill_text, encoding="utf-8")
 
     def run_bumper(self, root: Path, *arguments: str) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
@@ -120,6 +129,8 @@ class ReleasePluginSkillTest(unittest.TestCase):
                 "package.json",
                 ".codex-plugin/plugin.json",
                 ".claude-plugin/plugin.json",
+                "plugin/.codex-plugin/plugin.json",
+                "plugin/.claude-plugin/plugin.json",
             ):
                 self.assertEqual(
                     "1.2.4", json.loads((root / relative).read_text())["version"]
@@ -132,10 +143,11 @@ class ReleasePluginSkillTest(unittest.TestCase):
                     "1.2.4",
                     json.loads((root / relative).read_text())["plugins"][0]["version"],
                 )
-            self.assertIn(
-                'version: "1.2.4"',
-                (root / "skills" / "agent-task" / "SKILL.md").read_text(),
-            )
+            for relative in (
+                "skills/agent-task/SKILL.md",
+                "plugin/skills/agent-task/SKILL.md",
+            ):
+                self.assertIn('version: "1.2.4"', (root / relative).read_text())
 
     def test_bumper_check_defaults_to_next_patch_without_writing(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

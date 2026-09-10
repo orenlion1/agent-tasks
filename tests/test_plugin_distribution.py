@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""Contract for the minimal native plugin distribution tree."""
+
+import json
+from pathlib import Path
+import subprocess
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+DIST = ROOT / "plugin"
+SYNC = ROOT / "scripts" / "sync-plugin-dist.js"
+RUNTIME_SKILL_FILES = (
+    "SKILL.md",
+    "agents/openai.yaml",
+    "assets/TASK.md",
+    "assets/prerequisites.md",
+    "references/artifacts.md",
+    "references/build-all.md",
+    "references/implementation.md",
+    "references/initialization.md",
+    "references/planning.md",
+    "references/prerequisites.md",
+    "references/specification.md",
+    "references/tickets.md",
+    "references/turn-logging.md",
+    "references/verification.md",
+    "scripts/resolve_task_names.sh",
+)
+ALLOWED_FILES = {
+    ".claude-plugin/plugin.json",
+    ".codex-plugin/plugin.json",
+    *(f"skills/agent-task/{path}" for path in RUNTIME_SKILL_FILES),
+}
+
+
+class PluginDistributionTest(unittest.TestCase):
+    def test_distribution_is_the_exact_allowed_file_set(self) -> None:
+        actual = {
+            path.relative_to(DIST).as_posix()
+            for path in DIST.rglob("*")
+            if path.is_file()
+        }
+
+        self.assertEqual(ALLOWED_FILES, actual)
+
+    def test_distribution_files_match_canonical_sources(self) -> None:
+        pairs = {
+            ".claude-plugin/plugin.json": ".claude-plugin/plugin.json",
+            ".codex-plugin/plugin.json": ".codex-plugin/plugin.json",
+            **{
+                f"skills/agent-task/{path}": f"skills/agent-task/{path}"
+                for path in RUNTIME_SKILL_FILES
+            },
+        }
+
+        for destination, source in pairs.items():
+            with self.subTest(path=destination):
+                self.assertEqual(
+                    (ROOT / source).read_bytes(),
+                    (DIST / destination).read_bytes(),
+                )
+                self.assertEqual(
+                    (ROOT / source).stat().st_mode & 0o111,
+                    (DIST / destination).stat().st_mode & 0o111,
+                )
+
+    def test_marketplaces_resolve_the_distribution_subtree(self) -> None:
+        codex = json.loads(
+            (ROOT / ".agents/plugins/marketplace.json").read_text()
+        )["plugins"][0]["source"]
+        claude = json.loads(
+            (ROOT / ".claude-plugin/marketplace.json").read_text()
+        )["plugins"][0]["source"]
+
+        self.assertEqual({"source": "local", "path": "./plugin"}, codex)
+        self.assertEqual("./plugin", claude)
+
+    def test_distribution_check_is_clean(self) -> None:
+        result = subprocess.run(
+            ["node", str(SYNC), "--check"],
+            cwd=ROOT,
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

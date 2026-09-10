@@ -1,0 +1,89 @@
+#!/usr/bin/env node
+"use strict";
+
+const fs = require("node:fs");
+const path = require("node:path");
+
+const root = path.resolve(__dirname, "..");
+const distribution = path.join(root, "plugin");
+const files = [
+  ".claude-plugin/plugin.json",
+  ".codex-plugin/plugin.json",
+  "skills/agent-task/SKILL.md",
+  "skills/agent-task/agents/openai.yaml",
+  "skills/agent-task/assets/TASK.md",
+  "skills/agent-task/assets/prerequisites.md",
+  "skills/agent-task/references/artifacts.md",
+  "skills/agent-task/references/build-all.md",
+  "skills/agent-task/references/implementation.md",
+  "skills/agent-task/references/initialization.md",
+  "skills/agent-task/references/planning.md",
+  "skills/agent-task/references/prerequisites.md",
+  "skills/agent-task/references/specification.md",
+  "skills/agent-task/references/tickets.md",
+  "skills/agent-task/references/turn-logging.md",
+  "skills/agent-task/references/verification.md",
+  "skills/agent-task/scripts/resolve_task_names.sh",
+];
+
+function listFiles(directory, prefix = "") {
+  if (!fs.existsSync(directory)) return [];
+  return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const relative = path.posix.join(prefix, entry.name);
+    return entry.isDirectory()
+      ? listFiles(path.join(directory, entry.name), relative)
+      : [relative];
+  });
+}
+
+function differences() {
+  const allowed = new Set(files);
+  const actual = new Set(listFiles(distribution));
+  const missing = files.filter((file) => !actual.has(file));
+  const unexpected = [...actual].filter((file) => !allowed.has(file)).sort();
+  const changed = files.filter((file) => {
+    if (!actual.has(file)) return false;
+    return !fs.readFileSync(path.join(root, file)).equals(
+      fs.readFileSync(path.join(distribution, file)),
+    );
+  });
+  const modeChanged = files.filter((file) => {
+    if (!actual.has(file)) return false;
+    const sourceMode = fs.statSync(path.join(root, file)).mode & 0o111;
+    const destinationMode = fs.statSync(path.join(distribution, file)).mode & 0o111;
+    return sourceMode !== destinationMode;
+  });
+  return { missing, unexpected, changed, modeChanged };
+}
+
+function check() {
+  const drift = differences();
+  if (Object.values(drift).some((entries) => entries.length > 0)) {
+    for (const [kind, entries] of Object.entries(drift)) {
+      if (entries.length > 0) console.error(`${kind}: ${entries.join(", ")}`);
+    }
+    return 1;
+  }
+  console.log(`Plugin distribution matches ${files.length} allowed files.`);
+  return 0;
+}
+
+function sync() {
+  fs.rmSync(distribution, { recursive: true, force: true });
+  for (const file of files) {
+    const source = path.join(root, file);
+    const destination = path.join(distribution, file);
+    fs.mkdirSync(path.dirname(destination), { recursive: true });
+    fs.copyFileSync(source, destination);
+    fs.chmodSync(destination, fs.statSync(source).mode);
+  }
+  console.log(`Wrote pristine plugin distribution with ${files.length} files.`);
+}
+
+const args = process.argv.slice(2);
+if (args.length > 1 || (args.length === 1 && args[0] !== "--check")) {
+  console.error("usage: node scripts/sync-plugin-dist.js [--check]");
+  process.exit(2);
+}
+if (args[0] === "--check") process.exit(check());
+sync();

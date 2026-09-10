@@ -16,7 +16,10 @@ const manifestPaths = [
   ".claude-plugin/plugin.json",
   ".claude-plugin/marketplace.json",
   ".agents/plugins/marketplace.json",
+  "plugin/.codex-plugin/plugin.json",
+  "plugin/.claude-plugin/plugin.json",
 ];
+const skillPaths = ["skills/agent-task/SKILL.md", "plugin/skills/agent-task/SKILL.md"];
 
 function makeSandbox(version = "0.1.0", drift = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "agent-tasks-version-test-"));
@@ -28,9 +31,9 @@ function makeSandbox(version = "0.1.0", drift = {}) {
     const file = path.join(root, manifestPath);
     const manifestVersion = drift[manifestPath] ?? version;
     let manifest = { name: "agent-tasks", version: manifestVersion };
-    if (manifestPath === ".codex-plugin/plugin.json") {
+    if (manifestPath.endsWith(".codex-plugin/plugin.json")) {
       manifest.skills = "./skills/";
-    } else if (manifestPath === ".claude-plugin/plugin.json") {
+    } else if (manifestPath.endsWith(".claude-plugin/plugin.json")) {
       manifest.skills = "./skills";
     } else if (manifestPath === ".claude-plugin/marketplace.json") {
       manifest = {
@@ -39,7 +42,7 @@ function makeSandbox(version = "0.1.0", drift = {}) {
           {
             name: "agent-tasks",
             version: manifestVersion,
-            source: { source: "github", repo: "orenlion1/agent-tasks" },
+            source: "./plugin",
           },
         ],
       };
@@ -50,7 +53,7 @@ function makeSandbox(version = "0.1.0", drift = {}) {
           {
             name: "agent-tasks",
             version: manifestVersion,
-            source: { source: "local", path: "./" },
+            source: { source: "local", path: "./plugin" },
             policy: { installation: "AVAILABLE", authentication: "ON_INSTALL" },
             category: "Productivity",
           },
@@ -60,14 +63,15 @@ function makeSandbox(version = "0.1.0", drift = {}) {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, `${JSON.stringify(manifest, null, 2)}\n`);
   }
-  const skillPath = "skills/agent-task/SKILL.md";
-  const skill = path.join(root, skillPath);
-  const skillVersion = drift[skillPath] ?? version;
-  fs.mkdirSync(path.dirname(skill), { recursive: true });
-  fs.writeFileSync(
-    skill,
-    `---\nname: agent-task\nmetadata:\n  version: "${skillVersion}"\n---\n`,
-  );
+  for (const skillPath of skillPaths) {
+    const skill = path.join(root, skillPath);
+    const skillVersion = drift[skillPath] ?? version;
+    fs.mkdirSync(path.dirname(skill), { recursive: true });
+    fs.writeFileSync(
+      skill,
+      `---\nname: agent-task\nmetadata:\n  version: "${skillVersion}"\n---\n`,
+    );
+  }
   return root;
 }
 
@@ -122,10 +126,12 @@ test("validates every plugin and marketplace manifest", () => {
 });
 
 test("rejects installed skill metadata that drifts from the source", () => {
-  const result = run(makeSandbox("0.1.0", { "skills/agent-task/SKILL.md": "0.2.0" }));
+  for (const skillPath of skillPaths) {
+    const result = run(makeSandbox("0.1.0", { [skillPath]: "0.2.0" }));
 
-  assert.equal(result.status, 1);
-  assert.match(result.stderr, /skills\/agent-task\/SKILL\.md has version 0\.2\.0; expected 0\.1\.0/);
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, new RegExp(`${skillPath.replaceAll(".", "\\.")} has version`));
+  }
 });
 
 test("requires a release tag to match the version source", () => {
@@ -166,6 +172,23 @@ test("rejects a Codex marketplace entry without required policy metadata", () =>
   assert.match(result.stderr, /\.agents\/plugins\/marketplace\.json must define plugin policy/);
 });
 
+test("rejects marketplace sources that install the repository root", () => {
+  const root = makeSandbox();
+  const codexPath = path.join(root, ".agents/plugins/marketplace.json");
+  const claudePath = path.join(root, ".claude-plugin/marketplace.json");
+  const codex = JSON.parse(fs.readFileSync(codexPath, "utf8"));
+  const claude = JSON.parse(fs.readFileSync(claudePath, "utf8"));
+  codex.plugins[0].source.path = "./";
+  claude.plugins[0].source = { source: "github", repo: "orenlion1/agent-tasks" };
+  fs.writeFileSync(codexPath, `${JSON.stringify(codex, null, 2)}\n`);
+  fs.writeFileSync(claudePath, `${JSON.stringify(claude, null, 2)}\n`);
+
+  const result = run(root);
+
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /marketplace sources must resolve \.\/plugin/);
+});
+
 test("repository release metadata uses the 0.2.5 plugin feature version", () => {
   const root = path.resolve(__dirname, "..");
 
@@ -187,4 +210,9 @@ test("repository host manifests expose only the agent-task skill package", () =>
   assert.equal(claude.skills, "./skills");
   assert.deepEqual(claudeMarketplace.plugins.map(({ name }) => name), ["agent-tasks"]);
   assert.deepEqual(agentMarketplace.plugins.map(({ name }) => name), ["agent-tasks"]);
+  assert.equal(claudeMarketplace.plugins[0].source, "./plugin");
+  assert.deepEqual(agentMarketplace.plugins[0].source, {
+    source: "local",
+    path: "./plugin",
+  });
 });

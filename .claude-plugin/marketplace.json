@@ -10,10 +10,7 @@
     {
       "name": "agent-tasks",
       "version": "0.2.5",
-      "source": {
-        "source": "github",
-        "repo": "orenlion1/agent-tasks"
-      },
+      "source": "./plugin",
       "description": "A governed task lifecycle from requirements through verified delivery evidence.",
       "homepage": "https://github.com/orenlion1/agent-tasks",
       "keywords": [

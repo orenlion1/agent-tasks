@@ -16,12 +16,17 @@ DIRECT_MANIFESTS = (
     "package.json",
     ".codex-plugin/plugin.json",
     ".claude-plugin/plugin.json",
+    "plugin/.codex-plugin/plugin.json",
+    "plugin/.claude-plugin/plugin.json",
 )
 MARKETPLACE_MANIFESTS = (
     ".claude-plugin/marketplace.json",
     ".agents/plugins/marketplace.json",
 )
-SKILL_PATH = "skills/agent-task/SKILL.md"
+SKILL_PATHS = (
+    "skills/agent-task/SKILL.md",
+    "plugin/skills/agent-task/SKILL.md",
+)
 
 
 class VersionError(RuntimeError):
@@ -71,17 +76,18 @@ def prepare_updates(root: Path, current: str, target: str) -> dict[Path, str]:
             )
         updates[path] = text.replace(needle, f'"version": "{target}"', 1)
 
-    skill = root / SKILL_PATH
-    skill_text = skill.read_text(encoding="utf-8")
     version_line = re.compile(
         rf'(?m)^(\s+version:\s*["\']?){re.escape(current)}(["\']?\s*)$'
     )
-    updated_skill, count = version_line.subn(rf"\g<1>{target}\g<2>", skill_text)
-    if count != 1:
-        raise VersionError(
-            f"cannot safely update {SKILL_PATH}: expected one metadata version {current}"
-        )
-    updates[skill] = updated_skill
+    for relative in SKILL_PATHS:
+        skill = root / relative
+        skill_text = skill.read_text(encoding="utf-8")
+        updated_skill, count = version_line.subn(rf"\g<1>{target}\g<2>", skill_text)
+        if count != 1:
+            raise VersionError(
+                f"cannot safely update {relative}: expected one metadata version {current}"
+            )
+        updates[skill] = updated_skill
     return updates
 
 
@@ -93,11 +99,12 @@ def validate_current_state(root: Path, current: str) -> None:
         for relative in DIRECT_MANIFESTS + MARKETPLACE_MANIFESTS
     }
 
-    skill_text = (root / SKILL_PATH).read_text(encoding="utf-8")
-    match = re.search(
-        r'(?m)^\s+version:\s*["\']?([^"\'#\s]+)["\']?\s*$', skill_text
-    )
-    observed[SKILL_PATH] = match.group(1) if match else "<missing>"
+    for relative in SKILL_PATHS:
+        skill_text = (root / relative).read_text(encoding="utf-8")
+        match = re.search(
+            r'(?m)^\s+version:\s*["\']?([^"\'#\s]+)["\']?\s*$', skill_text
+        )
+        observed[relative] = match.group(1) if match else "<missing>"
     drift = {path: value for path, value in observed.items() if value != current}
     if drift:
         details = ", ".join(f"{path}={value}" for path, value in drift.items())

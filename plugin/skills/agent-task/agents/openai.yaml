@@ -1,0 +1,4 @@
+interface:
+  display_name: "agent-task"
+  short_description: "Run tasks through the governed agent-tasks workflow"
+  default_prompt: "Use $agent-task in init mode with the supplied requirements."

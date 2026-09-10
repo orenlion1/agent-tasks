@@ -10,7 +10,7 @@
       "description": "A governed task lifecycle from requirements through verified delivery evidence.",
       "source": {
         "source": "local",
-        "path": "./"
+        "path": "./plugin"
       },
       "policy": {
         "installation": "AVAILABLE",

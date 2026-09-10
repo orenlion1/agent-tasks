@@ -11,9 +11,11 @@ const manifestPaths = [
   ".claude-plugin/plugin.json",
   ".claude-plugin/marketplace.json",
   ".agents/plugins/marketplace.json",
+  "plugin/.codex-plugin/plugin.json",
+  "plugin/.claude-plugin/plugin.json",
 ];
 const stableSemver = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
-const skillPath = "skills/agent-task/SKILL.md";
+const skillPaths = ["skills/agent-task/SKILL.md", "plugin/skills/agent-task/SKILL.md"];
 
 function readText(filePath) {
   try {
@@ -37,11 +39,11 @@ function readManifest(manifestPath) {
 }
 
 function validateHostContracts() {
-  const skillPaths = new Map([
+  const hostSkillPaths = new Map([
     [".codex-plugin/plugin.json", "./skills/"],
     [".claude-plugin/plugin.json", "./skills"],
   ]);
-  for (const [manifestPath, expectedSkills] of skillPaths) {
+  for (const [manifestPath, expectedSkills] of hostSkillPaths) {
     const manifest = readManifest(manifestPath);
     if (manifest.skills !== expectedSkills) {
       throw new Error(
@@ -59,9 +61,20 @@ function validateHostContracts() {
   ) {
     throw new Error(`${marketplacePath} must define plugin policy and category metadata`);
   }
+
+  const claudeSource = readManifest(
+    ".claude-plugin/marketplace.json",
+  ).plugins?.[0]?.source;
+  if (
+    plugin?.source?.source !== "local" ||
+    plugin?.source?.path !== "./plugin" ||
+    claudeSource !== "./plugin"
+  ) {
+    throw new Error("marketplace sources must resolve ./plugin");
+  }
 }
 
-function readSkillVersion() {
+function readSkillVersion(skillPath) {
   const text = readText(skillPath);
   const frontmatter = text.match(/^---\n([\s\S]*?)\n---(?:\n|$)/);
   const metadata = frontmatter?.[1].match(/^metadata:\s*\n((?:^[ \t]+.*(?:\n|$))*)/m);
@@ -85,11 +98,13 @@ function validate() {
     }
   }
 
-  const skillVersion = readSkillVersion();
-  if (skillVersion !== expectedVersion) {
-    throw new Error(
-      `${skillPath} has version ${skillVersion ?? "<missing>"}; expected ${expectedVersion}`,
-    );
+  for (const skillPath of skillPaths) {
+    const skillVersion = readSkillVersion(skillPath);
+    if (skillVersion !== expectedVersion) {
+      throw new Error(
+        `${skillPath} has version ${skillVersion ?? "<missing>"}; expected ${expectedVersion}`,
+      );
+    }
   }
 
   validateHostContracts();
