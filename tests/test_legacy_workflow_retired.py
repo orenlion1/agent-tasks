@@ -20,6 +20,7 @@ RETIRED = (
     "examples/example-1.md",
     "examples/example-2.md",
     "examples/template.txt",
+    "docs/archive",
 )
 
 
@@ -28,8 +29,6 @@ class LegacyWorkflowRetiredTest(unittest.TestCase):
         for name in RETIRED:
             with self.subTest(name=name):
                 self.assertFalse((ROOT / name).exists())
-        self.assertTrue((ROOT / "docs" / "archive" / "EXPLORATION-PLAN.md").is_file())
-
     def test_no_product_text_points_at_a_home_directory_checkout(self) -> None:
         # Task initialization and audit records deliberately preserve the exact
         # task-owned worktree. The legacy guard applies to executable and
@@ -37,7 +36,7 @@ class LegacyWorkflowRetiredTest(unittest.TestCase):
         result = subprocess.run(
             [
                 "git", "grep", "-n", "-I", "-e", "~/dev/agent-tasks", "-e", "/Users/example-user",
-                "--", ".", ":!docs/archive", ":!docs/reviews", ":!docs/tasks", ":!logs",
+                "--", ".", ":!docs/reviews", ":!docs/tasks", ":!logs",
                 ":!comparison", ":!*.png",
                 ":!tests/test_legacy_workflow_retired.py",
             ],
@@ -47,16 +46,6 @@ class LegacyWorkflowRetiredTest(unittest.TestCase):
             text=True,
         )
         self.assertEqual(1, result.returncode, result.stdout or result.stderr)
-
-    def test_archived_turn_tools_open_with_archived_banners(self) -> None:
-        for name in ("TURN-AUDITING.md", "TURN-WATCHER.md"):
-            with self.subTest(name=name):
-                opening = "\n".join(
-                    (ROOT / "docs" / "archive" / name)
-                    .read_text(encoding="utf-8")
-                    .splitlines()[:5]
-                ).lower()
-                self.assertIn("archived", opening)
 
     def test_readme_hands_users_the_skill_template(self) -> None:
         readme = (ROOT / "README.md").read_text(encoding="utf-8")

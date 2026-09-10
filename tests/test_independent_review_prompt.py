@@ -36,7 +36,16 @@ class IndependentReviewPromptTest(unittest.TestCase):
 
     def test_scope_is_enumerated_from_git_rather_than_a_fixed_list(self) -> None:
         self.assertIn("`git ls-files` is the authoritative inventory", self.flat)
-        self.assertIn("git lfs pull", self.flat)
+
+    def test_removed_sources_are_not_part_of_review_scope(self) -> None:
+        for removed in (
+            "agentic-development-lifecycle-fluency.pptx",
+            "git lfs pull",
+            "docs/archive",
+            "EXPLORATION-PLAN.md",
+        ):
+            with self.subTest(removed=removed):
+                self.assertNotIn(removed, self.flat)
 
     def test_the_deliverable_demands_located_and_severity_ranked_findings(self) -> None:
         self.assertIn("Cite `path:line` for every finding", self.flat)
