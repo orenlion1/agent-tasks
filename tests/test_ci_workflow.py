@@ -29,6 +29,19 @@ class CiWorkflowTest(unittest.TestCase):
         self.assertIn("node --test tests/test_opencode_plugin.mjs", text)
         self.assertIn("npm pack --dry-run", text)
 
+    def test_pull_request_workflow_verifies_pristine_native_reinstalls(self) -> None:
+        text = WORKFLOW.read_text(encoding="utf-8")
+        flattened = " ".join(text.split())
+
+        self.assertIn("@openai/codex@0.153.4", text)
+        self.assertIn("@anthropic-ai/claude-code@2.1.263", text)
+        self.assertIn("codex plugin add agent-tasks@agent-tasks", text)
+        self.assertIn("codex plugin remove agent-tasks@agent-tasks", text)
+        self.assertIn("claude plugin install agent-tasks@agent-tasks", text)
+        self.assertIn("claude plugin uninstall agent-tasks@agent-tasks", text)
+        self.assertGreaterEqual(flattened.count("stale-from-prior-install.txt"), 2)
+        self.assertGreaterEqual(text.count("node scripts/verify-plugin-tree.js"), 4)
+
     def test_tag_workflow_validates_and_installs_the_exact_release(self) -> None:
         text = RELEASE_WORKFLOW.read_text(encoding="utf-8")
         flattened = " ".join(text.split())
@@ -43,6 +56,7 @@ class CiWorkflowTest(unittest.TestCase):
         self.assertIn("@anthropic-ai/claude-code@2.1.263", text)
         self.assertIn("codex plugin add agent-tasks@agent-tasks", text)
         self.assertIn("claude plugin install agent-tasks@agent-tasks", text)
+        self.assertIn("node scripts/verify-plugin-tree.js", text)
         self.assertIn("node --test tests/test_opencode_plugin.mjs", text)
         self.assertIn("GITHUB_TOKEN: ${{ github.token }}", text)
         self.assertIn("credential.https://github.com.helper", text)

@@ -155,6 +155,25 @@ class SkillInstallersTest(unittest.TestCase):
             with self.subTest(command=command):
                 self.assertIn(command, text)
 
+    def test_native_docs_define_the_scoped_pristine_distribution(self) -> None:
+        readme = ROOT_README.read_text(encoding="utf-8")
+        versioning = VERSIONING.read_text(encoding="utf-8")
+
+        for phrase in (
+            "dedicated 17-file runtime distribution",
+            "repository-only maintenance files",
+            "pristine reinstall",
+        ):
+            with self.subTest(document="README.md", phrase=phrase):
+                self.assertIn(phrase, readme.lower())
+        for phrase in (
+            "`plugin/` distribution",
+            "verify-plugin-tree.js",
+            "stale-from-prior-install.txt",
+        ):
+            with self.subTest(document="VERSIONING.md", phrase=phrase):
+                self.assertIn(phrase, versioning)
+
     def test_native_plugin_docs_cover_version_update_and_removal(self) -> None:
         text = self.readme
         for command in (

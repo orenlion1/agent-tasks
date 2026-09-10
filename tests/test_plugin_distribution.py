@@ -3,13 +3,16 @@
 
 import json
 from pathlib import Path
+import shutil
 import subprocess
+import tempfile
 import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "plugin"
 SYNC = ROOT / "scripts" / "sync-plugin-dist.js"
+VERIFY = ROOT / "scripts" / "verify-plugin-tree.js"
 RUNTIME_SKILL_FILES = (
     "SKILL.md",
     "agents/openai.yaml",
@@ -86,6 +89,31 @@ class PluginDistributionTest(unittest.TestCase):
         )
 
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+
+    def test_installed_tree_verifier_rejects_stale_files(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            installed = Path(temporary) / "installed"
+            shutil.copytree(DIST, installed)
+
+            clean = subprocess.run(
+                ["node", str(VERIFY), str(DIST), str(installed)],
+                cwd=ROOT,
+                check=False,
+                capture_output=True,
+                text=True,
+            )
+            (installed / "stale-from-prior-install.txt").write_text("stale\n")
+            stale = subprocess.run(
+                ["node", str(VERIFY), str(DIST), str(installed)],
+                cwd=ROOT,
+                check=False,
+                capture_output=True,
+                text=True,
+            )
+
+            self.assertEqual(0, clean.returncode, clean.stdout + clean.stderr)
+            self.assertNotEqual(0, stale.returncode)
+            self.assertIn("unexpected: stale-from-prior-install.txt", stale.stderr)
 
 
 if __name__ == "__main__":

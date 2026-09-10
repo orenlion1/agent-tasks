@@ -20,6 +20,7 @@ jobs:
       - name: Validate tag and versioned artifacts
         run: |
           node scripts/validate-versions.js --tag "$GITHUB_REF_NAME"
+          node scripts/sync-plugin-dist.js --check
           node --test scripts/validate-versions-test.js
           node --test tests/test_opencode_plugin.mjs
           npm pack --dry-run
@@ -50,13 +51,28 @@ jobs:
           CODEX_HOME="$RUNNER_TEMP/codex-home" codex plugin add agent-tasks@agent-tasks --json \
             > "$RUNNER_TEMP/codex-install.json"
           CODEX_HOME="$RUNNER_TEMP/codex-home" codex plugin list --json
-          node -e 'const fs=require("node:fs"); const x=JSON.parse(fs.readFileSync(process.argv[1])); if(x.version!==process.env.GITHUB_REF_NAME) process.exit(1); if(!fs.existsSync(x.installedPath+"/skills/agent-task/SKILL.md")) process.exit(1)' "$RUNNER_TEMP/codex-install.json"
+          codex_path="$(node -e 'const x=require(process.argv[1]); if(x.version!==process.env.GITHUB_REF_NAME) process.exit(1); process.stdout.write(x.installedPath)' "$RUNNER_TEMP/codex-install.json")"
+          node scripts/verify-plugin-tree.js plugin "$codex_path"
+          touch "$codex_path/stale-from-prior-install.txt"
+          CODEX_HOME="$RUNNER_TEMP/codex-home" codex plugin remove agent-tasks@agent-tasks --json
+          CODEX_HOME="$RUNNER_TEMP/codex-home" codex plugin add agent-tasks@agent-tasks --json \
+            > "$RUNNER_TEMP/codex-reinstall.json"
+          codex_path="$(node -e 'const x=require(process.argv[1]); if(x.version!==process.env.GITHUB_REF_NAME) process.exit(1); process.stdout.write(x.installedPath)' "$RUNNER_TEMP/codex-reinstall.json")"
+          node scripts/verify-plugin-tree.js plugin "$codex_path"
 
           CLAUDE_CONFIG_DIR="$RUNNER_TEMP/claude-home" claude plugin marketplace add "$GITHUB_WORKSPACE" --scope user
           CLAUDE_CONFIG_DIR="$RUNNER_TEMP/claude-home" claude plugin install agent-tasks@agent-tasks --scope user --yes
           CLAUDE_CONFIG_DIR="$RUNNER_TEMP/claude-home" claude plugin list --json \
             > "$RUNNER_TEMP/claude-plugins.json"
-          node -e 'const fs=require("node:fs"); const x=JSON.parse(fs.readFileSync(process.argv[1]))[0]; if(x.version!==process.env.GITHUB_REF_NAME) process.exit(1); if(!fs.existsSync(x.installPath+"/skills/agent-task/SKILL.md")) process.exit(1)' "$RUNNER_TEMP/claude-plugins.json"
+          claude_path="$(node -e 'const x=require(process.argv[1]).find(p=>p.version===process.env.GITHUB_REF_NAME); if(!x) process.exit(1); process.stdout.write(x.installPath)' "$RUNNER_TEMP/claude-plugins.json")"
+          node scripts/verify-plugin-tree.js plugin "$claude_path"
+          touch "$claude_path/stale-from-prior-install.txt"
+          CLAUDE_CONFIG_DIR="$RUNNER_TEMP/claude-home" claude plugin uninstall agent-tasks@agent-tasks --scope user --yes
+          CLAUDE_CONFIG_DIR="$RUNNER_TEMP/claude-home" claude plugin install agent-tasks@agent-tasks --scope user --yes
+          CLAUDE_CONFIG_DIR="$RUNNER_TEMP/claude-home" claude plugin list --json \
+            > "$RUNNER_TEMP/claude-reinstall.json"
+          claude_path="$(node -e 'const x=require(process.argv[1]).find(p=>p.version===process.env.GITHUB_REF_NAME); if(!x) process.exit(1); process.stdout.write(x.installPath)' "$RUNNER_TEMP/claude-reinstall.json")"
+          node scripts/verify-plugin-tree.js plugin "$claude_path"
       - name: Verify packed OpenCode V2 adapter
         run: |
           mkdir -p "$RUNNER_TEMP/opencode-pack" "$RUNNER_TEMP/opencode-smoke"

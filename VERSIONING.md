@@ -48,9 +48,11 @@ tooling and is excluded from the distributed plugin.
 # 1. Choose the next stable SemVer for the release.
 RELEASE_VERSION="<major.minor.patch>"
 
-# 2. Set RELEASE_VERSION in VERSION, all six manifest/package values, and
-# skills/agent-task/SKILL.md. Update pinned-version documentation and its tests together.
+# 2. Use the release bumper to set RELEASE_VERSION in VERSION, all source and generated
+# manifest/package values, and both canonical and distributed skill metadata. Update
+# pinned-version documentation and its tests together.
 node scripts/validate-versions.js
+node scripts/sync-plugin-dist.js --check
 node --test scripts/validate-versions-test.js
 python3 -m unittest discover -s tests -p "test_*.py"
 python3 -m unittest discover -s skills/agent-task/tests -p "test_*.py"
@@ -77,8 +79,10 @@ gh run view <run-id> --json headSha,conclusion,event,url
 tests for every pull request and main push. `.github/workflows/release.yml` triggers on dotted tags,
 requires the tag to equal `VERSION`, installs `orenlion1/agent-tasks@${GITHUB_REF_NAME}` with pinned
 `skills@1.5.25`, recursively compares the actual installed copy with `skills/agent-task`, and runs
-isolated Codex, Claude Code, and packed OpenCode adapter smokes. Actions are pinned to immutable SHAs
-and workflow permissions are read-only.
+isolated Codex, Claude Code, and packed OpenCode adapter smokes. Native Codex and Claude checks use
+`scripts/verify-plugin-tree.js` to compare the exact `plugin/` distribution before and after a
+reinstall seeded with `stale-from-prior-install.txt`. Actions are pinned to immutable SHAs and
+workflow permissions are read-only.
 
 Manifest edits belong in the version-preparation pull request, before the tag. A tag mismatch then
 fails before installation. CI proves a tag; it does not create or move one. To recover from a bad
@@ -111,8 +115,8 @@ prove the agent-discovered installed artifact. The model workflow does not insta
    content only.
 2. **Marketplace metadata or cache** records where a host can obtain a plugin. Presence there proves
    registration or retrieval, not installation.
-3. The **packaged plugin** is the host-selected subset of the tagged checkout: manifests, `skills/`,
-   and any supported host components.
+3. The **packaged plugin** for Codex and Claude is the dedicated `plugin/` distribution selected by
+   both marketplaces: two host manifests plus the canonical skill's 15 runtime files.
 4. The **actual installed copy** is the directory or session catalog the agent discovers. Only a
    path read-back, host listing, and where practical a source-to-install comparison prove it.
 
@@ -122,11 +126,14 @@ it copies `skills/<name>/` and omits repository-level `references/`; this is tra
 `skills/agent-task/references/`, so its per-skill package does not depend on a root `references/`
 directory. A future root-level dependency would reopen that portability gap.
 
-This repository packages one skill and no commands, hooks, or personas. `package.json` and
-`opencode-plugin.mjs` add the OpenCode V2 adapter without copying the skill. `npx skills`, Gemini skills,
-and Command Code per-skill routes therefore receive skill content only. The Claude, Codex, Copilot
-CLI, and Antigravity plugin routes can install a complete plugin, but the current manifests still
-expose only `skills/`; they do not invent unsupported components.
+This repository packages one skill and no commands, hooks, or personas. The native marketplace
+manifests point to `plugin/`, while `scripts/sync-plugin-dist.js` and
+`scripts/verify-plugin-tree.js` keep that allowlisted copy deterministic and pristine.
+`package.json` and `opencode-plugin.mjs` add the OpenCode V2 adapter without copying the skill.
+`npx skills`, Gemini skills, and Command Code per-skill routes therefore receive skill content only.
+Claude and Codex receive the scoped native distribution; the modeled Copilot CLI and Antigravity
+routes can install the repository-declared plugin. None of the manifests invent unsupported
+components.
 
 ## Installer details
 
@@ -137,8 +144,8 @@ being promoted to supported release evidence.
 | Mechanism | Input and artifact | Scope and location | Pin, update, verify | Evidence |
 | --- | --- | --- | --- | --- |
 | `npx skills add` | Discovers `skills/agent-task/SKILL.md`; copies that individual skill, including its local `references/`, assets, tests, and evals | `--global --agent <host>` selects that host's user scope; omit `--global` for project scope; use the path printed by the CLI | Unqualified `orenlion1/agent-tasks` follows the current default branch; `@0.2.5`, a branch, or a commit pins a ref. Re-run `add` to replace the copy; use `skills list`, read `metadata.version`, and compare files | **Enforced by code or CI** for the tag workflow; local Codex project copy observed with `skills@1.5.25`; other targets not exercised |
-| Claude Code marketplace/plugin | `.claude-plugin/marketplace.json` locates the plugin and `.claude-plugin/plugin.json` exposes `./skills`; installs the complete declared plugin | Persistent marketplace plus user/project/local plugin scope selected by Claude Code; exact cache/install path is host-managed | `claude plugin marketplace add orenlion1/agent-tasks`, then `claude plugin install agent-tasks@agent-tasks`; use `plugin list --json`, `plugin update`, and `plugin uninstall`; Git ref pin behavior is **Not established** | Local marketplace, user-scope install, and JSON version read-back observed with Claude Code 2.1.263; release CI repeats the isolated smoke |
-| Codex marketplace/plugin | `.agents/plugins/marketplace.json` points at the repo root; `.codex-plugin/plugin.json` exposes `./skills/`; complete declared plugin | Persistent Codex marketplace/plugin state; start a new session for discovery | `codex plugin marketplace add orenlion1/agent-tasks`, then `codex plugin add agent-tasks@agent-tasks`; use `plugin list --json`, marketplace `upgrade`, and plugin `remove`; `--ref` is available when adding a Git marketplace | Local marketplace, install, version `0.2.0`, and installed skill path observed with Codex CLI 0.153.4; release CI repeats the isolated smoke |
+| Claude Code marketplace/plugin | `.claude-plugin/marketplace.json` selects `./plugin`; its manifest exposes `./skills` inside that scoped distribution | Persistent marketplace plus user/project/local plugin scope selected by Claude Code; exact cache/install path is host-managed | `claude plugin marketplace add orenlion1/agent-tasks`, then `claude plugin install agent-tasks@agent-tasks`; use `plugin list --json`, `plugin update`, and `plugin uninstall`; Git ref pin behavior is **Not established** | Exact clean and stale-seeded reinstall trees observed with Claude Code 2.1.263; pull-request and release CI repeat the isolated smoke |
+| Codex marketplace/plugin | `.agents/plugins/marketplace.json` selects `./plugin`; its manifest exposes `./skills/` inside that scoped distribution | Persistent Codex marketplace/plugin state; start a new session for discovery | `codex plugin marketplace add orenlion1/agent-tasks`, then `codex plugin add agent-tasks@agent-tasks`; use `plugin list --json`, marketplace `upgrade`, and plugin `remove`; `--ref` is available when adding a Git marketplace | Exact clean and stale-seeded reinstall trees observed with Codex CLI 0.153.4; pull-request and release CI repeat the isolated smoke |
 | OpenCode V2 plugin | `package.json` exports `opencode-plugin.mjs`, which registers packaged `skills/agent-task/SKILL.md` through `ctx.skill.transform` | V2 package plugins support npm-compatible Git sources; stable OpenCode 1.18 uses the `npx skills` route instead | `opencode2 plugin add github:orenlion1/agent-tasks`; use `plugin list`, `update`, and `remove`; Git tags, branches, and hashes are supported | V2 host contract and isolated packed-package load are enforced; `opencode2` was not locally available, so direct V2 CLI installation remains unexercised |
 | GitHub Copilot CLI plugin | Root `plugin.json` takes precedence and defaults to `skills/`; complete declared plugin | Marketplace/direct install is persistent; `copilot --plugin-dir /absolute/path/to/agent-tasks` is session-scoped | Register then `copilot plugin install agent-tasks@agent-tasks`, or install `orenlion1/agent-tasks` directly; verify `copilot plugin list` and `copilot skill list`. Ref pin is **Not established** | **Inference** from model docs; not exercised here |
 | Gemini CLI skills | `gemini skills install https://github.com/orenlion1/agent-tasks.git --path skills` consumes the skills directory, not plugin manifests | User skills normally under `~/.gemini/skills/`; `--scope workspace` uses `.gemini/skills/` or `.agents/skills/` | Re-run the install; `/skills list` verifies discovery. Remote tag/branch/commit syntax is **Not established**; checkout the desired ref and install the local `skills/` path when pinning matters | **Inference** from model docs; not exercised here |
@@ -187,14 +194,14 @@ These are future improvements, not behavior implemented by this release:
 2. Publish a machine-readable release provenance record containing tag, commit, manifest hashes,
    installer version, and installed-tree hash.
 3. Add schema validation for every native manifest independently from version validation.
-4. Test upgrade from the previous tag as well as a clean install, including preservation of
-   `~/.config/agent-task/prerequisites.md`.
+4. Extend the pristine reinstall smoke to a true upgrade from the previous tag, including
+   preservation of `~/.config/agent-task/prerequisites.md`.
 5. Document native ref syntax only after an executable test proves tag, branch, and commit behavior.
 
 ## End-to-end versioning flow
 
-Choose a stable unprefixed SemVer; update `VERSION`, all six manifests/packages, and the skill metadata in
-one protected pull request; run all local gates; merge only after `Tests`; annotate the exact merged
+Choose a stable unprefixed SemVer; update `VERSION`, every source and distributed version-bearing
+file in one protected pull request; run all local gates; merge only after `Tests`; annotate the exact merged
 `origin/main` revision; push the matching tag; require `Verify Release` to install and compare the
 exact tagged skill; read back the tag object, workflow SHA and conclusion, installed version, and
 Jira/repository closure evidence. Users then reinstall the unqualified source for current default-
@@ -205,8 +212,8 @@ branch content or use `owner/repo@version` for a deterministic release.
 | Mechanism | Installed unit | Scope | Ref pinning | Verification status |
 | --- | --- | --- | --- | --- |
 | `npx skills add` | Individual skill copy | Project or user | Tag, branch, or commit | Exact-tag CI plus local project-copy proof |
-| Claude Code | Declared plugin | Host-selected | Not established | Isolated local marketplace/install exercised |
-| Codex | Declared plugin | Host-managed | `--ref` on marketplace add | Isolated local marketplace/install exercised |
+| Claude Code | Scoped 17-file plugin | Host-selected | Not established | Exact clean and pristine reinstall trees exercised |
+| Codex | Scoped 17-file plugin | Host-managed | `--ref` on marketplace add | Exact clean and pristine reinstall trees exercised |
 | OpenCode V2 | Declared package plugin | Host-managed | Git tag, branch, or hash documented | Package/host contract exercised; V2 CLI pending |
 | GitHub Copilot CLI | Declared plugin | Persistent or session | Not established | Modeled, not exercised here |
 | Gemini CLI | Skills directory | Workspace or user | Pin a local checkout | Modeled, not exercised here |
@@ -226,5 +233,4 @@ branch content or use `owner/repo@version` for a deterministic release.
 ## Recommendations
 
 Add the OpenCode V2 CLI smoke when available; validate each manifest schema independently; emit
-machine-readable release provenance; and test upgrades as well as clean installs. These are
-recommendations only and are not implemented by release `0.2.5`.
+machine-readable release provenance; and extend reinstall coverage to a true previous-tag upgrade.

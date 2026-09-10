@@ -76,11 +76,13 @@ the host's skill catalog.
 
 ## Prefer a native integration?
 
-Codex and Claude Code install the complete repository-declared plugin while still reading the one
-canonical `skills/agent-task` implementation. OpenCode V2 loads `opencode-plugin.mjs`, which
-registers that same file through the V2 skill transform. The current stable OpenCode 1.18 plugin API
-does not expose that transform, so use the per-skill fallback below on stable OpenCode. The package
-adds no hooks, commands, MCP servers, or copied workflow source.
+Codex and Claude Code install the dedicated 17-file runtime distribution under `plugin/`, generated
+from the one canonical `skills/agent-task` implementation. Repository-only maintenance files are
+not part of that installed tree, and CI verifies both a clean install and a pristine reinstall after
+seeding an unexpected prior file. OpenCode V2 loads `opencode-plugin.mjs`, which registers the same
+canonical skill through the V2 skill transform. The current stable OpenCode 1.18 plugin API does not
+expose that transform, so use the per-skill fallback below on stable OpenCode. The native package
+adds no hooks, commands, or MCP servers.
 
 The [skills guide](skills/README.md) includes native update/removal commands, exact version
 read-back, and the stable OpenCode boundary. The [versioning and release guide](VERSIONING.md)
