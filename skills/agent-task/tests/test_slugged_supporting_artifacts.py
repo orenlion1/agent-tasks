@@ -41,7 +41,7 @@ class SluggedSupportingArtifactsTest(unittest.TestCase):
 
     def test_workaround_has_an_explicit_retirement_condition(self) -> None:
         artifacts = normalized(ARTIFACTS)
-        self.assertIn("ARTIFACT-REGISTRY-ENHANCEMENT-PROMPT.md", artifacts)
+        self.assertIn("structured work-item artifact registry", artifacts)
         self.assertIn("retire this workaround", artifacts)
 
 

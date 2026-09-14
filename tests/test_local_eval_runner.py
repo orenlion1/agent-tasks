@@ -10,9 +10,6 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "skills" / "agent-task" / "evals" / "run-local.sh"
-EVAL_README = ROOT / "docs" / "reviews" / "evals" / "README.md"
-
-
 class LocalEvalRunnerTest(unittest.TestCase):
     def setUp(self) -> None:
         self.temporary = tempfile.TemporaryDirectory()
@@ -152,13 +149,20 @@ exit 0
         self.assertIn("unknown argument", result.stderr.lower())
         self.assertEqual([], list(self.output.iterdir()))
 
-    def test_eval_readme_documents_the_safe_local_workflow(self) -> None:
-        readme = EVAL_README.read_text(encoding="utf-8")
+    def test_missing_output_root_fails_without_recreating_internal_history(self) -> None:
+        result = self.run_script("--check", "--harness", str(self.harness))
 
-        self.assertIn("sh skills/agent-task/evals/run-local.sh --check", readme)
-        self.assertIn("sh skills/agent-task/evals/run-local.sh", readme)
-        self.assertIn("spends tokens", readme)
-        self.assertIn("does not mark AI-4 complete", readme)
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("--output-root is required", result.stderr)
+        self.assertFalse((ROOT / "docs" / "reviews").exists())
+
+    def test_skill_readme_documents_the_safe_local_workflow(self) -> None:
+        readme = (ROOT / "skills" / "README.md").read_text(encoding="utf-8")
+
+        self.assertIn("run-local.sh --check --output-root", readme)
+        self.assertIn("run-local.sh --output-root", readme)
+        self.assertIn("spend model tokens", readme)
+        self.assertIn("does not establish release readiness", readme)
 
 
 if __name__ == "__main__":

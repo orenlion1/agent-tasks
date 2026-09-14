@@ -72,7 +72,8 @@ class CiWorkflowTest(unittest.TestCase):
         text = PULL_REQUEST_TEMPLATE.read_text(encoding="utf-8")
         self.assertIn("skills/agent-task/SKILL.md", text)
         self.assertIn("skills/agent-task/references/", text)
-        self.assertIn("docs/reviews/evals/", text)
+        self.assertIn("attached or linked", text)
+        self.assertNotIn("docs/reviews/evals/", text)
         self.assertIn("reason", text.lower())
 
 

@@ -5,8 +5,8 @@ This skill runs the agent-tasks lifecycle. The installed skill owns orchestratio
 
 The current set contains:
 
-- [`agent-task`](agent-task/SKILL.md): initialize, specify, plan, ticket, implement, and verify a
-  task through the agent-tasks lifecycle, or run those phases continuously.
+- [`agent-task`](agent-task/SKILL.md): initialize, specify, plan, ticket, and ship a task through
+  the agent-tasks lifecycle, or run those phases continuously.
 
 ## Native plugin installations
 
@@ -579,7 +579,15 @@ well:
 python3 ~/.codex/skills/.system/skill-creator/scripts/quick_validate.py skills/agent-task
 ```
 
-To run the behavioral eval, see [`docs/reviews/evals/README.md`](../docs/reviews/evals/README.md).
+Behavioral evals spend model tokens and require an explicit, existing output directory so private
+review evidence is not recreated in this repository. Validate the environment, then run the suite:
+
+```bash
+sh skills/agent-task/evals/run-local.sh --check --output-root /path/to/private/eval-evidence
+sh skills/agent-task/evals/run-local.sh --output-root /path/to/private/eval-evidence
+```
+
+A passing run provides review evidence; by itself it does not establish release readiness.
 
 ## Sources
 

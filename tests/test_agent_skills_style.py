@@ -59,7 +59,6 @@ class AgentSkillsStyleTest(unittest.TestCase):
     def test_active_docs_name_the_bash_resolver(self) -> None:
         for relative in (
             "skills/agent-task/references/initialization.md",
-            "docs/conflicts/what-belongs-in-agent-tasks.md",
         ):
             with self.subTest(relative=relative):
                 text = (ROOT / relative).read_text(encoding="utf-8")

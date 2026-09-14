@@ -1,10 +1,8 @@
 # Slugged Supporting Artifacts
 
 Use this reference whenever a routed skill will create or materially update a workflow document
-or other supporting artifact. This is a temporary artifact-naming workaround until the registry
-described in
-[`ARTIFACT-REGISTRY-ENHANCEMENT-PROMPT.md`](../../../docs/enhancements/ARTIFACT-REGISTRY-ENHANCEMENT-PROMPT.md)
-is implemented and adopted.
+or other supporting artifact. This is the active artifact-naming convention until a structured
+work-item artifact registry is implemented and adopted.
 
 ## Scope
 

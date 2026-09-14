@@ -51,9 +51,7 @@ repo_root=$(git -C "$here" rev-parse --show-toplevel 2>/dev/null) ||
 [ -f "$runner" ] || fail "missing harness helper: $runner"
 [ -f "$cases" ] || fail "missing eval cases: $cases"
 
-if [ -z "$output_root" ]; then
-  output_root=$repo_root/docs/reviews/evals
-fi
+[ -n "$output_root" ] || fail "--output-root is required; choose where immutable eval evidence should be written"
 [ -d "$output_root" ] || fail "output root is not an existing directory: $output_root"
 [ -w "$output_root" ] || fail "output root is not writable: $output_root"
 output_root=$(CDPATH='' cd -- "$output_root" && pwd)
@@ -200,5 +198,5 @@ if [ "$run_status" -ne 0 ]; then
   exit "$run_status"
 fi
 
-echo "Behavioral eval passed. Review every grading file, add the run to docs/reviews/evals/README.md,"
-echo "and then update AI-4 in ACTION_ITEMS.md; this script does not declare its own evidence valid."
+echo "Behavioral eval passed. Review every grading file and attach or link the evidence in the"
+echo "pull request; this script does not declare its own evidence valid."
