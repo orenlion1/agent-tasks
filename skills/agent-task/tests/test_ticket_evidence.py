@@ -8,8 +8,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 TICKETS = ROOT / "references" / "tickets.md"
-IMPLEMENTATION = ROOT / "references" / "implementation.md"
-VERIFICATION = ROOT / "references" / "verification.md"
+SHIPPING = ROOT / "references" / "shipping.md"
 FIXTURE_PLANS = list((ROOT / "evals" / "fixtures" / "agent-task").glob("*/docs/plans/PLAN-*.md"))
 
 FIELDS = (
@@ -41,14 +40,13 @@ class TicketEvidenceTest(unittest.TestCase):
                 self.assertIn(f"- `{field}`:", flat)
         self.assertIn("reads `Pending`, never a guess", flat)
 
-    def test_implement_and_verify_write_to_the_container(self) -> None:
-        implementation = normalized(IMPLEMENTATION)
-        self.assertIn("`### Ticket Evidence` section in the plan (defined in [tickets.md](tickets.md))", implementation)
-        self.assertIn("Before a ticket's pull request is opened", implementation)
-        self.assertIn("observed failing command and its result, the passing rerun", implementation)
-        self.assertIn("every review finding labeled Critical or Required with its resolution", implementation)
-        verification = normalized(VERIFICATION)
-        self.assertIn("Record the deployed revision and the live read-back in the ticket's `### Ticket Evidence` section", verification)
+    def test_ship_writes_every_evidence_stage_to_the_container(self) -> None:
+        shipping = normalized(SHIPPING)
+        self.assertIn("`### Ticket Evidence` section in the plan (defined in [tickets.md](tickets.md))", shipping)
+        self.assertIn("Before a ticket's pull request is opened", shipping)
+        self.assertIn("observed failing command and its result, the passing rerun", shipping)
+        self.assertIn("every review finding labeled Critical or Required with its resolution", shipping)
+        self.assertIn("Record deployed revision and live read-back", shipping)
 
     def test_every_fixture_plan_uses_the_container(self) -> None:
         self.assertTrue(FIXTURE_PLANS)

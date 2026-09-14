@@ -154,10 +154,8 @@ when you want to inspect or direct each handoff:
 | `init` | Create or resume the task and its feature checkout |
 | `spec` | Turn the confirmed task into an implementable specification |
 | `plan` | Break the specification into ordered work and synchronize bug-tracking tickets |
-| `implement` | Complete planned tickets through the required engineering workflows |
-| `verify` | Verify configured deployment and live behavior, then close eligible work |
-| `build-all` | Run `spec` through `verify` without stopping between modes |
-| `status` | Report verified local and remote outcomes without changing them |
+| `ship` | Complete planned tickets, protected merge, configured deployment, live verification, and closure |
+| `build-all` | Run `spec`, `plan`, and `ship` without stopping between modes |
 
 Named modes are resumable. If a run stops, invoke the same mode again; the durable task and plan
 show the agent where to continue.
@@ -181,7 +179,7 @@ of what was requested, what was built, and how it was verified.
 
 ## Turn logging
 
-Today, `spec`, `plan`, `implement`, and `build-all` append user-visible feedback and invoked skills
+Today, `spec`, `plan`, `ship`, and `build-all` append user-visible feedback and invoked skills
 to `logs/LOG-{slug}.md`; implementation work also projects ticket-scoped updates to bug-tracking
 tickets. The planned default is ticket-only turn logging, with the local file written only when
 explicitly enabled. See the [turn-logging contract](skills/agent-task/references/turn-logging.md).

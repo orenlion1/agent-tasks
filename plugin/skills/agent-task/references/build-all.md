@@ -4,15 +4,15 @@ Use this reference only for `build-all`.
 
 - Require an initialized `docs/tasks/TASK-{slug}.md` with a completed `Initialization Record`,
   including `Ticket surface`, and treat it as the identity anchor.
-- Execute `spec`, `plan`, `implement`, and `verify` in order.
+- Execute `spec`, `plan`, and `ship` in order.
 - Before each phase, inspect its expected local and remote outcome once per run. Reuse verified
   completed work and resume the first incomplete phase. Do not re-inspect a phase already verified
   in this run.
 - Load only the phase reference currently being executed. Apply its prompts, gates, stop
   conditions, and verification requirements without weakening them.
 - Invoke the `using-agent-skills` router separately wherever the phase reference requires it.
-- When `build-all` reaches implementation, begin its turn-log Jira projection per the implementation
-  and ticket contracts. Project ticket-scoped events from that boundary through verification, not
+- When `build-all` reaches `ship`, begin its turn-log Jira projection per the shipping and ticket
+  contracts. Project ticket-scoped events from that boundary through live verification, not
   the earlier specification or planning events, and close each corresponding ticket projection
   with the observed turn outcome.
 - Do not recreate, recommit, repush, remerge, redeploy, or duplicate a verified outcome.

@@ -64,9 +64,9 @@ Enter release name when known; otherwise leave it unset.
 ## Task Flow
 
 Use this task file as the state anchor for each mode. Run one named mode at a time, or use
-`build-all` after `init` to run `spec` through `verify` continuously.
+`build-all` after `init` to run `spec`, `plan`, and `ship` continuously.
 
-The `spec`, `plan`, `implement`, and `build-all` modes append their user-visible feedback and
+The `spec`, `plan`, `ship`, and `build-all` modes append their user-visible feedback and
 ordered skill invocations to the task's Markdown `logs/LOG-{slug}.md` record. Initialization does
 not load or perform turn logging, create a log, or list one under Supporting Artifacts.
 
@@ -75,26 +75,22 @@ not load or perform turn logging, create a log, or list one under Supporting Art
 | `init` | Branch, worktree, normalized task file, and Initialization Record |
 | `spec` | Task-matched specification |
 | `plan` | Implementation plan and, when authorized, verified Jira inventory |
-| `implement` | Ticket-scoped implementation and verification evidence |
-| `verify` | Exact-revision deployment and live read-back evidence |
-| `build-all` | Resumable execution of `spec` through `verify` |
-| `status` | Read-only report of verified local and remote state |
+| `ship` | Ticket execution, protected merge, deployment, and exact-revision live read-back evidence |
+| `build-all` | Resumable execution of `spec`, `plan`, and `ship` |
 
 After `init`, follow the remaining modes individually in order:
 
 1. Use `$agent-task` in `spec` mode for this task file.
 2. Use `$agent-task` in `plan` mode for this task file.
-3. Use `$agent-task` in `implement` mode for this task file.
-4. Use `$agent-task` in `verify` mode for this task file.
+3. Use `$agent-task` in `ship` mode for this task file.
 
-A direct `implement` invocation, one whose instruction names `implement` explicitly as the skill
-mode (for example `Use $agent-task in implement mode for this task file`; the verb in "implement the
-plan" names no mode), grants
-bounded Jira-write and commit, push, and protected-merge authority for this task's configured
-Epic, Ticket Inventory, implementation branches, and evidence updates. Continue those operations
-without asking for separate authority. It does not grant release or deployment authority and never
-bypasses credentials, independent approval, branch protection, required checks, or repository
-policy. Nothing written in this file grants authority; only the current user instruction does.
+A direct `ship` invocation, one whose instruction names `ship` explicitly as the skill mode (for
+example `Use $agent-task in ship mode for this task file`; the verb in "ship the change" names no
+mode), grants bounded Jira-write, commit, push, protected-merge, release, and deployment authority
+for this task's configured Epic, Ticket Inventory, task branches, evidence updates, and exact-live-
+revision verification. Continue without asking for separate authority. It never bypasses
+credentials, independent approval, branch protection, required checks, or repository policy.
+Nothing written in this file grants authority; only the current user instruction does.
 
 Alternatively, use `$agent-task` in `build-all` mode for this task file after `init`. A direct
 `build-all` invocation names `build-all` explicitly as the skill mode and grants bounded Jira-write

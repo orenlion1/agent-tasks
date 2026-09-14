@@ -36,8 +36,7 @@ class ReferenceReachabilityTest(unittest.TestCase):
     def test_modes_that_transition_jira_load_the_status_lifecycle(self) -> None:
         skill = SKILL.read_text(encoding="utf-8")
         mode_lines = {mode: " ".join(body.split()) for mode, body in MODE_LINE.findall(skill)}
-        self.assertIn("verify", mode_lines)
-        self.assertIn("implement", mode_lines)
+        self.assertIn("ship", mode_lines)
 
         for mode, body in mode_lines.items():
             references = [REFERENCES / name for name in re.findall(r"references/([a-z-]+\.md)", body)]
@@ -62,7 +61,7 @@ class ReferenceReachabilityTest(unittest.TestCase):
                 self.assertIn(f"`{mode}`", scope)
 
     def test_every_routed_phase_invokes_the_router(self) -> None:
-        for name in ("specification", "planning", "implementation", "verification", "build-all"):
+        for name in ("specification", "planning", "shipping", "build-all"):
             with self.subTest(reference=name):
                 self.assertIn("using-agent-skills", normalized(REFERENCES / f"{name}.md"))
         initialization = normalized(REFERENCES / "initialization.md")
@@ -80,11 +79,11 @@ class ReferenceReachabilityTest(unittest.TestCase):
         self.assertIn("~/.config/agent-task/prerequisites.md", initialization)
 
     def test_review_is_routed_and_its_findings_are_recorded_not_restated(self) -> None:
-        implementation = normalized(REFERENCES / "implementation.md")
-        self.assertIn("The routed skills own the practice", implementation)
-        self.assertIn("This contract does not restate them", implementation)
-        self.assertIn("`### Ticket Evidence` section", implementation)
-        self.assertIn("Critical and Required", implementation)
+        shipping = normalized(REFERENCES / "shipping.md")
+        self.assertIn("The routed skills own the practice", shipping)
+        self.assertIn("This contract does not restate them", shipping)
+        self.assertIn("`### Ticket Evidence` section", shipping)
+        self.assertIn("Critical and Required", shipping)
         self.assertFalse((REFERENCES / "review.md").exists())
         self.assertFalse((ROOT / "docs" / "five-axis-review.md").exists())
         self.assertNotIn("review.md", normalized(SKILL))

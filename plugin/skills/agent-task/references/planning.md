@@ -3,7 +3,10 @@
 Use this reference only for `plan` or when `build-all` reaches planning.
 
 - Require `docs/tasks/TASK-{slug}.md` and its matching `docs/specs/SPEC-{slug}.md`.
-- Invoke the `using-agent-skills` router to route implementation planning.
+- Invoke the `using-agent-skills` router with only the task and specification paths, `plan` phase,
+  required `docs/plans/PLAN-{slug}.md` and Ticket Inventory outcomes, and the boundary that this
+  phase changes no production code or deployment. Do not paste upstream workflow instructions into
+  the request.
 - Read the task first, then the specification. Create or update only
   `docs/plans/PLAN-{slug}.md`; never substitute generic `tasks/plan.md` or `tasks/todo.md`. The
   platform's own `/plan` and `/build` commands read those generic paths and will not see this plan;

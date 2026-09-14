@@ -6,7 +6,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-IMPLEMENTATION = ROOT / "references" / "implementation.md"
+SHIPPING = ROOT / "references" / "shipping.md"
 SKILLS_README = ROOT.parent / "README.md"
 
 
@@ -17,7 +17,7 @@ def normalized(path: Path) -> str:
 class FrontendQualityGateTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.contract = normalized(IMPLEMENTATION)
+        cls.contract = normalized(SHIPPING)
 
     def test_classifies_every_browser_frontend_change(self) -> None:
         for required in (

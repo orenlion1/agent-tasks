@@ -280,24 +280,15 @@ catalog.
 ## How the router is invoked
 
 Every routed phase invokes the `using-agent-skills` router through the host's own skill syntax:
-`$agent-skills:using-agent-skills` in Codex and `/using-agent-skills` in Claude Code, GitHub
-Copilot CLI, and OpenCode. The contracts name the router, not one host's syntax. `init` records the
+`$agent-skills:using-agent-skills` in Codex and `/using-agent-skills` in Claude Code,
+GitHub Copilot CLI, and OpenCode. The contracts name the router, not one host's syntax. `init` records the
 platform source and version in the task's `Initialization Record`, and later phases compare the
 live catalog against it before following a routed skill under mutation authority.
 
-Recorded status-phase probes on 2026-09-03 establish the host syntax without granting mutation
-authority:
-
-| Host | Invocation in the phase prompt | Read-back |
-| --- | --- | --- |
-| Codex 0.153.0 | `Use $agent-skills:using-agent-skills for an agent-task status phase.` | Router resolved; no downstream status skill selected. |
-| Claude Code 2.1.241 | `/using-agent-skills For an agent-task status phase …` | Not confirmed: the CLI's OAuth session expired before skill resolution. |
-| GitHub Copilot CLI 1.0.82 | `/using-agent-skills For an agent-task status phase …` | `skill(using-agent-skills)` resolved; no downstream status skill selected. |
-| OpenCode 1.18.27 | `/using-agent-skills For an agent-task status phase …` | `Skill "using-agent-skills"` resolved; no downstream status skill selected. |
-
-These are discovery probes, not evidence that a full lifecycle phase completed. Re-run the Claude
-Code probe after authenticating that CLI, and replace its blocked row with the successful
-read-back.
+Each routing request names only the task, current phase, required outcome, artifact path, and
+phase-specific boundary. It does not paste upstream workflow instructions or ask the router to
+re-decide Agent Tasks authority. `build-all` issues a fresh request at each phase boundary instead
+of carrying a stale routing decision forward.
 
 ## Configure Prerequisites
 
@@ -454,17 +445,15 @@ updates.
 | Initialize defect or enhancement | `init` | Branch, worktree, `docs/tasks/TASK-{slug}.md`, and its Initialization Record |
 | Create specification | `spec` | `docs/specs/SPEC-{slug}.md` |
 | Create plan and tickets | `plan` | `docs/plans/PLAN-{slug}.md` and, when authorized, verified Jira inventory |
-| Implement plan | `implement` | Ticket-scoped implementation and verification evidence |
-| Verify deployment | `verify` | Exact-revision deployment and live read-back evidence; Jira closed under the Status Lifecycle |
-| `spec` through `verify` continuously | `build-all` | Resumable execution of `spec` through `verify` |
-| Inspect | `status` | Read-only report of verified local and remote state |
+| Ship the plan | `ship` | Ticket execution through protected merge, configured deployment, exact-revision live read-back, and Jira closure |
+| `spec`, `plan`, and `ship` continuously | `build-all` | Resumable execution of `spec`, `plan`, and `ship` |
 
-The `spec`, `plan`, `implement`, and `build-all` modes append to the task's exact Markdown
+The `spec`, `plan`, `ship`, and `build-all` modes append to the task's exact Markdown
 `logs/LOG-{slug}.md` file. Each record contains all user-visible agent feedback and nested skill
 invocations. Initialization does not create or update this log, keeping task setup independent of
 the logging path.
 The file excludes raw tool calls and results, hidden reasoning, and non-agent messages, and redacts
-protected information. Starting at `implement`, the same turn is projected to
+protected information. Starting at `ship`, the same turn is projected to
 one logical Jira comment per turn and corresponding ticket. It records a last-activity timestamp.
 It also carries the exact resume invocation, letting Jira readers follow an active turn or recognize
 that a stale In Progress turn may need to be resumed. See
@@ -517,19 +506,19 @@ Use $agent-task in plan mode for docs/tasks/TASK-scheduled-maintenance.md. Creat
 Epic and child tickets, then persist verified read-back evidence in the plan.
 ```
 
-### 4. Implement the plan
+### 4. Ship the plan
 
 ```text
-Use $agent-task in implement mode for docs/tasks/TASK-scheduled-maintenance.md.
+Use $agent-task in ship mode for docs/tasks/TASK-scheduled-maintenance.md.
 ```
 
-This mode follows the repository lifecycle ticket by ticket. Calling `implement` directly — naming
-the mode in the instruction, as above — grants the bounded Jira-write and commit, push, and
-protected-merge authority required for the configured Epic, current Ticket Inventory, task-owned
-branches, and evidence updates. The skill proceeds without asking for separate authority. A request
-that merely uses the verb ("implement the plan") names no mode; it is an inferred mode at most and
-grants nothing, and the skill says which instruction would grant the authority before it stops.
-This does not grant deployment or release authority and does not bypass credentials, required
+This mode follows the repository lifecycle ticket by ticket. Calling `ship` directly — naming the
+mode in the instruction, as above — grants the bounded Jira-write, commit, push, protected-merge,
+configured release and deployment, and exact-revision live-verification authority required for the
+configured Epic, current Ticket Inventory, task-owned branches, and evidence updates. The skill
+proceeds without asking for separate authority. A request that merely uses the verb ("ship the
+change") names no mode; it is an inferred mode at most and grants nothing, and the skill says which
+instruction would grant the authority before it stops. This does not bypass credentials, required
 reviews, checks, branch protection, or repository policy; a merge requires a base branch with
 protection or required checks.
 
@@ -537,15 +526,6 @@ As soon as the turn acts on a ticket, its live Jira projection starts In Progres
 before each reader-visible status update. A normally completed, blocked, or degraded turn closes
 the projection explicitly; an abruptly halted session leaves the last timestamp and resume command
 visible instead of claiming a terminal outcome.
-
-### 5. Verify deployment
-
-```text
-Use $agent-task in verify mode for docs/tasks/TASK-scheduled-maintenance.md.
-```
-
-Verification distinguishes written, committed, merged, deployed, and live-verified state, and
-closes Jira work only under the same Status Lifecycle `implement` uses.
 
 ## Run the Continuous Flow
 
@@ -570,23 +550,17 @@ read-back. It never supplies credentials, billing, independent approval, a prote
 unapproved local deployment fallback.
 
 The local turn log covers the complete `build-all` invocation. Its live Jira projection begins only
-when the flow reaches implementation and continues through the verification work associated with
+when the flow reaches shipping and continues through the verification work associated with
 each corresponding ticket; it does not backfill the earlier specification and planning messages.
 
-## Resume or Inspect a Task
+## Resume a Task
 
 Each mode inspects its expected local and remote outcome once per run before mutation. Reissuing
 the same mode resumes the first incomplete operation rather than intentionally duplicating
 completed work.
 
-For a read-only summary:
-
-```text
-Use $agent-task in status mode for docs/tasks/TASK-scheduled-maintenance.md.
-```
-
 An explicit named phase runs only that phase. For example, `spec` does not silently continue into
-planning, and `implement` does not silently continue into deployment.
+planning, and `ship` owns the remainder of the delivery lifecycle.
 
 ## Validate the Skill Source
 

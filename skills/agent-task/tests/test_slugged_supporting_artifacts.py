@@ -8,7 +8,7 @@ import unittest
 SKILL_ROOT = Path(__file__).resolve().parents[1]
 SKILL = SKILL_ROOT / "SKILL.md"
 ARTIFACTS = SKILL_ROOT / "references" / "artifacts.md"
-IMPLEMENTATION = SKILL_ROOT / "references" / "implementation.md"
+SHIPPING = SKILL_ROOT / "references" / "shipping.md"
 TASK_TEMPLATE = SKILL_ROOT / "assets" / "TASK.md"
 
 
@@ -32,10 +32,10 @@ class SluggedSupportingArtifactsTest(unittest.TestCase):
         self.assertIn("source files and test files", artifacts)
 
     def test_outputs_are_recorded_before_publication(self) -> None:
-        implementation = normalized(IMPLEMENTATION)
+        shipping = normalized(SHIPPING)
         task_template = normalized(TASK_TEMPLATE)
-        self.assertIn("slugged supporting-artifact path", implementation)
-        self.assertIn("before its pull request is opened", implementation)
+        self.assertIn("slugged supporting-artifact path", shipping)
+        self.assertIn("before its pull request is opened", shipping)
         self.assertIn("## Supporting Artifacts", task_template)
         self.assertIn("repository-relative paths", task_template)
 

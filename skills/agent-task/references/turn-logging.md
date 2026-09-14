@@ -1,6 +1,6 @@
 # Turn Logging
 
-Use this reference for `spec`, `plan`, `implement`, and `build-all`. It defines the durable
+Use this reference for `spec`, `plan`, `ship`, and `build-all`. It defines the durable
 record of one agent turn. Jira projection is an additional boundary for the modes that explicitly
 load that contract; it never replaces this local record.
 
@@ -84,7 +84,7 @@ this turn. Append status changes with their timestamps; do not edit away an earl
 
 ## Jira Projection
 
-- For `implement`, and for `build-all` after it reaches implementation, project the eligible
+- For `ship`, and for `build-all` after it reaches shipping, project the eligible
   ticket-scoped events from this record under the live-comment contract in
   [tickets.md](tickets.md). The local file remains the complete record.
 - Append an event locally before attempting its Jira projection. Record returned comment IDs and
@@ -93,7 +93,7 @@ this turn. Append status changes with their timestamps; do not edit away an earl
   place when supported, or append stable, ordered status segments when update is unavailable. Never
   recursively project the feedback that reports a projection failure.
 - Keep `spec` and `plan` file-only. A `build-all` Jira projection starts at its
-  implementation boundary and does not backfill its earlier specification or planning events.
+  shipping boundary and does not backfill its earlier specification or planning events.
 
 ## Completion and Recovery
 

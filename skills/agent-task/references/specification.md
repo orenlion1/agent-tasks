@@ -9,8 +9,10 @@ Use this reference only for `spec` or when `build-all` reaches specification cre
   `### Release (Optional)`, including the Release heading and value, into the output as the
   requirements seed. Preserve the selected text byte-for-byte, but exclude the prose immediately
   below `## Ticketing`; it is template guidance, not a task requirement.
-- Invoke the `using-agent-skills` router to route specification creation from those requirements
-  and follow every selected skill and repository gate. When the router selects an interview or
+- Invoke the `using-agent-skills` router with only the task path, `spec` phase, required
+  `docs/specs/SPEC-{slug}.md` outcome, copied requirements seed, and the boundary that this phase
+  creates no plan, tickets, code, or deployment. Follow every selected skill and repository gate;
+  do not paste upstream workflow instructions into the request. When the router selects an interview or
   refinement skill because intent is unclear, record the confirmed outcome, user, success measure,
   constraint, and non-goals at the top of the specification.
 - Prepend the generated specification to the output and retain the copied requirements unchanged at

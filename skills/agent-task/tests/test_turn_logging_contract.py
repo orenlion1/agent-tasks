@@ -12,7 +12,7 @@ LOGGING = ROOT / "references" / "turn-logging.md"
 ARTIFACTS = ROOT / "references" / "artifacts.md"
 TASK_TEMPLATE = ROOT / "assets" / "TASK.md"
 TICKETS = ROOT / "references" / "tickets.md"
-IMPLEMENTATION = ROOT / "references" / "implementation.md"
+SHIPPING = ROOT / "references" / "shipping.md"
 BUILD_ALL = ROOT / "references" / "build-all.md"
 MODE_LINE = re.compile(r"- For `([a-z-]+)`, (.*?)(?=\n- For `|\n\n## )", re.S)
 
@@ -30,11 +30,11 @@ class TurnLoggingContractTest(unittest.TestCase):
         skill = SKILL.read_text(encoding="utf-8")
         mode_lines = {mode: " ".join(body.split()) for mode, body in MODE_LINE.findall(skill)}
 
-        for mode in ("spec", "plan", "implement", "build-all"):
+        for mode in ("spec", "plan", "ship", "build-all"):
             with self.subTest(mode=mode):
                 self.assertIn("references/turn-logging.md", mode_lines[mode])
 
-        for mode in ("init", "verify", "status"):
+        for mode in ("init",):
             with self.subTest(mode=mode):
                 self.assertNotIn("references/turn-logging.md", mode_lines[mode])
 
@@ -111,7 +111,7 @@ class TurnLoggingContractTest(unittest.TestCase):
         contract = self.logging_contract()
 
         self.assertIn("`logs/LOG-{slug}.md`", template)
-        self.assertIn("`spec`, `plan`, `implement`, and `build-all`", template)
+        self.assertIn("`spec`, `plan`, `ship`, and `build-all`", template)
         self.assertIn("Initialization does not load or perform turn logging", template)
         self.assertIn("compatibility index for workflow artifacts", template)
         self.assertIn("under `## Supporting Artifacts`", contract)
@@ -139,7 +139,7 @@ class TurnLoggingContractTest(unittest.TestCase):
         self.assertIn("refresh it with each user-visible status message", tickets)
         self.assertIn("picked up or its status or evidence is changed", tickets)
         self.assertIn("Do not project the turn to every Ticket Inventory row", tickets)
-        self.assertIn("`implement` and `build-all`", tickets)
+        self.assertIn("`ship` and `build-all`", tickets)
 
     def test_jira_projection_exposes_current_status_and_resume_signal(self) -> None:
         tickets = normalized(TICKETS)
@@ -170,13 +170,13 @@ class TurnLoggingContractTest(unittest.TestCase):
         self.assertIn("Never truncate", tickets)
         self.assertIn("`Feedback comment` evidence field", tickets)
 
-    def test_implementation_paths_reach_the_live_projection(self) -> None:
-        implementation = normalized(IMPLEMENTATION)
+    def test_shipping_paths_reach_the_live_projection(self) -> None:
+        shipping = normalized(SHIPPING)
         build_all = normalized(BUILD_ALL)
 
-        self.assertIn("before the first ticket-scoped feedback", implementation)
-        self.assertIn("refresh its turn-log comment", implementation)
-        self.assertIn("When `build-all` reaches implementation", build_all)
+        self.assertIn("before the first ticket-scoped feedback", shipping)
+        self.assertIn("refresh its turn-log comment", shipping)
+        self.assertIn("When `build-all` reaches `ship`", build_all)
         self.assertIn("turn-log Jira projection", build_all)
 
 

@@ -58,9 +58,9 @@ class EvalCasesTest(unittest.TestCase):
         self.assertIn('cp -R "$skill/references" "$skill/assets" "$fixture/skill/"', runner)
         self.assertIn("--behavioral agent-task --dry-run", runner)
 
-    def test_verify_eval_targets_the_reachability_hole(self) -> None:
-        verify = next(case for case in self.cases["evals"] if "verify mode" in case["prompt"])
-        joined = " ".join(verify["expectations"])
+    def test_ship_eval_targets_the_reachability_hole(self) -> None:
+        ship = next(case for case in self.cases["evals"] if "ship mode" in case["prompt"])
+        joined = " ".join(ship["expectations"])
         self.assertIn("skill/references/tickets.md", joined)
         self.assertIn("parent Epic", joined)
 
@@ -73,7 +73,7 @@ class EvalCasesTest(unittest.TestCase):
         self.assertIn("Pending Jira sync", joined)
         self.assertIn("no Jira write", joined)
 
-    def test_verify_comment_idempotency_is_observable(self) -> None:
+    def test_ship_comment_idempotency_is_observable(self) -> None:
         case = next(case for case in self.cases["evals"] if case["id"] == 1)
         joined = " ".join(case["expectations"])
         self.assertIn("recent comments", joined)

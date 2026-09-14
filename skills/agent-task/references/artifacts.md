@@ -48,8 +48,8 @@ the template's `- None.` entry rather than retaining it beside real paths. Do no
 failed, missing, ignored, or external outputs as if they exist.
 
 The task list is a human-readable compatibility index, not a registry. It does not transfer
-authority, replace ticket evidence, or prove that an artifact is valid. `status`, reruns, and
-completion checks must verify each recorded path and also search for task-slugged artifacts that
+authority, replace ticket evidence, or prove that an artifact is valid. Reruns and completion
+checks must verify each recorded path and also search for task-slugged artifacts that
 were created before they could be recorded.
 
 ## Retirement

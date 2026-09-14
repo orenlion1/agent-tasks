@@ -370,13 +370,13 @@ class InitializationPrerequisitesTest(unittest.TestCase):
         self.assertIn("Report each rewritten value as `old -> new`", flat)
         self.assertIn("nothing in this branch grants that phase any authority", flat)
 
-    def test_verification_carries_no_operator_cloud_policy(self) -> None:
-        verification = normalized(ROOT / "references" / "verification.md")
+    def test_shipping_carries_no_operator_cloud_policy(self) -> None:
+        shipping = normalized(ROOT / "references" / "shipping.md")
         for policy in ("OIDC", "AWS", "Region"):
             with self.subTest(policy=policy):
-                self.assertNotIn(policy, verification)
-        self.assertIn("Operator policy such as a cloud identity mechanism or a region allowlist belongs to the repository", verification)
-        self.assertIn("`### Ticket Evidence` section", verification)
+                self.assertNotIn(policy, shipping)
+        self.assertIn("repository-configured release and deployment path", shipping)
+        self.assertIn("`### Ticket Evidence` section", shipping)
 
     def test_init_opens_the_editor_before_resolving_identity(self) -> None:
         initialization = INITIALIZATION.read_text(encoding="utf-8")

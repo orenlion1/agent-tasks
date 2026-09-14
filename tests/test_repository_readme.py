@@ -74,7 +74,7 @@ class RepositoryReadmeTest(unittest.TestCase):
         self.assertIn("skills/agent-task/assets/TASK.md", workflow)
         self.assertIn("Use $agent-task init", workflow)
         self.assertIn("Use $agent-task build-all", workflow)
-        for mode in ("init", "spec", "plan", "implement", "verify", "build-all", "status"):
+        for mode in ("init", "spec", "plan", "ship", "build-all"):
             with self.subTest(mode=mode):
                 self.assertIn(f"`{mode}`", workflow)
 
@@ -97,7 +97,7 @@ class RepositoryReadmeTest(unittest.TestCase):
 
     def test_calls_out_current_and_planned_turn_logging(self) -> None:
         section = " ".join(self.text.split("## Turn logging", 1)[1].split())
-        self.assertIn("`spec`, `plan`, `implement`, and `build-all`", section)
+        self.assertIn("`spec`, `plan`, `ship`, and `build-all`", section)
         self.assertIn("`logs/LOG-{slug}.md`", section)
         self.assertIn("bug-tracking tickets", section)
         self.assertIn("planned default", section.lower())

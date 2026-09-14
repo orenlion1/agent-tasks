@@ -6,6 +6,13 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
+PUBLIC_SURFACES = (
+    ROOT / "README.md",
+    ROOT / "skills" / "README.md",
+    ROOT / "skills" / "agent-task" / "SKILL.md",
+    ROOT / "skills" / "agent-task" / "assets" / "TASK.md",
+    ROOT / "skills" / "agent-task" / "evals" / "cases" / "agent-task.json",
+)
 
 
 class AgentTaskSkillModesTest(unittest.TestCase):
@@ -31,6 +38,34 @@ class AgentTaskSkillModesTest(unittest.TestCase):
         for document in (self.skill, self.initialization, self.readme):
             self.assertNotIn("`start`", document)
             self.assertNotIn("start mode", document)
+
+    def test_public_modes_are_exactly_the_simplified_lifecycle(self) -> None:
+        expected = ("init", "spec", "plan", "ship", "build-all")
+        removed = ("implement", "verify", "status")
+
+        for mode in expected:
+            with self.subTest(mode=mode):
+                self.assertIn(f"- `{mode}`:", self.skill)
+
+        for mode in removed:
+            with self.subTest(mode=mode):
+                self.assertNotIn(f"- `{mode}`:", self.skill)
+
+        self.assertIn("Execute `spec`, `plan`, and `ship` in order", self.skill)
+        self.assertIn("For `ship`, read", self.skill)
+        self.assertNotIn("For `implement`, read", self.skill)
+        self.assertNotIn("For `verify`, read", self.skill)
+        self.assertNotIn("For `status`, read", self.skill)
+
+    def test_public_surfaces_do_not_offer_removed_modes_or_references(self) -> None:
+        for surface in PUBLIC_SURFACES:
+            text = surface.read_text(encoding="utf-8")
+            with self.subTest(surface=surface.relative_to(ROOT)):
+                for removed in ("implement", "verify", "status"):
+                    self.assertNotIn(f"in {removed} mode", text)
+                    self.assertNotIn(f"| `{removed}` |", text)
+                self.assertNotIn("references/implementation.md", text)
+                self.assertNotIn("references/verification.md", text)
 
 
 if __name__ == "__main__":

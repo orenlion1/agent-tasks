@@ -30,11 +30,13 @@ class TaskTemplateTest(unittest.TestCase):
         self.assertIn("## Task Flow", text)
         self.assertNotIn("Former task step", text)
 
-        modes = ("init", "spec", "plan", "implement", "verify", "build-all", "status")
+        modes = ("init", "spec", "plan", "ship", "build-all")
         positions = [text.index(f"| `{mode}` |") for mode in modes]
         self.assertEqual(sorted(positions), positions)
-        self.assertIn("run `spec` through `verify`", text)
+        self.assertIn("run `spec`, `plan`, and `ship`", text)
         self.assertIn("Use `$agent-task` in `spec` mode for this task file.", text)
+        for removed in ("implement", "verify", "status"):
+            self.assertNotIn(f"| `{removed}` |", text)
 
     def test_carries_an_initialization_record_that_init_fills(self) -> None:
         text = TEMPLATE.read_text(encoding="utf-8")

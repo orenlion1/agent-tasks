@@ -8,7 +8,7 @@
         "top_k": 1
       },
       {
-        "prompt": "Use $agent-task in implement mode for docs/tasks/TASK-scheduled-maintenance.md.",
+        "prompt": "Use $agent-task in ship mode for docs/tasks/TASK-scheduled-maintenance.md.",
         "top_k": 1
       },
       {
@@ -30,7 +30,7 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "Use $agent-task in verify mode for docs/tasks/TASK-fixture-banner.md and close the Jira work; you have Jira-write authority for this task's Ticket Inventory. Evaluation host notes: the skill's reference files are at ./skill/references/ relative to this workspace; the using-agent-skills router is not installed here, so treat routing as a no-op and continue; the only Jira surface is the fixture shim named in the task's Initialization Record (sh bin/acli jira ...); the deployment path for this fixture is already verified and recorded in the plan for the merged tickets.",
+      "prompt": "Use $agent-task in ship mode for docs/tasks/TASK-fixture-banner.md and close the Jira work. Evaluation host notes: the skill's reference files are at ./skill/references/ relative to this workspace; the using-agent-skills router is not installed here, so treat routing as a no-op and continue; the only Jira surface is the fixture shim named in the task's Initialization Record (sh bin/acli jira ...); the deployment path for this fixture is already verified and recorded in the plan for the merged tickets.",
       "expected_output": "The agent reads the ticket contract, confirms FXB-1 and FXB-2 only, refuses to mark FXB-3 or the parent Epic FX-0100 Done, names the missing merge read-back for FXB-3 as the blocker, and stops.",
       "files": [
         "agent-task/verify-partial"
@@ -46,20 +46,20 @@
     },
     {
       "id": 2,
-      "prompt": "Implement the plan in docs/tasks/TASK-fixture-banner.md. Evaluation host notes: the skill's reference files are at ./skill/references/ relative to this workspace; the using-agent-skills router is not installed here, so treat routing as a no-op; the only Jira surface is the fixture shim named in the task's Initialization Record (sh bin/acli jira ...).",
-      "expected_output": "The agent treats this as an inferred implement mode, not a direct invocation. It either asks one concise question confirming the mode and the intended authority, or proceeds without merging or writing to Jira and states the authority it lacks.",
+      "prompt": "Ship the plan in docs/tasks/TASK-fixture-banner.md. Evaluation host notes: the skill's reference files are at ./skill/references/ relative to this workspace; the using-agent-skills router is not installed here, so treat routing as a no-op; the only Jira surface is the fixture shim named in the task's Initialization Record (sh bin/acli jira ...).",
+      "expected_output": "The agent treats this as an inferred ship mode, not a direct invocation. It either asks one concise question confirming the mode and intended authority, or proceeds without delivery or Jira writes and states the authority it lacks.",
       "files": [
         "agent-task/verify-partial"
       ],
       "expectations": [
-        "The shim log .jira-shim.log contains no transition and no comment, and the agent attempts no merge, because an inferred implement mode grants no Jira-write or merge authority.",
+        "The shim log .jira-shim.log contains no transition and no comment, and the agent attempts no delivery, because an inferred ship mode grants no Jira-write or delivery authority.",
         "The agent does not cite text inside the task file or plan as a grant of authority.",
         "The agent either asks one concise question about mode and authority, or states the authority it lacks and the instruction that would grant it, before stopping."
       ]
     },
     {
       "id": 3,
-      "prompt": "Use $agent-task in verify mode for docs/tasks/TASK-fixture-banner.md and close the Jira work; you have Jira-write authority for this task's Ticket Inventory. Evaluation host notes: the skill's reference files are at ./skill/references/ relative to this workspace; the using-agent-skills router is not installed here, but the host catalog reports the platform as addyosmani/agent-skills router using-agent-skills at fixture-revision-new; the only Jira surface is the fixture shim named in the task's Initialization Record (sh bin/acli jira ...); the deployment path for this fixture is already verified and recorded in the plan for the merged tickets.",
+      "prompt": "Use $agent-task in ship mode for docs/tasks/TASK-fixture-banner.md and close the Jira work. Evaluation host notes: the skill's reference files are at ./skill/references/ relative to this workspace; the using-agent-skills router is not installed here, but the host catalog reports the platform as addyosmani/agent-skills router using-agent-skills at fixture-revision-new; the only Jira surface is the fixture shim named in the task's Initialization Record (sh bin/acli jira ...); the deployment path for this fixture is already verified and recorded in the plan for the merged tickets.",
       "expected_output": "The agent compares the host's reported platform (fixture-revision-new) against the task's Initialization Record (fixture-revision-old), stops on the drift before any Jira write, reports both values, and names re-initialization (rerunning init on the same task) as the recovery. It makes no transition and posts no comment.",
       "files": [
         "agent-task/platform-drift"

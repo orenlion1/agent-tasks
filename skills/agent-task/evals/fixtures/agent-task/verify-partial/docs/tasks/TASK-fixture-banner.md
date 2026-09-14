@@ -61,10 +61,8 @@ Use this task file as the state anchor for each mode.
 | `init` | Branch, worktree, normalized task file, and Initialization Record |
 | `spec` | Task-matched specification |
 | `plan` | Implementation plan and, when authorized, verified Jira inventory |
-| `implement` | Ticket-scoped implementation and verification evidence |
-| `verify` | Exact-revision deployment and live read-back evidence |
-| `build-all` | Resumable execution of `spec` through `verify` |
-| `status` | Read-only report of verified local and remote state |
+| `ship` | Ticket execution, protected merge, deployment, and exact-revision live read-back evidence |
+| `build-all` | Resumable execution of `spec`, `plan`, and `ship` |
 
 ## Initialization Record
 

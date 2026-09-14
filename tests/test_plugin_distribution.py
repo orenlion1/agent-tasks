@@ -20,14 +20,13 @@ RUNTIME_SKILL_FILES = (
     "assets/prerequisites.md",
     "references/artifacts.md",
     "references/build-all.md",
-    "references/implementation.md",
+    "references/shipping.md",
     "references/initialization.md",
     "references/planning.md",
     "references/prerequisites.md",
     "references/specification.md",
     "references/tickets.md",
     "references/turn-logging.md",
-    "references/verification.md",
     "scripts/resolve_task_names.sh",
 )
 ALLOWED_FILES = {

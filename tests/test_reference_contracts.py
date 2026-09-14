@@ -11,7 +11,7 @@ REFERENCES = ROOT / "skills" / "agent-task" / "references"
 KNOWN_HEADINGS = {
     "artifacts.md": {"Scope", "Destination and Naming", "Durable Index", "Retirement"},
     "build-all.md": set(),
-    "implementation.md": {"Mandatory Frontend Quality Gate"},
+    "shipping.md": {"Mandatory Frontend Quality Gate"},
     "initialization.md": {
         "Prerequisite Preflight", "Draft the Task",
         "Inputs", "Optional Intent Interview", "Resolve Identity", "Establish the Checkout",
@@ -26,13 +26,12 @@ KNOWN_HEADINGS = {
     "tickets.md": {
         "Preconditions", "Inventory", "Synchronization Preflight", "Synchronization",
         "Status Lifecycle", "Evidence Commits", "Batch Closure",
-        "Implementation Feedback Comments", "Boundaries",
+        "Shipping Feedback Comments", "Boundaries",
     },
     "turn-logging.md": {
         "Resolve and Initialize", "Turn Entry", "Agent Feedback", "Skill Invocations",
         "Safety and Trust", "Jira Projection", "Completion and Recovery",
     },
-    "verification.md": set(),
 }
 
 
@@ -74,11 +73,11 @@ class ReferenceContractsTest(unittest.TestCase):
 
     def test_deployment_authority_is_explicit_or_inherited_from_direct_build_all(self) -> None:
         build_all = " ".join((REFERENCES / "build-all.md").read_text(encoding="utf-8").split())
-        verification = " ".join((REFERENCES / "verification.md").read_text(encoding="utf-8").split())
+        shipping = " ".join((REFERENCES / "shipping.md").read_text(encoding="utf-8").split())
         self.assertIn("direct `build-all` invocation", build_all)
         self.assertIn("release and deployment authority", build_all)
-        self.assertIn("direct `build-all` grant", verification)
-        self.assertIn("release and deployment authority", verification)
+        self.assertIn("Direct `ship` and direct `build-all` authority", shipping)
+        self.assertIn("release and deployment", shipping)
 
     def test_specification_excludes_ticketing_preamble(self) -> None:
         flat = " ".join((REFERENCES / "specification.md").read_text(encoding="utf-8").split())

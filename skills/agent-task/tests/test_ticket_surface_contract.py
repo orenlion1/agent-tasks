@@ -9,14 +9,13 @@ ROOT = Path(__file__).resolve().parents[1]
 CORE_CONSUMERS = (
     ROOT / "SKILL.md",
     ROOT / "references" / "planning.md",
-    ROOT / "references" / "implementation.md",
+    ROOT / "references" / "shipping.md",
     ROOT / "references" / "tickets.md",
 )
 REMAINING_CONSUMERS = (
     ROOT / "references" / "specification.md",
     ROOT / "references" / "turn-logging.md",
     ROOT / "references" / "build-all.md",
-    ROOT / "references" / "verification.md",
 )
 
 
@@ -41,7 +40,7 @@ class TicketSurfaceContractTest(unittest.TestCase):
 
     def test_current_lifecycle_prose_does_not_call_every_ticket_a_jira_ticket(self) -> None:
         governed = (ROOT / "SKILL.md", *(ROOT / "references").glob("*.md"))
-        self.assertEqual(11, len(governed), "classify every current lifecycle contract")
+        self.assertEqual(10, len(governed), "classify every current lifecycle contract")
         for document in governed:
             text = normalized(document)
             with self.subTest(document=document.relative_to(ROOT)):
@@ -49,11 +48,11 @@ class TicketSurfaceContractTest(unittest.TestCase):
                 self.assertNotIn("Jira tickets", text)
 
     def test_jira_specific_authority_and_operations_remain_explicit(self) -> None:
-        implementation = normalized(ROOT / "references" / "implementation.md")
+        shipping = normalized(ROOT / "references" / "shipping.md")
         tickets = normalized(ROOT / "references" / "tickets.md")
 
-        self.assertIn("bounded Jira-write", implementation)
-        self.assertIn("live Jira identity", implementation)
+        self.assertIn("bounded Jira-write", shipping)
+        self.assertIn("live Jira identity", shipping)
         self.assertIn("Perform every Jira read and write", tickets)
         self.assertIn("initialized `Ticket surface`", tickets)
 

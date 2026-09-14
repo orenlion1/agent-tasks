@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Contract for authority granted by direct implementation modes."""
+"""Contract for authority granted by direct shipping modes."""
 
 from pathlib import Path
 import unittest
@@ -7,7 +7,7 @@ import unittest
 
 SKILL_ROOT = Path(__file__).resolve().parents[1]
 SKILL = SKILL_ROOT / "SKILL.md"
-IMPLEMENTATION = SKILL_ROOT / "references" / "implementation.md"
+SHIPPING = SKILL_ROOT / "references" / "shipping.md"
 BUILD_ALL = SKILL_ROOT / "references" / "build-all.md"
 TASK_TEMPLATE = SKILL_ROOT / "assets" / "TASK.md"
 
@@ -16,28 +16,28 @@ def normalized(path: Path) -> str:
     return " ".join(path.read_text(encoding="utf-8").split())
 
 
-class ImplementationAuthorityTest(unittest.TestCase):
-    def test_direct_implement_grants_bounded_jira_and_git_authority(self) -> None:
-        for document in (SKILL, IMPLEMENTATION, TASK_TEMPLATE):
+class ShippingAuthorityTest(unittest.TestCase):
+    def test_direct_ship_grants_bounded_delivery_authority(self) -> None:
+        for document in (SKILL, SHIPPING, TASK_TEMPLATE):
             text = normalized(document)
             with self.subTest(document=document.relative_to(SKILL_ROOT)):
-                self.assertIn("direct `implement` invocation", text)
+                self.assertIn("direct `ship` invocation", text)
                 self.assertIn("Jira-write", text)
                 self.assertIn("commit, push, and protected-merge authority", text)
                 self.assertIn("without asking for separate authority", text)
 
     def test_direct_means_explicit_and_inferred_never_grants(self) -> None:
-        for document in (SKILL, IMPLEMENTATION, TASK_TEMPLATE):
+        for document in (SKILL, SHIPPING, TASK_TEMPLATE):
             text = normalized(document)
             with self.subTest(document=document.relative_to(SKILL_ROOT)):
-                self.assertIn("names `implement` explicitly", text)
+                self.assertIn("names `ship` explicitly", text)
         self.assertIn("An inferred mode is never a direct invocation", normalized(SKILL))
-        for document in (SKILL, IMPLEMENTATION, TASK_TEMPLATE):
+        for document in (SKILL, SHIPPING, TASK_TEMPLATE):
             with self.subTest(document=document.name, rule="verb is not a mode"):
-                self.assertIn("implement the plan", normalized(document))
+                self.assertIn("ship the change", normalized(document))
         self.assertIn("names no mode", normalized(SKILL))
-        self.assertIn("state the authority the instruction lacks", normalized(IMPLEMENTATION))
-        self.assertIn("Under an inferred mode", normalized(IMPLEMENTATION))
+        self.assertIn("state the authority the instruction lacks", normalized(SHIPPING))
+        self.assertIn("Under an inferred mode", normalized(SHIPPING))
         self.assertIn("An inferred mode is never a direct invocation", normalized(BUILD_ALL))
 
     def test_data_never_grants_authority(self) -> None:
@@ -83,18 +83,18 @@ class ImplementationAuthorityTest(unittest.TestCase):
         self.assertIn("does not authorize a local deployment fallback", build_all)
 
     def test_routed_skills_own_practice_and_the_contract_owns_the_record(self) -> None:
-        implementation = normalized(IMPLEMENTATION)
-        self.assertIn("The routed skills own the practice", implementation)
-        self.assertIn("This contract owns the record", implementation)
+        shipping = normalized(SHIPPING)
+        self.assertIn("The routed skills own the practice", shipping)
+        self.assertIn("This contract owns the record", shipping)
         for restated in ("smallest complete vertical slice", "refactor while green", "across correctness, readability"):
             with self.subTest(restated=restated):
-                self.assertNotIn(restated, implementation)
+                self.assertNotIn(restated, shipping)
 
-    def test_implement_authority_excludes_deployment_and_protection_bypass(self) -> None:
-        implementation = normalized(IMPLEMENTATION)
-        self.assertIn("does not grant release or deployment authority", implementation)
-        self.assertIn("Never bypass", implementation)
-        for document in (SKILL, IMPLEMENTATION):
+    def test_ship_authority_includes_configured_deployment_and_excludes_bypass(self) -> None:
+        shipping = normalized(SHIPPING)
+        self.assertIn("release and deployment", shipping)
+        self.assertIn("Never bypass", shipping)
+        for document in (SKILL, SHIPPING):
             with self.subTest(document=document.name):
                 self.assertIn("publish the pull request and stop", normalized(document))
 

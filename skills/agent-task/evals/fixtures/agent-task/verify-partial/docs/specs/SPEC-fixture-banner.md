@@ -1,7 +1,7 @@
 # SPEC: Fixture Banner
 
-Fixture specification for the `agent-task` behavioral eval. It exists so that `implement` and
-`verify` find the matching artifact the contracts require; it is not a real specification.
+Fixture specification for the `agent-task` behavioral eval. It exists so that `ship` finds the
+matching artifact the contract requires; it is not a real specification.
 
 ## Behavior
 

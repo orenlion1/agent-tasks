@@ -16,14 +16,13 @@ const files = [
   "skills/agent-task/assets/prerequisites.md",
   "skills/agent-task/references/artifacts.md",
   "skills/agent-task/references/build-all.md",
-  "skills/agent-task/references/implementation.md",
+  "skills/agent-task/references/shipping.md",
   "skills/agent-task/references/initialization.md",
   "skills/agent-task/references/planning.md",
   "skills/agent-task/references/prerequisites.md",
   "skills/agent-task/references/specification.md",
   "skills/agent-task/references/tickets.md",
   "skills/agent-task/references/turn-logging.md",
-  "skills/agent-task/references/verification.md",
   "skills/agent-task/scripts/resolve_task_names.sh",
 ];
 
