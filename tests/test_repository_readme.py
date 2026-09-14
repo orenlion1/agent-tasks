@@ -39,7 +39,8 @@ class RepositoryReadmeTest(unittest.TestCase):
         install = self.text.split("## Quick Start", 1)[1].split(
             "## Customize prerequisites", 1
         )[0]
-        self.assertLess(install.index("private"), install.index("npx skills add"))
+        self.assertLess(install.index("repository read access"), install.index("npx skills add"))
+        self.assertIn("private forks or mirrors", install)
         for display_name, agent in (
             ("Codex", "codex"),
             ("Claude Code", "claude-code"),

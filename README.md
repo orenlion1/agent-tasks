@@ -34,8 +34,9 @@ You can use the default workflow immediately if your bug tracker uses `To Do`, `
 The normal path is `To Do` → `In Progress` → `Pull Request` → `Done`. `Blocked` records work that
 cannot advance until an external condition changes.
 
-This repository is private, so the host must use Git credentials that can read
-`orenlion1/agent-tasks`. Prefer the host's native plugin when it supports this package:
+Installation requires repository read access. Public repositories need no credentials beyond the
+host's ordinary GitHub access; private forks or mirrors require credentials that can read them.
+Prefer the host's native plugin when it supports this package:
 
 ```bash
 # Codex 0.153.4+
