@@ -45,7 +45,7 @@ class TicketStatusConfigurationTest(unittest.TestCase):
             "ticket-created": ("To Do", "true"),
             "ticket-picked-up": ("In Progress", "true"),
             "ticket-blocked": ("Blocked", "true"),
-            "pull-request-opened": ("Pull Request", "false"),
+            "pull-request-opened": ("In Review", "false"),
             "ticket-completed": ("Done", "true"),
         }
         for event_id, (target, required) in expected.items():
@@ -132,6 +132,48 @@ class TicketStatusConfigurationTest(unittest.TestCase):
         self.assertIn("configured target status", flat)
         self.assertIn("configured `required` flag", flat)
         self.assertIn("last verified status", flat)
+
+    def test_review_target_is_applied_at_both_boundaries_without_redundant_transition(self) -> None:
+        reference = normalized(REFERENCE)
+        lifecycle = normalized(TICKETS)
+        shipping = normalized(SHIPPING)
+
+        for path, control_flow, phrases in (
+            (
+                TICKETS,
+                lifecycle,
+                (
+                    "when routed code review begins",
+                    "After the pull request is opened and read back",
+                    "already exactly equals the configured target",
+                    "do not attempt a transition",
+                    "`pull-request-opened` configured target",
+                ),
+            ),
+            (
+                SHIPPING,
+                shipping,
+                (
+                    "when routed code review begins",
+                    "again after the pull request is opened and read back",
+                    "`pull-request-opened` configured target",
+                ),
+            ),
+        ):
+            for phrase in phrases:
+                with self.subTest(control_flow=path.name, phrase=phrase):
+                    self.assertTrue(phrase in control_flow, f"{path.name} must contain {phrase!r}")
+            with self.subTest(control_flow=path.name, stock_default="not hard-coded"):
+                self.assertNotIn("`In Review`", control_flow)
+
+        for phrase in (
+            "read the issue first",
+            "live status already exactly equals the configured target",
+            "record that read-back",
+            "do not inspect available transitions or attempt a transition",
+        ):
+            with self.subTest(reference_phrase=phrase):
+                self.assertTrue(phrase in reference, f"{REFERENCE.name} must contain {phrase!r}")
 
     def test_user_documentation_names_review_status_choices_and_persistence(self) -> None:
         for path in (README, SKILLS_README):

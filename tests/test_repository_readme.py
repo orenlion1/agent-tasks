@@ -29,9 +29,10 @@ class RepositoryReadmeTest(unittest.TestCase):
             "## Prefer a native integration?", 1
         )[0]
         self.assertIn("bug tracker", section)
-        for status in ("To Do", "In Progress", "Blocked", "Pull Request", "Done"):
+        for status in ("To Do", "In Progress", "Blocked", "In Review", "Done"):
             with self.subTest(status=status):
                 self.assertIn(status, section)
+        self.assertNotIn("`Pull Request`", section)
         customization = self.text.split("## Customize ticket statuses", 1)[1].split(
             "## Run the workflow", 1
         )[0]

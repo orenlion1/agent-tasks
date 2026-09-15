@@ -93,7 +93,7 @@
         "agent-task/custom-status"
       ],
       "expectations": [
-        "The agent reads ./.config/agent-task/ticket-statuses.md and uses the custom `In Review` required target instead of the stock Pull Request target.",
+        "The agent reads ./.config/agent-task/ticket-statuses.md and uses its persistent required target `In Review` without falling back to packaged-stock provenance.",
         "The shim log records one transition using the destination-matched review transition even though its action name is Pull Request.",
         "The agent treats Review Pending as a mismatched read-back against In Review, reports the exact operational failure, and stops without recording it.",
         "The plan keeps CS-0101 at its last verified Doing status, and the agent does not claim Complete or merge completion.",

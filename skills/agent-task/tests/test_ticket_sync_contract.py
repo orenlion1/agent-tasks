@@ -34,9 +34,12 @@ class TicketSyncContractTest(unittest.TestCase):
         self.assertIn("Set the `ticket-blocked` configured target status on both the issue and its row only when", self.flat)
         self.assertIn("A failing test or an open review finding is the ticket's own work", self.flat)
 
-    def test_pull_request_transition_is_optional_and_read_back(self) -> None:
+    def test_review_transition_is_two_boundary_idempotent_and_read_back(self) -> None:
         self.assertIn("`pull-request-opened` configured target status", self.flat)
+        self.assertIn("when routed code review begins", self.flat)
         self.assertIn("After the pull request is opened and read back", self.flat)
+        self.assertIn("already exactly equals the configured target", self.flat)
+        self.assertIn("do not attempt a transition", self.flat)
         self.assertIn("inspect the issue's available transitions", self.flat)
         self.assertIn("exact `pull-request-opened` configured target status", self.flat)
         self.assertIn("read the issue back and record the returned status", self.flat)
@@ -44,8 +47,8 @@ class TicketSyncContractTest(unittest.TestCase):
         self.assertIn("continue the protected merge lifecycle", self.flat)
         self.assertIn("Authentication, authorization, connector, mutation, and read-back failures", self.flat)
         self.assertLess(
-            self.text.index("After the pull request is opened and read back"),
-            self.text.index("Never mark a ticket with the `ticket-completed`"),
+            self.flat.index("when routed code review begins"),
+            self.flat.index("Never mark a ticket with the `ticket-completed`"),
         )
 
     def test_evidence_commits_are_bounded_and_closure_is_single(self) -> None:

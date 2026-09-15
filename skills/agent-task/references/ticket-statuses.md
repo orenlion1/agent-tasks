@@ -64,13 +64,19 @@ destination is `In Review` matches only a configured `In Review` target. Never r
 provenance or infer an alias from a transition display name, status category, or another workflow
 field.
 
-At a lifecycle event, apply the Status Lifecycle in [tickets.md](tickets.md): inspect the
-destination status of each available transition for an exact configured target. When it is
-available, attempt it once through the initialized `Ticket surface`, read the issue back, and
-require that the returned status exactly matches the configured target before recording it. A
-different returned status is an operational read-back failure. When the target is unavailable and
-the configured `required` flag is `false`, retain the last verified status, record the optional
-skip, and continue. An unavailable required target fails closed.
+The stable `pull-request-opened` event is the review-state mapping at two boundaries: when routed
+code review begins and again after the pull request is opened and read back. Reusing the event does
+not change its configured target or required flag.
+
+At a lifecycle event, apply the Status Lifecycle in [tickets.md](tickets.md) and read the issue
+first. When the live status already exactly equals the configured target, record that read-back and
+do not inspect available transitions or attempt a transition. Otherwise, inspect the destination
+status of each available transition for an exact configured target. When it is available, attempt
+it once through the initialized `Ticket surface`, read the issue back, and require that the returned
+status exactly matches the configured target before recording it. A different returned status is
+an operational read-back failure. When the target is unavailable and the configured `required`
+flag is `false`, retain the last verified status, record the optional skip, and continue. An
+unavailable required target fails closed.
 
 ## Authority and Boundaries
 

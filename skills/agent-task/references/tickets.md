@@ -115,15 +115,19 @@ exactly equal the configured target; do not record mismatched state.
   to the `ticket-picked-up` configured target status and leave queued children at the
   `ticket-created` target. Transition each child to the `ticket-picked-up` target when its work is
   picked up, and read it back before implementing.
-- After the pull request is opened and read back, inspect the issue's available transitions for the
-  exact `pull-request-opened` configured target status. When that target exists, attempt it once
-  through the initialized `Ticket surface`, then read the issue back and record the returned status
-  only after requiring it to exactly equal the configured target. When the exact target is absent,
-  use the configured `required` flag: fail closed
-  when it is `true`; when it is `false`, keep the last verified status in Jira and the inventory,
-  record that the optional transition was unavailable, and continue the protected merge lifecycle.
-  This optional absence is not a blocker and does not permit inventing or creating a workflow
-  status.
+- Evaluate the `pull-request-opened` configured target at two review boundaries: when routed code
+  review begins—not when its skill is merely selected during ticket routing—and again after the
+  pull request is opened. After the pull request is opened and read back, perform the second
+  evaluation. At each boundary, read the issue first. When its returned status already exactly
+  equals the configured target, record that read-back and do not attempt a transition. Otherwise,
+  inspect the issue's available transitions for the exact `pull-request-opened` configured target
+  status. When that target exists, attempt it once through the initialized `Ticket surface`, then
+  read the issue back and record the returned status only after requiring it to exactly equal the
+  configured target. When the exact target is absent, use the configured `required` flag: fail
+  closed when it is `true`; when it is `false`, keep the last verified status in Jira and the
+  inventory, record that the optional transition was unavailable, and continue code review at the
+  first boundary or continue the protected merge lifecycle at the second. This optional
+  absence is not a blocker and does not permit inventing or creating a workflow status.
 - Never mark a ticket with the `ticket-completed` configured target status until its pull request
   is merged through the protected path and the
   merge is read back from the remote. When the ticket requires deployment, also require the exact

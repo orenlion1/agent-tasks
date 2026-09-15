@@ -29,9 +29,9 @@ It supports Codex, Claude Code, GitHub Copilot, and OpenCode.
 ## Quick Start
 
 You can use the default workflow immediately if your bug tracker uses `To Do`, `In Progress`,
-`Blocked`, `Pull Request`, and `Done`.
+`Blocked`, `In Review`, and `Done`.
 
-The normal path is `To Do` → `In Progress` → `Pull Request` → `Done`. `Blocked` records work that
+The normal path is `To Do` → `In Progress` → `In Review` → `Done`. `Blocked` records work that
 cannot advance until an external condition changes.
 
 Installation requires repository read access. Public repositories need no credentials beyond the
@@ -135,7 +135,7 @@ from the installed defaults.
 On first planning or shipping, the
 [stock file](skills/agent-task/assets/ticket-statuses.md) seeds
 `~/.config/agent-task/ticket-statuses.md` if absent. Edit it to map fixed lifecycle events to your
-ticket system; the review target may be `Pull Request` or `In Review`.
+ticket system; stock is `In Review`, while persistent configurations may use `Pull Request`.
 
 It is never overwritten by installation or updates. The
 [configuration contract](skills/agent-task/references/ticket-statuses.md) validates it before

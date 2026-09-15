@@ -327,10 +327,10 @@ used by the configured ticket system. On the first planning or shipping operatio
 copies the packaged [`agent-task/assets/ticket-statuses.md`](agent-task/assets/ticket-statuses.md)
 stock file there with an exclusive no-clobber write. Edit only the persistent file afterward.
 
-The stock mapping preserves `To Do`, `In Progress`, `Blocked`, `Pull Request`, and `Done`. A team
-whose review state is named `In Review` can set that as the `pull-request-opened` target instead of
-`Pull Request`. The event ordering and merge, deployment, authority, and read-back gates remain
-fixed.
+The stock mapping preserves `To Do`, `In Progress`, `Blocked`, `In Review`, and `Done`. A team
+whose review state is named `Pull Request` can set that as the `pull-request-opened` target instead
+of `In Review`. The event IDs and merge, deployment, authority, and read-back gates remain fixed;
+the review target is evaluated when code review begins and after pull-request read-back.
 
 The persistent configuration is never overwritten, merged, reset, refreshed, or implicitly
 migrated by installation, update, or reinstall. The generic

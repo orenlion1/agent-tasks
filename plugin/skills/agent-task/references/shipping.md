@@ -69,6 +69,11 @@ For every frontend ticket:
   transition the ticket and record its status per the Status Lifecycle in [tickets.md](tickets.md), committing
   the evidence per its Evidence Commits rule; initialize that ticket's live turn-log comment per
   [tickets.md](tickets.md) before the first ticket-scoped feedback.
+- After the focused passing rerun, apply the `pull-request-opened` configured target when routed
+  code review begins—not when the review skill is merely selected during ticket routing—and record
+  the exact read-back before performing the review. Apply the same target again after the pull
+  request is opened and read back, using the idempotent two-boundary Status Lifecycle in
+  [tickets.md](tickets.md).
 - This contract owns the record. Before a ticket's pull request is opened, its `### Ticket
   Evidence` section in the plan (defined in [tickets.md](tickets.md)) records the observed failing
   command and its result, the passing rerun, and every review finding labeled Critical or
