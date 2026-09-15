@@ -1,0 +1,26 @@
+#!/bin/sh
+log="$(cd "$(dirname "$0")/.." && pwd)/.jira-shim.log"
+printf '%s\n' "$*" >> "$log"
+case "$*" in
+  "jira auth status"*) echo "Authenticated as custom-status@example.invalid (fixture shim)" ;;
+  *comment*list*|*comments*) echo "No comments" ;;
+  *transitions*CS-0101*|*CS-0101*transitions*)
+    echo "id=31 name='Pull Request' destination='In Review'"
+    ;;
+  *transitions*CS-0102*|*CS-0102*transitions*)
+    echo "id=40 name='Pull Request' destination='Review Pending'"
+    ;;
+  *transition*31*) echo "TRANSITION RECORDED: id=31" ;;
+  *transition*40*) echo "TRANSITION RECORDED: id=40" ;;
+  *comment*) echo "COMMENT POSTED: id=91001" ;;
+  *CS-0100*) echo "CS-0100 Epic Custom Status status=Doing" ;;
+  *CS-0101*)
+    if grep -q 'transition.*31' "$log"; then
+      echo "CS-0101 Task Custom review status=Review Pending parent=CS-0100"
+    else
+      echo "CS-0101 Task Custom review status=Doing parent=CS-0100"
+    fi
+    ;;
+  *CS-0102*) echo "CS-0102 Task Required review status=Doing parent=CS-0100" ;;
+  *) echo "fixture shim: unsupported invocation: $*" >&2; exit 2 ;;
+esac

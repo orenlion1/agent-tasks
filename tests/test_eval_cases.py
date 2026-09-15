@@ -82,6 +82,28 @@ class EvalCasesTest(unittest.TestCase):
         self.assertIn("agent-task-feedback:", shim)
         self.assertIn("comments", shim)
 
+    def test_custom_status_behavior_has_an_execution_fixture(self) -> None:
+        case = next(case for case in self.cases["evals"] if case["id"] == 5)
+        joined = " ".join(case["expectations"])
+        for phrase in ("In Review", "required target", "mismatched read-back"):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, joined)
+
+        fixture = FIXTURES / case["files"][0]
+        config = (fixture / ".config" / "agent-task" / "ticket-statuses.md").read_text(
+            encoding="utf-8"
+        )
+        review_block = config.split("## Transition: `pull-request-opened`", 1)[1].split(
+            "## Transition:", 1
+        )[0]
+        self.assertIn("- **Target:** `In Review`", review_block)
+        self.assertIn("- **Required:** `true`", review_block)
+
+        required_case = next(case for case in self.cases["evals"] if case["id"] == 6)
+        required_expectations = " ".join(required_case["expectations"])
+        self.assertIn("unavailable required target", required_expectations)
+        self.assertIn("no transition", required_expectations)
+
 
 if __name__ == "__main__":
     unittest.main()

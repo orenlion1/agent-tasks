@@ -320,6 +320,24 @@ provides `jira-surface`, change only its `Provides` value to `ticket-surface`, r
 `jira-surface` ID, keep its Jira-specific body, and rerun `init`. The lifecycle never edits the
 persistent file for you during installation or reinstall.
 
+## Configure Ticket Statuses
+
+`~/.config/agent-task/ticket-statuses.md` maps stable lifecycle event IDs to the exact status names
+used by the configured ticket system. On the first planning or shipping operation, the lifecycle
+copies the packaged [`agent-task/assets/ticket-statuses.md`](agent-task/assets/ticket-statuses.md)
+stock file there with an exclusive no-clobber write. Edit only the persistent file afterward.
+
+The stock mapping preserves `To Do`, `In Progress`, `Blocked`, `Pull Request`, and `Done`. A team
+whose review state is named `In Review` can set that as the `pull-request-opened` target instead of
+`Pull Request`. The event ordering and merge, deployment, authority, and read-back gates remain
+fixed.
+
+The persistent configuration is never overwritten, merged, reset, refreshed, or implicitly
+migrated by installation, update, or reinstall. The generic
+[`ticket-statuses.md`](agent-task/references/ticket-statuses.md) contract validates the entire file
+before inventory or ticket mutation and fails closed on unknown schemas, missing events, invalid
+fields, or unavailable required targets.
+
 ## Validate Playwright Readiness
 
 **Mandatory frontend quality gate.** Initialization prepares the toolchain; implementation still

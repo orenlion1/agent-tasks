@@ -7,6 +7,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 TICKETS = ROOT / "references" / "tickets.md"
+STATUSES = ROOT / "assets" / "ticket-statuses.md"
 SHIPPING = ROOT / "references" / "shipping.md"
 SKILL = ROOT / "SKILL.md"
 
@@ -19,6 +20,7 @@ class TicketCommentContractTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.tickets = normalized(TICKETS)
+        cls.statuses = normalized(STATUSES)
         cls.shipping = normalized(SHIPPING)
         cls.skill = normalized(SKILL)
 
@@ -79,9 +81,15 @@ class TicketCommentContractTest(unittest.TestCase):
     def test_status_lifecycle_is_self_contained_in_the_skill(self) -> None:
         self.assertIn("## Status Lifecycle", self.tickets)
 
-        for status in ("`To Do`", "`In Progress`", "`Blocked`", "`Done`"):
-            with self.subTest(status=status):
-                self.assertIn(status, self.tickets)
+        for event, status in (
+            ("`ticket-created`", "`To Do`"),
+            ("`ticket-picked-up`", "`In Progress`"),
+            ("`ticket-blocked`", "`Blocked`"),
+            ("`ticket-completed`", "`Done`"),
+        ):
+            with self.subTest(event=event):
+                self.assertIn(event, self.tickets)
+                self.assertIn(status, self.statuses)
 
         self.assertIn("Pending Jira sync", self.tickets)
         self.assertIn("Transition at pickup, not at planning", self.tickets)
@@ -89,7 +97,7 @@ class TicketCommentContractTest(unittest.TestCase):
 
     def test_done_requires_merge_and_deployment_evidence(self) -> None:
         self.assertIn(
-            "Never mark a ticket `Done` until its pull request is merged through the protected path",
+            "Never mark a ticket with the `ticket-completed` configured target status until its pull request is merged through the protected path",
             self.tickets,
         )
         self.assertIn("deployed-revision and live read-back evidence", self.tickets)

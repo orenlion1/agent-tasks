@@ -40,7 +40,7 @@ class TicketSurfaceContractTest(unittest.TestCase):
 
     def test_current_lifecycle_prose_does_not_call_every_ticket_a_jira_ticket(self) -> None:
         governed = (ROOT / "SKILL.md", *(ROOT / "references").glob("*.md"))
-        self.assertEqual(10, len(governed), "classify every current lifecycle contract")
+        self.assertEqual(11, len(governed), "classify every current lifecycle contract")
         for document in governed:
             text = normalized(document)
             with self.subTest(document=document.relative_to(ROOT)):
@@ -62,7 +62,7 @@ class TicketSurfaceContractTest(unittest.TestCase):
                 "*/docs/tasks/TASK-*.md"
             )
         )
-        self.assertEqual(3, len(fixture_tasks))
+        self.assertEqual(5, len(fixture_tasks))
         for task in fixture_tasks:
             text = task.read_text(encoding="utf-8")
             with self.subTest(task=task):

@@ -64,8 +64,9 @@ For every frontend ticket:
   satisfy either required check, stop and report that exact blocker.
 
 - Work ticket by ticket in dependency order. Before each ticket, verify prerequisites, live Jira
-  identity when applicable, repository/worktree state, and the expected base revision. Transition
-  the ticket and record its status per the Status Lifecycle in [tickets.md](tickets.md), committing
+  identity when applicable, repository/worktree state, and the expected base revision. Materialize
+  and validate [ticket-statuses.md](ticket-statuses.md) before reading [tickets.md](tickets.md), then
+  transition the ticket and record its status per the Status Lifecycle in [tickets.md](tickets.md), committing
   the evidence per its Evidence Commits rule; initialize that ticket's live turn-log comment per
   [tickets.md](tickets.md) before the first ticket-scoped feedback.
 - This contract owns the record. Before a ticket's pull request is opened, its `### Ticket

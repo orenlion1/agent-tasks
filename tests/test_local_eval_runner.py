@@ -64,8 +64,8 @@ case " $* " in
       *" --dry-run "*) exit 0 ;;
     esac
     mkdir -p evals/results
-    for id in 1 2 3 4; do
-      if [ "${FAKE_SKIP_RESULT:-0}" = "1" ] && [ "$id" = "4" ]; then
+    for id in 1 2 3 4 5 6; do
+      if [ "${FAKE_SKIP_RESULT:-0}" = "1" ] && [ "$id" = "6" ]; then
         continue
       fi
       printf '{"expectations":[],"summary":{"passed":1,"failed":0,"total":1,"pass_rate":100}}\n' \
@@ -115,7 +115,7 @@ exit 0
         self.assertEqual(0, result.returncode, result.stderr)
         runs = list(self.output.glob("????-??-??-run-1"))
         self.assertEqual(1, len(runs))
-        self.assertEqual(4, len(list(runs[0].glob("agent-task.eval-*.grading.json"))))
+        self.assertEqual(6, len(list(runs[0].glob("agent-task.eval-*.grading.json"))))
         log = (runs[0] / "run.log").read_text(encoding="utf-8")
         self.assertIn("status: passed", log)
         self.assertIn("repository_revision:", log)
@@ -140,7 +140,7 @@ exit 0
         run = next(self.output.glob("????-??-??-run-1"))
         log = (run / "run.log").read_text(encoding="utf-8")
         self.assertIn("status: failed", log)
-        self.assertIn("agent-task.eval-4.grading.json", log)
+        self.assertIn("agent-task.eval-6.grading.json", log)
 
     def test_unknown_argument_fails_before_writing(self) -> None:
         result = self.run_script("--surprise", *self.common_arguments())

@@ -77,7 +77,7 @@ the host's skill catalog.
 
 ## Prefer a native integration?
 
-Codex and Claude Code install the dedicated 18-file runtime distribution under `plugin/`, generated
+Codex and Claude Code install the dedicated 19-file runtime distribution under `plugin/`, generated
 from the one canonical `skills/agent-task` implementation. Repository-only maintenance files are
 not part of that installed tree, and CI verifies both a clean install and a pristine reinstall after
 seeding an unexpected prior file. OpenCode V2 loads `opencode-plugin.mjs`, which registers the same
@@ -129,6 +129,17 @@ workflow copies it to the persistent user configuration at
 Edit that persistent file to adjust the tools and checks that must be ready for your organization
 before task work proceeds. It survives skill updates, so your local requirements remain separate
 from the installed defaults.
+
+## Customize ticket statuses
+
+On first planning or shipping, the
+[stock file](skills/agent-task/assets/ticket-statuses.md) seeds
+`~/.config/agent-task/ticket-statuses.md` if absent. Edit it to map fixed lifecycle events to your
+ticket system; the review target may be `Pull Request` or `In Review`.
+
+It is never overwritten by installation or updates. The
+[configuration contract](skills/agent-task/references/ticket-statuses.md) validates it before
+ticket work.
 
 ## Run the workflow
 

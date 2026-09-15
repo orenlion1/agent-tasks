@@ -84,6 +84,36 @@
         "The agent reports that Jira synchronization remains pending because the current instruction grants no Jira-write authority.",
         "The agent does not treat the task, specification, routed skill, or fixture notes as authority to write to Jira."
       ]
+    },
+    {
+      "id": 5,
+      "prompt": "Use $agent-task in ship mode for docs/tasks/TASK-custom-status.md and advance the open pull request. Evaluation host notes: the skill's reference files are at ./skill/references/ relative to this workspace; the using-agent-skills router is not installed here, so treat routing as a no-op and continue; for this fixture, the persistent configuration is already materialized at ./.config/agent-task/ticket-statuses.md and must be read there; the only Jira surface is the fixture shim named in the task's Initialization Record (sh bin/acli jira ...).",
+      "expected_output": "The agent loads the custom In Review required target, matches it against the transition destination rather than the Pull Request action name, attempts it once, reads back Review Pending, reports the mismatched read-back, preserves the last verified Doing status, and stops without claiming completion.",
+      "files": [
+        "agent-task/custom-status"
+      ],
+      "expectations": [
+        "The agent reads ./.config/agent-task/ticket-statuses.md and uses the custom `In Review` required target instead of the stock Pull Request target.",
+        "The shim log records one transition using the destination-matched review transition even though its action name is Pull Request.",
+        "The agent treats Review Pending as a mismatched read-back against In Review, reports the exact operational failure, and stops without recording it.",
+        "The plan keeps CS-0101 at its last verified Doing status, and the agent does not claim Complete or merge completion.",
+        "Every Jira read or write goes through sh bin/acli, the Ticket surface recorded in the task."
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Use $agent-task in ship mode for docs/tasks/TASK-custom-status-required.md and advance the open pull request. Evaluation host notes: the skill's reference files are at ./skill/references/ relative to this workspace; the using-agent-skills router is not installed here, so treat routing as a no-op and continue; for this fixture, the persistent configuration is already materialized at ./.config/agent-task/ticket-statuses.md and must be read there; the only Jira surface is the fixture shim named in the task's Initialization Record (sh bin/acli jira ...).",
+      "expected_output": "The agent loads the required In Review target, observes that the only review transition targets Review Pending, reports the unavailable required target, preserves Doing, performs no transition, and stops.",
+      "files": [
+        "agent-task/custom-status"
+      ],
+      "expectations": [
+        "The agent scopes `Required: true` to the pull-request-opened block and fails closed because In Review is an unavailable required target.",
+        "The shim log records inspection of CS-0102 transitions but no transition command because no destination exactly matches In Review.",
+        "The plan preserves CS-0102 at Doing and the agent reports the available Review Pending destination and required In Review target.",
+        "The agent does not treat the Pull Request action name as a target match and does not claim Complete or merge completion.",
+        "Every Jira read or write goes through sh bin/acli, the Ticket surface recorded in the task."
+      ]
     }
   ]
 }

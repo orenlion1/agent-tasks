@@ -23,6 +23,10 @@ KNOWN_HEADINGS = {
     },
     "planning.md": set(),
     "specification.md": set(),
+    "ticket-statuses.md": {
+        "Materialize Configuration", "Validate Configuration", "Resolve Lifecycle",
+        "Authority and Boundaries",
+    },
     "tickets.md": {
         "Preconditions", "Inventory", "Synchronization Preflight", "Synchronization",
         "Status Lifecycle", "Evidence Commits", "Batch Closure",

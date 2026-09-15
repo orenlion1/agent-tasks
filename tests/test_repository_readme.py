@@ -24,7 +24,7 @@ class RepositoryReadmeTest(unittest.TestCase):
         self.assertIn("defect or enhancement", lead)
         self.assertIn("customize", lead.lower())
 
-    def test_states_the_quick_start_defaults_without_promising_status_customization(self) -> None:
+    def test_states_the_quick_start_defaults_and_status_customization(self) -> None:
         section = self.text.split("## Quick Start", 1)[1].split(
             "## Prefer a native integration?", 1
         )[0]
@@ -32,8 +32,13 @@ class RepositoryReadmeTest(unittest.TestCase):
         for status in ("To Do", "In Progress", "Blocked", "Pull Request", "Done"):
             with self.subTest(status=status):
                 self.assertIn(status, section)
-        self.assertNotIn("customize ticket statuses", self.text.lower())
-        self.assertNotIn("configure ticket statuses", self.text.lower())
+        customization = self.text.split("## Customize ticket statuses", 1)[1].split(
+            "## Run the workflow", 1
+        )[0]
+        self.assertIn("~/.config/agent-task/ticket-statuses.md", customization)
+        self.assertIn("Pull Request", customization)
+        self.assertIn("In Review", customization)
+        self.assertIn("never overwritten", customization)
 
     def test_documents_installation_for_every_supported_host(self) -> None:
         install = self.text.split("## Quick Start", 1)[1].split(
