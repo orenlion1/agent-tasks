@@ -11,10 +11,13 @@ Use this reference only for `build-all`.
 - Load only the phase reference currently being executed. Apply its prompts, gates, stop
   conditions, and verification requirements without weakening them.
 - Invoke the `using-agent-skills` router separately wherever the phase reference requires it.
-- When `build-all` reaches `ship`, begin its turn-log Jira projection per the shipping and ticket
-  contracts. Project ticket-scoped events from that boundary through live verification, not
-  the earlier specification or planning events, and close each corresponding ticket projection
-  with the observed turn outcome.
+- Under direct `build-all`, begin the turn-log Jira projection at the first verified child Jira
+  key, which normally appears during planning inventory synchronization, and initialize it before
+  the next user-visible feedback. The initial projection backfills every eligible same-turn
+  feedback message and every ordered skill invocation from the start of the same turn, including
+  the specification and planning events. Project the turn to the active child ticket only, keep a
+  phase without a verified key or Jira-write authority file-only with its exact unprojected gap
+  recorded, and close each corresponding ticket projection with the observed turn outcome.
 - Do not recreate, recommit, repush, remerge, redeploy, or duplicate a verified outcome.
 - A direct `build-all` invocation is a current user instruction that names `build-all` explicitly
   as this skill's mode. It grants the Jira-write, commit, push, and protected-merge authority needed

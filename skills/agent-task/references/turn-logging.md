@@ -145,16 +145,21 @@ the underlying record.
 
 ## Jira Projection
 
-- For `ship`, and for `build-all` after it reaches shipping, project the eligible
-  ticket-scoped events from this record under the live-comment contract in
+- For `ship`, and for `build-all` once the active ticket has a verified Jira key, project the
+  eligible ticket-scoped events from this record under the live-comment contract in
   [tickets.md](tickets.md). The local file remains the complete record.
 - Append an event locally before attempting its Jira projection. Record returned comment IDs and
   every projection failure as metadata; those tool results are not agent feedback.
 - Use the comment operations exposed by the initialized `Ticket surface`: update one comment in
   place when supported, or append stable, ordered status segments when update is unavailable. Never
   recursively project the feedback that reports a projection failure.
-- Keep `spec` and `plan` file-only. A `build-all` Jira projection starts at its
-  shipping boundary and does not backfill its earlier specification or planning events.
+- Standalone `spec` and `plan` remain file-only. A phase whose scope has no verified Jira key, or
+  no Jira-write authority, also stays file-only: record the exact unprojected gap locally instead
+  of guessing a destination or widening authority.
+- Under direct `build-all`, the projection boundary is the first verified Jira key of the active
+  ticket. The initial projection backfills every eligible same-turn feedback message and every
+  ordered skill invocation from the start of the same turn, including the specification and
+  planning events; later refreshes append only what follows them.
 
 ## Completion and Recovery
 

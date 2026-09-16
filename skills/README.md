@@ -512,7 +512,8 @@ The `spec`, `plan`, `ship`, and `build-all` modes append to the task's exact Mar
 invocations. Initialization does not create or update this log, keeping task setup independent of
 the logging path.
 The file excludes raw tool calls and results, hidden reasoning, and non-agent messages, and redacts
-protected information. Starting at `ship`, the same turn is projected to
+protected information. Starting at `ship`, or at the first verified child Jira key under a direct
+`build-all` invocation, the same turn is projected to
 one logical Jira comment per turn and corresponding ticket. It records a last-activity timestamp.
 It also carries the exact resume invocation, letting Jira readers follow an active turn or recognize
 that a stale In Progress turn may need to be resumed. See
@@ -608,9 +609,14 @@ Without such a limit, `build-all` continues through the repository-configured re
 read-back. It never supplies credentials, billing, independent approval, a protection bypass, or an
 unapproved local deployment fallback.
 
-The local turn log covers the complete `build-all` invocation. Its live Jira projection begins only
-when the flow reaches shipping and continues through the verification work associated with
-each corresponding ticket; it does not backfill the earlier specification and planning messages.
+The local turn log covers the complete `build-all` invocation. Its live Jira projection begins at
+the first verified child Jira key, which normally appears during planning, and is initialized
+before the next user-visible feedback. That initial projection backfills every eligible same-turn
+feedback message and ordered skill invocation, including the specification and planning events,
+and goes to the active child ticket only; parent-specific status or evidence events are projected
+to the parent separately. A phase without a verified key or Jira-write authority stays file-only
+and records the exact unprojected gap. A closing terminal summary supplements the event stream
+rather than replacing earlier events.
 
 ## Resume a Task
 

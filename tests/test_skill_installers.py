@@ -291,6 +291,24 @@ class SkillInstallersTest(unittest.TestCase):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, flat)
 
+    def test_lifecycle_guide_documents_direct_build_all_projection_backfill(self) -> None:
+        flat = " ".join(self.readme.split())
+
+        for phrase in (
+            "verified child Jira key",
+            "during planning",
+            "before the next user-visible feedback",
+            "backfills every eligible same-turn feedback",
+            "ordered skill invocation",
+            "active child ticket only",
+            "parent-specific status or evidence",
+            "file-only",
+            "exact unprojected gap",
+            "terminal summary supplements",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, flat)
+
 
 if __name__ == "__main__":
     unittest.main()

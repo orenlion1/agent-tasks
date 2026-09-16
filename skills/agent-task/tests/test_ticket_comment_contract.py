@@ -68,6 +68,36 @@ class TicketCommentContractTest(unittest.TestCase):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, self.tickets)
 
+    def test_complete_turn_routes_to_the_active_child_and_parent_events_separately(self) -> None:
+        self.assertIn(
+            "Project the complete turn only to the active child ticket",
+            self.tickets,
+        )
+        self.assertIn(
+            "project parent-specific status or evidence events to the parent separately",
+            self.tickets,
+        )
+        self.assertIn("Do not fan one turn out to unrelated inventory rows", self.tickets)
+
+    def test_initial_backfill_and_later_updates_are_ordered_idempotent_and_lossless(self) -> None:
+        for phrase in (
+            "initial projection",
+            "same-turn specification and planning feedback",
+            "ordered skill invocations",
+            "ordered, idempotent, and lossless",
+            "preserve all parts in order",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, self.tickets)
+
+    def test_terminal_summary_supplements_the_complete_event_stream(self) -> None:
+        self.assertIn("terminal summary", self.tickets)
+        self.assertIn("supplements", self.tickets)
+        self.assertIn(
+            "never replaces or truncates earlier feedback or skill events",
+            self.tickets,
+        )
+
     def test_posting_requires_authority_and_never_blocks_verified_work(self) -> None:
         self.assertIn("same Jira-write authority as any other write", self.tickets)
         self.assertIn("Never post under read-only authority", self.tickets)

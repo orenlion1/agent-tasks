@@ -22,6 +22,9 @@ Use this reference only for `plan` or when `build-all` reaches planning.
   not imply Jira-write authority; synchronize only when the current instruction grants it. A
   direct `build-all` invocation carries that grant; otherwise leave the inventory seeded with
   `Pending Jira sync` placeholders.
+- Under direct `build-all`, each verified child Jira key read back during planning
+  synchronization makes its ticket projectable: initialize the turn's live comment per
+  [tickets.md](tickets.md) before the next user-visible feedback.
 - On rerun, preserve verified ticket identity and resume incomplete planning or synchronization.
 - Verify the plan traces every acceptance test to one or more tickets and records live Jira
   read-back evidence when Jira mutation was authorized.

@@ -190,8 +190,9 @@ to Jira as a live, one-way view of the local turn record; never as state the wor
   with Jira access can write to, and `ship` holds delivery authority.
 - The live contract applies to `ship` and `build-all`. Create one logical comment per turn and
   corresponding ticket. A ticket corresponds to the turn when its planned work is picked up or its
-  status or evidence is changed; the parent corresponds only when the turn acts on the parent.
-  Do not project the turn to every Ticket Inventory row.
+  status or evidence is changed. Project the complete turn only to the active child ticket, and
+  project parent-specific status or evidence events to the parent separately, only when the turn
+  acts on the parent. Do not fan one turn out to unrelated inventory rows.
 - Before the first live projection, inspect the chosen surface's available comment operations.
   Use an `update-in-place` projection when comment creation, update, and bounded lookup are
   available. Otherwise use ordered append-only status segments when comment creation and bounded
@@ -202,8 +203,11 @@ to Jira as a live, one-way view of the local turn record; never as state the wor
   `Turn status: In Progress`. Include the repository-relative task path, mode, turn ID, local Ticket
   ID, Jira key, `Started`, `Last activity`, exact resume invocation, ordered skill invocations with
   their parent, and every eligible ticket-scoped feedback message recorded by
-  [turn-logging.md](turn-logging.md). Use `Event 0` for this initial view under the append-only
-  strategy; later event numbers match their local feedback sequence.
+  [turn-logging.md](turn-logging.md). Under direct `build-all`, this initial projection also
+  backfills the earlier same-turn specification and planning feedback and its ordered skill
+  invocations. The projection is ordered, idempotent, and lossless: replaying it never
+  duplicates, reorders, or drops an event. Use `Event 0` for this initial view under the
+  append-only strategy; later event numbers match their local feedback sequence.
 - Append the feedback to the local log first, then refresh it with each user-visible status message
   before sending that message. Under `update-in-place`, replace the logical comment body by its
   returned ID. Under the append-only strategy, add an `Event {sequence}` status segment containing
@@ -223,7 +227,7 @@ to Jira as a live, one-way view of the local turn record; never as state the wor
   thread. Update, append, or skip the matching projection according to the selected strategy rather
   than creating a duplicate.
 - Respect the active `Ticket surface` provider's documented payload limit. When the complete
-  projection does not fit, preserve it in ordered parts with marker suffixes and `Part {n}/{total}`
+  projection does not fit, preserve all parts in order with marker suffixes and `Part {n}/{total}`
   labels, split at feedback boundaries when possible, and store every returned ID. Never truncate,
   summarize away, or silently drop eligible feedback; report the part count and any rejected
   content.
@@ -242,7 +246,8 @@ to Jira as a live, one-way view of the local turn record; never as state the wor
   failure. The failure does not reverse a verified merge; resume by the displayed invocation and
   repair the projection from the canonical local entry.
 - A terminal `ship` projection summarizes and links the plan's verified deployment evidence and
-  uses the pre-existing task-and-ticket marker.
+  uses the pre-existing task-and-ticket marker. A terminal summary supplements the complete event
+  stream; it never replaces or truncates earlier feedback or skill events.
 
 ## Boundaries
 
