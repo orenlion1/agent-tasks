@@ -21,6 +21,12 @@ refresh, or implicitly migrate it. Do not change its permissions or resolve a br
 writing through it. Fail closed when it cannot be read as a file. Installation, update, and
 reinstall may refresh the packaged stock file but never write the persistent configuration.
 
+The packaged stock file gives `pull-request-opened` exact target `In Review` with
+`Required: true`, so only a newly materialized persistent file receives that required default.
+An existing user-owned file remains unchanged, including a legacy `Required: false` value. To
+adopt the new stock behavior manually, edit only its `pull-request-opened` block and set `Target`
+to `In Review` and `Required` to `true`.
+
 After materialization, read only the persistent configuration. Never compose the stock file as a
 second layer.
 
@@ -44,7 +50,8 @@ use lowercase kebab-case. `Target` is one non-empty, single-line destination wor
 inside inline code, not the transition display or action name. `Required` is `true` or `false`;
 require `true` for `ticket-created`,
 `ticket-picked-up`, `ticket-blocked`, and `ticket-completed`. The review event
-`pull-request-opened` may be required or optional. Reject unknown metadata, invalid values, Markdown
+`pull-request-opened` may be required or optional in a user-owned configuration even though the
+packaged stock default is required. Reject unknown metadata, invalid values, Markdown
 that hides a second field, and any content that cannot be interpreted without guessing. Also reject
 the complete configuration when any non-completion event targets the configured `ticket-completed`
 status; only the completion event may use the terminal target.

@@ -128,6 +128,9 @@ exactly equal the configured target; do not record mismatched state.
   inventory, record that the optional transition was unavailable, and continue code review at the
   first boundary or continue the protected merge lifecycle at the second. This optional
   absence is not a blocker and does not permit inventing or creating a workflow status.
+  After the first boundary succeeds, retain that verified review status through ordinary finding,
+  fix, and re-review cycles; never transition the issue back to the `ticket-picked-up` target for
+  ordinary review findings.
 - Never mark a ticket with the `ticket-completed` configured target status until its pull request
   is merged through the protected path and the
   merge is read back from the remote. When the ticket requires deployment, also require the exact

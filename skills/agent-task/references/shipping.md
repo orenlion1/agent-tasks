@@ -71,16 +71,18 @@ For every frontend ticket:
   [tickets.md](tickets.md), committing the evidence per its Evidence Commits rule; initialize that
   ticket's live turn-log comment per [tickets.md](tickets.md) before the first ticket-scoped
   feedback.
-- Complete focused tests, the full-diff local five-axis review, and simplification before opening
-  the first pull request. Resolve and batch all actionable findings before publication. Keep the
-  evidence complete enough that an external reviewer sees the intended exact-head change rather
-  than avoidable partial work. These are ordering requirements; the routed skills still own the
-  review and simplification practice.
-- After the focused passing rerun, apply the `pull-request-opened` configured target when routed
-  code review begins—not when the review skill is merely selected during ticket routing—and record
-  the exact read-back before performing the review. Apply the same target again after the pull
-  request is opened and read back, using the idempotent two-boundary Status Lifecycle in
-  [tickets.md](tickets.md).
+- After focused tests pass, apply the `pull-request-opened` configured target when routed
+  code review begins—not when the review skill is merely selected during ticket routing—and
+  record the exact read-back before performing local five-axis review. Only after that first
+  boundary succeeds, or records the explicitly allowed optional-target absence, perform the
+  full-diff local five-axis review, simplification, finding fixes, and required reruns.
+- Complete that local review and resolve and batch all actionable findings before opening the first
+  pull request. Keep the evidence complete enough that an external reviewer sees the intended
+  exact-head change rather than avoidable partial work. These are ordering requirements; the
+  routed skills still own the review and simplification practice.
+- After the pull request is opened and read back, apply the same configured target again and record
+  the idempotent second read-back through the two-boundary Status Lifecycle in
+  [tickets.md](tickets.md). Only then apply the configured external review surfaces.
 - This contract owns the record. Before a ticket's pull request is opened, its `### Ticket
   Evidence` section in the plan (defined in [tickets.md](tickets.md)) records the observed failing
   command and its result, the passing rerun, and every review finding labeled Critical or

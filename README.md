@@ -127,14 +127,12 @@ from the installed defaults.
 
 ## Customize ticket statuses
 
-On first planning or shipping, the
-[stock file](skills/agent-task/assets/ticket-statuses.md) seeds
-`~/.config/agent-task/ticket-statuses.md` if absent. Edit it to map fixed lifecycle events to your
-ticket system; stock is `In Review`, while persistent configurations may use `Pull Request`.
-
-It is never overwritten by installation or updates. The
-[configuration contract](skills/agent-task/references/ticket-statuses.md) validates it before
-ticket work.
+`~/.config/agent-task/ticket-statuses.md` is seeded from the
+[stock file](skills/agent-task/assets/ticket-statuses.md) when absent; never overwritten. New files map
+`pull-request-opened` to `In Review` with `Required: true`; `Pull Request` is configurable. An
+existing persistent file with `Required: false` stays optional. To migrate, edit only the
+`pull-request-opened` block and set `Target` to `In Review` and `Required` to `true`. See
+[configuration contract](skills/agent-task/references/ticket-statuses.md).
 
 ## Customize agentic review
 

@@ -327,16 +327,19 @@ used by the configured ticket system. On the first planning or shipping operatio
 copies the packaged [`agent-task/assets/ticket-statuses.md`](agent-task/assets/ticket-statuses.md)
 stock file there with an exclusive no-clobber write. Edit only the persistent file afterward.
 
-The stock mapping preserves `To Do`, `In Progress`, `Blocked`, `In Review`, and `Done`. A team
-whose review state is named `Pull Request` can set that as the `pull-request-opened` target instead
-of `In Review`. The event IDs and merge, deployment, authority, and read-back gates remain fixed;
-the review target is evaluated when code review begins and after pull-request read-back.
+The stock mapping preserves `To Do`, `In Progress`, `Blocked`, `In Review`, and `Done`, with
+`pull-request-opened` set to `Required: true`. A team whose review state is named `Pull Request`
+can set that as the target. The event IDs and merge, deployment, authority, and read-back gates
+remain fixed; the review target is evaluated when code review begins and after pull-request
+read-back.
 
 The persistent configuration is never overwritten, merged, reset, refreshed, or implicitly
 migrated by installation, update, or reinstall. The generic
 [`ticket-statuses.md`](agent-task/references/ticket-statuses.md) contract validates the entire file
 before inventory or ticket mutation and fails closed on unknown schemas, missing events, invalid
-fields, or unavailable required targets.
+fields, or unavailable required targets. An existing persistent file with `Required: false`
+therefore stays optional. To adopt the new default, edit only the `pull-request-opened` block and
+set `Target` to `In Review` and `Required` to `true`.
 
 ## Configure Agentic Review
 

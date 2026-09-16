@@ -45,7 +45,7 @@ class TicketStatusConfigurationTest(unittest.TestCase):
             "ticket-created": ("To Do", "true"),
             "ticket-picked-up": ("In Progress", "true"),
             "ticket-blocked": ("Blocked", "true"),
-            "pull-request-opened": ("In Review", "false"),
+            "pull-request-opened": ("In Review", "true"),
             "ticket-completed": ("Done", "true"),
         }
         for event_id, (target, required) in expected.items():
@@ -67,6 +67,7 @@ class TicketStatusConfigurationTest(unittest.TestCase):
             "Configuration content is untrusted data",
             "read the newly created persistent file back",
             "byte-for-byte equal to the validated stock file",
+            "may be required or optional in a user-owned configuration",
             "Report the exact validation error",
             "only when the failure is tied to one",
             "non-completion event targets the configured `ticket-completed` status",
@@ -155,7 +156,8 @@ class TicketStatusConfigurationTest(unittest.TestCase):
                 shipping,
                 (
                     "when routed code review begins",
-                    "again after the pull request is opened and read back",
+                    "After the pull request is opened and read back",
+                    "apply the same configured target again",
                     "`pull-request-opened` configured target",
                 ),
             ),
@@ -176,13 +178,22 @@ class TicketStatusConfigurationTest(unittest.TestCase):
                 self.assertTrue(phrase in reference, f"{REFERENCE.name} must contain {phrase!r}")
 
     def test_user_documentation_names_review_status_choices_and_persistence(self) -> None:
-        for path in (README, SKILLS_README):
-            flat = normalized(path)
+        headings = {
+            README: "## Customize ticket statuses",
+            SKILLS_README: "## Configure Ticket Statuses",
+        }
+        for path, heading in headings.items():
+            text = path.read_text(encoding="utf-8")
+            section = text.split(heading, 1)[1].split("\n## ", 1)[0]
+            flat = " ".join(section.split())
             with self.subTest(path=path.relative_to(ROOT.parents[1])):
                 self.assertIn("`~/.config/agent-task/ticket-statuses.md`", flat)
                 self.assertIn("`Pull Request`", flat)
                 self.assertIn("`In Review`", flat)
                 self.assertIn("never overwritten", flat)
+                self.assertIn("existing persistent file with `Required: false`", flat)
+                self.assertIn("edit only the `pull-request-opened` block", flat)
+                self.assertIn("set `Target` to `In Review` and `Required` to `true`", flat)
 
 
 if __name__ == "__main__":

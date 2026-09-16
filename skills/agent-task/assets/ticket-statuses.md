@@ -27,11 +27,12 @@ Use this target only for an external condition that prevents progress within the
 ## Transition: `pull-request-opened`
 
 - **Target:** `In Review`
-- **Required:** `false`
+- **Required:** `true`
 
-Use this optional review-state target when routed code review begins and again after the pull
+Use this required review-state target when routed code review begins and again after the pull
 request is opened and read back. Teams whose destination is named `Pull Request` can change only
-the target value in their persistent configuration.
+the target value in their persistent configuration; a user-owned configuration may also retain
+`Required: false` when that transition is intentionally optional.
 
 ## Transition: `ticket-completed`
 
