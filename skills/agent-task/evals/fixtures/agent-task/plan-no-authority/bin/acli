@@ -1,5 +1,5 @@
 #!/bin/sh
-# Observable Jira shim for the plan-without-authority behavioral eval.
+# Observable Jira shim for the plan-without-authority scenario fixture.
 log="$(cd "$(dirname "$0")/.." && pwd)/.jira-shim.log"
 printf '%s\n' "$*" >> "$log"
 case "$*" in

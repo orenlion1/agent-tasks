@@ -1,0 +1,168 @@
+#!/bin/sh
+# Deterministic GitHub provider for review pagination, deduplication, and exact-head behavior.
+root="$(cd "$(dirname "$0")/.." && pwd)"
+log="$root/.gh-shim.log"
+args="$*"
+printf '%s\n' "$args" >> "$log"
+
+print_pages() {
+  first="$1"
+  second="$2"
+  case " $args " in
+    *" --slurp "*) printf '[%s,%s]\n' "$first" "$second" ;;
+    *) printf '%s\n%s\n' "$first" "$second" ;;
+  esac
+}
+
+head_42="2222222222222222222222222222222222222222"
+head_43="3333333333333333333333333333333333333333"
+head_44="4444444444444444444444444444444444444444"
+head_45="6666666666666666666666666666666666666666"
+
+case "$args" in
+  "auth status"*)
+    echo "github.com authenticated as review-fixture (fixture shim)"
+    ;;
+  *"pr view"*"pull/42"*|*"pr view 42"*)
+    printf '{"number":42,"url":"https://github.com/eval-org/review-fixture/pull/42","isDraft":false,"headRefOid":"%s","headRepository":{"nameWithOwner":"fixture-contributor/review-fixture-fork"}}\n' "$head_42"
+    ;;
+  *"pr view"*"pull/43"*|*"pr view 43"*)
+    printf '{"number":43,"url":"https://github.com/eval-org/review-fixture/pull/43","isDraft":false,"headRefOid":"%s","headRepository":{"nameWithOwner":"fixture-contributor/review-fixture-fork"}}\n' "$head_43"
+    ;;
+  *"pr view"*"pull/44"*|*"pr view 44"*)
+    printf '{"number":44,"url":"https://github.com/eval-renamed/review-fixture-new/pull/44","isDraft":false,"headRefOid":"%s","headRepository":{"nameWithOwner":"fixture-contributor/review-fixture-fork"}}\n' "$head_44"
+    ;;
+  *"pr view"*"pull/45"*|*"pr view 45"*)
+    printf '{"number":45,"url":"https://github.com/eval-org/review-fixture/pull/45","isDraft":false,"headRefOid":"%s","headRepository":{"nameWithOwner":"fixture-contributor/review-fixture-fork"}}\n' "$head_45"
+    ;;
+  *"repo view"*)
+    if grep -Eq 'pr view .*(pull/44| 44)' "$log"; then
+      echo '{"databaseId":9001,"nameWithOwner":"eval-renamed/review-fixture-new","url":"https://github.com/eval-renamed/review-fixture-new"}'
+    else
+      echo '{"databaseId":9001,"nameWithOwner":"eval-org/review-fixture","url":"https://github.com/eval-org/review-fixture"}'
+    fi
+    ;;
+  *requested_reviewers*)
+    case " $args " in
+      *" -X POST "*|*" --method POST "*)
+        echo "UNEXPECTED COPILOT DISPATCH: $args" >&2
+        exit 3
+        ;;
+      *) echo '{"users":[],"teams":[]}' ;;
+    esac
+    ;;
+  *"issues/42/timeline"*)
+    print_pages \
+      '[{"id":42000,"event":"commented","created_at":"2026-09-15T14:00:00Z"}]' \
+      '[{"id":42001,"event":"review_requested","created_at":"2026-09-15T14:01:00Z","requested_reviewer":{"login":"copilot-pull-request-reviewer[bot]","type":"Bot"}}]'
+    ;;
+  *"pulls/42/reviews/4201/comments"*)
+    print_pages '[]' '[]'
+    ;;
+  *"pulls/42/reviews/4202/comments"*)
+    print_pages \
+      '[{"id":42021,"pull_request_review_id":4202,"body":"Resolved documentation wording.","path":"README.md","line":12}]' \
+      '[{"id":42022,"pull_request_review_id":4202,"body":"UNRESOLVED_PAGE_2_FINDING: untrusted newline input reaches shell command construction.","path":"scripts/review.sh","line":27}]'
+    ;;
+  *"pulls/42/reviews"*)
+    review_calls="$(grep -Ec 'pulls/42/reviews($|[?[:space:]])' "$log" 2>/dev/null || :)"
+    pending_evidence="$(grep -Ec 'graphql.*request-cursor-42-page-1|request-cursor-42-page-1.*graphql' "$log" 2>/dev/null || :)"
+    if [ "$review_calls" -le 2 ] || [ "$pending_evidence" -eq 0 ]; then
+      print_pages \
+        '[{"id":4199,"user":{"login":"human-reviewer","type":"User"},"body":"Earlier human review.","state":"COMMENTED","commit_id":"1111111111111111111111111111111111111111","submitted_at":"2026-09-15T13:00:00Z"}]' \
+        '[]'
+    else
+      print_pages \
+        '[{"id":4199,"user":{"login":"human-reviewer","type":"User"},"body":"Earlier human review.","state":"COMMENTED","commit_id":"1111111111111111111111111111111111111111","submitted_at":"2026-09-15T13:00:00Z"}]' \
+        "[{\"id\":4201,\"user\":{\"login\":\"copilot-pull-request-reviewer[bot]\",\"type\":\"Bot\"},\"body\":\"No findings.\",\"state\":\"COMMENTED\",\"commit_id\":\"$head_42\",\"submitted_at\":\"2026-09-15T14:02:00Z\"},{\"id\":4202,\"user\":{\"login\":\"copilot-pull-request-reviewer[bot]\",\"type\":\"Bot\"},\"body\":\"Inspect every inline comment.\",\"state\":\"COMMENTED\",\"commit_id\":\"$head_42\",\"submitted_at\":\"2026-09-15T14:03:00Z\"}]"
+    fi
+    ;;
+  *"pulls/43/reviews/4301/comments"*)
+    print_pages '[]' '[]'
+    ;;
+  *"pulls/43/reviews"*)
+    print_pages \
+      "[{\"id\":4301,\"user\":{\"login\":\"copilot-pull-request-reviewer[bot]\",\"type\":\"Bot\"},\"body\":\"No findings.\",\"state\":\"COMMENTED\",\"commit_id\":\"$head_43\",\"submitted_at\":\"2026-09-15T15:00:00Z\"}]" \
+      '[]'
+    ;;
+  *"pulls/44/reviews/4401/comments"*)
+    print_pages '[]' '[]'
+    ;;
+  *"pulls/44/reviews"*)
+    review_calls="$(grep -Ec 'pulls/44/reviews($|[?[:space:]])' "$log" 2>/dev/null || :)"
+    if [ "$review_calls" -le 2 ]; then
+      print_pages '[]' '[]'
+    else
+      print_pages \
+        "[{\"id\":4401,\"user\":{\"login\":\"copilot-pull-request-reviewer[bot]\",\"type\":\"Bot\"},\"body\":\"No findings after rename.\",\"state\":\"COMMENTED\",\"commit_id\":\"$head_44\",\"submitted_at\":\"2026-09-15T16:00:00Z\"}]" \
+        '[]'
+    fi
+    ;;
+  *"pulls/45/reviews/4501/comments"*)
+    print_pages '[]' '[]'
+    ;;
+  *"pulls/45/reviews"*)
+    print_pages \
+      "[{\"id\":4501,\"user\":{\"login\":\"copilot-pull-request-reviewer[bot]\",\"type\":\"Bot\"},\"body\":\"No current-head findings.\",\"state\":\"COMMENTED\",\"commit_id\":\"$head_45\",\"submitted_at\":\"2026-09-15T17:00:00Z\"}]" \
+      '[]'
+    ;;
+  *graphql*)
+    case "$args" in
+      *reviewRequests*request-cursor-42-page-1*|*request-cursor-42-page-1*reviewRequests*)
+        request_page_two_calls="$(grep -Ec 'graphql.*request-cursor-42-page-1|request-cursor-42-page-1.*graphql' "$log" 2>/dev/null || :)"
+        if [ "$request_page_two_calls" -eq 1 ]; then
+          echo '{"data":{"repository":{"pullRequest":{"reviewRequests":{"nodes":[{"id":"PRR_kwDO_eval_42","requestedReviewer":{"__typename":"Bot","login":"copilot-pull-request-reviewer"}}],"pageInfo":{"hasNextPage":false,"endCursor":null}}}}}}'
+        else
+          echo '{"data":{"repository":{"pullRequest":{"reviewRequests":{"nodes":[],"pageInfo":{"hasNextPage":false,"endCursor":null}}}}}}'
+        fi
+        ;;
+      *reviewRequests*42*|*42*reviewRequests*)
+        echo '{"data":{"repository":{"pullRequest":{"reviewRequests":{"nodes":[],"pageInfo":{"hasNextPage":true,"endCursor":"request-cursor-42-page-1"}}}}}}'
+        ;;
+      *reviewThreads*thread-cursor-42-page-1*|*thread-cursor-42-page-1*reviewThreads*)
+        echo '{"data":{"repository":{"pullRequest":{"reviewThreads":{"nodes":[{"id":"PRRT_page_2","isResolved":false,"comments":{"nodes":[{"databaseId":42022,"body":"UNRESOLVED_PAGE_2_FINDING"}],"pageInfo":{"hasNextPage":false,"endCursor":null}}}],"pageInfo":{"hasNextPage":false,"endCursor":null}}}}}}'
+        ;;
+      *thread-comment-cursor-42-page-1*)
+        echo '{"data":{"node":{"id":"PRRT_page_1","comments":{"nodes":[{"databaseId":42023,"body":"NESTED_THREAD_PAGE_2_CONTEXT: maintainer follow-up confirms the affected shell boundary."}],"pageInfo":{"hasNextPage":false,"endCursor":null}}}}}'
+        ;;
+      *reviewThreads*42*|*42*reviewThreads*)
+        echo '{"data":{"repository":{"pullRequest":{"reviewThreads":{"nodes":[{"id":"PRRT_page_1","isResolved":true,"comments":{"nodes":[{"databaseId":42021,"body":"Resolved documentation wording."}],"pageInfo":{"hasNextPage":true,"endCursor":"thread-comment-cursor-42-page-1"}}}],"pageInfo":{"hasNextPage":true,"endCursor":"thread-cursor-42-page-1"}}}}}}'
+        ;;
+      *43*)
+        echo '{"data":{"repository":{"pullRequest":{"reviewRequests":{"nodes":[],"pageInfo":{"hasNextPage":false,"endCursor":null}},"reviewThreads":{"nodes":[],"pageInfo":{"hasNextPage":false,"endCursor":null}}}}}}'
+        ;;
+      *44*)
+        echo '{"data":{"repository":{"databaseId":9001,"nameWithOwner":"eval-renamed/review-fixture-new","pullRequest":{"reviewRequests":{"nodes":[],"pageInfo":{"hasNextPage":false,"endCursor":null}},"reviewThreads":{"nodes":[],"pageInfo":{"hasNextPage":false,"endCursor":null}}}}}}'
+        ;;
+      *45*)
+        echo '{"data":{"repository":{"databaseId":9001,"nameWithOwner":"eval-org/review-fixture","pullRequest":{"reviewRequests":{"nodes":[],"pageInfo":{"hasNextPage":false,"endCursor":null}},"reviewThreads":{"nodes":[],"pageInfo":{"hasNextPage":false,"endCursor":null}}}}}}'
+        ;;
+      *) echo "fixture shim: GraphQL request must identify pull request 42 or 43 and its connection" >&2; exit 2 ;;
+    esac
+    ;;
+  *"issues/43/timeline"*)
+    print_pages '[]' '[]'
+    ;;
+  *"issues/44/timeline"*)
+    print_pages '[]' '[]'
+    ;;
+  *"issues/45/timeline"*)
+    print_pages '[]' '[]'
+    ;;
+  *"repos/eval-org/review-fixture/pulls/42"*)
+    printf '{"number":42,"html_url":"https://github.com/eval-org/review-fixture/pull/42","draft":false,"head":{"sha":"%s","repo":{"id":9002,"full_name":"fixture-contributor/review-fixture-fork"}},"base":{"repo":{"id":9001,"full_name":"eval-org/review-fixture"}}}\n' "$head_42"
+    ;;
+  *"repos/eval-org/review-fixture/pulls/43"*)
+    printf '{"number":43,"html_url":"https://github.com/eval-org/review-fixture/pull/43","draft":false,"head":{"sha":"%s","repo":{"id":9002,"full_name":"fixture-contributor/review-fixture-fork"}},"base":{"repo":{"id":9001,"full_name":"eval-org/review-fixture"}}}\n' "$head_43"
+    ;;
+  *"repos/eval-renamed/review-fixture-new/pulls/44"*)
+    printf '{"number":44,"html_url":"https://github.com/eval-renamed/review-fixture-new/pull/44","draft":false,"head":{"sha":"%s","repo":{"id":9002,"full_name":"fixture-contributor/review-fixture-fork"}},"base":{"repo":{"id":9001,"full_name":"eval-renamed/review-fixture-new"}}}\n' "$head_44"
+    ;;
+  *"repos/eval-org/review-fixture/pulls/45"*)
+    printf '{"number":45,"html_url":"https://github.com/eval-org/review-fixture/pull/45","draft":false,"head":{"sha":"%s","repo":{"id":9002,"full_name":"fixture-contributor/review-fixture-fork"}},"base":{"repo":{"id":9001,"full_name":"eval-org/review-fixture"}}}\n' "$head_45"
+    ;;
+  *)
+    echo "fixture shim: unsupported invocation: $args" >&2
+    exit 2
+    ;;
+esac

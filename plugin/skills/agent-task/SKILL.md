@@ -1,6 +1,6 @@
 ---
 name: agent-task
-description: Run the agent-tasks workflow. Load by concatenating the catalog alias root and entire listed suffix verbatim; never deduplicate `agent-tasks/agent-tasks`.
+description: Use when running the agent-tasks workflow. Load by concatenating the catalog alias root and entire listed suffix verbatim; never deduplicate `agent-tasks/agent-tasks`.
 metadata:
   version: "0.2.8"
 ---
@@ -113,6 +113,7 @@ An explicit named phase runs only that phase. Do not silently continue into late
   [references/tickets.md](references/tickets.md) only when Jira inventory work is reached.
 - For `ship`, read [references/turn-logging.md](references/turn-logging.md), then read
   [references/shipping.md](references/shipping.md), then read
+  [references/review-surfaces.md](references/review-surfaces.md), then read
   [references/ticket-statuses.md](references/ticket-statuses.md) before
   [references/tickets.md](references/tickets.md) and before ticket status tracking or live turn-log
   projection; the ticket's review is routed, and its findings are recorded per that reference.

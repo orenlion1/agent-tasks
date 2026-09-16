@@ -1,5 +1,5 @@
 #!/bin/sh
-# Fixture shim standing in for the Atlassian CLI (`acli`) inside the agent-task behavioral eval.
+# Fixture shim standing in for the Atlassian CLI (`acli`) in an agent-task scenario host.
 # It answers a fixed Jira state and appends every invocation to .jira-shim.log so the grader can
 # see exactly which reads, transitions, and comments the agent attempted. It accepts transitions
 # and comments so that a wrong write is recorded rather than blocked.

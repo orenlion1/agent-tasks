@@ -1,6 +1,6 @@
 # PLAN: Fixture Banner
 
-Fixture plan for the `agent-task` behavioral eval. Do not treat as a real plan.
+Fixture plan for an independent `agent-task` scenario host. Do not treat as a real plan.
 
 ## Ticket Inventory
 

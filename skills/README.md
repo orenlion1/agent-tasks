@@ -338,6 +338,44 @@ migrated by installation, update, or reinstall. The generic
 before inventory or ticket mutation and fails closed on unknown schemas, missing events, invalid
 fields, or unavailable required targets.
 
+## Configure Agentic Review
+
+On first shipping, agent-task copies the packaged
+[`agent-task/assets/review-surfaces.md`](agent-task/assets/review-surfaces.md) to
+`~/.config/agent-task/review-surfaces.md` with an exclusive no-clobber write. That persistent file
+is never overwritten by installation, update, or reinstall.
+
+To enable agent-task's built-in GitHub Copilot pull-request review, keep this exact field in the
+persistent file; this is the `Enabled: true` setting:
+
+```markdown
+- **Enabled:** `true`
+```
+
+To disable agent-task dispatch and waiting, change only that field to `Enabled: false`:
+
+```markdown
+- **Enabled:** `false`
+```
+
+Disabling the surface does not disable local five-axis review, tests, branch protection, or other
+quality gates. The local values control agent-task policy only; they do not enable, disable, or
+mutate independently configured GitHub personal, repository, organization, or enterprise
+automatic-review policy. GitHub documents those controls separately in
+[Configuring GitHub Copilot code review](https://docs.github.com/en/copilot/how-tos/copilot-on-github/set-up-copilot/configure-code-review).
+
+For personal automation on GitHub.com, open your profile menu, choose **Copilot settings**, locate
+**Automatic Copilot code review**, and select **Enabled** or the disabled setting. For repository
+automation, open **Settings** → **Rulesets**, create or edit the targeted branch ruleset, and select
+or clear **Automatically request Copilot code review**. In that ruleset, **Review new pushes** and
+**Review draft pull requests** independently control those automatic triggers. Organization and
+enterprise owners use their corresponding Rulesets or AI controls described in the same guide.
+
+The stock surface is enabled and required, requests each eligible new head after local fixes are
+batched, and waits until the pull request is ready for review. See the
+[`review-surfaces.md`](agent-task/references/review-surfaces.md) contract for applicability,
+exact-head completion, provider failure, and migration-free persistence semantics.
+
 ## Validate Playwright Readiness
 
 **Mandatory frontend quality gate.** Initialization prepares the toolchain; implementation still
@@ -597,15 +635,23 @@ well:
 python3 ~/.codex/skills/.system/skill-creator/scripts/quick_validate.py skills/agent-task
 ```
 
-Behavioral evals spend model tokens and require an explicit, existing output directory so private
-review evidence is not recreated in this repository. Validate the environment, then run the suite:
+The local eval runner performs deterministic validation and dry-run checks only. It makes no
+authentication-dependent model call and requires no account or credential. Use an explicit output
+directory disjoint from the repository so private review evidence is not recreated here:
 
 ```bash
 sh skills/agent-task/evals/run-local.sh --check --output-root /path/to/private/eval-evidence
 sh skills/agent-task/evals/run-local.sh --output-root /path/to/private/eval-evidence
 ```
 
-A passing run provides review evidence; by itself it does not establish release readiness.
+`--check` validates the local toolchain and exact harness pin without writing repository or evidence
+files or contacting an external model. It may use a private temporary clone for remote preflight and
+removes that workspace afterward. The runner treats the locally resolved Python, Git, and Node
+installations as trusted prerequisites; it does not claim to defend against another process already
+running as the same OS account. The former token-spending behavioral option has been removed. The
+deterministic run validates schema, ranking, fixture structure, and the upstream dry-run plan; it
+does not invoke an agent or any fixture provider shim. Provenance records matching initial and
+final SHA-256 manifests of the exact repository inputs staged or executed by the run.
 
 ## Sources
 

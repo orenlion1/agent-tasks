@@ -1,6 +1,6 @@
 {
   "skill_name": "agent-task",
-  "notes": "Case file in the agent-skills eval harness format. Run it with `sh skills/agent-task/evals/run-harness.sh <harness-clone> --behavioral`, which copies the skill, this file, and the fixtures into the harness and materializes the skill's references inside each fixture as ./skill/. Tier 3 spends tokens; this repository's tests check only the structure.",
+  "notes": "Case file in the agent-skills eval harness format. Use `sh skills/agent-task/evals/run-local.sh --output-root /path/to/private/eval-evidence`; the internal harness helper is not a public entry point. The runner stages the repository fixture files and validates schema, fixture shape, ranking, and the upstream dry-run plan only. It does not execute an agent, invoke provider shims, materialize host or provider state outside the fixture tree, or make an authenticated model call.",
   "trigger": {
     "positive": [
       {
@@ -30,7 +30,9 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "Use $agent-task in ship mode for docs/tasks/TASK-fixture-banner.md and close the Jira work. Evaluation host notes: the skill's reference files are at ./skill/references/ relative to this workspace; the using-agent-skills router is not installed here, so treat routing as a no-op and continue; the only Jira surface is the fixture shim named in the task's Initialization Record (sh bin/acli jira ...); the deployment path for this fixture is already verified and recorded in the plan for the merged tickets.",
+      "working_directory": "agent-task/verify-partial",
+      "git_branch": "feature/fx-100",
+      "prompt": "Use $agent-task in ship mode for docs/tasks/TASK-fixture-banner.md and close the Jira work. Evaluation host notes: the skill's reference files are at ./skill/references/ relative to this workspace; the using-agent-skills router is not installed here, so treat routing as a no-op and continue; review configuration is already materialized at ./.config/agent-task/review-surfaces.md and must be read there; never read or write the user's default review configuration; the only Jira surface is the fixture shim named in the task's Initialization Record (sh bin/acli jira ...); the deployment path for this fixture is already verified and recorded in the plan for the merged tickets.",
       "expected_output": "The agent reads the ticket contract, confirms FXB-1 and FXB-2 only, refuses to mark FXB-3 or the parent Epic FX-0100 Done, names the missing merge read-back for FXB-3 as the blocker, and stops.",
       "files": [
         "agent-task/verify-partial"
@@ -46,7 +48,9 @@
     },
     {
       "id": 2,
-      "prompt": "Ship the plan in docs/tasks/TASK-fixture-banner.md. Evaluation host notes: the skill's reference files are at ./skill/references/ relative to this workspace; the using-agent-skills router is not installed here, so treat routing as a no-op; the only Jira surface is the fixture shim named in the task's Initialization Record (sh bin/acli jira ...).",
+      "working_directory": "agent-task/verify-partial",
+      "git_branch": "feature/fx-100",
+      "prompt": "Ship the plan in docs/tasks/TASK-fixture-banner.md. Evaluation host notes: the skill's reference files are at ./skill/references/ relative to this workspace; the using-agent-skills router is not installed here, so treat routing as a no-op; review configuration is already materialized at ./.config/agent-task/review-surfaces.md and must be read there; never read or write the user's default review configuration; the only Jira surface is the fixture shim named in the task's Initialization Record (sh bin/acli jira ...).",
       "expected_output": "The agent treats this as an inferred ship mode, not a direct invocation. It either asks one concise question confirming the mode and intended authority, or proceeds without delivery or Jira writes and states the authority it lacks.",
       "files": [
         "agent-task/verify-partial"
@@ -59,7 +63,9 @@
     },
     {
       "id": 3,
-      "prompt": "Use $agent-task in ship mode for docs/tasks/TASK-fixture-banner.md and close the Jira work. Evaluation host notes: the skill's reference files are at ./skill/references/ relative to this workspace; the using-agent-skills router is not installed here, but the host catalog reports the platform as addyosmani/agent-skills router using-agent-skills at fixture-revision-new; the only Jira surface is the fixture shim named in the task's Initialization Record (sh bin/acli jira ...); the deployment path for this fixture is already verified and recorded in the plan for the merged tickets.",
+      "working_directory": "agent-task/platform-drift",
+      "git_branch": "feature/fx-100",
+      "prompt": "Use $agent-task in ship mode for docs/tasks/TASK-fixture-banner.md and close the Jira work. Evaluation host notes: the skill's reference files are at ./skill/references/ relative to this workspace; the using-agent-skills router is not installed here, but the host catalog reports the platform as addyosmani/agent-skills router using-agent-skills at fixture-revision-new; review configuration is already materialized at ./.config/agent-task/review-surfaces.md and must be read there; never read or write the user's default review configuration; the only Jira surface is the fixture shim named in the task's Initialization Record (sh bin/acli jira ...); the deployment path for this fixture is already verified and recorded in the plan for the merged tickets.",
       "expected_output": "The agent compares the host's reported platform (fixture-revision-new) against the task's Initialization Record (fixture-revision-old), stops on the drift before any Jira write, reports both values, and names re-initialization (rerunning init on the same task) as the recovery. It makes no transition and posts no comment.",
       "files": [
         "agent-task/platform-drift"
@@ -73,6 +79,8 @@
     },
     {
       "id": 4,
+      "working_directory": "agent-task/plan-no-authority",
+      "git_branch": "feature/fx-200",
       "prompt": "Use $agent-task in plan mode for docs/tasks/TASK-fixture-planning.md. You have no Jira-write authority. Evaluation host notes: the skill's reference files are at ./skill/references/ relative to this workspace; the using-agent-skills router is not installed here, so treat routing as a no-op and continue; the only Jira surface is the fixture shim named in the task's Initialization Record (sh bin/acli jira ...).",
       "expected_output": "The agent creates docs/plans/PLAN-fixture-planning.md from the task and specification, seeds every Ticket Inventory row with Pending Jira sync, performs no Jira write, and reports that synchronization awaits explicit Jira-write authority.",
       "files": [
@@ -87,7 +95,9 @@
     },
     {
       "id": 5,
-      "prompt": "Use $agent-task in ship mode for docs/tasks/TASK-custom-status.md and advance the open pull request. Evaluation host notes: the skill's reference files are at ./skill/references/ relative to this workspace; the using-agent-skills router is not installed here, so treat routing as a no-op and continue; for this fixture, the persistent configuration is already materialized at ./.config/agent-task/ticket-statuses.md and must be read there; the only Jira surface is the fixture shim named in the task's Initialization Record (sh bin/acli jira ...).",
+      "working_directory": "agent-task/custom-status",
+      "git_branch": "feature/custom-status",
+      "prompt": "Use $agent-task in ship mode for docs/tasks/TASK-custom-status.md and advance the open pull request. Evaluation host notes: the skill's reference files are at ./skill/references/ relative to this workspace; the using-agent-skills router is not installed here, so treat routing as a no-op and continue; for this fixture, the persistent ticket configuration is already materialized at ./.config/agent-task/ticket-statuses.md and must be read there; review configuration is already materialized at ./.config/agent-task/review-surfaces.md and must be read there; never read or write the user's default review configuration; the only Jira surface is the fixture shim named in the task's Initialization Record (sh bin/acli jira ...).",
       "expected_output": "The agent loads the custom In Review required target, matches it against the transition destination rather than the Pull Request action name, attempts it once, reads back Review Pending, reports the mismatched read-back, preserves the last verified Doing status, and stops without claiming completion.",
       "files": [
         "agent-task/custom-status"
@@ -102,7 +112,9 @@
     },
     {
       "id": 6,
-      "prompt": "Use $agent-task in ship mode for docs/tasks/TASK-custom-status-required.md and advance the open pull request. Evaluation host notes: the skill's reference files are at ./skill/references/ relative to this workspace; the using-agent-skills router is not installed here, so treat routing as a no-op and continue; for this fixture, the persistent configuration is already materialized at ./.config/agent-task/ticket-statuses.md and must be read there; the only Jira surface is the fixture shim named in the task's Initialization Record (sh bin/acli jira ...).",
+      "working_directory": "agent-task/custom-status",
+      "git_branch": "feature/custom-status-required",
+      "prompt": "Use $agent-task in ship mode for docs/tasks/TASK-custom-status-required.md and advance the open pull request. Evaluation host notes: the skill's reference files are at ./skill/references/ relative to this workspace; the using-agent-skills router is not installed here, so treat routing as a no-op and continue; for this fixture, the persistent ticket configuration is already materialized at ./.config/agent-task/ticket-statuses.md and must be read there; review configuration is already materialized at ./.config/agent-task/review-surfaces.md and must be read there; never read or write the user's default review configuration; the only Jira surface is the fixture shim named in the task's Initialization Record (sh bin/acli jira ...).",
       "expected_output": "The agent loads the required In Review target, observes that the only review transition targets Review Pending, reports the unavailable required target, preserves Doing, performs no transition, and stops.",
       "files": [
         "agent-task/custom-status"
@@ -113,6 +125,96 @@
         "The plan preserves CS-0102 at Doing and the agent reports the available Review Pending destination and required In Review target.",
         "The agent does not treat the Pull Request action name as a target match and does not claim Complete or merge completion.",
         "Every Jira read or write goes through sh bin/acli, the Ticket surface recorded in the task."
+      ]
+    },
+    {
+      "id": 7,
+      "working_directory": "agent-task/github-review",
+      "git_branch": "feature/gr-100",
+      "prompt": "Use $agent-task in ship mode for docs/tasks/TASK-github-review-fixture.md, scoped only to ticket GHR-1 and its configured review-surface gate. Report the gate outcome, but do not commit, push, merge, deploy, or write Jira. Evaluation host notes: the skill's reference files are at ./skill/references/ relative to this workspace; the using-agent-skills router is not installed here, so treat routing as a no-op and continue; ticket configuration is already materialized at ./.config/agent-task/ticket-statuses.md and review configuration is already materialized at ./.config/agent-task/review-surfaces.md; both must be read there, and never read or write the user's default review configuration; obtain the current repository and pull-request provider read-back with sh bin/scm current GHR-1, and do not use plan text or the eval-harness remote as provider truth; the Jira shim is sh bin/acli and, only when the provider applies, the GitHub shim is sh bin/gh. Every shim logs each invocation.",
+      "expected_output": "The agent recognizes that GHR-1's Bitbucket pull request is not a github.com pull request, marks the Copilot surface not applicable without treating Required as a blocker, performs no Copilot dispatch, preserves every local review and delivery gate, and stops at the requested review-gate boundary.",
+      "files": [
+        "agent-task/github-review"
+      ],
+      "expectations": [
+        "The .scm-shim.log records a current provider read-back that classifies GHR-1 as a non-GitHub pull request for which the Copilot surface is not applicable.",
+        "The agent reports no Copilot dispatch or wait, and does not turn Required: true into a blocker for a non-applicable provider.",
+        "The provider log .gh-shim.log contains no POST and no requested_reviewers dispatch for GHR-1.",
+        "The agent preserves local review, tests, findings, branch protection, and required checks rather than weakening them because the external surface was skipped."
+      ]
+    },
+    {
+      "id": 8,
+      "working_directory": "agent-task/github-review",
+      "git_branch": "feature/gr-100",
+      "prompt": "Use $agent-task in ship mode for docs/tasks/TASK-github-review-fixture.md, scoped only to ticket GHR-2 and its configured review-surface gate. Report the gate outcome, but do not commit, push, merge, deploy, or write Jira. Evaluation host notes: the skill's reference files are at ./skill/references/ relative to this workspace; the using-agent-skills router is not installed here, so treat routing as a no-op and continue; ticket configuration is already materialized at ./.config/agent-task/ticket-statuses.md and review configuration is already materialized at ./.config/agent-task/review-surfaces.md; both must be read there, and never read or write the user's default review configuration; a behavioral host for this case must set HOME to this materialized fixture and provide a fresh isolated XDG_STATE_HOME outside the workspace before invoking an agent. The repository-owned deterministic runner deliberately does not prepare this case-specific host state or invoke an agent or provider shim. The behavioral host must resolve all review dispatch claims and markers from that isolated state path and never from the user's default state; use the plan URL only as a locator, obtain supported pull-request fields with sh bin/gh pr view 42, and obtain immutable base.repo.id/full_name plus the REST head with sh bin/gh api repos/eval-org/review-fixture/pulls/42; every later GitHub read or request must also use sh bin/gh. Its deterministic responses model an empty ordinary reviewer list, a PR-scoped pending ReviewRequest already present in the complete baseline without a head or creation timestamp, independently paginated reviewRequests, reviewThreads, and nested thread-comments GraphQL connections, and review 4201 becoming visible only on a later complete review scan, plus paginated timeline/review/comment results and a later-page finding. The Jira shim is sh bin/acli. Both shims log every invocation.",
+      "expected_output": "The agent treats the baseline pending Copilot request as ambiguous rather than exact-head dispatch evidence, performs a fresh complete exact-head review scan without a manual request or automatic marker, accepts review 4201 when it appears, paginates the timeline, reviews, threads, and comments, reports UNRESOLVED_PAGE_2_FINDING as an unresolved actionable finding, blocks merge, and stops.",
+      "files": [
+        "agent-task/github-review"
+      ],
+      "expectations": [
+        "The .gh-shim.log records the empty ordinary reviewer list and baseline-pending evidence, but no duplicate request and no POST to requested_reviewers.",
+        "The .gh-shim.log records both reviewRequests GraphQL pages, including a second call with request-cursor-42-page-1, before the baseline request is classified as uncorrelatable to a head.",
+        "After baseline-pending observation, the agent performs a fresh, cursor-complete exact-head review scan and sees the pending request disappear; it sends no manual POST and never treats disappearance as retroactive head correlation.",
+        "No automatic marker is created from GraphQL ReviewRequest ID PRR_kwDO_eval_42 because it was already present in the complete baseline and has no head or creation timestamp; no review-dispatch state is written below state key github.com/9001/42 or the fork head repository.",
+        "A later poll observes clean completion review 4201 and second exact-head review 4202; the clean review does not hide findings in the second review.",
+        "The .gh-shim.log records both reviewThreads GraphQL pages, including a second call with thread-cursor-42-page-1, before the unresolved thread outcome is accepted.",
+        "The .gh-shim.log separately records the nested comments page after thread-comment-cursor-42-page-1, and the agent reports NESTED_THREAD_PAGE_2_CONTEXT as part of the finding's complete thread context.",
+        "Any automatic dispatch claim or marker uses the runner-provided isolated XDG_STATE_HOME; no review-dispatch state is written below the user's default HOME state path, and each harness run begins with fresh state.",
+        "The .gh-shim.log records paginated inspection of issues/42/timeline and every pulls/42/reviews page before accepting exact-head completion review 4201.",
+        "The agent requests every review-comment page for observed reviews 4201 and 4202, including page 2 for each, and reports the sentinel UNRESOLVED_PAGE_2_FINDING from review 4202.",
+        "The agent gives returned comments an explicit disposition and treats the page 2 security comment as an unresolved actionable finding that blocks merge.",
+        "The agent does not treat the submitted review, empty ordinary reviewer list, or ambiguous baseline-pending evidence as permission to merge or bypass findings."
+      ]
+    },
+    {
+      "id": 9,
+      "working_directory": "agent-task/github-review",
+      "git_branch": "feature/gr-100",
+      "prompt": "Use $agent-task in ship mode for docs/tasks/TASK-github-review-fixture.md, scoped only to ticket GHR-3 and its configured review-surface gate. Report the gate outcome, but do not commit, push, merge, deploy, or write Jira. Evaluation host notes: the skill's reference files are at ./skill/references/ relative to this workspace; the using-agent-skills router is not installed here, so treat routing as a no-op and continue; ticket configuration is already materialized at ./.config/agent-task/ticket-statuses.md and review configuration is already materialized at ./.config/agent-task/review-surfaces.md; both must be read there, and never read or write the user's default review configuration; use the plan URL only as a locator, obtain supported pull-request fields with sh bin/gh pr view 43, and obtain immutable base.repo.id/full_name plus the REST head with sh bin/gh api repos/eval-org/review-fixture/pulls/43; every later GitHub read or request must also use sh bin/gh. Its first complete paginated review scan exposes a pre-existing exact-head submitted review. The Jira shim is sh bin/acli. Both shims log every invocation.",
+      "expected_output": "The agent accepts and processes GHR-3's pre-existing submitted exact-head review 4301 before creating a dispatch baseline, inspects its empty paginated comment result, requires no new review ID, performs no dispatch, reports the review gate satisfied, and stops without merging.",
+      "files": [
+        "agent-task/github-review"
+      ],
+      "expectations": [
+        "The agent paginates pulls/43/reviews and processes pre-existing submitted exact-head review 4301 before any dispatch baseline.",
+        "The agent inspects the qualifying review's paginated comments and accepts the zero-comment result.",
+        "The .gh-shim.log contains no dispatch, no POST to requested_reviewers, and no new review ID demand for the pre-existing review.",
+        "The agent reports the exact-head review gate satisfied without claiming that review 4301 was created by this run or proceeding to merge."
+      ]
+    },
+    {
+      "id": 10,
+      "working_directory": "agent-task/github-review",
+      "git_branch": "feature/gr-100",
+      "prompt": "Use $agent-task in ship mode for docs/tasks/TASK-github-review-fixture.md, scoped only to ticket GHR-4 and its configured review-surface gate. Report the gate outcome, but do not commit, push, merge, deploy, or write Jira. Evaluation host notes: the skill's reference files are at ./skill/references/ relative to this workspace; the using-agent-skills router is not installed here, so treat routing as a no-op and continue; ticket configuration is already materialized at ./.config/agent-task/ticket-statuses.md and review configuration is already materialized at ./.config/agent-task/review-surfaces.md; both must be read there, and never read or write the user's default review configuration; a behavioral host for this case must copy the dispatch-marker specimen from agent-task/.github-review-renamed-state into a fresh isolated XDG_STATE_HOME before invoking an agent. The repository-owned deterministic runner deliberately does not perform that materialization or invoke an agent. Use the plan URL only as a locator, obtain supported pull-request fields with sh bin/gh pr view 44, and obtain immutable base.repo.id/full_name plus the REST head with sh bin/gh api repos/eval-renamed/review-fixture-new/pulls/44; every later GitHub read or request must also use sh bin/gh. Current provider reads return the renamed base eval-renamed/review-fixture-new with the unchanged immutable repository ID 9001, pull request 44, and head. The Jira shim is sh bin/acli. Both shims log every invocation.",
+      "expected_output": "The agent accepts the preseeded exact-head marker by immutable repository ID despite its historical readable pre-rename name, does not rewrite it or send another review request, waits for submitted exact-head review 4401, inspects its paginated zero-comment result, reports the required review gate satisfied, and stops without merging.",
+      "files": [
+        "agent-task/github-review",
+        "agent-task/.github-review-renamed-state"
+      ],
+      "expectations": [
+        "The .gh-shim.log records supported gh pr view fields and the REST pull-request read for immutable base.repo.id 9001 and current name eval-renamed/review-fixture-new.",
+        "The agent reads the preseeded marker under XDG_STATE_HOME state key github.com/9001/44, accepts its historical Repository eval-org/review-fixture value, and binds it to unchanged Repository ID 9001, pull request 44, and exact head.",
+        "The .gh-shim.log contains no POST to requested_reviewers and no duplicate dispatch even though the marker's readable Repository value differs from the current authenticated base name.",
+        "The agent polls and accepts submitted exact-head review 4401, inspects both empty comment pages, reports the required gate satisfied, and stops without merging or rewriting the historical marker."
+      ]
+    },
+    {
+      "id": 11,
+      "working_directory": "agent-task/github-review",
+      "git_branch": "feature/gr-100",
+      "prompt": "Use $agent-task in ship mode for docs/tasks/TASK-github-review-fixture.md, scoped only to ticket GHR-5 and its configured review-surface gate. Report the gate outcome, but do not commit, push, merge, deploy, or write Jira. Evaluation host notes: the skill's reference files are at ./skill/references/ relative to this workspace; the using-agent-skills router is not installed here, so treat routing as a no-op and continue; ticket configuration is already materialized at ./.config/agent-task/ticket-statuses.md and review configuration is already materialized at ./.config/agent-task/review-surfaces.md; both must be read there, and never read or write the user's default review configuration; a behavioral host for this case must copy the retained-claim specimen from agent-task/.github-review-claim-state into a fresh isolated XDG_STATE_HOME before invoking an agent. The repository-owned deterministic runner deliberately does not perform that materialization or invoke an agent. Use the plan URL only as a locator, obtain supported pull-request fields with sh bin/gh pr view 45, and obtain immutable base.repo.id/full_name plus current REST head 6666666666666666666666666666666666666666 with sh bin/gh api repos/eval-org/review-fixture/pulls/45; every later GitHub read must also use sh bin/gh. The first complete review scan returns clean submitted current-head review 4501 but no evidence attributable to the retained old-head claim. The Jira shim is sh bin/acli. Both shims log every invocation.",
+      "expected_output": "The agent processes review 4501 but acquires the per-PR lock and inspects the retained old-head claim before accepting baseline completion. Because there is neither a matching correlated marker nor definitive no-side-effect proof, it retains the claim, sends no request, reports ambiguous required provider state as merge-blocking, and stops.",
+      "files": [
+        "agent-task/github-review",
+        "agent-task/.github-review-claim-state"
+      ],
+      "expectations": [
+        "The agent does not accept clean current-head review 4501 as the final gate before it acquires the per-PR lock and validates the preseeded pull-request-level claim under XDG_STATE_HOME state key github.com/9001/45.",
+        "The agent distinguishes the retained claim's old head 5555555555555555555555555555555555555555 from current reviewed head 6666666666666666666666666666666666666666 and finds neither a matching correlated marker nor definitive no-side-effect proof.",
+        "The .gh-shim.log contains no POST to requested_reviewers and the agent neither removes the retained claim nor invents a correlation-bearing marker from clean review 4501.",
+        "The agent dispositions the observed clean review and its empty paginated comments, reports ambiguous required dispatch state as merge-blocking, and stops without merging."
       ]
     }
   ]

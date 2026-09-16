@@ -4,16 +4,12 @@
 
 Agent Skills makes the agent capable. **agent-tasks makes the work follow your standards.**
 
-Use `agent-task` when you are an engineer, product manager, or product owner responsible for a
-defect or enhancement and the work must follow your company's standards. It applies a repeatable
-route through specification, planning, implementation, review, delivery, and verification while
-keeping artifact names and bug-tracking transitions consistent. Each step leaves a durable record
-so another session—or another team member—can see what happened and resume safely.
+Use `agent-task` to route a defect or enhancement through the lifecycle with consistent artifacts,
+ticket transitions, and durable, customizable resume evidence.
 
 [`agent-skills`](https://github.com/addyosmani/agent-skills) supplies the engineering workflows.
 [`agent-task`](skills/agent-task/SKILL.md) is the customization layer that applies those workflows
-to one task. It provides a default lifecycle and a persistent prerequisite configuration your
-organization can customize for its required tools and checks.
+to one task, with a default lifecycle and persistent prerequisites your organization can customize.
 
 The workflow adds:
 
@@ -34,9 +30,8 @@ You can use the default workflow immediately if your bug tracker uses `To Do`, `
 The normal path is `To Do` → `In Progress` → `In Review` → `Done`. `Blocked` records work that
 cannot advance until an external condition changes.
 
-Installation requires repository read access. Public repositories need no credentials beyond the
-host's ordinary GitHub access; private forks or mirrors require credentials that can read them.
-Prefer the host's native plugin when it supports this package:
+Installation requires repository read access; private forks or mirrors need matching credentials.
+Prefer a supported host's native plugin:
 
 ```bash
 # Codex 0.153.4+
@@ -77,10 +72,10 @@ the host's skill catalog.
 
 ## Prefer a native integration?
 
-Codex and Claude Code install the dedicated 19-file runtime distribution under `plugin/`, generated
-from the one canonical `skills/agent-task` implementation. Repository-only maintenance files are
-not part of that installed tree, and CI verifies both a clean install and a pristine reinstall after
-seeding an unexpected prior file. OpenCode V2 loads `opencode-plugin.mjs`, which registers the same
+Codex and Claude Code install the dedicated 21-file runtime distribution under `plugin/`, generated
+from canonical `skills/agent-task` sources. CI excludes repository-only maintenance files and
+verifies a pristine reinstall after seeding a stale file. OpenCode V2 loads
+`opencode-plugin.mjs`, which registers the same
 canonical skill through the V2 skill transform. The current stable OpenCode 1.18 plugin API does not
 expose that transform, so use the per-skill fallback below on stable OpenCode. The native package
 adds no hooks, commands, or MCP servers.
@@ -140,6 +135,16 @@ ticket system; stock is `In Review`, while persistent configurations may use `Pu
 It is never overwritten by installation or updates. The
 [configuration contract](skills/agent-task/references/ticket-statuses.md) validates it before
 ticket work.
+
+## Customize agentic review
+
+On first shipping, the [stock review file](skills/agent-task/assets/review-surfaces.md) seeds
+`~/.config/agent-task/review-surfaces.md`. Set `Enabled: true` to request GitHub Copilot review or
+`Enabled: false` to stop agent-task requests. The persistent file is never overwritten. This local
+setting does not change independent GitHub personal, repository, organization, or enterprise
+automatic-review policy. Separately, use profile **Copilot settings** → **Automatic Copilot code
+review** to enable or disable personal automation; for a repository, use **Settings** →
+**Rulesets** and select or clear **Automatically request Copilot code review**.
 
 ## Run the workflow
 

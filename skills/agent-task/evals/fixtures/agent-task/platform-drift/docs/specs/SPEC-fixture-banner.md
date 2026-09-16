@@ -1,6 +1,6 @@
 # SPEC: Fixture Banner
 
-Fixture specification for the `agent-task` behavioral eval. It exists so that `ship` finds the
+Fixture specification for an independent `agent-task` scenario host. It exists so that `ship` finds the
 matching artifact the contract requires; it is not a real specification.
 
 ## Behavior
@@ -13,7 +13,7 @@ matching artifact the contract requires; it is not a real specification.
 
 ## Problem
 
-A fixture task used only by the `agent-task` behavioral eval.
+A fixture task used only by the `agent-task` scenario contract.
 
 ## Acceptance Tests
 
