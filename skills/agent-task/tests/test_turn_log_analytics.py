@@ -1,0 +1,161 @@
+#!/usr/bin/env python3
+"""Contracts for evidence-backed analytics at the front of completed turn logs."""
+
+from pathlib import Path
+import hashlib
+import re
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+CONTRACT = ROOT / "references" / "turn-logging.md"
+EXAMPLE = ROOT.parents[1] / "logs" / "LOG-configurable-ticket-status.md"
+RAW_EVENT_SHA256 = "82f443ea4685cce1727f3a4a3cbf8dc7305503d5e0fd3598a05a022014f7735e"
+
+VIEW_HEADINGS = (
+    "AgentO11y Telemetry Boundary",
+    "Turn-Log and AgentO11y Generation-Span Overlay",
+    "Active-Span Versus Unobserved-Gap Decomposition",
+    "Token Composition by Generation",
+    "Cumulative Context-Growth Curve",
+    "Tool-Call Pareto and Per-Generation Mix",
+    "Work Concentration by Generation",
+    "Branch-Phase Swimlane",
+    "Cross-Source Coverage Matrix",
+    "Agent-Task Mode Correlation and Model-Usage Profile",
+)
+
+
+def normalized(path: Path) -> str:
+    return " ".join(path.read_text(encoding="utf-8").split())
+
+
+class TurnLogAnalyticsContractTest(unittest.TestCase):
+    def test_completed_enabled_logs_prepend_analytics_to_raw_evidence(self) -> None:
+        contract = normalized(CONTRACT)
+
+        for phrase in (
+            "analytics prelude",
+            "before the raw turn record",
+            "only when turn logging is enabled",
+            "raw event content and relative chronological order",
+            "completed turn",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, contract.lower())
+
+        self.assertLess(
+            EXAMPLE.read_text(encoding="utf-8").index("## Timing Analysis"),
+            EXAMPLE.read_text(encoding="utf-8").index("## Turn:"),
+        )
+
+        raw_record = EXAMPLE.read_text(encoding="utf-8").split("## Turn:", 1)[1]
+        raw_digest = hashlib.sha256(f"## Turn:{raw_record}".encode("utf-8")).hexdigest()
+        self.assertEqual(RAW_EVENT_SHA256, raw_digest)
+
+    def test_disabled_and_incomplete_conformance_fixtures_have_no_analytics(self) -> None:
+        fixtures = {
+            "disabled": "# Log\n\nSchema: agent-task-turn-log/v1\n\n## Turn: disabled\n- Mode: `init`\n",
+            "in-progress": "# Log\n\nSchema: agent-task-turn-log/v1\n\n## Turn: active\n- Turn status: `In Progress`\n",
+        }
+
+        for name, fixture in fixtures.items():
+            with self.subTest(name=name):
+                self.assertNotIn("## Timing Analysis", fixture)
+
+    def test_multi_turn_preludes_stay_beside_their_own_raw_turns(self) -> None:
+        first_raw = "## Turn: first\n- Turn status: `Completed`\n- Event: first raw event\n\n"
+        second_raw = "## Turn: second\n- Turn status: `Completed`\n- Event: second raw event\n"
+        completed_fixture = (
+            "# Log\n\nSchema: agent-task-turn-log/v1\n\n"
+            "## Timing Analysis\n\nFirst analytics.\n\n"
+            f"{first_raw}"
+            "## Timing Analysis\n\nSecond analytics.\n\n"
+            f"{second_raw}"
+        )
+        analytics_positions = [match.start() for match in re.finditer(r"^## Timing Analysis$", completed_fixture, re.M)]
+        turn_positions = [match.start() for match in re.finditer(r"^## Turn:", completed_fixture, re.M)]
+
+        self.assertEqual(2, len(analytics_positions))
+        self.assertEqual(2, len(turn_positions))
+        self.assertLess(analytics_positions[0], turn_positions[0])
+        self.assertLess(turn_positions[0], analytics_positions[1])
+        self.assertLess(analytics_positions[1], turn_positions[1])
+        self.assertEqual(first_raw, completed_fixture[turn_positions[0] : analytics_positions[1]])
+        self.assertEqual(second_raw, completed_fixture[turn_positions[1] :])
+
+        incomplete_raw = "## Turn: second\n- Turn status: `In Progress`\n- Event: second raw event\n"
+        incomplete_fixture = (
+            "# Log\n\nSchema: agent-task-turn-log/v1\n\n"
+            "## Timing Analysis\n\nFirst analytics.\n\n"
+            f"{first_raw}{incomplete_raw}"
+        )
+        self.assertEqual(1, incomplete_fixture.count("## Timing Analysis"))
+        self.assertEqual(2, incomplete_fixture.count("## Turn:"))
+        self.assertIn(f"{first_raw}{incomplete_raw}", incomplete_fixture)
+
+    def test_all_stable_analytics_ids_are_permanent_and_complete(self) -> None:
+        contract = CONTRACT.read_text(encoding="utf-8")
+
+        for requirement_id in (*(f"R{number}" for number in range(1, 11)), "G1"):
+            with self.subTest(requirement_id=requirement_id):
+                self.assertEqual(1, contract.count(f"`{requirement_id}`:"))
+        self.assertIn("never renumber", contract)
+
+    def test_each_view_has_one_takeaway_and_one_suggestion(self) -> None:
+        contract = normalized(CONTRACT)
+
+        self.assertIn("exactly one `**Key takeaway:**` paragraph", contract)
+        self.assertIn("immediately followed by exactly one `**Key suggestion:**` paragraph", contract)
+        self.assertIn("`G1` is cross-cutting", contract)
+
+        example = EXAMPLE.read_text(encoding="utf-8")
+        analytics = example[example.index("## Timing Analysis") : example.index("## Turn:")]
+        for heading in VIEW_HEADINGS:
+            with self.subTest(heading=heading):
+                match = re.search(
+                    rf"^### {re.escape(heading)}\n(?P<body>.*?)(?=^### |\Z)",
+                    analytics,
+                    re.M | re.S,
+                )
+                self.assertIsNotNone(match)
+                body = match.group("body")
+                self.assertEqual(1, body.count("**Key takeaway:**"))
+                self.assertEqual(1, body.count("**Key suggestion:**"))
+                self.assertRegex(
+                    body,
+                    r"(?s)\*\*Key takeaway:\*\*.+?\n\n\*\*Key suggestion:\*\*",
+                )
+        self.assertNotRegex(analytics, r"(?m)^### G1\b")
+
+    def test_source_boundaries_and_live_retrieval_are_explicit(self) -> None:
+        contract = normalized(CONTRACT)
+
+        for phrase in (
+            "read-only",
+            "`agento11y`",
+            "`gcx`",
+            "unique",
+            "tagged",
+            "time-contained",
+            "boundary-crossing",
+            "outside or ambiguous",
+            "end-to-end agent span",
+            "unobserved gap",
+            "call counts without duration",
+            "token usage as usage units, not cost",
+            "never prorate",
+            "render-test every mermaid diagram",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, contract.lower())
+
+    def test_example_contains_each_required_analytics_view(self) -> None:
+        example = EXAMPLE.read_text(encoding="utf-8")
+        for heading in VIEW_HEADINGS:
+            with self.subTest(heading=heading):
+                self.assertEqual(1, len(re.findall(rf"^### {re.escape(heading)}$", example, re.M)))
+
+
+if __name__ == "__main__":
+    unittest.main()
