@@ -54,9 +54,18 @@ class TurnLogAnalyticsContractTest(unittest.TestCase):
         self.assertEqual(RAW_EVENT_SHA256, raw_digest)
 
     def test_disabled_and_incomplete_conformance_fixtures_have_no_analytics(self) -> None:
+        contract = normalized(CONTRACT)
+        self.assertIn("initialization never enables turn logging", contract.lower())
+        self.assertIn(
+            "on an incomplete turn, keep appending raw events and do not synthesize completion analytics",
+            contract.lower(),
+        )
+
         fixtures = {
             "disabled": "# Log\n\nSchema: agent-task-turn-log/v1\n\n## Turn: disabled\n- Mode: `init`\n",
             "in-progress": "# Log\n\nSchema: agent-task-turn-log/v1\n\n## Turn: active\n- Turn status: `In Progress`\n",
+            "blocked": "# Log\n\nSchema: agent-task-turn-log/v1\n\n## Turn: blocked\n- Turn status: `Blocked`\n",
+            "degraded": "# Log\n\nSchema: agent-task-turn-log/v1\n\n## Turn: degraded\n- Turn status: `Degraded`\n",
         }
 
         for name, fixture in fixtures.items():
@@ -64,6 +73,13 @@ class TurnLogAnalyticsContractTest(unittest.TestCase):
                 self.assertNotIn("## Timing Analysis", fixture)
 
     def test_multi_turn_preludes_stay_beside_their_own_raw_turns(self) -> None:
+        contract = normalized(CONTRACT)
+        self.assertIn(
+            "in a multi-turn log, place each prelude immediately before its own completed `## turn:` "
+            "block without moving or rewriting any prior raw turn",
+            contract.lower(),
+        )
+
         first_raw = "## Turn: first\n- Turn status: `Completed`\n- Event: first raw event\n\n"
         second_raw = "## Turn: second\n- Turn status: `Completed`\n- Event: second raw event\n"
         completed_fixture = (
