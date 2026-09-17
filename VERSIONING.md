@@ -15,7 +15,7 @@ Evidence labels used below are literal:
 ## Version source of truth
 
 **Enforced by code or CI.** `VERSION:1` contains the stable, unprefixed semantic version. For release
-`0.2.10`, the same value appears in `plugin.json:3`, `package.json:3`, `.codex-plugin/plugin.json:3`,
+`0.2.11`, the same value appears in `plugin.json:3`, `package.json:3`, `.codex-plugin/plugin.json:3`,
 `.claude-plugin/plugin.json:3`, `.claude-plugin/marketplace.json:12`,
 `.agents/plugins/marketplace.json:9`, and the installed skill metadata in
 `skills/agent-task/SKILL.md:5`. `scripts/validate-versions.js` rejects malformed `VERSION` content,
@@ -143,7 +143,7 @@ being promoted to supported release evidence.
 
 | Mechanism | Input and artifact | Scope and location | Pin, update, verify | Evidence |
 | --- | --- | --- | --- | --- |
-| `npx skills add` | Discovers `skills/agent-task/SKILL.md`; copies that individual skill, including its local `references/`, assets, tests, and evals | `--global --agent <host>` selects that host's user scope; omit `--global` for project scope; use the path printed by the CLI | Unqualified `orenlion1/agent-tasks` follows the current default branch; `@0.2.10`, a branch, or a commit pins a ref. Re-run `add` to replace the copy; use `skills list`, read `metadata.version`, and compare files | **Enforced by code or CI** for the tag workflow; local Codex project copy observed with `skills@1.5.25`; other targets not exercised |
+| `npx skills add` | Discovers `skills/agent-task/SKILL.md`; copies that individual skill, including its local `references/`, assets, tests, and evals | `--global --agent <host>` selects that host's user scope; omit `--global` for project scope; use the path printed by the CLI | Unqualified `orenlion1/agent-tasks` follows the current default branch; `@0.2.11`, a branch, or a commit pins a ref. Re-run `add` to replace the copy; use `skills list`, read `metadata.version`, and compare files | **Enforced by code or CI** for the tag workflow; local Codex project copy observed with `skills@1.5.25`; other targets not exercised |
 | Claude Code marketplace/plugin | `.claude-plugin/marketplace.json` selects `./plugin`; its manifest exposes `./skills` inside that scoped distribution | Persistent marketplace plus user/project/local plugin scope selected by Claude Code; exact cache/install path is host-managed | `claude plugin marketplace add orenlion1/agent-tasks`, then `claude plugin install agent-tasks@agent-tasks`; use `plugin list --json`, `plugin update`, and `plugin uninstall`; Git ref pin behavior is **Not established** | Exact clean and stale-seeded reinstall trees observed with Claude Code 2.1.263; pull-request and release CI repeat the isolated smoke |
 | Codex marketplace/plugin | `.agents/plugins/marketplace.json` selects `./plugin`; its manifest exposes `./skills/` inside that scoped distribution | Persistent Codex marketplace/plugin state; start a new session for discovery | `codex plugin marketplace add orenlion1/agent-tasks`, then `codex plugin add agent-tasks@agent-tasks`; use `plugin list --json`, marketplace `upgrade`, and plugin `remove`; `--ref` is available when adding a Git marketplace | Exact clean and stale-seeded reinstall trees observed with Codex CLI 0.153.4; pull-request and release CI repeat the isolated smoke |
 | OpenCode V2 plugin | `package.json` exports `opencode-plugin.mjs`, which registers packaged `skills/agent-task/SKILL.md` through `ctx.skill.transform` | V2 package plugins support npm-compatible Git sources; stable OpenCode 1.18 uses the `npx skills` route instead | `opencode2 plugin add github:orenlion1/agent-tasks`; use `plugin list`, `update`, and `remove`; Git tags, branches, and hashes are supported | V2 host contract and isolated packed-package load are enforced; `opencode2` was not locally available, so direct V2 CLI installation remains unexercised |
@@ -157,7 +157,7 @@ being promoted to supported release evidence.
 
 For a normal refresh, run the same unqualified `npx skills add orenlion1/agent-tasks ...` command.
 In observed `skills` CLI behavior this resolves repository default-branch content; it is not proof of
-the highest semantic-version tag. Use `@0.2.10` when reproducibility matters. `npx skills update`
+the highest semantic-version tag. Use `@0.2.11` when reproducibility matters. `npx skills update`
 compares recorded source state with its remote and may report up to date even if installed files
 were edited, so reinstall to repair drift.
 
@@ -165,7 +165,7 @@ The installed skill version is readable in its frontmatter:
 
 ```yaml
 metadata:
-  version: "0.2.10"
+  version: "0.2.11"
 ```
 
 Verification should include all applicable layers: list the host entry, read that installed file,
