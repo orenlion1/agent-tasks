@@ -16,6 +16,7 @@ const files = [
   "skills/agent-task/assets/prerequisites.md",
   "skills/agent-task/assets/review-surfaces.md",
   "skills/agent-task/assets/ticket-statuses.md",
+  "skills/agent-task/assets/timing-analysis.md",
   "skills/agent-task/references/artifacts.md",
   "skills/agent-task/references/build-all.md",
   "skills/agent-task/references/shipping.md",

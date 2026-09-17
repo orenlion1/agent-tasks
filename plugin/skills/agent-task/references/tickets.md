@@ -177,10 +177,12 @@ After the last ticket's merge is read back:
   deployment, and live read-back gate is satisfied.
 - Evaluate task-wide `## Timing Analysis` bake eligibility per [turn-logging.md](turn-logging.md)
   only after every child and every scope-wide gate is verified, and before the parent Epic
-  transition. A required bake failure leaves the parent open; a successful bake or an explicit
-  disabled skip permits the parent transition and read-back. The bake rides the existing
-  closure-evidence change below; it never opens a standalone branch, commit, pull request, merge,
-  or status-only carrier.
+  transition. Resolve and validate the default-on
+  [Timing Analysis Configuration](turn-logging.md#timing-analysis-configuration) first; invalid
+  configuration leaves the parent open. A required bake failure leaves the parent open; a
+  successful bake or an explicit disabled skip permits the parent transition and read-back. The
+  bake rides the existing closure-evidence change below; it never opens a standalone branch,
+  commit, pull request, merge, or status-only carrier.
 - Transition the parent Epic to the `ticket-completed` target through an available live transition only when every child
   and every scope-wide gate is verified, and read it back.
 - Commit the closure evidence as one change through the protected path and read back the merge.

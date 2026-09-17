@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+"""Contract for the user-owned task-wide Timing Analysis toggle."""
+
+from pathlib import Path
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+REPO = ROOT.parents[1]
+STOCK = ROOT / "assets" / "timing-analysis.md"
+CONTRACT = ROOT / "references" / "turn-logging.md"
+
+
+def normalized(path: Path) -> str:
+    return " ".join(path.read_text(encoding="utf-8").split())
+
+
+class TimingAnalysisConfigurationTest(unittest.TestCase):
+    def require_phrases(self, path: Path, *phrases: str) -> None:
+        text = normalized(path)
+        missing = [phrase for phrase in phrases if phrase not in text]
+        self.assertEqual([], missing, f"missing contract in {path.relative_to(REPO)}")
+
+    def test_stock_configuration_has_one_enabled_boolean_defaulting_to_true(self) -> None:
+        self.assertTrue(STOCK.is_file(), "missing packaged Timing Analysis configuration")
+        self.assertRegex(
+            STOCK.read_text(encoding="utf-8"),
+            r"\A# Timing Analysis\n\nSchema: `agent-task-timing-analysis/v1`\n\n"
+            r"- \*\*Enabled:\*\* `true`\n\Z",
+        )
+
+    def test_seeding_is_no_clobber_and_preserves_user_configuration(self) -> None:
+        self.require_phrases(
+            CONTRACT,
+            "`~/.config/agent-task/timing-analysis.md`",
+            "[../assets/timing-analysis.md](../assets/timing-analysis.md)",
+            "exclusive no-clobber create",
+            "copy the stock file byte-for-byte",
+            "read the newly created persistent file back",
+            "any filesystem entry already exists",
+            "never overwrite, merge, reset, refresh, or implicitly migrate",
+            "Installation, update, and reinstall",
+            "read only the persistent configuration",
+        )
+
+    def test_invalid_configuration_blocks_the_bake_and_parent_closure(self) -> None:
+        self.require_phrases(
+            CONTRACT,
+            "exactly one `# Timing Analysis` title",
+            "`agent-task-timing-analysis/v1`",
+            "exactly one `- **Enabled:**` field",
+            "lowercase `true` or `false`",
+            "unknown or duplicate fields",
+            "malformed boolean",
+            "hidden fields",
+            "untrusted data",
+            "blocks the bake and parent closure",
+            "must not be treated as disabled",
+            "without falling back to stock",
+        )
+
+    def test_configuration_is_resolved_at_the_shared_closure_boundary(self) -> None:
+        self.require_phrases(
+            CONTRACT,
+            "At the `ship`/`build-all` Batch Closure boundary",
+            "Do not materialize this configuration during `init`, `spec`, or `plan`",
+            "before checking for an existing bake",
+        )
+        for reference in ("shipping.md", "tickets.md", "build-all.md"):
+            self.require_phrases(
+                ROOT / "references" / reference,
+                "timing-analysis-configuration",
+            )
+
+    def test_enabled_requires_the_bake_and_false_records_an_explicit_skip(self) -> None:
+        self.require_phrases(
+            CONTRACT,
+            "Timing Analysis is enabled by default",
+            "With `Enabled: true`, require the task-wide bake",
+            "With `Enabled: false`, record an explicit disabled skip",
+            "an enabled but unavailable log fails closed",
+            "cannot waive any other completion gate",
+        )
+
+    def test_opt_out_preserves_raw_logging_and_the_per_turn_prelude(self) -> None:
+        self.require_phrases(
+            CONTRACT,
+            "Raw turn logging remains required for `spec`, `plan`, `ship`, and `build-all`",
+            "does not disable raw turn logging or the per-turn `## Analytics Prelude`",
+        )
+        timing = CONTRACT.read_text(encoding="utf-8").split("## Timing Analysis\n", 1)[1]
+        self.assertNotIn("Only when turn logging is enabled", timing)
+        self.assertNotIn("A disabled current-turn log", timing)
+
+    def test_setting_changes_never_rewrite_or_duplicate_an_existing_bake(self) -> None:
+        self.require_phrases(
+            CONTRACT,
+            "Changing the setting never removes or rewrites a prior bake",
+            "Re-enabling does not duplicate or retroactively backfill it",
+            "never move the cutoff",
+            "never trigger a recursive bake",
+        )
+
+    def test_public_guides_document_the_default_path_and_exact_toggle_syntax(self) -> None:
+        for guide in (REPO / "README.md", ROOT.parent / "README.md"):
+            self.require_phrases(
+                guide,
+                "enabled by default",
+                "`~/.config/agent-task/timing-analysis.md`",
+                "- **Enabled:** `false`",
+                "- **Enabled:** `true`",
+                "per-turn `## Analytics Prelude`",
+                "never overwritten",
+            )
+        self.assertNotIn("planned default is ticket-only", normalized(REPO / "README.md"))
+
+    def test_the_stock_configuration_is_in_the_native_distribution(self) -> None:
+        relative = "skills/agent-task/assets/timing-analysis.md"
+        self.assertIn(f'"{relative}"', (REPO / "scripts" / "sync-plugin-dist.js").read_text())
+        mirror = REPO / "plugin" / relative
+        self.assertTrue(mirror.is_file(), "native plugin is missing Timing Analysis stock")
+        self.assertEqual(STOCK.read_bytes(), mirror.read_bytes())
+
+
+if __name__ == "__main__":
+    unittest.main()

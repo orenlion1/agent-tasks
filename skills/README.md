@@ -618,11 +618,37 @@ to the parent separately. A phase without a verified key or Jira-write authority
 and records the exact unprojected gap. A closing terminal summary supplements the event stream
 rather than replacing earlier events.
 
-Only when the current turn's local log is enabled, and only once every planned ticket completes,
+Task-wide Timing Analysis is enabled by default. Only once every planned ticket completes,
 `ship` and `build-all` append one `## Timing Analysis` to the task's log: Mermaid views computed
 from explicit timestamps, with elapsed time kept distinct from tool runtime, unobserved gaps
-labeled, and every block render-tested before it lands. See
-[`references/turn-logging.md`](agent-task/references/turn-logging.md).
+labeled, and every block render-tested before it lands.
+
+At that Batch Closure boundary, the absent `~/.config/agent-task/timing-analysis.md` is seeded from
+[`assets/timing-analysis.md`](agent-task/assets/timing-analysis.md) using an exclusive no-clobber
+create and exact read-back. Existing user configuration is never overwritten by installation,
+update, or reinstall. To disable the task-wide bake, edit the persistent file to contain:
+
+```markdown
+# Timing Analysis
+
+Schema: `agent-task-timing-analysis/v1`
+
+- **Enabled:** `false`
+```
+
+Before the first closure, create `~/.config/agent-task/` and the file with that complete example
+if you want to opt out. To re-enable, change only the field to:
+
+```markdown
+- **Enabled:** `true`
+```
+
+This does not disable raw turn logging or the per-turn `## Analytics Prelude`. The setting is
+resolved only at closure; `init`, `spec`, and `plan` do not create it. Invalid or unreadable
+configuration blocks the bake and parent closure without falling back to defaults. A valid false
+records an explicit disabled skip; changing the setting never removes an existing bake, duplicates
+it, or reopens a completed task. See the
+[Timing Analysis Configuration](agent-task/references/turn-logging.md#timing-analysis-configuration).
 
 ## Resume a Task
 

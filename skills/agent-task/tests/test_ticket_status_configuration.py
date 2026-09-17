@@ -109,7 +109,7 @@ class TicketStatusConfigurationTest(unittest.TestCase):
     def test_versioning_uses_current_plugin_distribution_count(self) -> None:
         text = VERSIONING.read_text(encoding="utf-8")
         self.assertNotIn("Scoped 18-file plugin", text)
-        self.assertEqual(2, text.count("Scoped 21-file plugin"))
+        self.assertEqual(2, text.count("Scoped 22-file plugin"))
 
     def test_planning_and_shipping_load_configuration_before_ticket_work(self) -> None:
         for path in (PLANNING, SHIPPING):

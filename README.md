@@ -78,7 +78,7 @@ the host's skill catalog.
 
 ## Prefer a native integration?
 
-Codex and Claude Code install the dedicated 21-file runtime distribution under `plugin/`, generated
+Codex and Claude Code install the dedicated 22-file runtime distribution under `plugin/`, generated
 from canonical `skills/agent-task` sources. CI excludes repository-only maintenance files and
 verifies a pristine reinstall after seeding a stale file. OpenCode V2 loads `opencode-plugin.mjs`
 through the same V2 skill transform; stable OpenCode 1.18 lacks that transform, so use the
@@ -211,13 +211,32 @@ verified.
 
 ## Turn logging
 
-Today, `spec`, `plan`, `ship`, and `build-all` append user-visible feedback and invoked skills
-to `logs/LOG-{slug}.md`; implementation work also projects ticket-scoped updates to bug-tracking
-tickets. The planned default is ticket-only turn logging, with the local file written only when
-explicitly enabled. When enabled, once every planned ticket completes, `ship`/`build-all` append one
-`## Timing Analysis`: Mermaid views from explicit timestamps, elapsed time distinct from tool
-runtime, unobserved gaps labeled, render-tested before landing.
-See the [turn-logging contract](skills/agent-task/references/turn-logging.md).
+`spec`, `plan`, `ship`, and `build-all` log feedback/skills to `logs/LOG-{slug}.md`;
+shipping updates bug-tracking tickets.
+
+Timing Analysis is enabled by default. Once every planned ticket completes, `ship`/`build-all`
+append `## Timing Analysis`: explicit timestamps, elapsed time distinct from tool runtime,
+labeled unobserved gaps, render-tested diagrams.
+
+At closure, `~/.config/agent-task/timing-analysis.md` is created if absent; never overwritten on
+update/reinstall. To disable:
+
+```markdown
+# Timing Analysis
+
+Schema: `agent-task-timing-analysis/v1`
+
+- **Enabled:** `false`
+```
+
+Before first closure, create the directory and file shown. Re-enable with:
+
+```markdown
+- **Enabled:** `true`
+```
+
+Raw logging and the per-turn `## Analytics Prelude` continue. Invalid configuration blocks closure.
+[Configuration contract](skills/agent-task/references/turn-logging.md#timing-analysis-configuration).
 
 ## License
 

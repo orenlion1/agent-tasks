@@ -231,7 +231,7 @@ class TurnLoggingContractTest(unittest.TestCase):
 
         self.assertIn("## Timing Analysis", contract)
         self.assertIn("task-wide", contract)
-        self.assertIn("Only when turn logging is enabled", contract)
+        self.assertIn("With the validated setting enabled", contract)
         self.assertIn("every planned ticket", contract)
         self.assertIn("verified completion evidence", contract)
         self.assertIn(
@@ -252,7 +252,7 @@ class TurnLoggingContractTest(unittest.TestCase):
     def test_timing_analysis_enablement_is_fail_closed(self) -> None:
         contract = self.logging_contract()
 
-        self.assertIn("A disabled current-turn log produces no mutation", contract)
+        self.assertIn("disabled bake produces no Timing Analysis mutation", contract)
         self.assertIn("an enabled but unavailable log fails closed", contract)
         self.assertIn("exactly one appended `## Timing Analysis`", contract)
         self.assertIn("idempotent", contract)

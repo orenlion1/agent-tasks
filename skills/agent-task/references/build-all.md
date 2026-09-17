@@ -20,7 +20,9 @@ Use this reference only for `build-all`.
   recorded, and close each corresponding ticket projection with the observed turn outcome.
 - Do not recreate, recommit, repush, remerge, redeploy, or duplicate a verified outcome.
 - `build-all` reuses shipping's task-wide bake exactly once, at the shipping phase's Batch Closure
-  boundary. It never runs, duplicates, or backfills an independent timing analysis.
+  boundary, including its default-on
+  [Timing Analysis Configuration](turn-logging.md#timing-analysis-configuration).
+  It never runs, duplicates, or backfills an independent timing analysis.
 - A direct `build-all` invocation is a current user instruction that names `build-all` explicitly
   as this skill's mode. It grants the Jira-write, commit, push, and protected-merge authority needed
   for the configured task, plus release and deployment authority for the repository-configured

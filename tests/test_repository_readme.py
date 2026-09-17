@@ -103,14 +103,14 @@ class RepositoryReadmeTest(unittest.TestCase):
             flat_outputs,
         )
 
-    def test_calls_out_current_and_planned_turn_logging(self) -> None:
+    def test_documents_default_on_timing_analysis_without_disabling_turn_logging(self) -> None:
         section = " ".join(self.text.split("## Turn logging", 1)[1].split())
         self.assertIn("`spec`, `plan`, `ship`, and `build-all`", section)
         self.assertIn("`logs/LOG-{slug}.md`", section)
         self.assertIn("bug-tracking tickets", section)
-        self.assertIn("planned default", section.lower())
-        self.assertIn("ticket-only", section)
-        self.assertIn("only when explicitly enabled", section)
+        self.assertIn("enabled by default", section)
+        self.assertIn("~/.config/agent-task/timing-analysis.md", section)
+        self.assertIn("Raw logging and the per-turn `## Analytics Prelude` continue", section)
         self.assertIn("skills/agent-task/references/turn-logging.md", section)
         self.assertIn("## Timing Analysis", section)
         self.assertIn("every planned ticket completes", section)

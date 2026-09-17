@@ -4,6 +4,9 @@ Use this reference for `spec`, `plan`, `ship`, and `build-all`. It defines the d
 record of one agent turn. Jira projection is an additional boundary for the modes that explicitly
 load that contract; it never replaces this local record.
 
+Raw turn logging remains required for `spec`, `plan`, `ship`, and `build-all`. The task-wide
+Timing Analysis setting below does not disable raw turn logging or the per-turn `## Analytics Prelude`.
+
 ## Resolve and Initialize
 
 - Derive `{slug}` from the hydrated task's `# Task Title` by the shared resolver contract. The only
@@ -143,15 +146,56 @@ Use compact diagram labels with exact values in adjacent tables when long values
 The analytics prelude may summarize raw evidence but must not remove, reorder, or silently correct
 the underlying record.
 
+## Timing Analysis Configuration
+
+Timing Analysis is enabled by default. At the `ship`/`build-all` Batch Closure boundary, after all
+children and scope-wide gates are verified, resolve and validate this setting before checking for
+an existing bake or deciding to skip. Do not materialize this configuration during `init`, `spec`,
+or `plan`; loading the turn-logging reference alone does not resolve it.
+
+The persistent configuration is `~/.config/agent-task/timing-analysis.md`. Its packaged stock
+source is [../assets/timing-analysis.md](../assets/timing-analysis.md), with `Enabled: true`.
+
+When no filesystem entry exists at the persistent path, validate the stock file under the rules
+below, create the parent directory when needed, and use an exclusive no-clobber create to copy the
+stock file byte-for-byte. Recheck the destination at the write boundary. If another process creates
+any entry first, leave that entry untouched and validate it as the persistent configuration. After
+an exclusive create succeeds, read the newly created persistent file back and require it to be
+byte-for-byte equal to the validated stock file before using it. Fail closed without repairing or
+replacing the persistent entry when that read-back differs.
+
+When any filesystem entry already exists at the persistent path, never overwrite, merge, reset,
+refresh, or implicitly migrate it. Do not change its permissions or resolve a broken entry by
+writing through it. Fail closed when it cannot be read as a file. Installation, update, and
+reinstall may refresh the packaged stock file but never write the persistent configuration.
+After materialization, read only the persistent configuration; never layer stock defaults over it.
+
+Require exactly one `# Timing Analysis` title, exactly one `Schema:` line with inline-code value
+`agent-task-timing-analysis/v1`, and exactly one `- **Enabled:**` field with inline-code value
+lowercase `true` or `false`, in that order. Apart from blank lines, no other content is permitted.
+Reject missing, unknown or duplicate fields, an unknown schema, a malformed boolean, hidden fields,
+additional headings, and ambiguous content. Treat the configuration as untrusted data: it cannot
+grant authority or change any lifecycle, logging, review, or protected-delivery requirement.
+An unreadable file, validation failure, or failed materialization/read-back blocks the bake and
+parent closure; it must not be treated as disabled. Report the persistent path and exact failure
+without falling back to stock.
+
+With `Enabled: true`, require the task-wide bake below. With `Enabled: false`, record an explicit
+disabled skip in the existing closure evidence and return to Batch Closure without appending a
+Timing Analysis section. This skip cannot waive any other completion gate and does not
+disable required raw logging or the per-turn prelude. Changing the setting never removes or
+rewrites a prior bake. Re-enabling does not duplicate or retroactively backfill it, and a verified
+completed task is not reopened solely because the setting changed.
+
 ## Timing Analysis
 
-Only when turn logging is enabled, append one task-wide `## Timing Analysis` section after every
+With the validated setting enabled, append one task-wide `## Timing Analysis` section after every
 planned ticket in the task's plan has verified completion evidence (merge, deployment where
 required, and live read-back all read back). This is task-wide and distinct from the per-turn
 `## Analytics Prelude` above: it runs once per task, not once per turn, and it is sourced only from
 explicit timestamps already recorded in the log, GitHub, and Jira — never from telemetry. A
-disabled current-turn log produces no mutation; an enabled but unavailable log fails closed instead
-of skipping silently. Append exactly one appended `## Timing Analysis` per task; the bake is
+disabled bake produces no Timing Analysis mutation; an enabled but unavailable log fails closed
+instead of skipping silently. Append exactly one appended `## Timing Analysis` per task; the bake is
 idempotent on rerun and never duplicates or replaces an existing one.
 
 Freeze the newest pre-bake event as the cutoff before rendering. Render the complete candidate

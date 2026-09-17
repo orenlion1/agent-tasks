@@ -39,7 +39,8 @@ KNOWN_HEADINGS = {
     },
     "turn-logging.md": {
         "Resolve and Initialize", "Turn Entry", "Agent Feedback", "Skill Invocations",
-        "Safety and Trust", "Analytics Prelude", "Timing Analysis", "Jira Projection",
+        "Safety and Trust", "Analytics Prelude", "Timing Analysis Configuration",
+        "Timing Analysis", "Jira Projection",
         "Completion and Recovery",
     },
 }
