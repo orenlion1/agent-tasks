@@ -135,9 +135,8 @@ class TurnLoggingContractTest(unittest.TestCase):
     def test_jira_projection_is_live_turn_scoped_and_ticket_scoped(self) -> None:
         tickets = normalized(TICKETS)
 
-        self.assertIn("one logical comment per turn and corresponding ticket", tickets)
-        self.assertIn("as soon as the ticket scope is known", tickets)
-        self.assertIn("refresh it with each user-visible status message", tickets)
+        self.assertIn("one new comment for each eligible feedback event", tickets)
+        self.assertIn("create a fresh comment for each user-visible feedback event", tickets)
         self.assertIn("picked up or its status or evidence is changed", tickets)
         self.assertIn("Do not fan one turn out to unrelated inventory rows", tickets)
         self.assertIn("`ship` and `build-all`", tickets)
@@ -146,7 +145,7 @@ class TurnLoggingContractTest(unittest.TestCase):
         tickets = normalized(TICKETS)
 
         for phrase in (
-            "`Turn status: In Progress`",
+            "Turn status: In Progress` remains distinct",
             "`Started`",
             "`Last activity`",
             "exact resume invocation",
@@ -162,9 +161,9 @@ class TurnLoggingContractTest(unittest.TestCase):
     def test_jira_projection_is_idempotent_complete_and_read_back(self) -> None:
         tickets = normalized(TICKETS)
 
-        self.assertIn("`agent-task-turn:{slug}:{turn-id}:{jira-key}`", tickets)
-        self.assertIn("ordered append-only status segments", tickets)
-        self.assertIn("`:event:{sequence}:part:{part}`", tickets)
+        self.assertIn("agent-task-feedback:{slug}:{turn-id}:{jira-key}:{event-sequence}", tickets)
+        self.assertIn("every event is append-only", tickets)
+        self.assertIn("agent-task-feedback:{slug}:{turn-id}:{jira-key}:{event-sequence}", tickets)
         self.assertIn("bounded recent comments", tickets)
         self.assertIn("returned comment ID", tickets)
         self.assertIn("preserve all parts in order", tickets)

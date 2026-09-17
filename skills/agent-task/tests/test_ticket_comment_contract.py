@@ -34,9 +34,10 @@ class TicketCommentContractTest(unittest.TestCase):
             self.tickets,
         )
 
-    def test_posting_is_turn_scoped_complete_and_idempotent(self) -> None:
-        self.assertIn("one logical comment per turn and corresponding ticket", self.tickets)
-        self.assertIn("Do not create one comment per tool event", self.tickets)
+    def test_posting_is_event_scoped_complete_and_idempotent(self) -> None:
+        self.assertIn("one new comment for each eligible feedback event", self.tickets)
+        self.assertIn("Never update or replace an earlier feedback comment", self.tickets)
+        self.assertIn("A code-review report is indivisible", self.tickets)
         self.assertIn(
             "Never paste diffs, file contents, raw command output, tool calls, or tool results",
             self.tickets,
@@ -45,7 +46,7 @@ class TicketCommentContractTest(unittest.TestCase):
         self.assertIn("returned comment ID only", self.tickets)
 
     def test_comments_show_live_turn_status_and_resume_guidance(self) -> None:
-        self.assertIn("`Turn status: In Progress`", self.tickets)
+        self.assertIn("remains distinct from the Jira issue workflow status", self.tickets)
         self.assertIn("refresh it with each user-visible status message", self.tickets)
         self.assertIn("`Last activity`", self.tickets)
         self.assertIn("exact resume invocation", self.tickets)
@@ -53,24 +54,21 @@ class TicketCommentContractTest(unittest.TestCase):
         self.assertIn("signal to inspect and resume", self.tickets)
         self.assertIn("never proof of failure", self.tickets)
 
-    def test_projection_adapts_when_the_surface_cannot_update_comments(self) -> None:
+    def test_projection_is_append_only_when_the_surface_cannot_update_comments(self) -> None:
         for phrase in (
-            "update-in-place",
-            "ordered append-only status segments",
-            "lack of comment-update capability is not a blocker",
-            "Use `Event 0`",
-            "`Event {sequence}`",
-            "new feedback and skill invocations",
-            "`:part:{part}` for `update-in-place`",
-            "`:event:{sequence}:part:{part}`",
-            "do not recursively project",
+            "comment-creation and bounded lookup operations",
+            "every event is append-only",
+            "event sequence",
+            "fresh comment for each user-visible feedback event",
+            "stable marker `agent-task-feedback:{slug}:{turn-id}:{jira-key}:{event-sequence}`",
+            "never duplicate a confirmed event",
         ):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, self.tickets)
 
     def test_complete_turn_routes_to_the_active_child_and_parent_events_separately(self) -> None:
         self.assertIn(
-            "Project the complete turn only to the active child ticket",
+            "Project each event only to the active child ticket",
             self.tickets,
         )
         self.assertIn(
@@ -83,7 +81,7 @@ class TicketCommentContractTest(unittest.TestCase):
         for phrase in (
             "initial projection",
             "same-turn specification and planning feedback",
-            "ordered skill invocations",
+            "same-turn specification and planning feedback as separate comments",
             "ordered, idempotent, and lossless",
             "preserve all parts in order",
         ):
