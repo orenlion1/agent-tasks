@@ -33,38 +33,44 @@ cannot advance until an external condition changes.
 Installation requires repository read access; private forks or mirrors need matching credentials.
 Prefer a supported host's native plugin:
 
-```bash
-# Codex 0.153.4+
+Codex 0.153.4+:
+
+```sh
 codex plugin marketplace add orenlion1/agent-tasks
 codex plugin add agent-tasks@agent-tasks
-codex plugin list --json
-
-# Claude Code 2.1.263+
-claude plugin marketplace add orenlion1/agent-tasks
-claude plugin install agent-tasks@agent-tasks
-claude plugin list --json
-
-# OpenCode V2 beta
-opencode2 plugin add github:orenlion1/agent-tasks
-opencode2 plugin list
 ```
 
-Each list command reports plugin version `0.2.10`. Start a new host session, confirm `agent-task` is
-in the skill catalog, then invoke `$agent-task` in Codex or `/agent-task` in Claude Code and
-OpenCode.
+Claude Code 2.1.263+:
+
+```sh
+claude plugin marketplace add orenlion1/agent-tasks
+claude plugin install agent-tasks@agent-tasks
+```
+
+OpenCode V2 beta:
+
+```sh
+opencode2 plugin add github:orenlion1/agent-tasks
+```
+
+The current plugin version is `0.2.10`; see the [skills guide](skills/README.md) for version
+verification. Start a new host session, confirm `agent-task` is in the skill catalog, then invoke
+`$agent-task` in Codex or `/agent-task` in Claude Code and OpenCode.
 
 After completing release steps 1–5 in the
 [versioning and release guide](VERSIONING.md), refresh installed native plugins and read back the
 released version:
 
-```bash
-# 6a. Upgrade Codex and verify its installed plugin version.
-codex plugin marketplace upgrade agent-tasks
-codex plugin list --json
+Upgrade Codex:
 
-# 6b. Upgrade Claude Code and verify its installed plugin version.
+```sh
+codex plugin marketplace upgrade agent-tasks
+```
+
+Update Claude Code:
+
+```sh
 claude plugin update agent-tasks@agent-tasks
-claude plugin list --json
 ```
 
 Start a new Codex or Claude Code session after the upgrade and confirm `agent-task` is present in
@@ -87,24 +93,37 @@ separates observed smoke evidence from unverified host behavior.
 Use the open `skills` CLI for `agent-task` alone, stable OpenCode, or a host without a native
 plugin route:
 
-```bash
-# Codex
+Codex:
+
+```sh
 npx skills add orenlion1/agent-tasks --skill agent-task --global --agent codex --yes
 npx skills list --global --agent codex
+```
 
-# GitHub Copilot
+GitHub Copilot:
+
+```sh
 npx skills add orenlion1/agent-tasks --skill agent-task --global --agent github-copilot --yes
 npx skills list --global --agent github-copilot
+```
 
-# Claude Code
+Claude Code:
+
+```sh
 npx skills add orenlion1/agent-tasks --skill agent-task --global --agent claude-code --yes
 npx skills list --global --agent claude-code
+```
 
-# OpenCode stable
+OpenCode stable:
+
+```sh
 npx skills add orenlion1/agent-tasks --skill agent-task --global --agent opencode --yes
 npx skills list --global --agent opencode
+```
 
-# Pin the verified feature release instead of following the default branch
+Pin the verified feature release instead of following the default branch:
+
+```sh
 npx skills add orenlion1/agent-tasks@0.2.10 --skill agent-task --global --agent codex --yes
 ```
 
