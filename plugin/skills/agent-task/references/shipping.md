@@ -131,6 +131,10 @@ For every frontend ticket:
 - Record deployed revision and live read-back in each deployment-gated ticket's evidence. Close
   Jira work only after every required acceptance, review, merge, deployment, and live-verification
   gate is read back.
+- After the last ticket's merge is read back, `ship` reaches the task-wide `## Timing Analysis`
+  bake through the Batch Closure gate in [tickets.md](tickets.md): after ticket execution and
+  before parent closure. An enabled bake failure blocks completion; a disabled skip or successful
+  bake permits the parent transition to continue.
 - Stop on a failed gate, dependency conflict, scope ambiguity, missing external authority for an
   operation not granted above, or unavailable configured deployment path. Do not continue to the
   next ticket after an incomplete current ticket.

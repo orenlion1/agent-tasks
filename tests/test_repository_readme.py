@@ -8,6 +8,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 README = ROOT / "README.md"
+SKILLS_README = ROOT / "skills" / "README.md"
 
 
 class RepositoryReadmeTest(unittest.TestCase):
@@ -111,6 +112,13 @@ class RepositoryReadmeTest(unittest.TestCase):
         self.assertIn("ticket-only", section)
         self.assertIn("only when explicitly enabled", section)
         self.assertIn("skills/agent-task/references/turn-logging.md", section)
+        self.assertIn("## Timing Analysis", section)
+        self.assertIn("every planned ticket completes", section)
+        self.assertIn("explicit timestamps", section)
+        self.assertIn("elapsed", section.lower())
+        self.assertIn("runtime", section.lower())
+        self.assertIn("unobserved gaps", section.lower())
+        self.assertIn("render-tested", section.lower())
 
     def test_is_concise_and_avoids_the_old_reference_manual_shape(self) -> None:
         self.assertLess(len(self.text.split()), 1_200)
@@ -126,6 +134,24 @@ class RepositoryReadmeTest(unittest.TestCase):
             with self.subTest(removed_heading=removed_heading):
                 self.assertNotIn(f"## {removed_heading}", self.text)
         self.assertFalse((ROOT / "agent-tasks-pitch.md").exists())
+
+
+class SkillsReadmeTimingAnalysisTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.text = SKILLS_README.read_text(encoding="utf-8")
+
+    def test_documents_the_enabled_post_ticket_timing_analysis(self) -> None:
+        text = " ".join(self.text.split())
+        self.assertIn("## Timing Analysis", text)
+        self.assertIn("every planned ticket completes", text)
+        self.assertIn("explicit timestamps", text)
+        self.assertIn("elapsed", text.lower())
+        self.assertIn("runtime", text.lower())
+        self.assertIn("unobserved gaps", text.lower())
+        self.assertIn("render-tested", text.lower())
+        self.assertIn("only when", text.lower())
+        self.assertIn("enabled", text.lower())
 
 
 if __name__ == "__main__":

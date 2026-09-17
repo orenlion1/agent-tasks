@@ -618,6 +618,12 @@ to the parent separately. A phase without a verified key or Jira-write authority
 and records the exact unprojected gap. A closing terminal summary supplements the event stream
 rather than replacing earlier events.
 
+Only when the current turn's local log is enabled, and only once every planned ticket completes,
+`ship` and `build-all` append one `## Timing Analysis` to the task's log: Mermaid views computed
+from explicit timestamps, with elapsed time kept distinct from tool runtime, unobserved gaps
+labeled, and every block render-tested before it lands. See
+[`references/turn-logging.md`](agent-task/references/turn-logging.md).
+
 ## Resume a Task
 
 Each mode inspects its expected local and remote outcome once per run before mutation. Reissuing

@@ -227,6 +227,106 @@ class TurnLoggingContractTest(unittest.TestCase):
         self.assertIn("the first verified child Jira key", build_all)
         self.assertIn("turn-log Jira projection", build_all)
 
+    def test_timing_analysis_is_task_wide_and_distinct_from_the_analytics_prelude(self) -> None:
+        contract = self.logging_contract()
+
+        self.assertIn("## Timing Analysis", contract)
+        self.assertIn("task-wide", contract)
+        self.assertIn("Only when turn logging is enabled", contract)
+        self.assertIn("every planned ticket", contract)
+        self.assertIn("verified completion evidence", contract)
+        self.assertIn(
+            "distinct from the per-turn `## Analytics Prelude`",
+            contract,
+        )
+
+    def test_timing_analysis_freezes_a_cutoff_and_never_recurses(self) -> None:
+        contract = self.logging_contract()
+
+        self.assertIn("Freeze the newest pre-bake event", contract)
+        self.assertIn("Render the complete candidate outside the log", contract)
+        self.assertIn("append it once", contract)
+        self.assertIn("Later parent-closure and delivery events", contract)
+        self.assertIn("never move the cutoff", contract)
+        self.assertIn("never trigger a recursive bake", contract)
+
+    def test_timing_analysis_enablement_is_fail_closed(self) -> None:
+        contract = self.logging_contract()
+
+        self.assertIn("A disabled current-turn log produces no mutation", contract)
+        self.assertIn("an enabled but unavailable log fails closed", contract)
+        self.assertIn("exactly one appended `## Timing Analysis`", contract)
+        self.assertIn("idempotent", contract)
+
+    def test_timing_analysis_requires_the_five_views(self) -> None:
+        contract = self.logging_contract()
+
+        for phrase in (
+            "end-to-end Gantt timeline",
+            "five-entity sequence diagram",
+            "Codex, GitHub, GitHub Actions, Copilot",
+            "Jira",
+            "Copilot request-to-review latency chart",
+            "review feedback-loop diagram",
+            "compact table of totals, medians, and ranges",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, contract)
+
+    def test_timing_analysis_calculation_rules_are_explicit(self) -> None:
+        contract = self.logging_contract()
+
+        for phrase in (
+            "only explicit timestamps",
+            "elapsed time",
+            "tool runtime",
+            "label",
+            "unobserved gap",
+            "omit",
+            "incomplete",
+            "Never invent attribution",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, contract)
+
+    def test_timing_analysis_render_tests_before_append_and_mutates_only_the_target_log(self) -> None:
+        contract = self.logging_contract()
+
+        self.assertIn("Render-test every required Mermaid block", contract)
+        self.assertIn("before appending", contract)
+        self.assertIn("A render failure blocks the bake", contract)
+        self.assertIn("mutates nothing", contract)
+        self.assertIn("only the target log file", contract)
+
+    def test_batch_closure_gates_the_parent_transition_on_the_task_wide_bake(self) -> None:
+        tickets = normalized(TICKETS)
+
+        self.assertIn("Evaluate task-wide `## Timing Analysis` bake eligibility", tickets)
+        self.assertIn("only after every child and every scope-wide gate is verified", tickets)
+        self.assertIn("before the parent Epic transition", tickets)
+        self.assertIn(
+            "A required bake failure leaves the parent open",
+            tickets,
+        )
+        self.assertIn(
+            "a successful bake or an explicit disabled skip permits the parent transition",
+            tickets,
+        )
+        self.assertIn("rides the existing closure-evidence change", tickets)
+        self.assertIn("never opens a standalone branch, commit, pull request, merge, or status-only carrier", tickets)
+
+    def test_shipping_and_build_all_reach_the_task_wide_bake_exactly_once(self) -> None:
+        shipping = normalized(SHIPPING)
+        build_all = normalized(BUILD_ALL)
+
+        self.assertIn("reaches the task-wide `## Timing Analysis` bake", shipping)
+        self.assertIn("Batch Closure", shipping)
+        self.assertIn("after ticket execution and before parent closure", shipping)
+        self.assertIn("An enabled bake failure blocks completion", shipping)
+
+        self.assertIn("reuses shipping's task-wide bake", build_all)
+        self.assertIn("never runs, duplicates, or backfills an independent timing analysis", build_all)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -143,6 +143,40 @@ Use compact diagram labels with exact values in adjacent tables when long values
 The analytics prelude may summarize raw evidence but must not remove, reorder, or silently correct
 the underlying record.
 
+## Timing Analysis
+
+Only when turn logging is enabled, append one task-wide `## Timing Analysis` section after every
+planned ticket in the task's plan has verified completion evidence (merge, deployment where
+required, and live read-back all read back). This is task-wide and distinct from the per-turn
+`## Analytics Prelude` above: it runs once per task, not once per turn, and it is sourced only from
+explicit timestamps already recorded in the log, GitHub, and Jira — never from telemetry. A
+disabled current-turn log produces no mutation; an enabled but unavailable log fails closed instead
+of skipping silently. Append exactly one appended `## Timing Analysis` per task; the bake is
+idempotent on rerun and never duplicates or replaces an existing one.
+
+Freeze the newest pre-bake event as the cutoff before rendering. Render the complete candidate
+outside the log and append it once at current EOF. Later parent-closure and delivery events never
+move the cutoff and never trigger a recursive bake.
+
+Include exactly these five views, computed only from explicit timestamps:
+
+- An end-to-end Gantt timeline of the task's elapsed wall-clock phases.
+- A five-entity sequence diagram covering Codex, GitHub, GitHub Actions, Copilot, and Jira.
+- A Copilot request-to-review latency chart.
+- A review feedback-loop diagram.
+- A compact table of totals, medians, and ranges.
+
+Calculate using only explicit timestamps already present in the record. Clearly distinguish
+elapsed event intervals from tool runtime: label an elapsed interval as elapsed wall-clock time
+between two named endpoints, never as tool or model runtime. Label every unobserved gap. Omit an
+incomplete timing pair rather than guessing its missing endpoint. Never invent attribution of a gap
+or interval to a specific actor, tool, or cause not evidenced by an explicit timestamp.
+
+Render-test every required Mermaid block using the existing Mermaid render-test mechanism before
+appending. A render failure blocks the bake: it mutates nothing, and only the target log file is
+ever mutated by a successful bake. Never modify any file other than the task's own
+`logs/LOG-{slug}.md`.
+
 ## Jira Projection
 
 - For `ship`, and for `build-all` once the active ticket has a verified Jira key, project the

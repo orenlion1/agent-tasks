@@ -5,7 +5,7 @@
 Agent Skills makes the agent capable. **agent-tasks makes the work follow your standards.**
 
 Use `agent-task` to route a defect or enhancement through the lifecycle with consistent artifacts,
-ticket transitions, and durable, customizable resume evidence.
+ticket transitions, and durable resume evidence.
 
 [`agent-skills`](https://github.com/addyosmani/agent-skills) supplies the engineering workflows.
 [`agent-task`](skills/agent-task/SKILL.md) is the customization layer that applies those workflows
@@ -18,7 +18,7 @@ The workflow adds:
 - feature-branch or isolated-worktree setup;
 - bug-tracking tickets and lifecycle transitions;
 - resumable status in durable files; and
-- explicit boundaries around what each invocation may do.
+- explicit boundaries on what each invocation may do.
 
 It supports Codex, Claude Code, GitHub Copilot, and OpenCode.
 
@@ -74,11 +74,9 @@ the host's skill catalog.
 
 Codex and Claude Code install the dedicated 21-file runtime distribution under `plugin/`, generated
 from canonical `skills/agent-task` sources. CI excludes repository-only maintenance files and
-verifies a pristine reinstall after seeding a stale file. OpenCode V2 loads
-`opencode-plugin.mjs`, which registers the same
-canonical skill through the V2 skill transform. The current stable OpenCode 1.18 plugin API does not
-expose that transform, so use the per-skill fallback below on stable OpenCode. The native package
-adds no hooks, commands, or MCP servers.
+verifies a pristine reinstall after seeding a stale file. OpenCode V2 loads `opencode-plugin.mjs`
+through the same V2 skill transform; stable OpenCode 1.18 lacks that transform, so use the
+per-skill fallback below there. The native package adds no hooks, commands, or MCP servers.
 
 The [skills guide](skills/README.md) includes native update/removal commands, exact version
 read-back, and the stable OpenCode boundary. The [versioning and release guide](VERSIONING.md)
@@ -86,8 +84,8 @@ separates observed smoke evidence from unverified host behavior.
 
 ## Per-skill fallback
 
-Use the open `skills` CLI when you want only `agent-task`, need stable OpenCode support, or use a
-host without a native plugin route:
+Use the open `skills` CLI for `agent-task` alone, stable OpenCode, or a host without a native
+plugin route:
 
 ```bash
 # Codex
@@ -189,15 +187,18 @@ the work:
 | Bug-tracking issues | Team-visible work items that move through the default lifecycle |
 
 The repository also contains the resulting code, tests, review, pull request, merge, and deployment
-evidence when those outcomes apply to the task. Together, these outputs provide a checkable record
-of what was requested, what was built, and how it was verified.
+evidence when those outcomes apply, giving a checkable record of what was requested, built, and
+verified.
 
 ## Turn logging
 
 Today, `spec`, `plan`, `ship`, and `build-all` append user-visible feedback and invoked skills
 to `logs/LOG-{slug}.md`; implementation work also projects ticket-scoped updates to bug-tracking
 tickets. The planned default is ticket-only turn logging, with the local file written only when
-explicitly enabled. See the [turn-logging contract](skills/agent-task/references/turn-logging.md).
+explicitly enabled. When enabled, once every planned ticket completes, `ship`/`build-all` append one
+`## Timing Analysis`: Mermaid views from explicit timestamps, elapsed time distinct from tool
+runtime, unobserved gaps labeled, render-tested before landing.
+See the [turn-logging contract](skills/agent-task/references/turn-logging.md).
 
 ## License
 
