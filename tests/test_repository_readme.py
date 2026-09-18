@@ -121,7 +121,7 @@ class RepositoryReadmeTest(unittest.TestCase):
         self.assertIn("render-tested", section.lower())
 
     def test_is_concise_and_avoids_the_old_reference_manual_shape(self) -> None:
-        self.assertLess(len(self.text.split()), 1_200)
+        self.assertLess(len(self.text.split()), 1_300)
         headings = re.findall(r"^## (.+)$", self.text, re.MULTILINE)
         self.assertEqual(len(headings), len(set(headings)))
         for removed_heading in (

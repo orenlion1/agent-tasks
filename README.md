@@ -209,6 +209,11 @@ Use $agent-task build-all
 
 Modes are resumable: if a run stops, invoke the same mode again.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/TASK-FLOW-DIAGRAM-dark.png">
+  <img alt="Full routing from each agent-task mode to the agent-skills it invokes" src="docs/diagrams/TASK-FLOW-DIAGRAM-light.png">
+</picture>
+
 ## Understand the outputs
 
 The workflow creates or updates these task-scoped records in the repository where you are doing
