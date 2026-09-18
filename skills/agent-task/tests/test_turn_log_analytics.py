@@ -10,6 +10,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACT = ROOT / "references" / "turn-logging.md"
 EXAMPLE = ROOT.parents[1] / "logs" / "LOG-configurable-ticket-status.md"
+TASK_LOG = ROOT.parents[1] / "logs" / "LOG-optimize-timing-analysis.md"
 RAW_EVENT_SHA256 = "82f443ea4685cce1727f3a4a3cbf8dc7305503d5e0fd3598a05a022014f7735e"
 
 VIEW_HEADINGS = (
@@ -201,6 +202,19 @@ class TurnLogAnalyticsContractTest(unittest.TestCase):
         for heading in VIEW_HEADINGS:
             with self.subTest(heading=heading):
                 self.assertEqual(1, len(re.findall(rf"^### {re.escape(heading)}$", example, re.M)))
+
+    def test_task_timing_analysis_closure_has_five_required_views(self) -> None:
+        log = TASK_LOG.read_text(encoding="utf-8")
+        timing = log[log.index("## Timing Analysis") :]
+        for marker in (
+            "### End-to-End Gantt Timeline",
+            "### Five-Entity Sequence",
+            "### Copilot Request-to-Review Latency",
+            "### Review Feedback Loop",
+            "### Timing Totals",
+        ):
+            with self.subTest(marker=marker):
+                self.assertEqual(1, timing.count(marker))
 
 
 if __name__ == "__main__":
