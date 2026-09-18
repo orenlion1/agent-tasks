@@ -166,6 +166,36 @@ class TurnLogAnalyticsContractTest(unittest.TestCase):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, contract.lower())
 
+    def test_timing_analysis_guardrails_preserve_explicit_boundaries(self) -> None:
+        contract = normalized(CONTRACT)
+        for phrase in (
+            "endpoint table",
+            "complete generation record",
+            "gen a",
+            "task elapsed time",
+            "person, provider, or tool",
+            "exact-turn total",
+            "dollar estimate",
+            "gen b",
+            "completion-aligned",
+            "b1 mapping",
+            "interpolate usage",
+            "sum cumulative metadata again",
+            "per-call timestamps and durations may be absent",
+            "complete child-agent coverage",
+            "each denominator visible",
+            "field/value pair",
+            "independently timestamped git evidence",
+            "missing joins from missing activity",
+            "evaluation coverage",
+            "tool/test outcomes",
+            "deployment validation",
+            "direct task/turn/mode tags",
+            "exact-turn totals remain unavailable",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, contract.lower())
+
     def test_example_contains_each_required_analytics_view(self) -> None:
         example = EXAMPLE.read_text(encoding="utf-8")
         for heading in VIEW_HEADINGS:

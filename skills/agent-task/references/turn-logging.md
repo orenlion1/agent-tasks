@@ -110,26 +110,35 @@ Use these permanent traceability IDs and never renumber them. Each view uses exp
 timestamps or retrieved fields and states its measurement boundary:
 
 - `R1`: Turn-log and AgentO11y generation-span overlay with separate lanes, turn boundary markers,
-  generation spans, and gaps labeled `Unobserved by AgentO11y`.
+  an endpoint table for precise alignment, and gaps labeled `Unobserved by AgentO11y`. Retain a
+  complete generation record (including Gen A) without assigning all of its usage to this turn.
 - `R2`: Recorded generation-span versus unobserved-gap decomposition of the matched telemetry
-  envelope; neither component substitutes for turn elapsed time.
+  envelope; neither component substitutes for task elapsed time. Do not attribute a gap to a
+  person, provider, or tool.
 - `R3`: Per-generation cached input, fresh input, non-reasoning output, and reasoning output, plus
-  cache share of input. Partition reasoning from output so it is not counted twice.
+  cache share of input. Compare explicit partitions only; do not fabricate an exact-turn total or
+  dollar estimate, and retain Gen B separately when it is post-completion evidence.
 - `R4`: Cumulative input, cached input, output, and reasoning usage at generation completion, with
-  observed branch tags annotated without causal claims.
-- `R5`: Tool-call Pareto plus per-generation tool mix. Counts describe composition only.
-- `R6`: Per-generation shares of recorded span time, token usage, and tool calls. Treat the result
-  as concentration, not productivity or quality.
+  observed branch tags annotated without causal claims. Use completion-aligned values and the B1
+  mapping in R7; never interpolate usage inside a generation or sum cumulative metadata again.
+- `R5`: Tool-call Pareto plus per-generation tool mix. Counts describe composition only; per-call
+  timestamps and durations may be absent, and exported records do not establish complete child-agent coverage.
+- `R6`: Per-generation shares of recorded span time, token usage, and tool calls. Keep each
+  denominator visible and treat the result as concentration, never as efficiency, productivity,
+  or quality.
 - `R7`: Branch-phase swimlane with compact labels and an adjacent mapping table containing every
-  exact observed `git.branch` tag. A revision-shaped tag is not proof of detached Git state.
+  exact observed `git.branch` field/value pair. A revision-shaped tag is not proof of detached Git
+  state; use independently timestamped Git evidence for checkout-history analysis.
 - `R8`: Cross-source coverage matrix for turn-log timestamps, AgentO11y spans, GitHub/Actions,
-  Copilot, and Jira. This is provenance coverage, not a performance score.
-- `R9`: Telemetry-completeness and quality-coverage panel covering conversation match,
-  completions, errors, annotations/evaluations, boundary alignment, branch tags, and unavailable
-  tool-call duration.
-- `R10`: Agent-task lifecycle-mode correlation and model-usage profile. Use the confidence order
-  tagged, time-contained, boundary-crossing, then outside or ambiguous. `SYNC` and `STREAM` are
-  generation modes, never agent-task lifecycle modes.
+  Copilot, and Jira, with linked evidence anchors. This is provenance coverage, not a performance
+  score; distinguish missing joins from missing activity.
+- `R9`: Separate panels for telemetry completeness, evaluation coverage, tool/test outcomes, and
+  deployment validation, covering conversation match, completions, errors, annotations/evaluations,
+  boundary alignment, branch tags, and unavailable tool-call duration.
+- `R10`: Agent-task lifecycle-mode correlation and model-usage profile. Prefer direct task/turn/mode
+  tags; otherwise use the confidence order tagged, time-contained, boundary-crossing, then outside
+  or ambiguous. `SYNC` and `STREAM` are generation modes, never agent-task lifecycle modes, and
+  exact-turn totals remain unavailable when evidence is insufficient.
 - `G1`: Apply the source-boundary and calculation guardrails in this section across `R1`-`R10`;
   it has no standalone chart or takeaway/suggestion pair.
 
