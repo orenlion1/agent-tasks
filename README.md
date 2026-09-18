@@ -233,7 +233,7 @@ Opt out before closure; re-enable with:
 ```markdown
 - **Enabled:** `true`
 ```
-Raw logging and the per-turn `## Analytics Prelude` continue. AgentO11y enrichment defaults on;
+Raw logging and the per-turn `## Analytics Prelude` continue. AgentO11y enrichment defaults on.
 In that file, set or add this field to skip telemetry:
 
 ```markdown
