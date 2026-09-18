@@ -213,9 +213,9 @@ repository.
 `spec`, `plan`, `ship`, and `build-all` log feedback/skills to `logs/LOG-{slug}.md`;
 shipping updates bug-tracking tickets.
 
-Timing Analysis is enabled by default. Once every planned ticket completes, `ship`/`build-all` append
-`## Timing Analysis`: explicit timestamps, elapsed time distinct from runtime, labeled unobserved gaps,
-render-tested diagrams.
+`## Timing Analysis`, enabled by default after every planned ticket completes, precedes raw turns,
+preserving reports and records byte-for-byte: explicit timestamps, elapsed versus runtime, unobserved
+gaps, render-tested diagrams.
 
 Closure creates `~/.config/agent-task/timing-analysis.md` if absent; update/reinstall never overwrite
 it. To disable the bake:

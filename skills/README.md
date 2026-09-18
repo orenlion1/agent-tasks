@@ -619,9 +619,10 @@ and records the exact unprojected gap. A closing terminal summary supplements th
 rather than replacing earlier events.
 
 Task-wide Timing Analysis is enabled by default. Only once every planned ticket completes,
-`ship` and `build-all` append one `## Timing Analysis` to the task's log: Mermaid views computed
-from explicit timestamps, with elapsed time kept distinct from tool runtime, unobserved gaps
-labeled, and every block render-tested before it lands.
+`ship` and `build-all` save one `## Timing Analysis` before the first raw `## Turn:` and its
+analytics prelude. Existing reports move intact without duplication or recalculation; raw records
+remain byte-for-byte unchanged. The Mermaid views use explicit timestamps, with elapsed time kept
+distinct from tool runtime, unobserved gaps labeled, and every block render-tested before it lands.
 
 At that Batch Closure boundary, the absent `~/.config/agent-task/timing-analysis.md` is seeded from
 [`assets/timing-analysis.md`](agent-task/assets/timing-analysis.md) using an exclusive no-clobber

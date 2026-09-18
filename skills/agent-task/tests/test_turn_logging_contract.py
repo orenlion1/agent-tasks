@@ -244,7 +244,8 @@ class TurnLoggingContractTest(unittest.TestCase):
 
         self.assertIn("Freeze the newest pre-bake event", contract)
         self.assertIn("Render the complete candidate outside the log", contract)
-        self.assertIn("append it once", contract)
+        self.assertIn("insert it once above the raw turns", contract)
+        self.assertNotIn("append it once at current EOF", contract)
         self.assertIn("Later parent-closure and delivery events", contract)
         self.assertIn("never move the cutoff", contract)
         self.assertIn("never trigger a recursive bake", contract)
@@ -254,8 +255,70 @@ class TurnLoggingContractTest(unittest.TestCase):
 
         self.assertIn("disabled bake produces no Timing Analysis mutation", contract)
         self.assertIn("an enabled but unavailable log fails closed", contract)
-        self.assertIn("exactly one appended `## Timing Analysis`", contract)
+        self.assertIn("exactly one task-wide `## Timing Analysis`", contract)
         self.assertIn("idempotent", contract)
+
+    def test_timing_analysis_precedes_raw_turns_without_separating_their_preludes(self) -> None:
+        contract = self.logging_contract()
+
+        for phrase in (
+            "after the log title and schema",
+            "before the first raw `## Turn:`",
+            "before the first turn's `## Analytics Prelude`",
+            "any turn ID",
+            "Later raw events still append at EOF",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, contract)
+
+    def test_existing_timing_analysis_relocates_intact_without_rebaking(self) -> None:
+        contract = self.logging_contract()
+
+        for phrase in (
+            "relocate the complete existing report byte-for-byte",
+            "never recalculate it or change its frozen cutoff",
+            "already in the required position is a no-op",
+            "explicit presentation request may relocate an existing report",
+            "even for a completed task or a disabled bake",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, contract)
+
+    def test_timing_analysis_boundaries_exclude_fences_and_trailing_raw_events(self) -> None:
+        contract = self.logging_contract()
+
+        for phrase in (
+            "outside fenced code blocks",
+            "nested report headings belong to the report",
+            "trailing raw feedback, skill events, and closure records do not",
+            "Never use the next level-two heading or EOF alone",
+            "multiple task-wide reports or ambiguous boundaries",
+            "stop without mutation",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, contract)
+
+    def test_timing_analysis_save_verifies_raw_bytes_and_concurrent_changes(self) -> None:
+        contract = self.logging_contract()
+
+        for phrase in (
+            "Read the target as bytes",
+            "stage the candidate outside the log",
+            "raw bytes and their order are identical",
+            "existing report bytes are identical",
+            "re-read the target and compare it with the original snapshot",
+            "concurrent changes abort the write",
+            "Read the saved file back",
+            "report the updated file path",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, contract)
+
+    def test_missing_timing_analysis_requires_eligible_generation_and_missing_data_labels(self) -> None:
+        contract = self.logging_contract()
+
+        self.assertIn("If no report exists and the enabled bake is eligible", contract)
+        self.assertIn("Clearly identify unavailable data in each affected view", contract)
 
     def test_timing_analysis_requires_the_five_views(self) -> None:
         contract = self.logging_contract()
@@ -288,11 +351,11 @@ class TurnLoggingContractTest(unittest.TestCase):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, contract)
 
-    def test_timing_analysis_render_tests_before_append_and_mutates_only_the_target_log(self) -> None:
+    def test_timing_analysis_render_tests_before_insertion_and_mutates_only_the_target_log(self) -> None:
         contract = self.logging_contract()
 
         self.assertIn("Render-test every required Mermaid block", contract)
-        self.assertIn("before appending", contract)
+        self.assertIn("before insertion", contract)
         self.assertIn("A render failure blocks the bake", contract)
         self.assertIn("mutates nothing", contract)
         self.assertIn("only the target log file", contract)

@@ -152,6 +152,10 @@ class SkillsReadmeTimingAnalysisTest(unittest.TestCase):
         self.assertIn("render-tested", text.lower())
         self.assertIn("only when", text.lower())
         self.assertIn("enabled", text.lower())
+        self.assertIn("before the first raw `## Turn:`", text)
+        self.assertIn("Existing reports move intact", text)
+        self.assertIn("raw records remain byte-for-byte unchanged", text)
+        self.assertNotIn("append one `## Timing Analysis`", text)
 
 
 if __name__ == "__main__":

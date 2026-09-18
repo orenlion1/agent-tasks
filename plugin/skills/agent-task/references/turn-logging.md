@@ -23,7 +23,8 @@ Timing Analysis setting below does not disable raw turn logging or the per-turn 
   task and replace the template's `- None.` entry. Never index a planned or failed write.
 - Treat the raw turn record as append-only. Never overwrite, truncate, reorder, or rewrite an
   earlier raw event; append a labeled correction when later evidence changes an entry. The
-  completed analytics prelude defined below is a derived presentation region, not raw event state.
+  completed analytics prelude and task-wide Timing Analysis defined below are derived presentation
+  regions, not raw event state.
 
 ## Turn Entry
 
@@ -187,7 +188,7 @@ turn-logging reference alone does not resolve it. An invalid policy blocks the b
 closure without falling back to stock, independently of telemetry availability.
 
 With `Enabled: true`, require the task-wide bake below. With `Enabled: false`, record an explicit
-disabled skip in the existing closure evidence and return to Batch Closure without appending a
+disabled skip in the existing closure evidence and return to Batch Closure without inserting a
 Timing Analysis section. This skip cannot waive any other completion gate and does not
 disable required raw logging or the per-turn prelude. Changing the setting never removes or
 rewrites a prior bake. Re-enabling does not duplicate or retroactively backfill it, and a verified
@@ -197,18 +198,38 @@ Neither `AgentO11y Enabled: false` nor unavailable telemetry disables the task-w
 
 ## Timing Analysis
 
-With the validated setting enabled, append one task-wide `## Timing Analysis` section after every
+With the validated setting enabled, save exactly one task-wide `## Timing Analysis` section after every
 planned ticket in the task's plan has verified completion evidence (merge, deployment where
 required, and live read-back all read back). This is task-wide and distinct from the per-turn
 `## Analytics Prelude` above: it runs once per task, not once per turn, and it is sourced only from
 explicit timestamps already recorded in the log, GitHub, and Jira — never from telemetry. A
 disabled bake produces no Timing Analysis mutation; an enabled but unavailable log fails closed
-instead of skipping silently. Append exactly one appended `## Timing Analysis` per task; the bake is
-idempotent on rerun and never duplicates or replaces an existing one.
+instead of skipping silently. The bake is idempotent on rerun and never duplicates or regenerates
+an existing report.
 
-Freeze the newest pre-bake event as the cutoff before rendering. Render the complete candidate
-outside the log and append it once at current EOF. Later parent-closure and delivery events never
-move the cutoff and never trigger a recursive bake.
+Place the complete report after the log title and schema and before the first raw `## Turn:`.
+If present, place it before the first turn's `## Analytics Prelude`, keeping that prelude immediately
+beside its own turn. This applies to any turn ID, without matching a particular UUID. Later raw events
+still append at EOF.
+
+When an existing report is below the raw turns, relocate the complete existing report byte-for-byte;
+never recalculate it or change its frozen cutoff. A report already in the required position is a no-op.
+An explicit presentation request may relocate an existing report even for a completed task or a disabled
+bake, without reopening the task or running the bake. Automatic placement remains part of enabled,
+eligible closure; never backfill or reopen completed tasks solely to change presentation.
+
+Identify the complete report boundary outside fenced code blocks before editing: nested report headings
+belong to the report; trailing raw feedback, skill events, and closure records do not, even when they
+follow the report within the same turn. Never use the next level-two heading or EOF alone to delimit a
+legacy report. Distinguish legacy per-turn telemetry preludes that used the same heading from the
+task-wide five-view report. With multiple task-wide reports or ambiguous boundaries, stop without
+mutation. For new reports, enclose the complete section in `<!-- agent-task-timing-analysis:start -->`
+and `<!-- agent-task-timing-analysis:end -->` markers; preserve existing reports without adding markers.
+
+If no report exists and the enabled bake is eligible, generate the five views below. Freeze the newest
+pre-bake event as the cutoff before rendering. Render the complete candidate outside the log and insert
+it once above the raw turns. Later parent-closure and delivery events never move the cutoff and never
+trigger a recursive bake.
 
 Include exactly these five views, computed only from explicit timestamps:
 
@@ -223,11 +244,21 @@ elapsed event intervals from tool runtime: label an elapsed interval as elapsed 
 between two named endpoints, never as tool or model runtime. Label every unobserved gap. Omit an
 incomplete timing pair rather than guessing its missing endpoint. Never invent attribution of a gap
 or interval to a specific actor, tool, or cause not evidenced by an explicit timestamp.
+Clearly identify unavailable data in each affected view; retain the required view with an explicit
+unavailable-data label when no supported measurements exist.
 
 Render-test every required Mermaid block using the existing Mermaid render-test mechanism before
-appending. A render failure blocks the bake: it mutates nothing, and only the target log file is
-ever mutated by a successful bake. Never modify any file other than the task's own
-`logs/LOG-{slug}.md`.
+insertion or relocation. A render failure blocks the bake or move: it mutates nothing.
+
+Read the target as bytes and stage the candidate outside the log. Compare the original and candidate
+with only the identified Timing Analysis region excluded: raw bytes and their order are identical,
+and title/schema and per-turn preludes are unchanged. For relocation, also verify the existing report
+bytes are identical. Confirm exactly one task-wide report precedes the first raw turn and its prelude.
+Immediately before saving, re-read the target and compare it with the original snapshot; concurrent
+changes abort the write and require rebuilding from a fresh snapshot. Read the saved file back and
+repeat the byte, count, and order checks; report the updated file path and verification evidence.
+Mutate only the target log file: the task's own `logs/LOG-{slug}.md`, or the existing task log named
+in an explicit presentation request. Preserve all other files.
 
 ## Jira Projection
 
