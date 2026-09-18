@@ -31,6 +31,7 @@ RUNTIME_SKILL_FILES = (
     "references/specification.md",
     "references/ticket-statuses.md",
     "references/tickets.md",
+    "references/timing-analysis.md",
     "references/turn-logging.md",
     "scripts/resolve_task_names.sh",
 )

@@ -643,11 +643,40 @@ if you want to opt out. To re-enable, change only the field to:
 - **Enabled:** `true`
 ```
 
-This does not disable raw turn logging or the per-turn `## Analytics Prelude`. The setting is
-resolved only at closure; `init`, `spec`, and `plan` do not create it. Invalid or unreadable
-configuration blocks the bake and parent closure without falling back to defaults. A valid false
-records an explicit disabled skip; changing the setting never removes an existing bake, duplicates
-it, or reopens a completed task. See the
+`Enabled` does not disable raw turn logging or the per-turn `## Analytics Prelude`. A valid false
+records an explicit bake skip; changing the setting never removes an existing bake, duplicates it,
+or reopens a completed task.
+
+AgentO11y is optional enrichment, controlled independently by a default-on setting. To keep the
+local timing bake enabled while skipping AgentO11y diagnostics and telemetry, use:
+
+```markdown
+# Timing Analysis
+
+Schema: `agent-task-timing-analysis/v1`
+
+- **Enabled:** `true`
+- **AgentO11y Enabled:** `false`
+```
+
+Existing v1 files with only `Enabled` remain valid: their schema-defined AgentO11y default is true,
+and automatic reads/upgrades leave the file unchanged. Init and analytics resolve this dependency
+policy read-only; an absent file uses validated stock for that read. Automatic file creation stays
+at Batch Closure. An explicit user choice to change the dependency is applied as a targeted,
+validated edit and read back; it never silently changes `Enabled`.
+
+After the task editor opens, enabled init diagnostics run concurrently with required prerequisites:
+check `agento11y doctor` and installation for the current coding agent. Report sanitized problems
+and offer setup or disabling the dependency. Unavailable optional telemetry does not block valid
+local initialization or timing work; unrelated required checks retain their gates. Disabled
+AgentO11y means no enrichment discovery, doctor, installation prompts or telemetry requests.
+
+Enabled queries require the active host's verified effective `user` tag and matching context, and
+apply that filter before bounded conversation matching. Missing or ambiguous identity skips only
+telemetry; it never permits an unfiltered query. Local R1 intervals, R8 coverage, and other supported
+views continue from their evidence. Invalid/unreadable policy blocks init before identity resolution
+and analytics/closure without falling back to defaults; raw logging still continues. See the shared
+[timing policy](agent-task/references/timing-analysis.md) and
 [Timing Analysis Configuration](agent-task/references/turn-logging.md#timing-analysis-configuration).
 
 ## Resume a Task

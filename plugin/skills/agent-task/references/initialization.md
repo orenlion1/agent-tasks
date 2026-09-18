@@ -30,8 +30,10 @@ Use this reference only for `init`.
 - Wait for both the editor and every concurrent preflight to finish before Resolve Identity. If the
   editor finishes first, reread the saved file and await the preflights. If the preflights finish
   first, await the editor. If the opener cannot report completion, pause until the user confirms
-  the file is saved. If any preflight fails, preserve the saved draft and stop before identity
-  resolution, checkout changes, or placeholder replacement. Join or terminate every task-owned
+  the file is saved. If a required configured preflight fails or timing policy is invalid, preserve
+  the saved draft and stop before identity resolution, checkout changes, or placeholder replacement.
+  The optional AgentO11y diagnostic is exempt from the stop-on-preflight-failure rule.
+  Join or terminate every task-owned
   job before returning. No task-owned background process may survive `init`.
 
 ## Prerequisite Preflight
@@ -49,6 +51,15 @@ filesystem entry exists at that path. Do not invoke the router during prerequisi
 prerequisites verify its discovery only. Retain each preflight handle so the editor and all
 configured checks can be joined before Resolve Identity. A configuration error is a failed
 preflight.
+
+After the waiting editor opener starts, also resolve policy and run the optional Init Diagnostics
+in [timing-analysis.md](timing-analysis.md), concurrently with the configured prerequisite preflight.
+This phase-specific diagnostic applies to existing persistent prerequisite configurations without
+adding or executing hidden stock blocks; `Configuration` remains the only source of configured
+prerequisite blocks. It does not load or perform turn logging. Join its job with the editor and
+preflights before Resolve Identity. An invalid timing policy blocks identity resolution; an
+unresolved optional telemetry problem only records degraded capability. Preserve every required
+configured prerequisite gate.
 
 ## Inputs
 

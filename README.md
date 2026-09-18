@@ -78,7 +78,7 @@ the host's skill catalog.
 
 ## Prefer a native integration?
 
-Codex and Claude Code install the dedicated 22-file runtime distribution under `plugin/`, generated
+Codex and Claude Code install the dedicated 23-file runtime distribution under `plugin/`, generated
 from canonical `skills/agent-task` sources. CI excludes repository-only maintenance files and
 verifies a pristine reinstall after seeding a stale file. OpenCode V2 loads `opencode-plugin.mjs`
 through the same V2 skill transform; stable OpenCode 1.18 lacks that transform, so use the
@@ -205,21 +205,20 @@ the work:
 | `logs/LOG-{slug}.md` | User-visible feedback and the engineering skills invoked for the task |
 | Bug-tracking issues | Team-visible work items that move through the default lifecycle |
 
-The repository also contains the resulting code, tests, review, pull request, merge, and deployment
-evidence when those outcomes apply, giving a checkable record of what was requested, built, and
-verified.
+Applicable code, tests, review, pull request, merge, and deployment evidence are recorded in the
+repository.
 
 ## Turn logging
 
 `spec`, `plan`, `ship`, and `build-all` log feedback/skills to `logs/LOG-{slug}.md`;
 shipping updates bug-tracking tickets.
 
-Timing Analysis is enabled by default. Once every planned ticket completes, `ship`/`build-all`
-append `## Timing Analysis`: explicit timestamps, elapsed time distinct from tool runtime,
-labeled unobserved gaps, render-tested diagrams.
+Timing Analysis is enabled by default. Once every planned ticket completes, `ship`/`build-all` append
+`## Timing Analysis`: explicit timestamps, elapsed time distinct from runtime, labeled unobserved gaps,
+render-tested diagrams.
 
-At closure, `~/.config/agent-task/timing-analysis.md` is created if absent; never overwritten on
-update/reinstall. To disable:
+Closure creates `~/.config/agent-task/timing-analysis.md` if absent; update/reinstall never overwrite
+it. To disable the bake:
 
 ```markdown
 # Timing Analysis
@@ -229,13 +228,19 @@ Schema: `agent-task-timing-analysis/v1`
 - **Enabled:** `false`
 ```
 
-Before first closure, create the directory and file shown. Re-enable with:
+Opt out before closure; re-enable with:
 
 ```markdown
 - **Enabled:** `true`
 ```
+Raw logging and the per-turn `## Analytics Prelude` continue. AgentO11y enrichment defaults on;
+In that file, set or add this field to skip telemetry:
 
-Raw logging and the per-turn `## Analytics Prelude` continue. Invalid configuration blocks closure.
+```markdown
+- **AgentO11y Enabled:** `false`
+```
+
+Invalid configuration blocks closure.
 [Configuration contract](skills/agent-task/references/turn-logging.md#timing-analysis-configuration).
 
 ## License

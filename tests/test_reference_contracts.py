@@ -32,6 +32,9 @@ KNOWN_HEADINGS = {
         "Materialize Configuration", "Validate Configuration", "Resolve Lifecycle",
         "Authority and Boundaries",
     },
+    "timing-analysis.md": {
+        "Resolve Configuration", "Validate Configuration", "Init Diagnostics", "Authorized Toggle",
+    },
     "tickets.md": {
         "Preconditions", "Inventory", "Synchronization Preflight", "Synchronization",
         "Status Lifecycle", "Evidence Commits", "Batch Closure",

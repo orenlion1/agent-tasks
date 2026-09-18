@@ -27,6 +27,7 @@ const files = [
   "skills/agent-task/references/specification.md",
   "skills/agent-task/references/ticket-statuses.md",
   "skills/agent-task/references/tickets.md",
+  "skills/agent-task/references/timing-analysis.md",
   "skills/agent-task/references/turn-logging.md",
   "skills/agent-task/scripts/resolve_task_names.sh",
 ];

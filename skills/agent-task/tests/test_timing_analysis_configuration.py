@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 REPO = ROOT.parents[1]
 STOCK = ROOT / "assets" / "timing-analysis.md"
 CONTRACT = ROOT / "references" / "turn-logging.md"
+POLICY = ROOT / "references" / "timing-analysis.md"
 
 
 def normalized(path: Path) -> str:
@@ -21,17 +22,17 @@ class TimingAnalysisConfigurationTest(unittest.TestCase):
         missing = [phrase for phrase in phrases if phrase not in text]
         self.assertEqual([], missing, f"missing contract in {path.relative_to(REPO)}")
 
-    def test_stock_configuration_has_one_enabled_boolean_defaulting_to_true(self) -> None:
+    def test_stock_configuration_has_independent_booleans_defaulting_to_true(self) -> None:
         self.assertTrue(STOCK.is_file(), "missing packaged Timing Analysis configuration")
         self.assertRegex(
             STOCK.read_text(encoding="utf-8"),
             r"\A# Timing Analysis\n\nSchema: `agent-task-timing-analysis/v1`\n\n"
-            r"- \*\*Enabled:\*\* `true`\n\Z",
+            r"- \*\*Enabled:\*\* `true`\n- \*\*AgentO11y Enabled:\*\* `true`\n\Z",
         )
 
     def test_seeding_is_no_clobber_and_preserves_user_configuration(self) -> None:
         self.require_phrases(
-            CONTRACT,
+            POLICY,
             "`~/.config/agent-task/timing-analysis.md`",
             "[../assets/timing-analysis.md](../assets/timing-analysis.md)",
             "exclusive no-clobber create",
@@ -45,7 +46,7 @@ class TimingAnalysisConfigurationTest(unittest.TestCase):
 
     def test_invalid_configuration_blocks_the_bake_and_parent_closure(self) -> None:
         self.require_phrases(
-            CONTRACT,
+            POLICY,
             "exactly one `# Timing Analysis` title",
             "`agent-task-timing-analysis/v1`",
             "exactly one `- **Enabled:**` field",
@@ -54,10 +55,11 @@ class TimingAnalysisConfigurationTest(unittest.TestCase):
             "malformed boolean",
             "hidden fields",
             "untrusted data",
-            "blocks the bake and parent closure",
+            "blocks init before identity resolution and blocks analytics/closure",
             "must not be treated as disabled",
             "without falling back to stock",
         )
+        self.require_phrases(CONTRACT, "blocks the bake and parent closure")
 
     def test_configuration_is_resolved_at_the_shared_closure_boundary(self) -> None:
         self.require_phrases(

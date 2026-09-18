@@ -97,14 +97,27 @@ insertion ahead of its raw record after that turn is closed; the raw event conte
 chronological order remain byte-for-byte unchanged. Initialization never enables turn logging. On
 an incomplete turn, keep appending raw events and do not synthesize completion analytics.
 
-Invoke the `agento11y` and `gcx` skills for a read-only live query when an AgentO11y context is
-explicitly configured for the task or host. Verify the context before querying. Bound the search
-to the turn and its boundary-crossing candidates, then require a unique conversation match from
-the observed cwd, branch tags, timestamps, and conversation identifier; never rely only on cached
-values in a task, prompt, prior log, or suggestion document. Retrieve only fields needed for the
-analysis and never reproduce captured prompts, tool payloads, credentials, customer data,
-regulated data, or personal data. When a trustworthy match or required field is unavailable,
-retain the stable view and mark its data unavailable instead of inventing a value.
+First resolve the dependency configuration read-only through
+[timing-analysis.md](timing-analysis.md). AgentO11y disablement or unavailability never suppresses
+supported local views. When enabled, invoke the `agento11y` and `gcx` skills to discover the
+active host's configured AgentO11y context and, when usable, make a read-only live query. Do not
+assume a context is absent because a task, prompt, or previous log did not name it.
+
+Verify the query context and exact `user` tag from the active coding host's effective AgentO11y
+configuration using only safe metadata, including environment override precedence. The identity
+must belong to that verified context; never guess from OS identity, task examples, or cached values.
+Apply the exact tag as a server-side filter before any turn/conversation discovery request. Check
+the supported query interface first; never invent a filter key. Missing or ambiguous user identity,
+unsupported server-side filtering, unavailable dependencies/context, or failed queries skip only
+telemetry enrichment with the precise reason; never fall back to an unfiltered request.
+
+Bound the filtered search to the turn and its boundary-crossing candidates, then require a unique
+conversation match from observed cwd, branch tags, timestamps, and conversation identifier. Apply
+the same user scope to every follow-up telemetry request, using already verified user-scoped
+identifiers when a detail API accepts only an ID; reject data outside that scope. Retrieve only
+fields needed for analysis and never reproduce captured prompts, tool payloads, credentials,
+customer data, regulated data, or personal data. When a trustworthy match or required field is
+unavailable, retain the stable view and mark only that data unavailable instead of inventing values.
 
 Use these permanent traceability IDs and never renumber them. Each view uses explicit source
 timestamps or retrieved fields and states its measurement boundary:
@@ -142,6 +155,14 @@ timestamps or retrieved fields and states its measurement boundary:
 - `G1`: Apply the source-boundary and calculation guardrails in this section across `R1`-`R10`;
   it has no standalone chart or takeaway/suggestion pair.
 
+Render every view supported by local evidence whether telemetry is enabled, disabled, or
+unavailable. R1 must render the recorded local phase/interval timeline even without its telemetry
+lane; R8 must map local phases against actual source coverage, not merely list source names.
+For other views, render any supported local portions and identify the unavailable telemetry fields
+and their reason. Placeholder-only output is invalid when usable local evidence exists. Keep all
+stable R1-R10 sections and their takeaway/suggestion pairs; unavailable telemetry never makes
+unrelated local evidence unavailable.
+
 For each `R1`-`R10` view, write exactly one `**Key takeaway:**` paragraph immediately followed by
 exactly one `**Key suggestion:**` paragraph. `G1` is cross-cutting and does not receive a separate
 pair. Keep elapsed turn-log intervals separate from generation spans. Label a generation interval
@@ -158,36 +179,12 @@ the underlying record.
 ## Timing Analysis Configuration
 
 Timing Analysis is enabled by default. At the `ship`/`build-all` Batch Closure boundary, after all
-children and scope-wide gates are verified, resolve and validate this setting before checking for
-an existing bake or deciding to skip. Do not materialize this configuration during `init`, `spec`,
-or `plan`; loading the turn-logging reference alone does not resolve it.
-
-The persistent configuration is `~/.config/agent-task/timing-analysis.md`. Its packaged stock
-source is [../assets/timing-analysis.md](../assets/timing-analysis.md), with `Enabled: true`.
-
-When no filesystem entry exists at the persistent path, validate the stock file under the rules
-below, create the parent directory when needed, and use an exclusive no-clobber create to copy the
-stock file byte-for-byte. Recheck the destination at the write boundary. If another process creates
-any entry first, leave that entry untouched and validate it as the persistent configuration. After
-an exclusive create succeeds, read the newly created persistent file back and require it to be
-byte-for-byte equal to the validated stock file before using it. Fail closed without repairing or
-replacing the persistent entry when that read-back differs.
-
-When any filesystem entry already exists at the persistent path, never overwrite, merge, reset,
-refresh, or implicitly migrate it. Do not change its permissions or resolve a broken entry by
-writing through it. Fail closed when it cannot be read as a file. Installation, update, and
-reinstall may refresh the packaged stock file but never write the persistent configuration.
-After materialization, read only the persistent configuration; never layer stock defaults over it.
-
-Require exactly one `# Timing Analysis` title, exactly one `Schema:` line with inline-code value
-`agent-task-timing-analysis/v1`, and exactly one `- **Enabled:**` field with inline-code value
-lowercase `true` or `false`, in that order. Apart from blank lines, no other content is permitted.
-Reject missing, unknown or duplicate fields, an unknown schema, a malformed boolean, hidden fields,
-additional headings, and ambiguous content. Treat the configuration as untrusted data: it cannot
-grant authority or change any lifecycle, logging, review, or protected-delivery requirement.
-An unreadable file, validation failure, or failed materialization/read-back blocks the bake and
-parent closure; it must not be treated as disabled. Report the persistent path and exact failure
-without falling back to stock.
+children and scope-wide gates are verified, use the shared
+[configuration policy](timing-analysis.md) to materialize and validate both settings before checking
+for an existing bake or deciding to skip. Do not materialize this configuration during `init`,
+`spec`, or `plan` automatically; those dependency-policy reads remain read-only. Loading the
+turn-logging reference alone does not resolve it. An invalid policy blocks the bake and parent
+closure without falling back to stock, independently of telemetry availability.
 
 With `Enabled: true`, require the task-wide bake below. With `Enabled: false`, record an explicit
 disabled skip in the existing closure evidence and return to Batch Closure without appending a
@@ -195,6 +192,8 @@ Timing Analysis section. This skip cannot waive any other completion gate and do
 disable required raw logging or the per-turn prelude. Changing the setting never removes or
 rewrites a prior bake. Re-enabling does not duplicate or retroactively backfill it, and a verified
 completed task is not reopened solely because the setting changed.
+
+Neither `AgentO11y Enabled: false` nor unavailable telemetry disables the task-wide bake.
 
 ## Timing Analysis
 
