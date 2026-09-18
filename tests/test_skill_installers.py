@@ -144,7 +144,7 @@ class SkillInstallersTest(unittest.TestCase):
     def test_root_readme_leads_with_native_plugin_choices(self) -> None:
         text = ROOT_README.read_text(encoding="utf-8")
         self.assertLess(text.index("## Quick Start"), text.index("## Per-skill fallback"))
-        self.assertIn("## Prefer a native integration?", text)
+        self.assertIn("## How the native plugin is packaged", text)
         for command in (
             "codex plugin marketplace add orenlion1/agent-tasks",
             "codex plugin add agent-tasks@agent-tasks",

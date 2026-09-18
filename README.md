@@ -97,16 +97,12 @@ claude plugin update agent-tasks@agent-tasks
 
 Then start a new session and confirm `agent-task` is listed.
 
-## Prefer a native integration?
+## How the native plugin is packaged
 
-Codex and Claude Code install the dedicated 23-file runtime distribution under `plugin/`, generated
-from canonical `skills/agent-task` sources. CI excludes repository-only maintenance files and
-verifies a pristine reinstall after seeding a stale file. OpenCode V2 loads `opencode-plugin.mjs`
-through the same V2 skill transform; stable OpenCode 1.18 lacks that transform, so use the
-per-skill fallback below there. The native package adds no hooks, commands, or MCP servers.
-
-The [skills guide](skills/README.md) includes native update/removal commands, exact version
-read-back, and the stable OpenCode boundary.
+Codex and Claude Code install a dedicated 23-file runtime distribution under `plugin/`, generated
+from canonical `skills/agent-task` sources; CI excludes repository-only maintenance files and
+verifies a pristine reinstall. Stable OpenCode 1.18 lacks the V2 skill transform, so use the
+per-skill fallback below there; the [skills guide](skills/README.md) covers that boundary.
 
 ## Per-skill fallback
 

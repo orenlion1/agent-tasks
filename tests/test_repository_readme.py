@@ -27,7 +27,7 @@ class RepositoryReadmeTest(unittest.TestCase):
 
     def test_states_the_quick_start_defaults_and_status_customization(self) -> None:
         section = self.text.split("## Quick Start", 1)[1].split(
-            "## Prefer a native integration?", 1
+            "## How the native plugin is packaged", 1
         )[0]
         self.assertIn("bug tracker", section)
         for status in ("To Do", "In Progress", "Blocked", "In Review", "Done"):
