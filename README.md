@@ -22,6 +22,28 @@ The workflow adds:
 
 It supports Codex, Claude Code, GitHub Copilot, and OpenCode.
 
+## How a task flows
+
+```mermaid
+flowchart LR
+    subgraph lifecycle["agent-task lifecycle (this repo)"]
+        init --> spec --> plan --> ship
+    end
+    subgraph library["agent-skills (addyosmani)"]
+        s1[spec-driven-development]
+        s2[planning-and-task-breakdown]
+        s3[test-driven-development]
+        s4[code-review-and-quality]
+    end
+    spec -.->|routes| s1
+    plan -.->|routes| s2
+    ship -.->|routes| s3
+    ship -.->|routes| s4
+```
+
+Each stage routes to the right skill and leaves a durable file behind; the
+[full routing diagram](docs/diagrams/TASK-FLOW-DIAGRAM.md) lists every skill.
+
 ## Quick Start
 
 You can use the default workflow immediately if your bug tracker uses `To Do`, `In Progress`,
@@ -73,8 +95,7 @@ Update Claude Code:
 claude plugin update agent-tasks@agent-tasks
 ```
 
-Start a new Codex or Claude Code session after the upgrade and confirm `agent-task` is present in
-the host's skill catalog.
+Then start a new session and confirm `agent-task` is listed.
 
 ## Prefer a native integration?
 
@@ -85,8 +106,7 @@ through the same V2 skill transform; stable OpenCode 1.18 lacks that transform, 
 per-skill fallback below there. The native package adds no hooks, commands, or MCP servers.
 
 The [skills guide](skills/README.md) includes native update/removal commands, exact version
-read-back, and the stable OpenCode boundary. The [versioning and release guide](VERSIONING.md)
-separates observed smoke evidence from unverified host behavior.
+read-back, and the stable OpenCode boundary.
 
 ## Per-skill fallback
 
@@ -138,9 +158,8 @@ Installation includes the
 workflow copies it to the persistent user configuration at
 `~/.config/agent-task/prerequisites.md` without overwriting an existing file.
 
-Edit that persistent file to adjust the tools and checks that must be ready for your organization
-before task work proceeds. It survives skill updates, so your local requirements remain separate
-from the installed defaults.
+Edit that persistent file to set the tools and checks your organization requires; it survives
+skill updates.
 
 ## Customize ticket statuses
 
@@ -178,8 +197,7 @@ shortest complete route is:
 Use $agent-task build-all
 ```
 
-`build-all` runs the remaining lifecycle continuously. You can instead invoke one mode at a time
-when you want to inspect or direct each handoff:
+`build-all` runs the remaining lifecycle continuously, or invoke one mode at a time:
 
 | Mode | What it does |
 | --- | --- |
@@ -189,8 +207,7 @@ when you want to inspect or direct each handoff:
 | `ship` | Complete planned tickets, protected merge, configured deployment, live verification, and closure |
 | `build-all` | Run `spec`, `plan`, and `ship` without stopping between modes |
 
-Named modes are resumable. If a run stops, invoke the same mode again; the durable task and plan
-show the agent where to continue.
+Modes are resumable: if a run stops, invoke the same mode again.
 
 ## Understand the outputs
 
