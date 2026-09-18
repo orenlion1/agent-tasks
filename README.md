@@ -41,8 +41,8 @@ flowchart LR
     ship -.->|routes| s4
 ```
 
-Each stage routes to the right skill and leaves a durable file behind; the
-[full routing diagram](docs/diagrams/TASK-FLOW-DIAGRAM.md) lists every skill.
+A representative flow: each stage leaves a durable file behind, and the skills it invokes vary
+by task. See the [full routing diagram](docs/diagrams/TASK-FLOW-DIAGRAM.md).
 
 ## Quick Start
 
