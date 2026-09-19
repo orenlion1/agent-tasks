@@ -676,8 +676,8 @@ local initialization or timing work; unrelated required checks retain their gate
 AgentO11y means no enrichment discovery, doctor, installation prompts or telemetry requests.
 
 Enabled queries also require installed `agento11y` and `gcx`, configured integration for the active
-coding host, and that host's verified effective `user` tag and matching context, and
-apply that filter before bounded conversation matching. Missing or ambiguous identity skips only
+coding host, and that host's verified effective `user` tag and matching context. Apply that filter
+before bounded conversation matching. Missing or ambiguous identity skips only
 telemetry; it never permits an unfiltered query. Local R1 intervals, R8 coverage, and other supported
 views continue from their evidence. Invalid/unreadable policy blocks init before identity resolution
 and analytics/closure without falling back to defaults; raw logging still continues. See the shared
