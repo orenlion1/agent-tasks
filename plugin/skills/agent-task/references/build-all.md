@@ -5,6 +5,8 @@ Use this reference only for `build-all`.
 - Require an initialized `docs/tasks/TASK-{slug}.md` with a completed `Initialization Record`,
   including `Ticket surface`, and treat it as the identity anchor.
 - Execute `spec`, `plan`, and `ship` in order.
+- Record [mode-boundary events](turn-logging.md#mode-boundaries) around each executed child phase;
+  keep the outer `build-all` invocation and do not invent intervals for reused phase outcomes.
 - Before each phase, inspect its expected local and remote outcome once per run. Reuse verified
   completed work and resume the first incomplete phase. Do not re-inspect a phase already verified
   in this run.

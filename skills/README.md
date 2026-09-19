@@ -648,7 +648,10 @@ if you want to opt out. To re-enable, change only the field to:
 records an explicit bake skip; changing the setting never removes an existing bake, duplicates it,
 or reopens a completed task.
 
-AgentO11y is optional enrichment, controlled independently by a default-on setting. To keep the
+AgentO11y is optional enrichment with a default-on dependency setting. Enrichment requires both
+`Enabled: true` and `AgentO11y Enabled: true`; `Enabled: false` suppresses all enrichment queries,
+enriched graphs, and telemetry-based suggestions, including in the prelude. Init diagnostics remain
+controlled by the dependency setting independently. To keep the
 local timing bake enabled while skipping AgentO11y diagnostics and telemetry, use:
 
 ```markdown
@@ -672,13 +675,26 @@ and offer setup or disabling the dependency. Unavailable optional telemetry does
 local initialization or timing work; unrelated required checks retain their gates. Disabled
 AgentO11y means no enrichment discovery, doctor, installation prompts or telemetry requests.
 
-Enabled queries require the active host's verified effective `user` tag and matching context, and
+Enabled queries also require installed `agento11y` and `gcx`, configured integration for the active
+coding host, and that host's verified effective `user` tag and matching context, and
 apply that filter before bounded conversation matching. Missing or ambiguous identity skips only
 telemetry; it never permits an unfiltered query. Local R1 intervals, R8 coverage, and other supported
 views continue from their evidence. Invalid/unreadable policy blocks init before identity resolution
 and analytics/closure without falling back to defaults; raw logging still continues. See the shared
 [timing policy](agent-task/references/timing-analysis.md) and
 [Timing Analysis Configuration](agent-task/references/turn-logging.md#timing-analysis-configuration).
+
+When both settings and host readiness permit it, task-wide Timing Analysis adds per-mode model
+usage graphs and a coverage table for observed `spec`, `plan`, and `ship` phases. Explicit child
+boundaries inside `build-all` support attribution without counting the same generation again under
+its parent. A pre-bake checkpoint bounds the still-active `ship` interval without claiming mode
+completion; its metrics are partial through that cutoff. Boundary-crossing, conflicting, and unmatched
+generations stay separate; missing
+metrics are unavailable, never zero. Input/output usage, explicit model execution duration, and
+source-reported cost/currency appear only when supported. Every observed mode gets a measured,
+qualified next step, or an explicit insufficient-evidence statement and a next measurement.
+The report identifies its source, query time, analyzed interval, frozen cutoff, and exclusions.
+Dependency/retrieval gaps preserve the five local timing views; existing reports remain frozen.
 
 ## Resume a Task
 

@@ -44,13 +44,27 @@ materialization/read-back blocks init before identity resolution and blocks anal
 raw logging continues. It must not be treated as disabled. Report the persistent path and exact
 failure without falling back to stock; a malformed policy is not an optional telemetry failure.
 
-`Enabled` controls only the task-wide bake. `AgentO11y Enabled` controls optional dependency checks
-and telemetry enrichment independently, including when the task-wide bake is disabled. With
-`AgentO11y Enabled: false`, perform no AgentO11y enrichment discovery through `agento11y` or `gcx`,
-and no diagnostics, installation/configuration prompts, or telemetry queries. This does not affect
-unrelated uses of these tools. With `AgentO11y Enabled: true`, execute the applicable dependency
-checks and attempt authorized telemetry enrichment; lack of the dependency never disables local
-evidence or changes `Enabled`.
+`Enabled` controls the task-wide bake and gates all analytics enrichment, including per-turn prelude
+enrichment. Resolve both settings before enrichment discovery:
+
+| Enabled | AgentO11y Enabled | Analytics behavior |
+| --- | --- | --- |
+| `false` | Either | No enrichment queries, enriched graphs, or enrichment-based suggestions |
+| `true` | `false` | Local timing only; record AgentO11y disabled |
+| `true` | `true` | Enrich only after the readiness checks below |
+
+Before enrichment, both `agento11y` and `gcx` must be installed and configured for the active coding
+host, with a verified context and exact server-side user filter as defined in
+[turn-logging.md](turn-logging.md#analytics-prelude). Missing tools, wrong-host configuration,
+unavailable context, or retrieval failure skip only enrichment: record the precise reason and
+leave enabled local timing analysis available. During analytics, do not install tools, initiate
+authentication, or change configuration to render a report. Raw logging and supported local
+prelude views continue regardless of enrichment availability.
+
+Init diagnostics remain independent of `Enabled` and follow the optional procedure below.
+With `AgentO11y Enabled: false`, perform no AgentO11y enrichment discovery through `agento11y` or
+`gcx`, and no diagnostics, installation/configuration prompts, or telemetry queries. This does not
+affect unrelated uses of these tools. Neither setting may be silently changed to recover telemetry.
 
 ## Init Diagnostics
 

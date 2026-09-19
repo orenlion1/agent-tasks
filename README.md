@@ -251,7 +251,8 @@ Opt out before closure; re-enable with:
 ```markdown
 - **Enabled:** `true`
 ```
-Raw logging and the per-turn `## Analytics Prelude` continue. AgentO11y enrichment defaults on.
+Raw logging and the per-turn `## Analytics Prelude` continue with local views. Enrichment requires both
+settings enabled and configured agento11y/gcx; it adds per-mode model metrics and suggestions.
 In that file, set or add this field to skip telemetry:
 
 ```markdown
