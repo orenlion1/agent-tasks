@@ -126,8 +126,7 @@ Follow this sequence for each eligible captured pull request head SHA:
    expose a head SHA or creation timestamp. A Copilot request present in the first complete baseline
    scan is therefore ambiguous provider work: it must not create an automatic marker, and agent-task
    must not issue a manual request during that run. Poll only for a qualifying exact-head submitted
-   review and apply the bounded required/optional outcome if none appears. A stable head or later
-   disappearance does not retroactively correlate that baseline request.
+   review and apply the bounded required/optional outcome if none appears.
 
    The only accepted provider dispatch evidence is a Copilot GraphQL `ReviewRequest` ID that was
    absent from the complete baseline and newly appears after the complete baseline while the
@@ -179,9 +178,7 @@ Follow this sequence for each eligible captured pull request head SHA:
    directory and its parent, proceeding bottom-up from the pull-request directory through the
    selected state base and every newly created fallback ancestor. If fallback initialization creates
    `$HOME/.local`, explicitly sync `.local` and its pre-existing parent `$HOME`; if it creates
-   `$HOME/.local/state`, explicitly sync `state` and `.local`. Every new ancestor entry must therefore
-   be crash-durable before use. Never finalize an automatic marker or remove its claim while any newly
-   created ancestor remains unsynced.
+   `$HOME/.local/state`, explicitly sync `state` and `.local`.
 
    Before any marker or claim read or mutation, descriptor-relatively open or create `dispatch.lock`
    with `O_NOFOLLOW` and private mode `0600`, require a current-user-owned regular file with that exact
@@ -205,10 +202,8 @@ Follow this sequence for each eligible captured pull request head SHA:
    `dispatch.lock`, validate the opened claim again, compare its device and inode with an immediate
    no-follow parent-relative lookup, and only then remove that same parent-relative entry with
    `unlinkat`; every conforming contender is excluded across that identity-check-and-unlink boundary.
-   Never follow or remove an entry that changed identity. A sync failure is ambiguous: retain the claim when it still exists, otherwise
-   block on the durable marker/read-back state, and never retry a provider write. A symlink,
-   non-regular file, wrong owner, broader mode, changed entry, or unsupported safe primitive is also
-   ambiguous state and blocks dispatch.
+   A sync failure is ambiguous: retain the claim when it still exists, otherwise
+   block on the durable marker/read-back state, and never retry a provider write.
 
    An accepted marker has this exact field grammar and no other headings or fields:
 
@@ -286,8 +281,7 @@ Follow this sequence for each eligible captured pull request head SHA:
    another request. For `Required: true`, unresolved or
    invalid dispatch state also blocks accepting completion and merge. For `Required: false`, record the
    provider-state failure and continue only after every successfully observed review item is
-   dispositioned; never perform another provider mutation from that ambiguous state. This makes an old-head ambiguous claim discoverable
-   from a later head rather than hiding it in a sibling head path.
+   dispositioned; never perform another provider mutation from that ambiguous state.
 
    A pre-existing retained claim is never settled from a submitted review alone, even when that review
    matches the claim head: the review may predate the claim or come from independent or cross-host

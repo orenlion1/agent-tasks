@@ -64,7 +64,7 @@ prelude views continue regardless of enrichment availability.
 Init diagnostics remain independent of `Enabled` and follow the optional procedure below.
 With `AgentO11y Enabled: false`, perform no AgentO11y enrichment discovery through `agento11y` or
 `gcx`, and no diagnostics, installation/configuration prompts, or telemetry queries. This does not
-affect unrelated uses of these tools. Neither setting may be silently changed to recover telemetry.
+affect unrelated uses of these tools.
 
 ## Init Diagnostics
 

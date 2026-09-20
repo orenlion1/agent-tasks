@@ -8,8 +8,7 @@ Use this reference only for `build-all`.
 - Record [mode-boundary events](turn-logging.md#mode-boundaries) around each executed child phase;
   keep the outer `build-all` invocation and do not invent intervals for reused phase outcomes.
 - Before each phase, inspect its expected local and remote outcome once per run. Reuse verified
-  completed work and resume the first incomplete phase. Do not re-inspect a phase already verified
-  in this run.
+  completed work and resume the first incomplete phase.
 - Load only the phase reference currently being executed. Apply its prompts, gates, stop
   conditions, and verification requirements without weakening them.
 - Invoke the `using-agent-skills` router separately wherever the phase reference requires it.
@@ -20,7 +19,6 @@ Use this reference only for `build-all`.
   the specification and planning events. Project the turn to the active child ticket only, keep a
   phase without a verified key or Jira-write authority file-only with its exact unprojected gap
   recorded, and close each corresponding ticket projection with the observed turn outcome.
-- Do not recreate, recommit, repush, remerge, redeploy, or duplicate a verified outcome.
 - `build-all` reuses shipping's task-wide bake exactly once, at the shipping phase's Batch Closure
   boundary, including its default-on
   [Timing Analysis Configuration](turn-logging.md#timing-analysis-configuration).

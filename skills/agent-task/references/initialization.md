@@ -5,8 +5,7 @@ Use this reference only for `init`.
 ## Draft the Task
 
 - Begin with only the minimal local safety inspection needed to find the repository root, inspect
-  dirty state, and detect an existing draft or hydrated task. Do not wait for network, platform,
-  or Jira checks before opening the editor.
+  dirty state, and detect an existing draft or hydrated task.
 - For a new task, create `docs/tasks/TASK.md` from `assets/TASK.md` before resolving task identity.
   Populate every structured requirement already supplied by the user. Never overwrite an existing
   draft or hydrated task; resume the compatible artifact instead, or re-initialize it when only its

@@ -52,7 +52,7 @@ writes evidence to. Each field is a list item; a field whose value does not exis
   posted.
 
 `ship` fills every field as each result is observed or read back; each projecting mode appends its
-verified comment mapping to the last field. Nothing else in the plan duplicates these values.
+verified comment mapping to the last field.
 
 ## Synchronization Preflight
 
@@ -140,8 +140,7 @@ exactly equal the configured target; do not record mismatched state.
   configured target. When the exact target is absent, use the configured `required` flag: fail
   closed when it is `true`; when it is `false`, keep the last verified status in Jira and the
   inventory, record that the optional transition was unavailable, and continue code review at the
-  first boundary or continue the protected merge lifecycle at the second. This optional
-  absence is not a blocker and does not permit inventing or creating a workflow status.
+  first boundary or continue the protected merge lifecycle at the second.
   After the first boundary succeeds, retain that verified review status through ordinary finding,
   fix, and re-review cycles; never transition the issue back to the `ticket-picked-up` target for
   ordinary review findings.
@@ -218,8 +217,7 @@ to Jira as a live, one-way view of the local turn record; never as state the wor
   exceeds the provider payload limit, fail explicitly rather than splitting or truncating it. A
   ticket corresponds to the turn when its planned work is picked up or its status or evidence is
   changed. Project each event only to the active child ticket, and project parent-specific status
-  or evidence events to the parent separately, only when the turn acts on the parent. Do not fan
-  one event out to unrelated inventory rows.
+  or evidence events to the parent separately, only when the turn acts on the parent.
 - Before the first live projection, inspect the chosen surface's comment-creation and bounded
   lookup operations. Comment update capability is not needed: every event is append-only. Stop
   before ticket action when comment creation or bounded lookup is unavailable.
@@ -236,10 +234,8 @@ to Jira as a live, one-way view of the local turn record; never as state the wor
   specification and planning feedback as separate comments and preserves all parts in order.
 - `Turn status: In Progress` remains distinct from the Jira issue workflow status. Do not fan one
   turn out to unrelated inventory rows; project each event only to its active ticket.
-- The projection records `Started`, `Last activity`, and an exact resume invocation, and refreshes
-  the local event record with each user-visible status message. The field `Turn status: In Progress`
-  is distinct from the Jira issue workflow `Status`.
-- refresh it with each user-visible status message.
+- The projection records `Started`, `Last activity`, and an exact resume invocation; refresh it
+  with each user-visible status message.
 - `Turn status` is distinct from the Jira issue's workflow `Status`. Close a normally ending turn
   as `Completed`, `Blocked`, or `Degraded` from the observed outcome. An abruptly halted process
   leaves the last time-stamped in-progress view: the absence of newer status messages is a signal
@@ -263,8 +259,7 @@ to Jira as a live, one-way view of the local turn record; never as state the wor
 - Never paste diffs, file contents, raw command output, tool calls, or tool results. Never write
   credentials, tokens, customer data, regulated data, or personal data into a comment. Apply the
   same explicit redaction markers as the local log.
-- Verify creation or update by its returned comment ID only. Comment posting does not require the
-  full-issue read-back that issue creation and update require.
+- Verify creation or update by its returned comment ID only.
 - On a failed or unavailable live projection, append the exact gap locally, record the turn as
   `Degraded`, and stop before the next ticket rather than retrying without a bound. Report that
   failure once, but do not recursively project the feedback message that reports the projection

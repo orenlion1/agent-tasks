@@ -87,8 +87,7 @@ sensitive browser state.
   `https://www.google.com/chrome/`. For a missing MCP entry, quote the current host's exact setup
   command or configuration from the upstream client-configuration guide rather than giving only a
   generic package command. State whether the user must restart or refresh the host, then tell them
-  to rerun this prerequisite. Providing instructions does not authorize installation or
-  configuration and is not readiness evidence.
+  to rerun this prerequisite.
 - Validate the configured entry through successful MCP `initialize` and `tools/list` calls. Require
   `list_pages`, `take_snapshot`, `take_screenshot`, `list_console_messages`,
   `list_network_requests`, and `performance_start_trace`, then invoke the harmless `list_pages`
@@ -171,5 +170,4 @@ native Atlassian MCP entry is the surface, and the alternatives below exist for 
   printing account tokens or credential material.
 
 Stop before resolving task identity when the chosen surface fails. Preserve the draft and report
-the failed surface and its remediation. `acli rovodev doctor --twg` diagnoses the Rovo Dev
-installation, not the Jira surface, and does not replace this validation.
+the failed surface and its remediation.

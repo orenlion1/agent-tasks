@@ -34,9 +34,6 @@ Use the current repository when no other repositories are specified.
 
 ## Ticketing
 
-Optional Ticketing fields do not block execution. Do not prompt for missing optional values. Apply
-only stated defaults; otherwise leave them unset. Do not infer values.
-
 ### Jira Project (Mandatory)
 
 Enter project name.

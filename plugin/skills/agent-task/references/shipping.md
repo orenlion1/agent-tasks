@@ -77,9 +77,7 @@ For every frontend ticket:
   boundary succeeds, or records the explicitly allowed optional-target absence, perform the
   full-diff local five-axis review, simplification, finding fixes, and required reruns.
 - Complete that local review and resolve and batch all actionable findings before opening the first
-  pull request. Keep the evidence complete enough that an external reviewer sees the intended
-  exact-head change rather than avoidable partial work. These are ordering requirements; the
-  routed skills still own the review and simplification practice.
+  pull request.
 - After the pull request is opened and read back, apply the same configured target again and record
   the idempotent second read-back through the two-boundary Status Lifecycle in
   [tickets.md](tickets.md). Only then apply the configured external review surfaces.

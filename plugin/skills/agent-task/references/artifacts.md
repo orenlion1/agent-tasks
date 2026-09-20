@@ -28,8 +28,7 @@ Before invoking the file-producing skill, give it an explicit repository-relativ
 2. Name a single artifact of a type `{TYPE}-{slug}.{ext}`. For example, an ADR whose selected
    directory is `docs/decisions/` is written as `docs/decisions/ADR-{slug}.md`.
 3. When the task needs multiple artifacts of the same type, keep the task slug and add a stable,
-   descriptive suffix: `{TYPE}-{slug}-{artifact-slug}.{ext}`. Never overwrite the first artifact
-   or use sequence alone to hide which task owns the file.
+   descriptive suffix: `{TYPE}-{slug}-{artifact-slug}.{ext}`.
 4. When repository policy mandates additional naming elements, retain them while keeping the
    complete task slug in the basename. A stricter repository convention wins only to the extent
    it does not make the artifact anonymous to the task.

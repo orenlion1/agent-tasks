@@ -8,10 +8,7 @@ Use this reference only for `plan` or when `build-all` reaches planning.
   phase changes no production code or deployment. Do not paste upstream workflow instructions into
   the request.
 - Read the task first, then the specification. Create or update only
-  `docs/plans/PLAN-{slug}.md`; never substitute generic `tasks/plan.md` or `tasks/todo.md`. The
-  platform's own `/plan` and `/build` commands read those generic paths and will not see this plan;
-  agent-tasks keeps task-anchored paths because one repository may carry several tasks at once, and a
-  routed skill's default output path never overrides this contract.
+  `docs/plans/PLAN-{slug}.md`; never substitute generic `tasks/plan.md` or `tasks/todo.md`.
 - Decompose work into the smallest dependency-ordered, independently verifiable tickets. Each
   ticket must state scope, acceptance criteria, tests, dependencies, and observable completion.
 - Preserve task requirements and name explicit exclusions. Do not silently broaden product scope.
