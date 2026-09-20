@@ -6,11 +6,11 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-test("package exposes the 0.2.12 OpenCode plugin entrypoint", () => {
+test("package exposes the 0.2.13 OpenCode plugin entrypoint", () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
 
   assert.equal(manifest.name, "agent-tasks");
-  assert.equal(manifest.version, "0.2.12");
+  assert.equal(manifest.version, "0.2.13");
   assert.equal(manifest.exports, "./opencode-plugin.mjs");
   assert.equal(manifest.dependencies, undefined);
 });
