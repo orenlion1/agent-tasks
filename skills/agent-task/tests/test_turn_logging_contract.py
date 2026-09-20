@@ -120,6 +120,24 @@ class TurnLoggingContractTest(unittest.TestCase):
         self.assertIn("under `## Supporting Artifacts`", contract)
         self.assertIn("replace the template's `- None.` entry", contract)
 
+    def test_turn_entry_schema_sits_under_its_own_heading(self) -> None:
+        text = LOGGING.read_text(encoding="utf-8")
+
+        entry = text.index("\n## Turn Entry\n")
+        schema = text.index("\n### Turn Entry Schema\n")
+        self.assertLess(entry, schema)
+        self.assertNotIn("\n## ", text[entry + 1:schema], "schema must nest under `## Turn Entry`")
+        section = text[schema + 1:].split("\n### ", 1)[0]
+        self.assertIn("`## Turn: {turn-id}`", section)
+        fields = re.findall(r"^- `([^`]+)`:", section, re.MULTILINE)
+        self.assertEqual(
+            [
+                "Mode", "Model", "Reasoning Effort", "Started",
+                "Last activity", "Turn status", "Ticket scope",
+            ],
+            fields,
+        )
+
     def test_initialization_does_not_load_or_perform_turn_logging(self) -> None:
         contract = self.logging_contract()
 

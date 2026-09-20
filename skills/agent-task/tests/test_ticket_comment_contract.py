@@ -2,6 +2,7 @@
 """Contracts for ticket status tracking and write-mostly Jira turn comments."""
 
 from pathlib import Path
+import re
 import unittest
 
 
@@ -105,6 +106,45 @@ class TicketCommentContractTest(unittest.TestCase):
             "Never write credentials, tokens, customer data, regulated data, or personal data",
             self.tickets,
         )
+
+    def schema_fields(self, heading: str) -> list[str]:
+        text = TICKETS.read_text(encoding="utf-8")
+        section = text[text.index(heading):].split("\n## ", 1)[0].split("\n### ", 1)[0]
+        return re.findall(r"^- `([^`]+)`: \S", section, re.MULTILINE)
+
+    def test_ticket_header_schema_points_at_every_mode_artifact(self) -> None:
+        self.assertIn("### Ticket Header Schema", self.tickets)
+        self.assertEqual(
+            ["Schema", "Task", "Spec", "Plan", "Log"],
+            self.schema_fields("### Ticket Header Schema"),
+        )
+        for phrase in (
+            "`agent-task-ticket-header/v1`",
+            "`docs/tasks/TASK-{slug}.md`",
+            "`docs/specs/SPEC-{slug}.md`",
+            "`docs/plans/PLAN-{slug}.md`",
+            "`logs/LOG-{slug}.md`",
+            "every created Epic and child ticket description",
+            "Read back every created or updated issue and require that every field is present",
+            "ticket header is present",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, self.tickets)
+
+    def test_ticket_comment_schema_records_model_effort_and_mode(self) -> None:
+        self.assertIn("### Ticket Comment Schema", self.tickets)
+        self.assertEqual(
+            ["Schema", "Model", "Reasoning Effort", "Mode"],
+            self.schema_fields("### Ticket Comment Schema"),
+        )
+        for phrase in (
+            "`agent-task-ticket-comment/v1`",
+            "`spec`, `plan`, or `ship`",
+            "Every lifecycle comment begins with",
+            "verify that the returned comment carries",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, self.tickets)
 
     def test_status_lifecycle_is_self_contained_in_the_skill(self) -> None:
         self.assertIn("## Status Lifecycle", self.tickets)

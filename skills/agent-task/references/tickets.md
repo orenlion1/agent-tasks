@@ -82,12 +82,12 @@ the whole batch and prevents an avoidable partial prefix.
 
 - Create or update the configured parent Epic only when authorized and required, exactly once,
   before any child.
-- Create or update child tickets from the plan in bounded batches, carrying each row's stable ID,
-  goal, acceptance criteria, dependencies, and release text in non-invented fields or the
-  description.
+- Create or update child tickets from the plan in bounded batches, carrying the ticket header
+  below and each row's stable ID, goal, acceptance criteria, dependencies, and release text in
+  non-invented fields or the description.
 - Read back every created or updated issue by returned ID and verify project, type, parent,
-  summary, status, and dependencies. Persist the verified key, status, and mapping evidence
-  immediately.
+  summary, status, dependencies, and that the ticket header is present. Persist the verified key,
+  status, and mapping evidence immediately.
 - Resolve Release or fixVersion from live metadata; never invent a version, key, status, URL, or
   completion evidence. If an explicitly required fixVersion is absent, stop before mutation.
 - If a write, read-back, or local update fails, stop before further mutation and preserve the
@@ -96,6 +96,18 @@ the whole batch and prevents an avoidable partial prefix.
 - Repair mismatches only within the authorized task scope. Stop on ambiguous duplicates,
   permission errors, missing credentials, or conflicting live state.
 - Persist only verified Jira keys and statuses into the plan. A partial batch is never complete.
+
+### Ticket Header Schema
+
+Write this header at the top of every created Epic and child ticket description so a reader can
+find the repository files that own the ticket, one field per line, followed by the description
+body. Read back every created or updated issue and require that every field is present:
+
+- `Schema`: `agent-task-ticket-header/v1`.
+- `Task`: the repository-relative task path `docs/tasks/TASK-{slug}.md`.
+- `Spec`: the repository-relative specification path `docs/specs/SPEC-{slug}.md`.
+- `Plan`: the repository-relative plan path `docs/plans/PLAN-{slug}.md`.
+- `Log`: the repository-relative turn log path `logs/LOG-{slug}.md`.
 
 ## Status Lifecycle
 
@@ -212,10 +224,11 @@ to Jira as a live, one-way view of the local turn record; never as state the wor
   lookup operations. Comment update capability is not needed: every event is append-only. Stop
   before ticket action when comment creation or bounded lookup is unavailable.
 - Append the feedback to the local log first, then create a fresh comment for each user-visible
-  feedback event before sending that message. Each comment includes the repository-relative task
-  path, mode, turn ID, local Ticket ID, Jira key, event sequence, `Started`, `Last activity`, and
-  exact resume invocation. Under direct `build-all`, the first active ticket receives the earlier
-  same-turn specification and planning feedback as separate comments, in order. A code-review
+  feedback event before sending that message. Each comment begins with the ticket comment schema
+  below and includes the repository-relative task path, turn ID, local Ticket ID, Jira key, event
+  sequence, `Started`, `Last activity`, and exact resume invocation. Under direct `build-all`, the
+  first active ticket receives the earlier same-turn specification and planning feedback as
+  separate comments, in order. A code-review
   report remains one comment even when it contains multiple findings. A feedback event shared by
   several active tickets appears as one new comment on each corresponding ticket; unrelated ticket
   feedback does not.
@@ -260,6 +273,19 @@ to Jira as a live, one-way view of the local turn record; never as state the wor
 - A terminal `ship` projection summarizes and links the plan's verified deployment evidence and
   uses the pre-existing task-and-ticket marker. A terminal summary supplements the complete event
   stream; it never replaces or truncates earlier feedback or skill events.
+
+### Ticket Comment Schema
+
+Every lifecycle comment begins with these fields, one per line, so a reader can tell which model,
+effort, and mode produced it. After posting, verify that the returned comment carries every field:
+
+- `Schema`: `agent-task-ticket-comment/v1`.
+- `Model`: the active model identifier, such as `Fable 5`, or `unavailable` when it cannot be
+  observed.
+- `Reasoning Effort`: the configured reasoning-effort value, such as `medium`, or the host's speed
+  setting when it exposes speed instead of effort; `unavailable` when neither can be observed.
+- `Mode`: the lifecycle phase that produced the comment: `spec`, `plan`, or `ship`, also under
+  `build-all`; `build-all` itself for feedback emitted outside those phases.
 
 ## Boundaries
 

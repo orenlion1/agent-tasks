@@ -32,6 +32,8 @@ Create one entry as soon as this reference is loaded and before any later eligib
 already-observed root invocation as the first skill event. On resume, reuse the newest incomplete
 entry only when its task, mode, and host turn identity all match; otherwise append a new turn.
 
+### Turn Entry Schema
+
 Each entry begins with `## Turn: {turn-id}` and records these fields before its event stream:
 
 - `Mode`: the selected `agent-task` mode.
