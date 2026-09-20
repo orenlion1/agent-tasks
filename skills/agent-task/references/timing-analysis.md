@@ -61,6 +61,32 @@ leave enabled local timing analysis available. During analytics, do not install 
 authentication, or change configuration to render a report. Raw logging and supported local
 prelude views continue regardless of enrichment availability.
 
+Readiness has independent configuration and trust checks. Installation, connectivity, and a
+successful doctor exit do not prove that the active session can export or retrieve usable data.
+Verify active-session hook trust and the supported exact-user server-side query interface before
+any conversation discovery; if either is unavailable, report the precise dependency blocker and
+perform no unfiltered conversation discovery. Verify the exact configured `user` tag from the
+active host before applying it as the server-side filter.
+
+When `AgentO11y Enabled` is true and conversation export is incomplete, report that generation
+export is unavailable and identify only the missing configuration fields by name:
+`AGENTO11Y_ENDPOINT`, `AGENTO11Y_AUTH_TENANT_ID`, or `AGENTO11Y_AUTH_TOKEN`. When the OTLP
+endpoint is missing, report that analytics export is disabled and AgentO11y usage is degraded;
+the relevant field is `AGENTO11Y_OTEL_EXPORTER_OTLP_ENDPOINT`. Never expose values, token
+fragments, or credential-bearing diagnostics. Tell the user to run `agento11y login` in their
+own terminal, then wait for the user's completion confirmation before rechecking sanitized
+diagnostics. The destination question appears only on macOS and Linux when no destination or
+credentials are saved; a saved Cloud connection starts at step 2. The user must repair the
+configuration or explicitly set `AgentO11y Enabled` to `false`; preserve the current setting
+until that choice is made.
+Never request a token or ask the user to paste credential-bearing login output.
+
+An effective `AgentO11y Enabled: false` suppresses AgentO11y diagnostics, repair prompts, and
+queries while preserving available local timing analysis. Resolve the effective setting from
+the persistent configuration when it exists because persistent configuration takes precedence;
+do not silently disable the dependency or overwrite the user's file.
+Preserve available local timing analysis when enrichment is disabled.
+
 Init diagnostics remain independent of `Enabled` and follow the optional procedure below.
 With `AgentO11y Enabled: false`, perform no AgentO11y enrichment discovery through `agento11y` or
 `gcx`, and no diagnostics, installation/configuration prompts, or telemetry queries. This does not

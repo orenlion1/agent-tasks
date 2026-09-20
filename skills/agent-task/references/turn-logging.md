@@ -62,6 +62,11 @@ intervals. Never infer missing boundaries from feedback wording or skill order. 
 may use their explicit start/completion as a standalone mode window; missing child boundaries stay
 unavailable. These additive audit events do not authorize work or reconstruct resume state.
 
+For future records, the canonical invocation ID is unique within the host turn; a child phase
+records the exact canonical parent invocation ID that started it. Do not derive either ID from a
+branch name, Jira key, feedback order, or revision-shaped tag. Historical records without
+canonical invocation and parent IDs remain local timing evidence only; never invent missing IDs.
+
 Immediately before an eligible new task-wide bake, append a `Mode analysis cutoff` event for the
 currently active leaf invocation, if its start is recorded and its active identity is verified;
 reuse its task, turn, invocation, and parent IDs and freeze that observed timestamp as the report
@@ -139,6 +144,14 @@ the supported query interface first; never invent a filter key. Missing or ambig
 unsupported server-side filtering, unavailable dependencies/context, or failed queries skip only
 telemetry enrichment with the precise reason; never fall back to an unfiltered request.
 
+Verify active-session hook trust independently from installed-plugin and connectivity diagnostics.
+Verify the supported exact-user server-side query interface before any conversation discovery; an
+interface that cannot apply the exact `user` tag is a dependency blocker, and there is no unfiltered
+conversation discovery fallback. Keep the readiness result separate from the later conversation
+match so a successful doctor exit cannot be treated as enrichment readiness.
+When configuration is incomplete, require the user to repair the configuration or explicitly set
+`AgentO11y Enabled` to `false`; do not make that choice on the user's behalf.
+
 Bound the filtered search to the turn and its boundary-crossing candidates, then require a unique
 conversation match from observed cwd, branch tags, timestamps, and conversation identifier. Apply
 the same user scope to every follow-up telemetry request, using already verified user-scoped
@@ -146,6 +159,14 @@ identifiers when a detail API accepts only an ID; reject data outside that scope
 fields needed for analysis and never reproduce captured prompts, tool payloads, credentials,
 customer data, regulated data, or personal data. When a trustworthy match or required field is
 unavailable, retain the stable view and mark only that data unavailable instead of inventing values.
+
+Historical records without canonical invocation and parent IDs remain local timing evidence only.
+Exclude them from per-mode telemetry attribution. For future records, require one verified task and
+conversation identity, one canonical leaf invocation, and one explicit analysis interval before
+attribution. The interval is either the real mode end or the verified pre-bake `Mode analysis
+cutoff` described above. Deduplicate by source/context, conversation ID, and generation ID; conflicting
+duplicates, parent-only records, overlapping sibling intervals, and boundary-crossing or
+ambiguous records remain excluded rather than being prorated or counted under a parent.
 
 Use these permanent traceability IDs and never renumber them. Each view uses explicit source
 timestamps or retrieved fields and states its measurement boundary:
