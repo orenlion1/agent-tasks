@@ -35,7 +35,12 @@ entry only when its task, mode, and host turn identity all match; otherwise appe
 Each entry begins with `## Turn: {turn-id}` and records these fields before its event stream:
 
 - `Mode`: the selected `agent-task` mode.
-- `Started`: an ISO 8601 timestamp with an explicit offset.
+- `Model`: the active model identifier for the turn, such as `gpt-5.6-luna`, or `unavailable` when
+  it cannot be observed.
+- `Reasoning Effort`: the configured reasoning-effort value for the turn, or `unavailable` when it
+  cannot be observed.
+- `Started`: the local system date and time when the turn began, written as an ISO 8601 timestamp
+  with the local UTC offset (for example, `2026-09-20T15:30:00-04:00`).
 - `Last activity`: the timestamp of the newest recorded event.
 - `Turn status`: `In Progress`, `Completed`, `Blocked`, or `Degraded`, written only from observed
   state.

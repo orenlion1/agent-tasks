@@ -50,6 +50,8 @@ class TurnLoggingContractTest(unittest.TestCase):
             "`Schema: agent-task-turn-log/v1`",
             "`## Turn: {turn-id}`",
             "`Mode`",
+            "`Model`",
+            "`Reasoning Effort`",
             "`Started`",
             "`Last activity`",
             "`Turn status`",
