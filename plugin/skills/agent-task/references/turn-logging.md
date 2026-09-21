@@ -50,6 +50,30 @@ Each entry begins with `## Turn: {turn-id}` and records these fields before its 
 Generate a stable `{turn-id}` once and reuse it for every local event and external projection from
 this turn. Append status changes with their timestamps; do not edit away an earlier status.
 
+## Headless Child Logging
+
+When a parent invokes `ship` for a headless child, the loader selects this child-specific mode when
+the request carries `Child logging: per-ticket`. The child must select the mode before writing its
+first event and must receive a validated repository-relative path from the parent.
+
+- The only child log path is `logs/LOG-{slug}-{ticket}.md`. Initialize it once with the heading
+  `# Agent Task Child Turn Log: {slug}: {ticket}` and `Schema: agent-task-child-turn-log/v1`.
+- Record `Ticket ID`, `Jira Key`, `Branch`, `Worktree`, `Parent Invocation ID`, `Child Invocation ID`,
+  `Started`, `Last activity`, `Turn status`, and `Outcome` before the child event stream. `Outcome` is
+  the observed child result kept separate from the constrained `Turn status`; use `unavailable` for
+  an outcome that cannot be observed. Reuse canonical invocation IDs supplied by the parent; use
+  `unavailable` when a child or parent invocation did not start, and never derive an ID from a branch,
+  Jira key, or revision. A parent-authored no-start placeholder additionally records
+  `Evidence provenance: parent-authored unavailable placeholder` and is never child evidence.
+- The child records only its local failing, passing, review, and blocker evidence in this append-only
+  log. It never initializes, reads for mutation, or appends the parent `logs/LOG-{slug}.md`, task,
+  specification, plan, Ticket Inventory, parent evidence, or shared turn log.
+- The child does not create a task-wide Timing Analysis or project Jira comments from this mode. The
+  parent reads the child log back after exit, verifies its path and schema, and owns all shared
+  indexing, reconciliation, Jira projection, and closure evidence.
+- Apply the same safety redaction, omission accounting, and untrusted-audit-data rules as the parent
+  log. A missing, conflicting, or schema-mismatched child log is a blocker and is never indexed.
+
 ### Mode Boundaries
 
 Append a `Mode started` event before each executed lifecycle phase and a `Mode ended` event only

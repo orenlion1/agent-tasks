@@ -61,6 +61,23 @@ class TurnLoggingContractTest(unittest.TestCase):
                 self.assertIn(phrase, contract)
         self.assertIn("create the `logs/` directory", contract.lower())
 
+    def test_headless_child_mode_uses_only_the_per_ticket_schema(self) -> None:
+        contract = self.logging_contract()
+        for phrase in (
+            "Child logging: per-ticket",
+            "logs/LOG-{slug}-{ticket}.md",
+            "# Agent Task Child Turn Log: {slug}: {ticket}",
+            "Schema: agent-task-child-turn-log/v1",
+            "Outcome",
+            "kept separate from the constrained `Turn status`",
+            "use `unavailable` when a child or parent invocation did not start",
+            "never initializes, reads for mutation, or appends the parent",
+            "does not create a task-wide Timing Analysis",
+            "A missing, conflicting, or schema-mismatched child log is a blocker",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, contract)
+
     def test_records_all_agent_feedback_but_no_tool_traffic_or_hidden_context(self) -> None:
         contract = self.logging_contract()
 

@@ -30,6 +30,13 @@ ticket's status, projects its live turn log, or closes or transitions Jira work.
   URL. Pending Jira mappings and local Ticket IDs remain plain text; never fabricate a destination.
 - Keep tickets sequential unless the routed plan asserts verified independence.
 - Map blocking tickets from the task and preserve their stated direction.
+- For orchestration work, every row also records explicit `Dependencies`, `Independently mergeable`,
+  and `Mutable paths` fields. `Independently mergeable: Yes` is a positive admission designation;
+  the parent owns it and a missing, pending, or other value keeps the row sequential.
+- The parent owns the dependency-aware frontier, worktree and branch allocation, shared inventory,
+  and reconciliation. Children never write the shared task, specification, plan, inventory, or
+  parent log. Apply the canonical [parallel ticket orchestration contract](parallel-ticket-orchestration.md)
+  before admitting a concurrent batch.
 
 ### Ticket Evidence
 

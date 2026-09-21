@@ -17,6 +17,12 @@ Use this reference only for `ship` or when `build-all` reaches shipping.
   the current user instruction. Before any Jira write, commit, push, or merge under an inferred
   mode, state the authority the instruction lacks and the instruction that would grant it, and stop
   or ask one concise question.
+- A direct headless child request carrying `Child logging: per-ticket` is an explicit exception to
+  the preceding authority: the child may mutate only its declared child paths, create its local
+  commit, and return `ready-for-reconciliation`. The parent alone performs shared Jira and evidence
+  writes, branch handoff, push, protected PR and merge, release, deployment, live verification, and
+  closure. This child boundary overrides generic direct-`ship` authority until the parent records
+  `ready-for-pr`.
 - Direct `ship` and direct `build-all` authority include the repository-configured release and
   deployment path. Never bypass credentials,
   independent approval, branch protection, required checks, or repository policy. Merge only
@@ -89,6 +95,21 @@ For every frontend ticket:
   supporting-artifact path in the task per [artifacts.md](artifacts.md) before its pull request is
   opened. Record the pull request, merge revision, and any deployment or live read-back in the
   same section as each is read back.
+
+## Headless Child Shipping Boundary
+
+The following boundary applies to every headless child ticket, including non-frontend tickets. The
+parent pre-seeds the row and its `### Ticket Evidence` placeholder, then passes the expected
+per-ticket log path and `Child logging: per-ticket` mode without indexing that path as an artifact.
+The child initializes `agent-task-child-turn-log/v1`, records local failing, passing, and review
+evidence only in its per-ticket log, and returns a `ready-for-reconciliation` result. After the child
+exits, the parent reads the log back, indexes the verified path, serially writes the shared plan and
+task evidence, and creates a parent-authored reconciliation commit. It transfers that commit to the
+child branch, reads back the new branch head, then performs parent-owned final revalidation of the
+exact branch and worktree, rerunning focused tests and configured review before recording
+`ready-for-pr`. Only then may the parent open the protected pull request. This boundary preserves the
+child shared-state restriction while keeping the same before-PR evidence requirement.
+
 - Use focused commits and the repository's protected path. A direct `ship` invocation already
   authorizes the required commit, push, pull-request, protected-merge, configured release,
   deployment, and exact-revision verification operations.

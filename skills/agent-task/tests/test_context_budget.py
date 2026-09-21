@@ -11,8 +11,8 @@ LOADED = [
     *sorted((ROOT / "assets").glob("*.md")),
     *sorted((ROOT / "references").glob("*.md")),
 ]
-# Measured total after the AgentO11y readiness and attribution contract additions.
-BUDGET_BYTES = 166_162
+# Measured total after the complete worktree-state audit and no-start placeholder additions.
+BUDGET_BYTES = 185_334
 
 
 class ContextBudgetTest(unittest.TestCase):

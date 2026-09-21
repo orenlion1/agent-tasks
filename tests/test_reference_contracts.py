@@ -11,7 +11,7 @@ REFERENCES = ROOT / "skills" / "agent-task" / "references"
 KNOWN_HEADINGS = {
     "artifacts.md": {"Scope", "Destination and Naming", "Durable Index", "Retirement"},
     "build-all.md": set(),
-    "shipping.md": {"Mandatory Frontend Quality Gate"},
+    "shipping.md": {"Mandatory Frontend Quality Gate", "Headless Child Shipping Boundary"},
     "initialization.md": {
         "Prerequisite Preflight", "Draft the Task",
         "Inputs", "Optional Intent Interview", "Resolve Identity", "Establish the Checkout",
@@ -40,8 +40,13 @@ KNOWN_HEADINGS = {
         "Status Lifecycle", "Evidence Commits", "Batch Closure",
         "Shipping Feedback Comments", "Boundaries",
     },
+    "parallel-ticket-orchestration.md": {
+        "Scope", "Frontier Gate", "Worktree and Branch Isolation",
+        "Headless Child Contract", "Parent Reconciliation", "Failure Propagation",
+        "Delivery Evidence",
+    },
     "turn-logging.md": {
-        "Resolve and Initialize", "Turn Entry", "Agent Feedback", "Skill Invocations",
+        "Resolve and Initialize", "Turn Entry", "Headless Child Logging", "Agent Feedback", "Skill Invocations",
         "Safety and Trust", "Analytics Prelude", "Timing Analysis Configuration",
         "Timing Analysis", "Jira Projection",
         "Completion and Recovery",

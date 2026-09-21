@@ -113,7 +113,11 @@ An explicit named phase runs only that phase. Do not silently continue into late
   [references/review-surfaces.md](references/review-surfaces.md), then read
   [references/ticket-statuses.md](references/ticket-statuses.md) before
   [references/tickets.md](references/tickets.md) and before ticket status tracking or live turn-log
-  projection; the ticket's review is routed, and its findings are recorded per that reference.
+  projection; the ticket's review is routed, and its findings are recorded per that reference. For a
+  headless child request carrying `Child logging: per-ticket`, select the child-specific logging mode
+  in `turn-logging.md`, initialize only the validated per-ticket log path before writing any event,
+  and apply the headless authority boundary: local child paths and commit only, then
+  `ready-for-reconciliation`; the parent owns shared Jira/evidence and protected delivery.
 - For `build-all`, read [references/turn-logging.md](references/turn-logging.md), then read
   [references/build-all.md](references/build-all.md), then load each phase reference only when that
   phase begins.
