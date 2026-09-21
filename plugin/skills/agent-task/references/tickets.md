@@ -28,7 +28,7 @@ ticket's status, projects its live turn log, or closes or transitions Jira work.
   never holds the evidence itself.
 - Every verified external ticket reference in the plan is a Markdown link to the provider-verified
   URL. Pending Jira mappings and local Ticket IDs remain plain text; never fabricate a destination.
-- Keep dependencies sequential unless verified independence makes parallel execution safe.
+- Keep tickets sequential unless the routed plan asserts verified independence.
 - Map blocking tickets from the task and preserve their stated direction.
 
 ### Ticket Evidence
