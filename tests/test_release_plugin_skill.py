@@ -114,6 +114,41 @@ class ReleasePluginSkillTest(unittest.TestCase):
             with self.subTest(required=required):
                 self.assertIn(required, text)
 
+    def test_skill_generates_curated_github_release_notes(self) -> None:
+        text = " ".join(SKILL.read_text(encoding="utf-8").split())
+        for required in (
+            "published GitHub Release",
+            "PREVIOUS_VERSION",
+            "RELEASE_TITLE",
+            "RELEASE_COMPARE_URL",
+            "gh release create",
+            "--verify-tag",
+            "--generate-notes",
+            "--notes-start-tag",
+            "--draft",
+            "mktemp",
+            "--notes-file",
+            "--jq .body",
+            "Behavior change",
+            "Reliability and platform",
+            "Evals and validators",
+            "Docs and portability",
+            "Full Changelog",
+            "tagName == \"$RELEASE_VERSION\"",
+            "name == \"$RELEASE_TITLE\"",
+            "Full Changelog: $RELEASE_COMPARE_URL",
+            "gh release view",
+            "isDraft",
+            "isPrerelease",
+        ):
+            with self.subTest(required=required):
+                self.assertIn(required, text)
+        self.assertIn("only include sections supported by the tag range", text)
+        self.assertIn("Do not paste a raw commit log", text)
+        self.assertIn("If a release already exists for the target tag, stop", text)
+        self.assertNotIn("compare/<previous>...<new>", text)
+        self.assertNotIn("Full Changelog: <compare URL>", text)
+
     def test_bumper_updates_every_canonical_version_source(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

@@ -79,7 +79,7 @@ The current plugin version is `0.2.13`; see the [skills guide](skills/README.md)
 verification. Start a new host session, confirm `agent-task` is in the skill catalog, then invoke
 `$agent-task` in Codex or `/agent-task` in Claude Code and OpenCode.
 
-After completing release steps 1–5 in the
+After completing release steps 1–6 in the
 [versioning and release guide](VERSIONING.md), refresh installed native plugins and read back the
 released version:
 

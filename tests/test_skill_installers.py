@@ -230,6 +230,19 @@ class SkillInstallersTest(unittest.TestCase):
             'git tag -a "$RELEASE_VERSION"',
             'git push origin "$RELEASE_VERSION"',
             "gh run list --workflow release.yml",
+            "gh release create",
+            "--notes-start-tag",
+            "gh release edit",
+            "Full Changelog",
+            "gh release view",
+            "PEELED_SHA",
+            'test "$PEELED_SHA" = "$RELEASE_SHA"',
+            "VERIFY_JSON",
+            "jq -r '.headSha'",
+            "jq -r '.conclusion'",
+            '"success"',
+            "jq -r '.event'",
+            '"push"',
         ):
             self.assertIn(command, text)
         readme = ROOT_README.read_text(encoding="utf-8")
