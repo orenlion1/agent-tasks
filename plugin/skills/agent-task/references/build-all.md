@@ -9,6 +9,10 @@ Use this reference only for `build-all`.
   keep the outer `build-all` invocation and do not invent intervals for reused phase outcomes.
 - Before each phase, inspect its expected local and remote outcome once per run. Reuse verified
   completed work and resume the first incomplete phase.
+- For an orchestration inventory, apply the [parallel ticket orchestration
+  reference](parallel-ticket-orchestration.md) before shipping. The parent waits for every child,
+  reconciles in inventory order from Jira and remote read-backs, fetches, and recomputes; children
+  never write shared plan, inventory, task, or log state.
 - Load only the phase reference currently being executed. Apply its prompts, gates, stop
   conditions, and verification requirements without weakening them.
 - Invoke the `using-agent-skills` router separately wherever the phase reference requires it.

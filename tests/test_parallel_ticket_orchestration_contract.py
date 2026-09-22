@@ -15,7 +15,7 @@ REFERENCE = ROOT / "skills" / "agent-task" / "references" / "parallel-ticket-orc
 TURN_LOGGING = ROOT / "skills" / "agent-task" / "references" / "turn-logging.md"
 PARENT_LOG = ROOT / "logs" / "LOG-parallel-ticket-orchestration-for-agent-tasks.md"
 CHILD_LOG = ROOT / "logs" / "LOG-parallel-ticket-orchestration-for-agent-tasks-PTO-001.md"
-CURRENT_TURN_ID = "1dbef4ac-4bf8-44d9-991f-0272254ccf63"
+CURRENT_TURN_ID = "7c7d3f9a-3d8a-4e69-bc7e-0a4b4f2e8c11"
 TIMESTAMP_SOURCE = r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})"
 TIMESTAMP_RE = re.compile(rf"{TIMESTAMP_SOURCE}\Z")
 RECORD_TIMESTAMP_RE = re.compile(
@@ -101,7 +101,6 @@ class ParallelTicketOrchestrationContractTest(unittest.TestCase):
                 "tests/test_skill_installers.py",
                 "README.md",
                 "VERSIONING.md",
-                "plugin/skills/agent-task/SKILL.md",
                 "plugin/skills/agent-task/references/parallel-ticket-orchestration.md",
                 "plugin/skills/agent-task/references/shipping.md",
                 "plugin/skills/agent-task/references/tickets.md",
@@ -173,18 +172,31 @@ class ParallelTicketOrchestrationContractTest(unittest.TestCase):
         for timestamp in parent_record_timestamps:
             self.assertIsNotNone(TIMESTAMP_RE.fullmatch(timestamp))
             self.assertEqual(0, datetime.fromisoformat(timestamp.replace("Z", "+00:00")).microsecond)
-        self.assertEqual(parent_last_activity.group("timestamp"), newest_timestamp(parent_record_timestamps))
 
         self.assertIn(f"## Turn: {CURRENT_TURN_ID}", parent_log)
+        root_turn = parent_log.split(f"## Turn: {CURRENT_TURN_ID}", 1)[0]
+        root_last_activity = re.search(
+            rf"(?m)^Last activity: (?P<timestamp>{TIMESTAMP_SOURCE})$",
+            root_turn,
+        )
+        root_record_timestamps = record_timestamps(root_turn)
+        self.assertIsNotNone(root_last_activity)
+        self.assertTrue(root_record_timestamps)
+        self.assertEqual(
+            root_last_activity.group("timestamp"),
+            newest_timestamp(root_record_timestamps),
+        )
         current_turn = parent_log.rsplit(f"## Turn: {CURRENT_TURN_ID}", 1)[-1]
         current_turn_last_activity = re.search(
             rf"(?m)^Last activity: (?P<timestamp>{TIMESTAMP_SOURCE})$",
             current_turn,
         )
+        current_turn_record_timestamps = record_timestamps(current_turn)
         self.assertIsNotNone(current_turn_last_activity)
+        self.assertTrue(current_turn_record_timestamps)
         self.assertEqual(
             current_turn_last_activity.group("timestamp"),
-            newest_timestamp(parent_record_timestamps),
+            newest_timestamp(current_turn_record_timestamps),
         )
 
     def test_timestamp_parser_covers_heading_and_legacy_records_chronologically(self) -> None:

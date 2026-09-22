@@ -12,7 +12,7 @@ LOADED = [
     *sorted((ROOT / "references").glob("*.md")),
 ]
 # Measured total after the complete worktree-state audit and no-start placeholder additions.
-BUDGET_BYTES = 185_334
+BUDGET_BYTES = 186_049
 
 
 class ContextBudgetTest(unittest.TestCase):
