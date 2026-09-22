@@ -35,10 +35,13 @@ entry only when its task, mode, and host turn identity all match; otherwise appe
 Each entry begins with `## Turn: {turn-id}` and records these fields before its event stream:
 
 - `Mode`: the selected `agent-task` mode.
+- `Coding agent`: codex, claude-code, or unavailable.
 - `Model`: the active model identifier for the turn, such as `gpt-5.6-luna`, or `unavailable` when
   it cannot be observed.
 - `Reasoning Effort`: the configured reasoning-effort value for the turn, or `unavailable` when it
   cannot be observed.
+- `Effort`: Claude Code Adaptive: low/medium/high/max; omit Manual/Token Budget/Codex.
+- `budget_tokens`: Claude Code Manual / Token Budget value; omit for Adaptive/Codex.
 - `Started`: the local system date and time when the turn began, written as an ISO 8601 timestamp
   with the local UTC offset (for example, `2026-09-20T15:30:00-04:00`).
 - `Last activity`: the timestamp of the newest recorded event.
@@ -46,33 +49,43 @@ Each entry begins with `## Turn: {turn-id}` and records these fields before its 
   state.
 - `Ticket scope`: the stable local Ticket IDs and verified Jira keys acted on by this turn, or
   `None` while no ticket is in scope.
+- `Code repository`: repository name.
+- `Code repository link`: HTTPS link.
+- `Branch`: the working branch.
+- `Worktree`: local worktree path; redacted/opaque in repo/Jira; never infer.
+
+These are schema examples: live LOG replaces them with observed values; use `unavailable` if
+observation is impossible. Claude Code: Model Fable 5.1; Adaptive: Effort; Manual/Token Budget:
+budget_tokens; Codex records its active model and reasoning effort.
+Levels:
+Low — `reasoning_effort: "low"`, `effort: "low"`, `budget_tokens: ~1024 - 2048`; Medium —
+`reasoning_effort: "medium"`, `effort: "medium"`, `budget_tokens: ~4096 - 8192`; High —
+`reasoning_effort: "high"`, `effort: "high"` or `"max"`, `budget_tokens: ~16000+`.
 
 Generate a stable `{turn-id}` once and reuse it for every local event and external projection from
 this turn. Append status changes with their timestamps; do not edit away an earlier status.
 
 ## Headless Child Logging
 
-When a parent invokes `ship` for a headless child, the loader selects this child-specific mode when
-the request carries `Child logging: per-ticket`. The child must select the mode before writing its
-first event and must receive a validated repository-relative path from the parent.
+When a parent invokes `ship` for a headless child with `Child logging: per-ticket`, the loader
+selects child mode. The child selects it before its first event and receives a validated
+repository-relative path from the parent.
 
-- The only child log path is `logs/LOG-{slug}-{ticket}.md`. Initialize it once with the heading
+- The only child path is `logs/LOG-{slug}-{ticket}.md`; initialize it once with heading
   `# Agent Task Child Turn Log: {slug}: {ticket}` and `Schema: agent-task-child-turn-log/v1`.
-- Record `Ticket ID`, `Jira Key`, `Branch`, `Worktree`, `Parent Invocation ID`, `Child Invocation ID`,
-  `Started`, `Last activity`, `Turn status`, and `Outcome` before the child event stream. `Outcome` is
-  the observed child result kept separate from the constrained `Turn status`; use `unavailable` for
-  an outcome that cannot be observed. Reuse canonical invocation IDs supplied by the parent; use
-  `unavailable` when a child or parent invocation did not start, and never derive an ID from a branch,
-  Jira key, or revision. A parent-authored no-start placeholder additionally records
+- Record `Ticket ID`, `Jira Key`, `Branch`, `Worktree`, parent/child invocation IDs, `Started`,
+  `Last activity`, `Turn status`, and `Outcome` before events. `Outcome` is the observed child result
+  kept separate from the constrained `Turn status`; use `unavailable` when it cannot be observed.
+  Reuse parent-supplied canonical IDs; use `unavailable` when a child or parent invocation did not
+  start; never derive an ID from a branch, Jira key, or revision. A parent no-start placeholder also records
   `Evidence provenance: parent-authored unavailable placeholder` and is never child evidence.
-- The child records only its local failing, passing, review, and blocker evidence in this append-only
-  log. It never initializes, reads for mutation, or appends the parent `logs/LOG-{slug}.md`, task,
-  specification, plan, Ticket Inventory, parent evidence, or shared turn log.
-- The child does not create a task-wide Timing Analysis or project Jira comments from this mode. The
-  parent reads the child log back after exit, verifies its path and schema, and owns all shared
-  indexing, reconciliation, Jira projection, and closure evidence.
-- Apply the same safety redaction, omission accounting, and untrusted-audit-data rules as the parent
-  log. A missing, conflicting, or schema-mismatched child log is a blocker and is never indexed.
+- The child records only local failing, passing, review, and blocker evidence in this append-only log.
+  It never initializes, reads for mutation, or appends the parent log, task, specification, plan,
+  Ticket Inventory, parent evidence, or shared turn log.
+- The child does not create a task-wide Timing Analysis or project Jira comments. The parent reads its
+  path/schema after exit and owns shared indexing, reconciliation, Jira projection, and closure.
+- Apply the parent's safety redaction, omission accounting, and untrusted-audit rules. A missing,
+  conflicting, or schema-mismatched child log is a blocker and is never indexed.
 
 ### Mode Boundaries
 
@@ -392,31 +405,31 @@ section. Optional telemetry failure never waives those checks or the five local 
 
 ## Jira Projection
 
-- For `ship`, and for `build-all` once the active ticket has a verified Jira key, project the
-  eligible ticket-scoped events from this record under the live-comment contract in
-  [tickets.md](tickets.md). The local file remains the complete record.
-- Append an event locally before attempting its Jira projection. Record returned comment IDs and
-  every projection failure as metadata; those tool results are not agent feedback.
-- Use the comment operations exposed by the initialized `Ticket surface`: update one comment in
-  place when supported, or append stable, ordered status segments when update is unavailable. Never
-  recursively project the feedback that reports a projection failure.
-- Standalone `spec` and `plan` remain file-only. A phase whose scope has no verified Jira key, or
-  no Jira-write authority, also stays file-only: record the exact unprojected gap locally instead
-  of guessing a destination or widening authority.
-- Under direct `build-all`, the projection boundary is the first verified Jira key of the active
-  ticket. The initial projection backfills every eligible same-turn feedback message and every
-  ordered skill invocation from the start of the same turn, including the specification and
-  planning events; later refreshes append only what follows them.
+- For `ship`, and for `build-all` once the active ticket has a verified Jira key, project eligible
+  ticket-scoped events under the live-comment contract in [tickets.md](tickets.md); the local file
+  remains the complete record.
+- Append each event locally before Jira projection. Record returned comment IDs and projection
+  failures as metadata; tool results are not agent feedback.
+- Use comment operations from the initialized `Ticket surface`: update in place when supported or
+  append stable, ordered status segments when unavailable. Never recursively project a projection
+  failure.
+- Standalone `spec` and `plan` remain file-only. A phase without a verified Jira key or Jira-write
+  authority also stays file-only; record the exact unprojected gap rather than guessing or widening
+  authority.
+- Under direct `build-all`, the projection boundary is the active ticket's first verified Jira key.
+  The initial projection backfills every eligible same-turn feedback message and every ordered
+  skill invocation from the start of the same turn, including specification and planning events;
+  later refreshes append only what follows them.
 
 ## Completion and Recovery
 
-- Close the entry with the observed `Turn status`, final `Last activity`, feedback count, skill
-  invocation count, redaction count, and any unrecorded or unprojected gap.
-- An interrupted process naturally leaves `Turn status: In Progress`. A later invocation inspects
-  the task, plan, repository, and Jira read-backs before it resumes; absence of a later event is a
-  signal to inspect, never proof of failure.
-- Record `Blocked` only for an external condition that prevents progress. Record `Degraded` when
-  task work completed but required logging or projection did not. Never call the mode complete when
-  eligible local feedback is missing.
-- The log rides the next existing authorized task commit. Never create a commit, branch, push, or
-  pull request solely for log churn.
+- Close the entry with observed `Turn status`, final `Last activity`, feedback/skill-invocation and
+  redaction counts, and any unrecorded or unprojected gap.
+- An interrupted process leaves `Turn status: In Progress`. A later invocation inspects the task,
+  plan, repository, and Jira read-backs before resuming; absence of a later event is a signal to
+  inspect, never proof of failure.
+- Record `Blocked` only for an external condition preventing progress and `Degraded` when task work
+  completed but required logging or projection did not. Never call the mode complete when eligible
+  local feedback is missing.
+- The log rides the next authorized task commit. Never create a commit, branch, push, or pull
+  request solely for log churn.

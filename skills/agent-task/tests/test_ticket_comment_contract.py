@@ -134,14 +134,41 @@ class TicketCommentContractTest(unittest.TestCase):
     def test_ticket_comment_schema_records_model_effort_and_mode(self) -> None:
         self.assertIn("### Ticket Comment Schema", self.tickets)
         self.assertEqual(
-            ["Schema", "Model", "Reasoning Effort", "Mode"],
+            [
+                "Schema", "Coding agent", "Model", "Effort", "budget_tokens",
+                "Reasoning Effort", "Mode", "Code repository", "Code repository link",
+                "Branch", "Worktree",
+            ],
             self.schema_fields("### Ticket Comment Schema"),
         )
         for phrase in (
             "`agent-task-ticket-comment/v1`",
+            "Coding agent",
+            "Fable 5.1",
+            "Claude Code Adaptive",
+            "Claude Code Manual / Token Budget",
+            "Code repository link",
             "`spec`, `plan`, or `ship`",
             "Every lifecycle comment begins with",
             "verify that the returned comment carries",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, self.tickets)
+
+    def test_ticket_comment_schema_records_agent_mapping_and_repository_context(self) -> None:
+        for phrase in (
+            "`reasoning_effort: \"low\"`",
+            "`effort: \"medium\"`",
+            "`budget_tokens: ~4096 - 8192`",
+            "Codex records the active model and reasoning effort",
+            "Claude Code uses `Model: Fable 5.1`",
+            "schema examples",
+            "live comment replaces them with observed values",
+            "Code repository",
+            "Branch",
+            "Worktree",
+            "redacted/opaque",
+            "unavailable",
         ):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, self.tickets)

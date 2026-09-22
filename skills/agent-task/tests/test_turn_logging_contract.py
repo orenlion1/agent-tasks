@@ -149,11 +149,45 @@ class TurnLoggingContractTest(unittest.TestCase):
         fields = re.findall(r"^- `([^`]+)`:", section, re.MULTILINE)
         self.assertEqual(
             [
-                "Mode", "Model", "Reasoning Effort", "Started",
-                "Last activity", "Turn status", "Ticket scope",
+                "Mode", "Coding agent", "Model", "Reasoning Effort", "Effort",
+                "budget_tokens", "Started", "Last activity", "Turn status", "Ticket scope",
+                "Code repository", "Code repository link", "Branch", "Worktree",
             ],
             fields,
         )
+
+    def test_turn_entry_schema_records_agent_and_repository_context(self) -> None:
+        contract = self.logging_contract()
+
+        for phrase in (
+            "Claude Code Adaptive",
+            "Claude Code Manual / Token Budget",
+            "Fable 5.1",
+            "Code repository link",
+            "working branch",
+            "local worktree path",
+            "redacted/opaque",
+            "Codex records its active model and reasoning effort",
+            "schema examples",
+            "live LOG replaces them with observed values",
+            "unavailable",
+            "~1024 - 2048",
+            "~4096 - 8192",
+            "~16000+",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, contract)
+
+    def test_turn_entry_schema_records_exact_control_mappings(self) -> None:
+        contract = self.logging_contract()
+
+        for mapping in (
+            '`reasoning_effort: "low"`, `effort: "low"`, `budget_tokens: ~1024 - 2048`',
+            '`reasoning_effort: "medium"`, `effort: "medium"`, `budget_tokens: ~4096 - 8192`',
+            '`reasoning_effort: "high"`, `effort: "high"` or `"max"`, `budget_tokens: ~16000+`',
+        ):
+            with self.subTest(mapping=mapping):
+                self.assertIn(mapping, contract)
 
     def test_initialization_does_not_load_or_perform_turn_logging(self) -> None:
         contract = self.logging_contract()
