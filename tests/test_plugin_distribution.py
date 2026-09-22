@@ -2,8 +2,10 @@
 """Contract for the minimal native plugin distribution tree."""
 
 import json
+import os
 from pathlib import Path
 import shutil
+import stat
 import subprocess
 import tempfile
 import unittest
@@ -97,6 +99,52 @@ class PluginDistributionTest(unittest.TestCase):
         )
 
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        for clean_category in (
+            "missing=0",
+            "unexpected=0",
+            "changed=0",
+            "mode-drifted=0",
+        ):
+            with self.subTest(category=clean_category):
+                self.assertIn(clean_category, result.stdout)
+
+    def test_distribution_check_uses_canonical_failure_labels(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            source_root = Path(temporary) / "source"
+            installed = Path(temporary) / "installed"
+            for relative in ALLOWED_FILES:
+                source = ROOT / relative
+                source_copy = source_root / relative
+                installed_copy = installed / relative
+                source_copy.parent.mkdir(parents=True, exist_ok=True)
+                installed_copy.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(source, source_copy)
+                shutil.copy2(source, installed_copy)
+
+            drifted = installed / "skills/agent-task/SKILL.md"
+            drifted.chmod(drifted.stat().st_mode | stat.S_IXUSR)
+            result = subprocess.run(
+                [
+                    "node",
+                    "-e",
+                    "const { check } = require(process.argv[1]);\n"
+                    "process.exit(check({ sourceRoot: process.argv[2], "
+                    "distributionRoot: process.argv[3] }));",
+                    os.fspath(SYNC),
+                    os.fspath(source_root),
+                    os.fspath(installed),
+                ],
+                cwd=ROOT,
+                check=False,
+                capture_output=True,
+                text=True,
+            )
+
+            self.assertNotEqual(0, result.returncode)
+            self.assertIn(
+                "mode-drifted: skills/agent-task/SKILL.md",
+                result.stderr,
+            )
 
     def test_installed_tree_verifier_rejects_stale_files(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

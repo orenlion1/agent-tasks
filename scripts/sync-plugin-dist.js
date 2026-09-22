@@ -6,6 +6,12 @@ const path = require("node:path");
 
 const root = path.resolve(__dirname, "..");
 const distribution = path.join(root, "plugin");
+const diagnosticLabels = {
+  missing: "missing",
+  unexpected: "unexpected",
+  changed: "changed",
+  modeChanged: "mode-drifted",
+};
 const files = [
   "LICENSE",
   ".claude-plugin/plugin.json",
@@ -43,35 +49,40 @@ function listFiles(directory, prefix = "") {
   });
 }
 
-function differences() {
+function differences(sourceRoot = root, distributionRoot = distribution) {
   const allowed = new Set(files);
-  const actual = new Set(listFiles(distribution));
+  const actual = new Set(listFiles(distributionRoot));
   const missing = files.filter((file) => !actual.has(file));
   const unexpected = [...actual].filter((file) => !allowed.has(file)).sort();
   const changed = files.filter((file) => {
     if (!actual.has(file)) return false;
-    return !fs.readFileSync(path.join(root, file)).equals(
-      fs.readFileSync(path.join(distribution, file)),
+    return !fs.readFileSync(path.join(sourceRoot, file)).equals(
+      fs.readFileSync(path.join(distributionRoot, file)),
     );
   });
   const modeChanged = files.filter((file) => {
     if (!actual.has(file)) return false;
-    const sourceMode = fs.statSync(path.join(root, file)).mode & 0o111;
-    const destinationMode = fs.statSync(path.join(distribution, file)).mode & 0o111;
+    const sourceMode = fs.statSync(path.join(sourceRoot, file)).mode & 0o111;
+    const destinationMode = fs.statSync(path.join(distributionRoot, file)).mode & 0o111;
     return sourceMode !== destinationMode;
   });
   return { missing, unexpected, changed, modeChanged };
 }
 
-function check() {
-  const drift = differences();
+function check({ sourceRoot = root, distributionRoot = distribution } = {}) {
+  const drift = differences(sourceRoot, distributionRoot);
   if (Object.values(drift).some((entries) => entries.length > 0)) {
     for (const [kind, entries] of Object.entries(drift)) {
-      if (entries.length > 0) console.error(`${kind}: ${entries.join(", ")}`);
+      if (entries.length > 0) {
+        console.error(`${diagnosticLabels[kind] ?? kind}: ${entries.join(", ")}`);
+      }
     }
     return 1;
   }
-  console.log(`Plugin distribution matches ${files.length} allowed files.`);
+  console.log(
+    `Plugin distribution matches ${files.length} allowed files: ` +
+      "missing=0, unexpected=0, changed=0, mode-drifted=0.",
+  );
   return 0;
 }
 
@@ -87,10 +98,14 @@ function sync() {
   console.log(`Wrote pristine plugin distribution with ${files.length} files.`);
 }
 
-const args = process.argv.slice(2);
-if (args.length > 1 || (args.length === 1 && args[0] !== "--check")) {
-  console.error("usage: node scripts/sync-plugin-dist.js [--check]");
-  process.exit(2);
+if (require.main === module) {
+  const args = process.argv.slice(2);
+  if (args.length > 1 || (args.length === 1 && args[0] !== "--check")) {
+    console.error("usage: node scripts/sync-plugin-dist.js [--check]");
+    process.exit(2);
+  }
+  if (args[0] === "--check") process.exit(check());
+  sync();
 }
-if (args[0] === "--check") process.exit(check());
-sync();
+
+module.exports = { check };
