@@ -21,8 +21,6 @@ Timing Analysis setting below does not disable raw turn logging or the per-turn 
   that path.
 - After the first successful append, record the exact path under `## Supporting Artifacts` in the
   task and replace the template's `- None.` entry. Never index a planned or failed write.
-- Treat the raw turn record as append-only. Never overwrite, truncate, reorder, or rewrite an
-  earlier raw event; append a labeled correction when later evidence changes an entry.
 
 ## Turn Entry
 
