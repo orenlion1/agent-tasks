@@ -11,6 +11,9 @@ ROOT = Path(__file__).resolve().parents[1]
 CONTRACT = ROOT / "references" / "turn-logging.md"
 EXAMPLE = ROOT.parents[1] / "logs" / "LOG-configurable-ticket-status.md"
 TASK_LOG = ROOT.parents[1] / "logs" / "LOG-optimize-timing-analysis.md"
+GANTT_REGRESSION_LOG = (
+    ROOT.parents[1] / "logs" / "LOG-allow-timing-analysis-to-rewrite-the-log-file.md"
+)
 RAW_EVENT_SHA256 = "82f443ea4685cce1727f3a4a3cbf8dc7305503d5e0fd3598a05a022014f7735e"
 
 VIEW_HEADINGS = (
@@ -215,6 +218,39 @@ class TurnLogAnalyticsContractTest(unittest.TestCase):
         ):
             with self.subTest(marker=marker):
                 self.assertEqual(1, timing.count(marker))
+
+    def test_gantt_view_uses_compact_labels_and_readable_layout(self) -> None:
+        contract = normalized(CONTRACT).lower()
+        for phrase in (
+            "compact gantt labels",
+            "gantt init directive",
+            "adjacent phase table",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, contract)
+
+        log = GANTT_REGRESSION_LOG.read_text(encoding="utf-8")
+        match = re.search(
+            r"^### End-to-End Gantt Timeline\n\n```mermaid\n(?P<diagram>.*?)^```$",
+            log,
+            re.M | re.S,
+        )
+        self.assertIsNotNone(match)
+        diagram = match.group("diagram")
+        self.assertRegex(
+            diagram,
+            r'(?m)^%%\{init: \{"gantt": \{"leftPadding": 180, '
+            r'"barHeight": 20, "barGap": 8\}\}\}%%$',
+        )
+        self.assertIn("    section Local workflow", diagram)
+        self.assertIn("    Phase 1 :done, phase1,", diagram)
+        self.assertIn("    Phase 4 :done, phase4,", diagram)
+        self.assertNotIn("Spec, plan, Jira setup, and pickup :", diagram)
+        self.assertNotIn("PR review, fix-forward, and exact-head checks :", diagram)
+
+        table_start = log.index("| Phase |")
+        table_end = log.index("\n\n", table_start)
+        self.assertIn("Spec / plan / Jira / pickup", log[table_start:table_end])
 
 
 if __name__ == "__main__":
