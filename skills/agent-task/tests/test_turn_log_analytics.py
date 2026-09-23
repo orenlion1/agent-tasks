@@ -239,8 +239,9 @@ class TurnLogAnalyticsContractTest(unittest.TestCase):
         diagram = match.group("diagram")
         self.assertRegex(
             diagram,
-            r'(?m)^%%\{init: \{"gantt": \{"leftPadding": 180, '
-            r'"barHeight": 20, "barGap": 8\}\}\}%%$',
+            r'(?m)^%%\{init: \{"gantt": \{"leftPadding": 220, '
+            r'"barHeight": 30, "barGap": 14, "topPadding": 50, '
+            r'"fontSize": 16, "sectionFontSize": 16, "useMaxWidth": false\}\}\}%%$',
         )
         self.assertIn("    section Local workflow", diagram)
         self.assertIn("    Phase 1 :done, phase1,", diagram)

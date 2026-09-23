@@ -258,10 +258,10 @@ Never infer gap ownership, runtime, cost, causality, productivity, or quality fr
 
 Render-test every Mermaid diagram and correct syntax or material layout failures before completion.
 Use compact diagram labels with exact values in adjacent tables when long values would overlap.
-For the end-to-end Gantt, use compact Gantt labels such as `Phase 1` through `Phase N` and put each
-phase's full name and exact endpoints in an adjacent phase table. Include a Mermaid Gantt init
-directive with `leftPadding: 180`, `barHeight: 20`, and `barGap: 8` before `gantt`; increase those
-values when the rendered labels still overlap. Never put comma-rich prose in a Gantt bar label.
+For the end-to-end Gantt, use compact Gantt labels such as `Phase 1` through `Phase N`; put each phase's
+full name and exact endpoints in an adjacent phase table. Before `gantt`, include a Mermaid Gantt init
+directive with `leftPadding: 220`, `barHeight: 30`, `barGap: 14`, `topPadding: 50`, `fontSize: 16`,
+`sectionFontSize: 16`, and `useMaxWidth: false`. Never put comma-rich prose in a Gantt bar label.
 The analytics prelude may summarize raw evidence but must not remove, reorder, or silently correct
 the underlying record.
 
