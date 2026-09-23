@@ -219,12 +219,15 @@ class TurnLogAnalyticsContractTest(unittest.TestCase):
             with self.subTest(marker=marker):
                 self.assertEqual(1, timing.count(marker))
 
-    def test_gantt_view_uses_compact_labels_and_readable_layout(self) -> None:
+    def test_gantt_view_uses_compact_labels_spacious_layout_and_angled_time_axis(self) -> None:
         contract = normalized(CONTRACT).lower()
         for phrase in (
             "compact gantt labels",
             "gantt init directive",
             "adjacent phase table",
+            "wide gantt layout",
+            "angled time-axis labels",
+            "do not overlap or truncate",
         ):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, contract)
@@ -237,11 +240,13 @@ class TurnLogAnalyticsContractTest(unittest.TestCase):
         )
         self.assertIsNotNone(match)
         diagram = match.group("diagram")
-        self.assertRegex(
+        self.assertIn(
+            '%%{init: {"themeCSS": ".grid .tick text { transform: rotate(-45deg); '
+            'transform-origin: 0 0; text-anchor: end !important; }", "gantt": '
+            '{"useWidth": 1200, "leftPadding": 240, "rightPadding": 90, '
+            '"barHeight": 30, "barGap": 14, "topPadding": 80, "fontSize": 16, '
+            '"sectionFontSize": 16, "useMaxWidth": false}}}%%',
             diagram,
-            r'(?m)^%%\{init: \{"gantt": \{"leftPadding": 220, '
-            r'"barHeight": 30, "barGap": 14, "topPadding": 50, '
-            r'"fontSize": 16, "sectionFontSize": 16, "useMaxWidth": false\}\}\}%%$',
         )
         self.assertIn("    section Local workflow", diagram)
         self.assertIn("    Phase 1 :done, phase1,", diagram)

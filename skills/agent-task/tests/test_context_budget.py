@@ -13,10 +13,10 @@ LOADED = [
 ]
 # Measured total after the complete worktree-state audit, no-start placeholder additions, and
 # post-checkout IDE launch contract, executable terminal/redaction boundary, canonical path handling,
-# documented read-back capability gate, persisted verification guard, and spacious Gantt layout
+# documented read-back capability gate, persisted verification guard, and wide angled Gantt layout
 # guardrails. The protected pull-request merge ref also includes the current main-branch
 # turn-logging reference, so this records the merge-ref measurement.
-BUDGET_BYTES = 192_638
+BUDGET_BYTES = 192_907
 
 
 class ContextBudgetTest(unittest.TestCase):
