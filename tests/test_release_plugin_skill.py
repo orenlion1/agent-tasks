@@ -114,6 +114,22 @@ class ReleasePluginSkillTest(unittest.TestCase):
             with self.subTest(required=required):
                 self.assertIn(required, text)
 
+    def test_skill_requires_a_published_github_release_object(self) -> None:
+        text = SKILL.read_text(encoding="utf-8")
+        for required in (
+            "GitHub Release object",
+            "gh release create",
+            "--verify-tag",
+            "--generate-notes",
+            "gh release view",
+            "tagName",
+            "isDraft",
+            "isPrerelease",
+            "publishedAt",
+        ):
+            with self.subTest(required=required):
+                self.assertIn(required, text)
+
     def test_skill_generates_curated_github_release_notes(self) -> None:
         text = " ".join(SKILL.read_text(encoding="utf-8").split())
         for required in (

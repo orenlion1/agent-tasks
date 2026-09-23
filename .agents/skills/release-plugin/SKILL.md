@@ -6,14 +6,15 @@ description: Release this repository's plugin when the user says "release plugin
 # Release Plugin
 
 Release `agent-tasks` from its protected default branch and prove the source version, repository
-tag, release workflow, published GitHub Release notes, and installed plugin versions agree.
+tag, release workflow, published GitHub Release object and notes, and installed plugin versions
+agree.
 
 ## Authority
 
 Treat an explicit `release plugin` request as authority for this repository's complete release
 path: version-file edits, validation, commit and push, pull-request creation, protected merge,
-annotated tag creation and push, release-workflow verification, published GitHub Release and
-release-note generation, and the documented Codex and Claude Code plugin updates. It does not
+annotated tag creation and push, release-workflow verification, GitHub Release object creation and
+publication, release-note generation, and the documented Codex and Claude Code plugin updates. It does not
 authorize bypassing protection, moving or deleting tags, force pushes, publishing unrelated
 packages, or changing another repository.
 
@@ -61,7 +62,9 @@ report that this is not the agent-tasks source repository.
     version and exact protected-main revision. Wait for the tag-triggered `Verify Release` workflow
     and require a successful conclusion for that same SHA. A pushed tag or queued workflow is not
     release completion.
-11. Generate and publish the GitHub Release only after the tag-triggered workflow succeeds:
+11. Generate, publish, and verify the GitHub Release object only after the tag-triggered workflow
+    succeeds. A pushed tag and a successful `Verify Release` workflow do not create a GitHub Release
+    object; do not claim release completion until this publication read-back succeeds:
     - Keep the previous stable version from step 3. Create a draft with
       `RELEASE_TITLE="Agent Tasks $RELEASE_VERSION"` and
       `RELEASE_COMPARE_URL="https://github.com/orenlion1/agent-tasks/compare/${PREVIOUS_VERSION}...${RELEASE_VERSION}"`,
@@ -80,11 +83,11 @@ report that this is not the agent-tasks source repository.
       tag through the new tag.
     - Replace the draft body and publish it with
       `gh release edit "$RELEASE_VERSION" --notes-file "$RELEASE_NOTES_FILE" --draft=false`.
-      Read it back with `gh release view "$RELEASE_VERSION" --json tagName,name,body,isDraft,isPrerelease,url`.
+      Read it back with `gh release view "$RELEASE_VERSION" --json tagName,name,body,isDraft,isPrerelease,publishedAt,url`.
       Require `tagName == "$RELEASE_VERSION"`, `name == "$RELEASE_TITLE"`, and a non-empty curated
       body containing the exact line `Full Changelog: $RELEASE_COMPARE_URL` with no unresolved
-      placeholders, plus `isDraft: false` and `isPrerelease: false`. If a release already exists
-      for the target tag, stop rather than overwrite it.
+      placeholders, plus `isDraft: false`, `isPrerelease: false`, and a non-empty `publishedAt`.
+      If a release already exists for the target tag, stop rather than overwrite it.
 12. Follow README step 6:
     - Run `codex plugin marketplace upgrade agent-tasks`, then use `codex plugin list --json` for
       version read-back of `agent-tasks@agent-tasks`.
@@ -120,6 +123,6 @@ or editing installed plugin files directly.
 - [ ] The protected preparation PR merged from the exact reviewed head with all gates successful.
 - [ ] The annotated tag peels to the exact protected-main merge revision.
 - [ ] The `Verify Release` workflow succeeded for that tag and revision.
-- [ ] The published GitHub Release has curated, evidence-backed notes, the expected compare link,
-      and `isDraft: false` / `isPrerelease: false` read-back.
+- [ ] The published GitHub Release object has curated, evidence-backed notes, the expected compare
+      link, and `isDraft: false` / `isPrerelease: false` / non-empty `publishedAt` read-back.
 - [ ] Codex and Claude Code version read-back both equal the released tag.
