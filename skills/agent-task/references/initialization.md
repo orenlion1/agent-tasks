@@ -128,10 +128,70 @@ The title and Epic may normalize to the same value; that is valid. Stop if valid
 - Preserve the template's `Task Flow` guidance. Do not append legacy workflow prompts or
   repository-specific commands.
 - Fill the template's `Initialization Record` from verified read-backs only: the branch, worktree,
-  platform source and version, ticket surface, and the verification result. Later modes stop when a
+  platform source and version, ticket surface, and the verification result. For a new checkout,
+  keep `Verification: Pending init` until the post-checkout IDE/terminal launch has returned its
+  successful observed result. Write `Verification: passed` only after that result and its required
+  read-backs succeed; on a failed or unsupported launch, preserve the task and worktree and retain
+  a non-passed verification outcome containing the exact failure. Never persist or retain
+  `Verification: passed` from a failed launch or before launch success. Later modes stop when a
   value is missing or no longer matches the live host.
 - If the target exists, compare identity and content before editing. Resume compatible work and
   stop on a conflict.
+
+### Open the New IDE Window
+
+Apply this section only when `Create the Task` has established a new task checkout. Before launching,
+read back the resolved feature branch, worktree path, checkout, and normalized task path. If any
+read-back fails, preserve the created task and worktree, report the exact checkout failure, and stop
+without opening a second window. Then use the host path API once to canonicalize the resolved
+worktree as `<canonical-worktree>`: it must be an existing absolute directory, and that exact value
+is the only worktree value used by the launch, task, sentinel, cwd read-back, and result.
+
+- Reuse the configured IDE integration and pass `<canonical-worktree>` as an argument value, not by
+  interpolating it into shell text. For VS Code, invoke the argument vector
+  `code ["--new-window", <canonical-worktree>]` (displayed as `code --new-window "<worktree>"`);
+  if an integration accepts only a shell command, use its documented platform-correct escaping
+  or fail closed. The draft editor remains `code --reuse-window --wait "<file>"`, and the
+  new-window request must not replace or reuse the editor that gates draft completion.
+- Before creating launch files, require the configured integration's documented terminal read-back
+  capability: a provider or API channel must return the new-window identity/state, task start,
+  terminal output including the readiness sentinel, and terminal cwd. The standard VS Code
+  `code --new-window` command and workspace tasks do not themselves provide that read-back channel;
+  without a documented extension/agent/provider capability, fail closed as unsupported with
+  `error=ide-terminal-readback-unsupported`, preserve the checkout, and do not claim readiness.
+- When the capability exists, make the VS Code terminal launch executable before opening the new
+  window. If no compatible `.vscode/tasks.json` and `.vscode/settings.json` already exist, create
+  those files as task-owned temporary launch files without overwriting any pre-existing `.vscode`
+  entry. The temporary task is labeled `agent-task-open-terminal`, uses `type: shell`,
+  `options.cwd` exactly `<canonical-worktree>`, and sets
+  `options.env.AGENT_TASK_WORKTREE` to that same canonical value. It also uses
+  `presentation.panel: new`, `presentation.close: false`, and `runOptions.runOn: folderOpen`; the
+  temporary settings set `task.allowAutomaticTasks` to `on`. Its host-specific interactive-shell
+  command must contain no raw worktree path: compare the canonical `pwd -P` result with the quoted
+  environment value `$AGENT_TASK_WORKTREE` (or the platform equivalent), emit
+  `agent-task-terminal-ready:$AGENT_TASK_WORKTREE` using the same quoted value, and then keep that
+  shell interactive. Cover shell-metacharacter worktree paths. Use a pre-existing task only after
+  reading back that it meets the same environment, escaping, and read-back contract. Do not invent
+  or pass an undocumented CLI option to `code`.
+- Wait through the documented provider/API channel until the new window, task start,
+  terminal-ready sentinel, and terminal cwd all read back; compare the cwd with the same
+  `<canonical-worktree>`. A successful process spawn alone is not a successful launch when the
+  integration can report window, task, terminal, or cwd failure. Remove only task-owned temporary
+  launch files after the outcome is observed; never alter pre-existing `.vscode` files.
+- On success, report exactly
+  `branch=<branch>; worktree=<worktree>; ide_window=passed; terminal=passed; ide_launch=passed`.
+  Only after this result is observed may initialization report the task ready for `spec` or another
+  next lifecycle mode.
+- On failure or unsupported read-back, preserve the created task and worktree and report exactly
+  `branch=<branch>; worktree=<worktree>; ide_launch=failed; error=<exact-redacted-error>; ready_in_new_window=false`.
+  Report the exact redacted launch error: before reporting it, redact credentials, token-like values, environment assignments,
+  personal/customer data, and paths outside the exact worktree from provider diagnostics while
+  preserving the provider, operation, exit/status, and sanitized message exactly. If safe redaction
+  cannot be verified, use `error=launch-failure-diagnostics-withheld`. Never emit raw stderr;
+  never claim that the user is ready in the new window after an IDE or terminal launch failure.
+  This failure branch is terminal for `init`: keep the `Initialization Record` verification
+  outcome non-passed, stop before `Verify`, and never persist or retain `Verification: passed`; do
+  not emit `verification=passed`, a `ready for \`spec\`` report, or any other readiness claim.
 
 ## Re-initialize on Drift
 
@@ -151,16 +211,29 @@ existing hydrated task.
   or the plan.
 - Never evaluate or invoke the optional intent interview during re-initialization, and never change
   the Problem or Acceptance Tests.
+- Do not run Open the New IDE Window during re-initialization; it must not create an additional IDE
+  window for an already hydrated task.
 - Report each rewritten value as `old -> new`, naming the field. A later phase that stopped on
   drift resumes from its first incomplete operation after this branch completes; nothing in this
   branch grants that phase any authority.
 
 ## Verify
 
+- Gate this section's readiness checks on both the observed launch status and the persisted record:
+  enter only when the launch result is the successful result above and a post-success read-back
+  confirms `Initialization Record.Verification: passed`. If the launch status is failed,
+  unsupported, or unavailable, do not enter the readiness checks; return the failure result and
+  leave the record non-passed. A failed launch must never persist or retain `Verification: passed`.
+- If the post-checkout IDE/terminal launch failed or was unsupported, stop before this section's
+  readiness checks; preserve and report the launch failure instead. Run the remaining verification
+  and report `verification=passed` only after the observed launch result is the successful result
+  above.
 - Confirm the branch, worktree, and task path match the resolver output.
 - Confirm mandatory fields and at least one acceptance test are complete.
 - Confirm no unresolved instructional placeholder remains, including `Pending init` values in the
   `Initialization Record`.
+- For a new task, confirm the observed IDE-window and terminal launch result before reporting
+  readiness; preserve and report the exact failure instead when either outcome is unavailable.
 - Confirm the `Task Flow` guidance remains present and names each supported lifecycle mode.
 - Confirm the task checkout is on the resolved feature branch and report that it is ready for
   `spec`, including the exact next invocation: `Use $agent-task in spec mode for <task-path>.`

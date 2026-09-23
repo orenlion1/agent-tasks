@@ -11,8 +11,12 @@ LOADED = [
     *sorted((ROOT / "assets").glob("*.md")),
     *sorted((ROOT / "references").glob("*.md")),
 ]
-# Measured total after the complete worktree-state audit and no-start placeholder additions.
-BUDGET_BYTES = 186_049
+# Measured total after the complete worktree-state audit, no-start placeholder additions, and
+# post-checkout IDE launch contract, executable terminal/redaction boundary, canonical path handling,
+# documented read-back capability gate, and persisted verification guard. The protected
+# pull-request merge ref also includes the current main-branch turn-logging reference, so this
+# records the merge-ref measurement.
+BUDGET_BYTES = 192_232
 
 
 class ContextBudgetTest(unittest.TestCase):

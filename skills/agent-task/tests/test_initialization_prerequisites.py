@@ -393,14 +393,90 @@ class InitializationPrerequisitesTest(unittest.TestCase):
         self.assertNotIn("In a non-interactive session", flat)
 
     def test_init_reuses_the_current_vscode_window_and_retains_generic_fallback(self) -> None:
+        initialization = INITIALIZATION.read_text(encoding="utf-8")
         flat = normalized(INITIALIZATION)
+        draft = " ".join(initialization.split("## Prerequisite Preflight", 1)[0].split())
 
         self.assertIn('`code --reuse-window --wait "<file>"`', flat)
         self.assertIn("exactly one `--reuse-window` and one `--wait`", flat)
-        self.assertNotIn("`--new-window`", flat)
+        self.assertNotIn("`--new-window`", draft)
         self.assertIn("For every other configured editor", flat)
         self.assertIn("use the selected command as the waiting editor", flat)
         self.assertIn("`open -W -t` on macOS or the equivalent", flat)
+
+    def test_init_opens_a_new_ide_window_and_terminal_after_checkout_read_back(self) -> None:
+        initialization = INITIALIZATION.read_text(encoding="utf-8")
+        launch_start = initialization.index("### Open the New IDE Window")
+        reinitialization = initialization.index("## Re-initialize on Drift")
+        verify = initialization.index("## Verify")
+        launch = initialization[launch_start:reinitialization]
+        flat = " ".join(launch.split()).lower()
+
+        self.assertLess(initialization.index("## Create the Task"), launch_start)
+        self.assertLess(launch_start, reinitialization)
+        self.assertLess(reinitialization, verify)
+        for phrase in (
+            "read back the resolved feature branch, worktree path, checkout, and normalized task path",
+            "canonicalize the resolved worktree",
+            "`<canonical-worktree>`",
+            "argument vector",
+            "not by interpolating it into shell text",
+            '`code --new-window "<worktree>"`',
+            "`.vscode/tasks.json`",
+            "task-owned temporary launch files",
+            "`agent-task-open-terminal`",
+            "`options.cwd` exactly `<canonical-worktree>`",
+            "`options.env.AGENT_TASK_WORKTREE`",
+            "`presentation.panel: new`",
+            "`presentation.close: false`",
+            "`runOptions.runOn: folderOpen`",
+            "`task.allowAutomaticTasks` to `on`",
+            "documented terminal read-back capability",
+            "standard VS Code `code --new-window` command and workspace tasks do not themselves provide",
+            "fail closed as unsupported",
+            "`error=ide-terminal-readback-unsupported`",
+            "shell-metacharacter worktree paths",
+            "must contain no raw worktree path",
+            "`agent-task-terminal-ready:$AGENT_TASK_WORKTREE`",
+            "documented provider/API channel",
+            "wait through the documented provider/API channel",
+            "branch=<branch>; worktree=<worktree>; ide_window=passed; terminal=passed; ide_launch=passed",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase.lower(), flat)
+        self.assertLess(
+            initialization.index("### Open the New IDE Window"),
+            initialization.index("ready for `spec`"),
+        )
+
+    def test_init_launch_failure_preserves_checkout_and_fails_closed(self) -> None:
+        initialization = INITIALIZATION.read_text(encoding="utf-8")
+        launch = initialization.split("### Open the New IDE Window", 1)[1].split(
+            "## Re-initialize on Drift", 1
+        )[0]
+        flat = " ".join(launch.split()).lower()
+
+        for phrase in (
+            "preserve the created task and worktree",
+            "the exact redacted launch error",
+            "`branch=<branch>; worktree=<worktree>; ide_launch=failed; error=<exact-redacted-error>; ready_in_new_window=false`",
+            "if safe redaction cannot be verified",
+            "`error=launch-failure-diagnostics-withheld`",
+            "never emit raw stderr",
+            "never claim that the user is ready in the new window",
+            "failure branch is terminal for `init`",
+            "initialization record",
+            "keep the `initialization record` verification outcome non-passed",
+            "stop before `verify`",
+            "do not emit `verification=passed`",
+            "never persist or retain `verification: passed`",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase.lower(), flat)
+
+        self.assertIn("documented terminal read-back capability", flat)
+        self.assertIn("the standard vs code `code --new-window` command and workspace tasks do not", flat)
+        self.assertIn("error=ide-terminal-readback-unsupported", flat)
 
     def test_editor_work_overlaps_preflight_and_all_work_is_joined(self) -> None:
         initialization = INITIALIZATION.read_text(encoding="utf-8")
@@ -424,23 +500,52 @@ class InitializationPrerequisitesTest(unittest.TestCase):
             self.assertIn("runs the configured Agent Skills and Jira preflights concurrently", readme)
             self.assertIn("waits for both the editor and the checks", readme)
 
+    def test_reinitialization_does_not_open_a_new_ide_window(self) -> None:
+        initialization = INITIALIZATION.read_text(encoding="utf-8")
+        reinitialization = initialization.split("## Re-initialize on Drift", 1)[1].split(
+            "## Verify", 1
+        )[0]
+        flat = " ".join(reinitialization.split())
+
+        self.assertIn("must not create an additional IDE window", flat)
+        self.assertNotIn("code --new-window", flat)
+
     def test_init_finishes_on_the_feature_branch_ready_for_spec(self) -> None:
         flat = normalized(INITIALIZATION)
         self.assertIn("Replace every remaining template placeholder", flat)
         self.assertIn("Confirm the task checkout is on the resolved feature branch", flat)
         self.assertIn("ready for `spec`", flat)
         self.assertIn("Use $agent-task in spec mode for <task-path>.", flat)
+        verify = INITIALIZATION.read_text(encoding="utf-8").split("## Verify", 1)[1]
+        normalized_text = normalized(INITIALIZATION)
+        self.assertIn("only after the observed launch result is the successful result above", normalized_text)
+        self.assertIn("stop before this section's readiness checks", normalized_text)
+        self.assertIn("report `verification=passed` only after", " ".join(verify.split()))
+        self.assertIn("Gate this section's readiness checks on both the observed launch status and the persisted record", normalized_text)
+        self.assertIn("A failed launch must never persist or retain `Verification: passed`", normalized_text)
 
         if README.exists():
             readme = normalized(README)
             self.assertIn("immediately opens `docs/tasks/TASK.md`", readme)
             self.assertIn("establishes the feature checkout", readme)
             self.assertIn("replaces template placeholders", readme)
+            self.assertIn("opens a separate IDE window rooted at the resolved feature worktree", readme)
+            self.assertIn("opens a terminal in that same worktree", readme)
+
+    def test_skills_readme_documents_post_checkout_ide_launch(self) -> None:
+        if not README.exists():
+            self.skipTest("repository-level skills/README.md is not installed with the skill")
+        flat = normalized(README)
+        self.assertIn("opens a separate IDE window rooted at the resolved feature worktree", flat)
+        self.assertIn("opens a terminal in that same worktree", flat)
 
     def test_init_writes_the_initialization_record_from_read_backs(self) -> None:
         flat = normalized(INITIALIZATION)
         self.assertIn("Fill the template's `Initialization Record` from verified read-backs only", flat)
         self.assertIn("including `Pending init` values", flat)
+        self.assertIn("keep `Verification: Pending init` until the post-checkout IDE/terminal launch", flat)
+        self.assertIn("Write `Verification: passed` only after that result", flat)
+        self.assertIn("Never persist or retain `Verification: passed` from a failed launch", flat)
         self.assertIn("The script only validates and prints; it never writes", flat)
 
     def test_skills_readme_documents_the_platform_dependency(self) -> None:
