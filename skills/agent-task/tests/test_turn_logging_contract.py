@@ -422,14 +422,16 @@ class TurnLoggingContractTest(unittest.TestCase):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, contract)
 
-    def test_timing_analysis_render_tests_before_insertion_and_mutates_only_the_target_log(self) -> None:
+    def test_timing_analysis_render_tests_before_insertion_allows_log_rewrite_and_relocation(self) -> None:
         contract = self.logging_contract()
 
         self.assertIn("Render-test every required Mermaid block", contract)
         self.assertIn("before insertion", contract)
         self.assertIn("A render failure blocks the bake", contract)
         self.assertIn("mutates nothing", contract)
-        self.assertIn("only the target log file", contract)
+        self.assertIn("A successful bake may rewrite or relocate the selected task log itself", contract)
+        self.assertIn("It must not mutate any file outside that selected log", contract)
+        self.assertNotIn("Mutate only the target log file", contract)
 
     def test_batch_closure_gates_the_parent_transition_on_the_task_wide_bake(self) -> None:
         tickets = normalized(TICKETS)

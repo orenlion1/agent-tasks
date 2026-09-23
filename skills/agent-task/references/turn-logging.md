@@ -343,8 +343,9 @@ bytes are identical. Confirm exactly one task-wide report precedes the first raw
 Immediately before saving, re-read the target and compare it with the original snapshot; concurrent
 changes abort the write and require rebuilding from a fresh snapshot. Read the saved file back and
 repeat the byte, count, and order checks; report the updated file path and verification evidence.
-Mutate only the target log file: the task's own `logs/LOG-{slug}.md`, or the existing task log named
-in an explicit presentation request. Preserve all other files.
+A successful bake may rewrite or relocate the selected task log itself: the task's own
+`logs/LOG-{slug}.md`, or the existing task log named in an explicit presentation request. It must
+not mutate any file outside that selected log. Preserve all other files.
 
 ### Per-Mode Model Usage
 
