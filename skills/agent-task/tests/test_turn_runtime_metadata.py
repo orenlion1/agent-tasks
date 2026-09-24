@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "resolve_turn_runtime.py"
@@ -119,6 +120,48 @@ class TurnRuntimeTest(unittest.TestCase):
         with self.assertRaises(runtime.MetadataError):
             runtime.load_snapshot(target, "session-a", "other-turn")
 
+    def test_partial_snapshot_write_leaves_no_target_and_retry_succeeds(self):
+        result = self.capture(self.codex_file({"turn_id": "turn-a", "model": "gpt-6-sol", "effort": "high"}))
+        target = self.root / "capture.json"
+        before = set(self.root.iterdir())
+        fdopen = os.fdopen
+
+        def fail_after_partial_write(*args, **kwargs):
+            stream = fdopen(*args, **kwargs)
+            write = stream.write
+
+            def partial_write(content):
+                write(content[:16])
+                stream.flush()
+                raise OSError("PRIVATE_WRITE_FAILURE")
+
+            stream.write = partial_write
+            return stream
+
+        with mock.patch.object(runtime.os, "fdopen", side_effect=fail_after_partial_write):
+            with self.assertRaisesRegex(runtime.MetadataError, "^snapshot_write_failed$"):
+                runtime.save_snapshot(result, target)
+        self.assertFalse(target.exists())
+        self.assertEqual(set(self.root.iterdir()), before)
+        runtime.save_snapshot(result, target)
+        self.assertEqual(runtime.load_snapshot(target, "session-a", "turn-a"), result)
+
+    def test_snapshot_sync_failure_preserves_existing_capture_and_cleans_staging(self):
+        result = self.capture(self.codex_file({"turn_id": "turn-a", "model": "gpt-6-sol", "effort": "high"}))
+        target = self.root / "capture.json"
+        before = set(self.root.iterdir())
+        with mock.patch.object(runtime.os, "fsync", side_effect=OSError("PRIVATE_SYNC_FAILURE")):
+            with self.assertRaisesRegex(runtime.MetadataError, "^snapshot_write_failed$"):
+                runtime.save_snapshot(result, target)
+        self.assertEqual(set(self.root.iterdir()), before)
+        runtime.save_snapshot(result, target)
+        original = target.read_bytes()
+        changed = dict(result, model="gpt-6-astra")
+        with self.assertRaisesRegex(runtime.MetadataError, "^snapshot_write_failed$"):
+            runtime.save_snapshot(changed, target)
+        self.assertEqual(target.read_bytes(), original)
+        self.assertEqual(set(self.root.iterdir()), before | {target})
+
     def test_renderer_uses_identical_saved_fields_for_log_and_jira(self):
         result = self.capture(self.codex_file({"turn_id": "turn-a", "model": "gpt-6-sol", "effort": "high"}))
         self.assertEqual(runtime.render(result, "log"), runtime.render(result, "jira"))
@@ -200,6 +243,36 @@ class TurnRuntimeTest(unittest.TestCase):
                 result = self.capture(source, "claude-code", source_kind="claude-hook")
                 self.assertEqual(result["native_reasoning"], {})
                 self.assertEqual(result["unavailable"]["effort"], "identity_mismatch")
+
+    def test_claude_missing_identity_is_distinct_from_mismatch(self):
+        for kind in ("claude-statusline", "claude-hook", "claude-request"):
+            for field in ("session_id", "prompt_id"):
+                for value in (None, "ABSENT", "other", "", False):
+                    with self.subTest(kind=kind, field=field, value=value):
+                        row = {"session_id": "session-a", "prompt_id": "turn-a",
+                               "model": {"id": "claude-opus-4-6"}, "effort": {"level": "high"},
+                               "hook_event_name": "PreToolUse", "request": {"model": "claude-opus-4-6"}}
+                        if value == "ABSENT":
+                            del row[field]
+                        else:
+                            row[field] = value
+                        result = self.capture(self.json_file("identity.json", row), "claude-code", source_kind=kind)
+                        expected = "missing_identity" if value in (None, "ABSENT") else "identity_mismatch"
+                        self.assertEqual(result["unavailable"]["model"], expected)
+                        self.assertEqual(result["unavailable"]["effort"], expected)
+                        self.assertEqual(result["native_reasoning"], {})
+                        runtime.render(result)
+
+    def test_codex_absent_or_null_session_id_is_missing_identity(self):
+        for payload in ({}, {"id": None}):
+            with self.subTest(payload=payload):
+                source = self.root / "missing-session.jsonl"
+                source.write_text(json.dumps({"type": "session_meta", "payload": payload}) + "\n" +
+                                  json.dumps({"type": "turn_context", "payload": {
+                                      "turn_id": "turn-a", "model": "gpt-6-sol", "effort": "high"}}) + "\n")
+                result = self.capture(source)
+                self.assertEqual(result["unavailable"]["model"], "missing_identity")
+                self.assertEqual(result["unavailable"]["reasoning_effort"], "missing_identity")
 
     def test_opus45_effort_and_manual_budget_survive_capture_and_replay(self):
         # https://platform.claude.com/docs/en/build-with-claude/effort#effort-with-thinking
@@ -312,6 +385,35 @@ class TurnRuntimeTest(unittest.TestCase):
                 snapshot["native_reasoning"]["thinking_enabled"] = True
             with self.subTest(change=change), self.assertRaises(runtime.MetadataError):
                 runtime.render(snapshot)
+
+    def test_saved_claude_effort_requires_exactly_one_value_or_reason(self):
+        source = self.json_file("statusline.json", {
+            "session_id": "session-a", "prompt_id": "turn-a",
+            "model": {"id": "claude-opus-4-6"}, "effort": {"level": "high"}})
+        result = self.capture(source, "claude-code")
+        for change in ("neither", "both"):
+            with self.subTest(change=change):
+                snapshot = json.loads(json.dumps(result))
+                if change == "neither":
+                    del snapshot["native_reasoning"]["effort"]
+                else:
+                    snapshot["unavailable"]["effort"] = "missing_metadata"
+                with self.assertRaisesRegex(runtime.MetadataError, "^invalid_snapshot$"):
+                    runtime.load_snapshot(self.json_file("invalid-effort.json", snapshot), "session-a", "turn-a")
+
+    def test_saved_observations_require_a_positive_source_line(self):
+        sources = [
+            self.capture(self.codex_file({"turn_id": "turn-a", "model": "gpt-6-sol"})),
+            self.capture(self.codex_file({"turn_id": "turn-a", "effort": "high"})),
+            self.capture(self.json_file("hook.json", {
+                "session_id": "session-a", "prompt_id": "turn-a", "hook_event_name": "PreToolUse",
+                "effort": {"level": "high"}}), "claude-code", source_kind="claude-hook"),
+        ]
+        for result in sources:
+            with self.subTest(model=result["model"], native=result["native_reasoning"]):
+                result["provenance"]["source_line"] = None
+                with self.assertRaisesRegex(runtime.MetadataError, "^invalid_snapshot$"):
+                    runtime.load_snapshot(self.json_file("invalid-line.json", result), "session-a", "turn-a")
 
     def test_cli_capture_and_both_projections_reuse_the_same_snapshot(self):
         source = self.codex_file({"turn_id": "turn-a", "model": "gpt-6-sol", "effort": "high"})

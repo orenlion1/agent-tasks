@@ -109,6 +109,7 @@ from pathlib import Path
 import re
 import stat
 import sys
+import tempfile
 
 
 SCHEMA = "agent-task-runtime/v1"
@@ -243,7 +244,11 @@ def request_effort(request):
 def resolve_claude(result, row):
     if not isinstance(row, dict):
         return unavailable(result, "malformed_source")
-    if row.get("session_id") != result["session_id"] or row.get("prompt_id") != result["turn_id"] or "agent_id" in row:
+    if "agent_id" in row:
+        return unavailable(result, "identity_mismatch")
+    if row.get("session_id") is None or row.get("prompt_id") is None:
+        return unavailable(result, "missing_identity")
+    if row["session_id"] != result["session_id"] or row["prompt_id"] != result["turn_id"]:
         return unavailable(result, "identity_mismatch")
     kind = result["provenance"]["source_kind"]
     result["unavailable"]["reasoning_effort"] = "not_applicable"
@@ -309,6 +314,8 @@ def resolve(host, session_id, turn_id, source, source_kind=None):
     sessions = [row.get("payload") for _, row in rows if row and row.get("type") == "session_meta"]
     if len(sessions) != 1:
         return unavailable(result, "ambiguous_identity" if sessions else "missing_identity")
+    if isinstance(sessions[0], dict) and sessions[0].get("id") is None:
+        return unavailable(result, "missing_identity")
     if not isinstance(sessions[0], dict) or sessions[0].get("id") != session_id:
         return unavailable(result, "identity_mismatch")
     contexts = [(number, row.get("payload")) for number, row in rows if row and row.get("type") == "turn_context"]
@@ -359,6 +366,8 @@ def validate_snapshot(snapshot):
             raise MetadataError("invalid_snapshot")
     if any(field in reasons for field in native):
         raise MetadataError("invalid_snapshot")
+    if snapshot["host"] == "claude-code" and "effort" not in native and "effort" not in reasons:
+        raise MetadataError("invalid_snapshot")
     if not isinstance(provenance, dict) or set(provenance) != {"source_kind", "source_line", "model_scope"}:
         raise MetadataError("invalid_snapshot")
     if not isinstance(provenance["source_kind"], str) or provenance["source_kind"] not in KINDS[snapshot["host"]]:
@@ -382,6 +391,8 @@ def validate_snapshot(snapshot):
     line = provenance["source_line"]
     if line is not None and (type(line) is not int or line < 1):
         raise MetadataError("invalid_snapshot")
+    if line is None and (snapshot["model"] != UNAVAILABLE or snapshot["reasoning_effort"] != UNAVAILABLE or native):
+        raise MetadataError("invalid_snapshot")
     return snapshot
 
 
@@ -389,9 +400,22 @@ def save_snapshot(snapshot, path):
     validate_snapshot(snapshot)
     content = json.dumps(snapshot, sort_keys=True, indent=2) + "\n"
     try:
-        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-        with os.fdopen(fd, "w", encoding="utf-8") as stream:
-            stream.write(content)
+        fd, temporary = tempfile.mkstemp(prefix=".runtime-metadata-", suffix=".tmp", dir=Path(path).parent)
+        try:
+            try:
+                stream = os.fdopen(fd, "w", encoding="utf-8")
+            except BaseException:
+                os.close(fd)
+                raise
+            with stream:
+                stream.write(content)
+                stream.flush()
+                os.fsync(stream.fileno())
+            # A same-directory hard link publishes only the complete file and
+            # fails atomically if another writer already claimed the target.
+            os.link(temporary, path)
+        finally:
+            os.unlink(temporary)
     except OSError as error:
         raise MetadataError("snapshot_write_failed") from error
 
