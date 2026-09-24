@@ -37,6 +37,7 @@ RUNTIME_SKILL_FILES = (
     "references/timing-analysis.md",
     "references/turn-logging.md",
     "scripts/resolve_task_names.sh",
+    "scripts/resolve_turn_runtime.py",
 )
 ALLOWED_FILES = {
     "LICENSE",
@@ -47,6 +48,25 @@ ALLOWED_FILES = {
 
 
 class PluginDistributionTest(unittest.TestCase):
+    def test_distributed_runtime_helper_captures_originating_metadata(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            source = Path(temporary) / "session.jsonl"
+            snapshot = Path(temporary) / "capture.json"
+            source.write_text(
+                json.dumps({"type": "session_meta", "payload": {"id": "session-a"}}) + "\n"
+                + json.dumps({"type": "turn_context", "payload": {
+                    "turn_id": "turn-a", "model": "gpt-6-sol", "effort": "high"}}) + "\n"
+            )
+            result = subprocess.run([
+                str(DIST / "skills/agent-task/scripts/resolve_turn_runtime.py"), "capture",
+                "--host", "codex", "--session-id", "session-a", "--turn-id", "turn-a",
+                "--source", str(source), "--snapshot", str(snapshot),
+            ], capture_output=True, text=True)
+            self.assertEqual(0, result.returncode, result.stderr)
+            captured = json.loads(snapshot.read_text())
+            self.assertEqual("gpt-6-sol", captured["model"])
+            self.assertEqual("high", captured["reasoning_effort"])
+
     def test_distribution_is_the_exact_allowed_file_set(self) -> None:
         actual = {
             path.relative_to(DIST).as_posix()

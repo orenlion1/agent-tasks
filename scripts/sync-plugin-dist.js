@@ -37,6 +37,7 @@ const files = [
   "skills/agent-task/references/timing-analysis.md",
   "skills/agent-task/references/turn-logging.md",
   "skills/agent-task/scripts/resolve_task_names.sh",
+  "skills/agent-task/scripts/resolve_turn_runtime.py",
 ];
 
 function listFiles(directory, prefix = "") {

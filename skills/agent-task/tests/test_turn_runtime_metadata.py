@@ -1,0 +1,284 @@
+#!/usr/bin/env python3
+"""Behavior checks for identity-bound runtime capture and projection."""
+
+import importlib.util
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "resolve_turn_runtime.py"
+SPEC = importlib.util.spec_from_file_location("turn_runtime", SCRIPT)
+runtime = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(runtime)
+
+
+class TurnRuntimeTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+
+    def json_file(self, name, value):
+        path = self.root / name
+        path.write_text(json.dumps(value), encoding="utf-8")
+        return path
+
+    def codex_file(self, *contexts, session="session-a"):
+        rows = [{"type": "session_meta", "payload": {"id": session}}]
+        rows += [{"type": "turn_context", "payload": item} for item in contexts]
+        path = self.root / "session.jsonl"
+        path.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+        return path
+
+    def capture(self, source, host="codex", **kwargs):
+        return runtime.resolve(host, "session-a", "turn-a", source, **kwargs)
+
+    def test_exact_codex_turn_beats_earlier_and_later_settings(self):
+        source = self.codex_file(
+            {"turn_id": "before", "model": "gpt-5.6-luna", "effort": "low"},
+            {"turn_id": "turn-a", "model": "gpt-6-astra", "effort": "ultra",
+             "config": {"model": "wrong", "model_reasoning_effort": "low"}},
+            {"turn_id": "after", "model": "gpt-6-sol", "effort": "high"},
+        )
+        result = self.capture(source)
+        self.assertEqual((result["model"], result["reasoning_effort"]), ("gpt-6-astra", "ultra"))
+        self.assertEqual(result["provenance"], {"source_kind": "codex-session", "source_line": 3, "model_scope": "turn"})
+        self.assertEqual(result["unavailable"], {})
+
+    def test_wrong_session_or_turn_never_borrows_values(self):
+        for session, turn in (("other", "turn-a"), ("session-a", "other")):
+            with self.subTest(session=session, turn=turn):
+                result = self.capture(self.codex_file(
+                    {"turn_id": turn, "model": "gpt-6-sol", "effort": "high"}, session=session))
+                self.assertEqual(result["model"], "unavailable")
+                self.assertEqual(result["reasoning_effort"], "unavailable")
+                self.assertTrue(result["unavailable"])
+
+    def test_partial_values_remain_independent(self):
+        result = self.capture(self.codex_file({"turn_id": "turn-a", "model": "gpt-6-sol"}))
+        self.assertEqual(result["model"], "gpt-6-sol")
+        self.assertEqual(result["reasoning_effort"], "unavailable")
+        self.assertEqual(result["unavailable"], {"reasoning_effort": "missing_metadata"})
+
+    def test_conflicting_records_invalidate_only_conflicting_field(self):
+        result = self.capture(self.codex_file(
+            {"turn_id": "turn-a", "model": "gpt-6-sol", "effort": "low"},
+            {"turn_id": "turn-a", "model": "gpt-6-astra", "effort": "low"},
+        ))
+        self.assertEqual(result["model"], "unavailable")
+        self.assertEqual(result["unavailable"]["model"], "conflicting_metadata")
+        self.assertEqual(result["reasoning_effort"], "low")
+
+    def test_malformed_missing_and_unrecognized_values_are_unavailable(self):
+        malformed = self.root / "malformed.jsonl"
+        malformed.write_text('{"secret":"do-not-echo"', encoding="utf-8")
+        for source in (malformed, self.root / "missing.jsonl"):
+            with self.subTest(source=source.name):
+                result = self.capture(source)
+                self.assertEqual(result["model"], "unavailable")
+                self.assertNotIn("do-not-echo", json.dumps(result))
+        result = self.capture(self.codex_file(
+            {"turn_id": "turn-a", "model": "injected\nModel: secret", "effort": "guess"}))
+        self.assertEqual(result["unavailable"], {"model": "invalid_metadata", "reasoning_effort": "invalid_metadata"})
+
+    def test_codex_nested_defaults_are_not_used_as_observations(self):
+        result = self.capture(self.codex_file({
+            "turn_id": "turn-a", "collaboration_mode": {
+                "settings": {"model": "gpt-6-sol", "reasoning_effort": "high"}}}))
+        self.assertEqual(result["model"], "unavailable")
+        self.assertEqual(result["reasoning_effort"], "unavailable")
+
+    def test_capture_contains_no_prompts_config_paths_or_telemetry_dependency(self):
+        source = self.codex_file({
+            "turn_id": "turn-a", "model": "gpt-6-sol", "effort": "none",
+            "prompt": "PRIVATE_PROMPT", "token": "PRIVATE_TOKEN", "cwd": "PRIVATE_PATH",
+            "config": {"key": "PRIVATE_CONFIG"}, "agento11y": None,
+        })
+        result = self.capture(source)
+        serialized = json.dumps(result)
+        self.assertNotIn("PRIVATE", serialized)
+        self.assertNotIn(str(source), serialized)
+        self.assertEqual(result["reasoning_effort"], "none")
+
+    def test_saved_snapshot_is_exclusive_and_survives_source_change(self):
+        source = self.codex_file({"turn_id": "turn-a", "model": "gpt-6-sol", "effort": "high"})
+        result = self.capture(source)
+        target = self.root / "capture.json"
+        runtime.save_snapshot(result, target)
+        self.assertEqual(target.stat().st_mode & 0o777, 0o600)
+        source.unlink()
+        saved = runtime.load_snapshot(target, "session-a", "turn-a")
+        self.assertEqual(saved, result)
+        with self.assertRaises(runtime.MetadataError):
+            runtime.save_snapshot(result, target)
+        with self.assertRaises(runtime.MetadataError):
+            runtime.load_snapshot(target, "session-a", "other-turn")
+
+    def test_renderer_uses_identical_saved_fields_for_log_and_jira(self):
+        result = self.capture(self.codex_file({"turn_id": "turn-a", "model": "gpt-6-sol", "effort": "high"}))
+        self.assertEqual(runtime.render(result, "log"), runtime.render(result, "jira"))
+        self.assertIn("Model: gpt-6-sol\nReasoning Effort: high\n", runtime.render(result, "log"))
+
+    def test_snapshot_validation_rejects_unknown_fields_and_injection(self):
+        result = self.capture(self.codex_file({"turn_id": "turn-a", "model": "gpt-6-sol", "effort": "high"}))
+        for field, value in (("secret", "PRIVATE_TOKEN"), ("model", "model\nsecret")):
+            poisoned = dict(result, **{field: value})
+            source = self.json_file("poisoned.json", poisoned)
+            with self.assertRaises(runtime.MetadataError):
+                runtime.load_snapshot(source, "session-a", "turn-a")
+
+    def test_claude_statusline_captures_native_effort_and_scope(self):
+        source = self.json_file("statusline.json", {
+            "session_id": "session-a", "prompt_id": "turn-a",
+            "model": {"id": "claude-opus-4-6", "display_name": "Opus"},
+            "effort": {"level": "high"}, "thinking": {"enabled": True},
+            "version": "2.1.278", "settings": {"effortLevel": "low"},
+            "transcript_path": "PRIVATE_PATH", "prompt": "PRIVATE_PROMPT",
+        })
+        result = self.capture(source, "claude-code")
+        self.assertEqual(result["model"], "claude-opus-4-6")
+        self.assertEqual(result["reasoning_effort"], "unavailable")
+        self.assertEqual(result["native_reasoning"], {"effort": "high", "thinking_enabled": True})
+        self.assertEqual(result["provenance"]["model_scope"], "session")
+        self.assertIn("Effort: high\n", runtime.render(result, "jira"))
+        self.assertNotIn("PRIVATE", runtime.render(result, "json"))
+
+    def test_claude_hook_effort_does_not_invent_a_model(self):
+        source = self.json_file("hook.json", {
+            "session_id": "session-a", "prompt_id": "turn-a", "hook_event_name": "PreToolUse",
+            "effort": {"level": "xhigh"}, "model": "CLAUDE_MODEL_IS_NOT_A_HOOK_FIELD",
+            "tool_input": {"command": "PRIVATE_COMMAND"},
+        })
+        result = self.capture(source, "claude-code", source_kind="claude-hook")
+        self.assertEqual(result["native_reasoning"]["effort"], "xhigh")
+        self.assertEqual(result["model"], "unavailable")
+        self.assertNotIn("PRIVATE", json.dumps(result))
+
+    def test_claude_actual_request_preserves_adaptive_effort_and_manual_zero_budget(self):
+        for thinking, effort in (({"type": "adaptive"}, "max"), ({"type": "enabled", "budget_tokens": 0}, None)):
+            with self.subTest(thinking=thinking):
+                request = {"model": "claude-sonnet-4-6", "thinking": thinking,
+                           "messages": [{"content": "PRIVATE_PROMPT"}]}
+                if effort:
+                    request["output_config"] = {"effort": effort}
+                source = self.json_file("request.json", {"session_id": "session-a", "prompt_id": "turn-a", "request": request})
+                result = self.capture(source, "claude-code", source_kind="claude-request")
+                self.assertEqual(result["native_reasoning"]["thinking_type"], thinking["type"])
+                self.assertEqual(result["provenance"]["model_scope"], "request")
+                self.assertEqual(runtime.render(result, "log"), runtime.render(result, "jira"))
+                if effort:
+                    self.assertEqual(result["native_reasoning"]["effort"], effort)
+                else:
+                    self.assertEqual(result["native_reasoning"]["budget_tokens"], 0)
+                    self.assertNotIn("effort", result["native_reasoning"])
+                    self.assertIn("budget_tokens: 0\n", runtime.render(result))
+                    self.assertFalse(any(line.startswith("Effort:") for line in runtime.render(result).splitlines()))
+                self.assertNotIn("PRIVATE", json.dumps(result))
+
+    def test_claude_requires_exact_prompt_and_session_and_rejects_subagent_hook(self):
+        for changes in ({"prompt_id": "other"}, {"session_id": "other"}, {"prompt_id": None}, {"agent_id": "child"}):
+            source = self.json_file("hook.json", {
+                "session_id": "session-a", "prompt_id": "turn-a", "hook_event_name": "PreToolUse",
+                "effort": {"level": "high"}, **changes})
+            with self.subTest(changes=changes):
+                result = self.capture(source, "claude-code", source_kind="claude-hook")
+                self.assertEqual(result["native_reasoning"], {})
+
+    def test_claude_invalid_native_values_never_become_observed(self):
+        source = self.json_file("request.json", {
+            "session_id": "session-a", "prompt_id": "turn-a", "request": {
+                "model": "claude-opus-4-6", "thinking": {"type": "enabled", "budget_tokens": True},
+                "output_config": {"effort": "ultracode"}}})
+        result = self.capture(source, "claude-code", source_kind="claude-request")
+        self.assertNotIn("effort", result["native_reasoning"])
+        self.assertNotIn("budget_tokens", result["native_reasoning"])
+        self.assertEqual(result["model"], "claude-opus-4-6")
+        self.assertEqual(result["unavailable"]["budget_tokens"], "invalid_metadata")
+
+    def test_saved_claude_controls_must_match_their_source_and_mode(self):
+        source = self.json_file("manual.json", {
+            "session_id": "session-a", "prompt_id": "turn-a", "request": {
+                "model": "claude-opus-4-6", "thinking": {"type": "enabled", "budget_tokens": 0}}})
+        valid = self.capture(source, "claude-code", source_kind="claude-request")
+        for change in ("adaptive", "statusline", "scope", "enabled_flag"):
+            snapshot = json.loads(json.dumps(valid))
+            if change == "adaptive":
+                snapshot["native_reasoning"]["thinking_type"] = "adaptive"
+            elif change == "statusline":
+                snapshot["provenance"].update(source_kind="claude-statusline", model_scope="session")
+            elif change == "scope":
+                snapshot["provenance"]["model_scope"] = "session"
+            else:
+                snapshot["native_reasoning"]["thinking_enabled"] = True
+            with self.subTest(change=change), self.assertRaises(runtime.MetadataError):
+                runtime.render(snapshot)
+
+    def test_cli_capture_and_both_projections_reuse_the_same_snapshot(self):
+        source = self.codex_file({"turn_id": "turn-a", "model": "gpt-6-sol", "effort": "high"})
+        snapshot = self.root / "capture.json"
+        common = ["--session-id", "session-a", "--turn-id", "turn-a", "--snapshot", str(snapshot)]
+        capture = subprocess.run([sys.executable, str(SCRIPT), "capture", "--host", "codex", "--source", str(source), *common], text=True, capture_output=True)
+        self.assertEqual(capture.returncode, 0, capture.stderr)
+        source.unlink()
+        projections = [subprocess.run([sys.executable, str(SCRIPT), "render", *common, "--format", mode], text=True, capture_output=True) for mode in ("log", "jira")]
+        self.assertEqual([item.returncode for item in projections], [0, 0])
+        self.assertEqual(projections[0].stdout, projections[1].stdout)
+        wrong = subprocess.run([sys.executable, str(SCRIPT), "render", *common, "--turn-id", "wrong"], text=True, capture_output=True)
+        self.assertEqual(wrong.returncode, 2)
+        self.assertEqual(wrong.stdout, "")
+
+    def test_malformed_snapshot_types_fail_with_fixed_errors(self):
+        valid = self.capture(self.codex_file({"turn_id": "turn-a", "model": "gpt-6-sol", "effort": "high"}))
+        changes = [
+            {"host": []}, {"model": {}}, {"reasoning_effort": []},
+            {"captured_at": []}, {"native_reasoning": {"effort": []}},
+            {"unavailable": {"model": {"PRIVATE": "TOKEN"}}},
+            {"provenance": {"source_kind": {}, "source_line": 1, "model_scope": "turn"}},
+            {"provenance": {"source_kind": "codex-session", "source_line": 1, "model_scope": []}},
+        ]
+        for change in changes:
+            with self.subTest(change=change):
+                source = self.json_file("invalid-snapshot.json", {**valid, **change})
+                with self.assertRaisesRegex(runtime.MetadataError, "^invalid_snapshot$"):
+                    runtime.load_snapshot(source, "session-a", "turn-a")
+
+    def test_duplicate_json_keys_or_multiple_session_headers_are_not_accepted(self):
+        source = self.root / "duplicate.jsonl"
+        source.write_text('{"type":"session_meta","payload":{"id":"session-a","id":"other"}}\n', encoding="utf-8")
+        self.assertEqual(self.capture(source)["unavailable"]["model"], "malformed_source")
+        header = '{"type":"session_meta","payload":{"id":"session-a"}}\n'
+        source.write_text(header + header, encoding="utf-8")
+        self.assertEqual(self.capture(source)["unavailable"]["model"], "ambiguous_identity")
+
+    def test_identical_context_duplicates_are_consistent_and_keep_first_provenance(self):
+        context = {"turn_id": "turn-a", "model": "gpt-6-sol", "effort": "high"}
+        result = self.capture(self.codex_file(context, context))
+        self.assertEqual(result["model"], "gpt-6-sol")
+        self.assertEqual(result["provenance"]["source_line"], 2)
+
+    def test_nonregular_sources_never_block(self):
+        pipe = self.root / "input-pipe"
+        os.mkfifo(pipe)
+        for path in (pipe, self.root):
+            with self.subTest(path=path.name):
+                self.assertEqual(self.capture(path)["unavailable"]["model"], "source_unavailable")
+                with self.assertRaises(runtime.MetadataError):
+                    runtime.load_snapshot(path, "session-a", "turn-a")
+
+    def test_invalid_claude_container_types_are_unavailable(self):
+        for fields in ({"model": []}, {"effort": []}, {"thinking": []}):
+            source = self.json_file("invalid-statusline.json", {
+                "session_id": "session-a", "prompt_id": "turn-a",
+                "model": {"id": "claude-opus-4-6"}, "effort": {"level": "high"}, **fields})
+            result = self.capture(source, "claude-code")
+            self.assertIn("invalid_metadata", result["unavailable"].values())
+            runtime.render(result)
+
+
+if __name__ == "__main__":
+    unittest.main()

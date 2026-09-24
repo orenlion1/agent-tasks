@@ -10,6 +10,7 @@
     "skills/agent-task/agents",
     "skills/agent-task/assets",
     "skills/agent-task/references",
-    "skills/agent-task/scripts"
+    "skills/agent-task/scripts/*.sh",
+    "skills/agent-task/scripts/*.py"
   ]
 }
