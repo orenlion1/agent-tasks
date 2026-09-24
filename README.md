@@ -99,7 +99,7 @@ Then start a new session and confirm `agent-task` is listed.
 
 ## How the native plugin is packaged
 
-Codex and Claude Code install a dedicated 24-file runtime distribution under `plugin/`, generated
+Codex and Claude Code install a dedicated 25-file runtime distribution under `plugin/`, generated
 from canonical `skills/agent-task` sources; CI excludes repository-only maintenance files and
 verifies a pristine reinstall. Stable OpenCode 1.18 lacks the V2 skill transform, so use the
 per-skill fallback below there; the [skills guide](skills/README.md) covers that boundary.

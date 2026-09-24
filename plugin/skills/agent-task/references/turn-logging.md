@@ -1,11 +1,8 @@
 # Turn Logging
 
-Use this reference for `spec`, `plan`, `ship`, and `build-all`. It defines the durable
-record of one agent turn. Jira projection is an additional boundary for the modes that explicitly
-load that contract; it never replaces this local record.
-
-Raw turn logging remains required for `spec`, `plan`, `ship`, and `build-all`. The task-wide
-Timing Analysis setting below does not disable raw turn logging or the per-turn `## Analytics Prelude`.
+Raw turn logging remains required for `spec`, `plan`, `ship`, and `build-all`. Jira projection,
+when explicitly loaded, never replaces this local record. The task-wide Timing Analysis setting
+does not disable raw turn logging or the per-turn `## Analytics Prelude`.
 
 ## Resolve and Initialize
 
@@ -28,33 +25,30 @@ Create one entry as soon as this reference is loaded and before any later eligib
 already-observed root invocation as the first skill event. On resume, reuse the newest incomplete
 entry only when its task, mode, and host turn identity all match; otherwise append a new turn.
 
+Before filling metadata, run [Originating-Turn Capture](#originating-turn-capture).
+
 ### Turn Entry Schema
 
 Each entry begins with `## Turn: {turn-id}` and records these fields before its event stream:
 
 - `Mode`: the selected `agent-task` mode.
 - `Coding agent`: codex, claude-code, or unavailable.
-- `Model`: the active model identifier for the turn, such as `gpt-5.6-luna`, or `unavailable` when
-  it cannot be observed.
-- `Reasoning Effort`: the configured reasoning-effort value for the turn, or `unavailable` when it
-  cannot be observed.
-- `Effort`: Claude Code Adaptive: low/medium/high/max; omit Manual/Token Budget/Codex.
+- `Model`: observed active model identifier, e.g. `gpt-5.6-luna`, or `unavailable`.
+- `Reasoning Effort`: observed Codex reasoning-effort value, or `unavailable`.
+- `Effort`: Claude Code Adaptive: low/medium/high/xhigh/max; omit Manual/Token Budget/Codex.
 - `budget_tokens`: Claude Code Manual / Token Budget value; omit for Adaptive/Codex.
 - `Started`: the local system date and time when the turn began, written as an ISO 8601 timestamp
   with the local UTC offset (for example, `2026-09-20T15:30:00-04:00`).
-- `Last activity`: the timestamp of the newest recorded event.
-- `Turn status`: `In Progress`, `Completed`, `Blocked`, or `Degraded`, written only from observed
-  state.
-- `Ticket scope`: the stable local Ticket IDs and verified Jira keys acted on by this turn, or
-  `None` while no ticket is in scope.
+- `Last activity`: newest recorded event timestamp.
+- `Turn status`: observed `In Progress`, `Completed`, `Blocked`, or `Degraded`.
+- `Ticket scope`: stable local Ticket IDs and verified Jira keys acted on by this turn, or `None`.
 - `Code repository`: repository name.
 - `Code repository link`: HTTPS link.
 - `Branch`: the working branch.
 - `Worktree`: local worktree path; redacted/opaque in repo/Jira; never infer.
 
-These are schema examples: live LOG replaces them with observed values; use `unavailable` if
-observation is impossible. Claude Code: Model Fable 5.1; Adaptive: Effort; Manual/Token Budget:
-budget_tokens; Codex records its active model and reasoning effort.
+These are schema examples: live LOG replaces them with observed values, or `unavailable`.
+Claude Code: Model Fable 5.1; Codex records its active model and reasoning effort.
 Levels:
 Low — `reasoning_effort: "low"`, `effort: "low"`, `budget_tokens: ~1024 - 2048`; Medium —
 `reasoning_effort: "medium"`, `effort: "medium"`, `budget_tokens: ~4096 - 8192`; High —
@@ -62,6 +56,17 @@ Low — `reasoning_effort: "low"`, `effort: "low"`, `budget_tokens: ~1024 - 2048
 
 Generate a stable `{turn-id}` once and reuse it for every local event and external projection from
 this turn. Append status changes with their timestamps; do not edit away an earlier status.
+
+### Originating-Turn Capture
+
+Read the procedure: set `AGENT_TASK_SKILL_ROOT` to this installed skill directory
+and run `python3 "$AGENT_TASK_SKILL_ROOT/scripts/resolve_turn_runtime.py" --help`.
+Before logging, `capture` exact originating session/turn evidence into a new sanitized snapshot;
+`render --format log` and `render --format jira` must reuse that immutable snapshot and identity.
+Preserve provenance and field-specific unavailable reasons. Never use defaults, infer controls
+from examples, or depend on AgentO11y. Missing evidence must not block other logging; reject
+malformed captures and identity mismatches. No historical backfill from current settings:
+corrections require original-turn evidence and new append-only events, never replacement.
 
 ## Headless Child Logging
 

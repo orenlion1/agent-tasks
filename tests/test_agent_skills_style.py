@@ -3,6 +3,7 @@
 
 from pathlib import Path
 import re
+import subprocess
 import unittest
 
 
@@ -50,11 +51,18 @@ class AgentSkillsStyleTest(unittest.TestCase):
 
     def test_runnable_helpers_follow_agent_skills_script_conventions(self) -> None:
         helpers = sorted(path for path in SCRIPTS.iterdir() if path.is_file())
-        self.assertEqual(["resolve_task_names.sh"], [path.name for path in helpers])
+        self.assertEqual(["resolve_task_names.sh", "resolve_turn_runtime.py"], [path.name for path in helpers])
         helper = helpers[0]
         text = helper.read_text(encoding="utf-8")
         self.assertTrue(text.startswith("#!/bin/bash\nset -e\n"))
         self.assertTrue(helper.stat().st_mode & 0o111)
+        runtime = helpers[1]
+        self.assertTrue(runtime.read_text(encoding="utf-8").startswith("#!/usr/bin/env python3\n"))
+        self.assertTrue(runtime.stat().st_mode & 0o111)
+        result = subprocess.run([str(runtime), "--help"], capture_output=True, text=True)
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertIn("capture", result.stdout)
+        self.assertIn("render", result.stdout)
 
     def test_active_docs_name_the_bash_resolver(self) -> None:
         for relative in (
