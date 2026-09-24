@@ -1,6 +1,6 @@
 {
   "name": "agent-tasks",
-  "version": "0.2.17",
+  "version": "0.2.18",
   "description": "A governed task lifecycle for specifying, planning, implementing, and verifying agent-written software changes.",
   "author": {
     "name": "Oren Lion"
