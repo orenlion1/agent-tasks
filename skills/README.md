@@ -542,15 +542,15 @@ configured Agent Skills and Jira preflights concurrently while you edit. It wait
 for both the editor and the checks, then rereads the saved draft, resolves the title slug and Epic
 identifier independently, establishes the feature checkout, replaces template placeholders, writes
 the normalized task artifact, and fills the Initialization Record from verified read-backs. The
-record remains `Pending init` until the post-checkout launch succeeds; a failed or unsupported
-launch records a non-passed outcome and cannot persist readiness. After the checkout is read back,
-the configured IDE integration canonicalizes the worktree, opens a
-separate IDE window rooted at the resolved feature worktree, and opens a terminal in that same worktree through a supported
-launch mechanism with a documented terminal read-back capability. Standard VS Code CLI/tasks alone
-do not provide that capability; a failed or unsupported preflight or launch preserves the relevant
-draft or checkout and blocks any unsupported readiness claim. The completion report includes
-the exact task path and `spec` invocation so the next stage can start without reconstructing task
-identity.
+record separates core `Verification` from the observed optional `IDE launch` outcome. After the
+checkout is read back, when a supported provider is available, the configured IDE integration opens a
+separate IDE window rooted at the resolved feature worktree and opens a terminal in that same worktree
+through a supported launch mechanism with a documented terminal read-back capability. Standard VS Code
+CLI/tasks alone do not provide that capability; a host without a provider records
+`ide_launch=unavailable; error=ide-terminal-readback-unsupported; ready_in_new_window=false` and
+continues core initialization. A failed provider launch preserves the checkout and records an exact
+non-passed outcome; neither result may claim new-window readiness. The completion report includes the
+exact task path and `spec` invocation so the next stage can start without reconstructing task identity.
 
 ### 2. Create the specification
 

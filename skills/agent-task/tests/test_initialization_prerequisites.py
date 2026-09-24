@@ -434,7 +434,7 @@ class InitializationPrerequisitesTest(unittest.TestCase):
             "documented terminal read-back capability",
             "standard VS Code `code --new-window` command and workspace tasks do not themselves provide",
             "fail closed as unsupported",
-            "`error=ide-terminal-readback-unsupported`",
+            "error=ide-terminal-readback-unsupported",
             "shell-metacharacter worktree paths",
             "must contain no raw worktree path",
             "`agent-task-terminal-ready:$AGENT_TASK_WORKTREE`",
@@ -449,7 +449,7 @@ class InitializationPrerequisitesTest(unittest.TestCase):
             initialization.index("ready for `spec`"),
         )
 
-    def test_init_launch_failure_preserves_checkout_and_fails_closed(self) -> None:
+    def test_init_launch_failure_preserves_checkout_and_allows_core_readiness(self) -> None:
         initialization = INITIALIZATION.read_text(encoding="utf-8")
         launch = initialization.split("### Open the New IDE Window", 1)[1].split(
             "## Re-initialize on Drift", 1
@@ -464,12 +464,10 @@ class InitializationPrerequisitesTest(unittest.TestCase):
             "`error=launch-failure-diagnostics-withheld`",
             "never emit raw stderr",
             "never claim that the user is ready in the new window",
-            "failure branch is terminal for `init`",
             "initialization record",
-            "keep the `initialization record` verification outcome non-passed",
-            "stop before `verify`",
-            "do not emit `verification=passed`",
-            "never persist or retain `verification: passed`",
+            "record the non-passed `ide launch` outcome separately",
+            "continue to `verify`",
+            "never claim that the user is ready in the new window",
         ):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase.lower(), flat)
@@ -477,6 +475,7 @@ class InitializationPrerequisitesTest(unittest.TestCase):
         self.assertIn("documented terminal read-back capability", flat)
         self.assertIn("the standard vs code `code --new-window` command and workspace tasks do not", flat)
         self.assertIn("error=ide-terminal-readback-unsupported", flat)
+        self.assertIn("does not block core initialization", flat)
 
     def test_editor_work_overlaps_preflight_and_all_work_is_joined(self) -> None:
         initialization = INITIALIZATION.read_text(encoding="utf-8")
@@ -517,12 +516,14 @@ class InitializationPrerequisitesTest(unittest.TestCase):
         self.assertIn("ready for `spec`", flat)
         self.assertIn("Use $agent-task in spec mode for <task-path>.", flat)
         verify = INITIALIZATION.read_text(encoding="utf-8").split("## Verify", 1)[1]
-        normalized_text = normalized(INITIALIZATION)
-        self.assertIn("only after the observed launch result is the successful result above", normalized_text)
-        self.assertIn("stop before this section's readiness checks", normalized_text)
+        normalized_text = normalized(INITIALIZATION).lower()
+        self.assertIn("the observed launch result is recorded separately", normalized_text)
+        self.assertIn("core initialization verification", normalized_text)
         self.assertIn("report `verification=passed` only after", " ".join(verify.split()))
-        self.assertIn("Gate this section's readiness checks on both the observed launch status and the persisted record", normalized_text)
-        self.assertIn("A failed launch must never persist or retain `Verification: passed`", normalized_text)
+        self.assertIn("an unavailable or failed ide launch does not block core initialization", normalized_text)
+        self.assertIn("a failed launch must never claim or retain `ready_in_new_window=true`", normalized_text)
+        self.assertIn("ide_launch=<passed|failed|unavailable>", normalized_text)
+        self.assertIn("ready_in_new_window=<true|false>", normalized_text)
 
         if README.exists():
             readme = normalized(README)
@@ -543,9 +544,10 @@ class InitializationPrerequisitesTest(unittest.TestCase):
         flat = normalized(INITIALIZATION)
         self.assertIn("Fill the template's `Initialization Record` from verified read-backs only", flat)
         self.assertIn("including `Pending init` values", flat)
-        self.assertIn("keep `Verification: Pending init` until the post-checkout IDE/terminal launch", flat)
-        self.assertIn("Write `Verification: passed` only after that result", flat)
-        self.assertIn("Never persist or retain `Verification: passed` from a failed launch", flat)
+        self.assertIn("Record the `IDE launch` outcome separately", flat)
+        self.assertIn("`Verification: passed` records core initialization", flat)
+        self.assertIn("An unavailable or failed IDE launch does not block core initialization", flat)
+        self.assertIn("never claim `ready_in_new_window=true` from a failed launch", flat)
         self.assertIn("The script only validates and prints; it never writes", flat)
 
     def test_skills_readme_documents_the_platform_dependency(self) -> None:

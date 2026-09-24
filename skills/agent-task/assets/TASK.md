@@ -108,6 +108,7 @@ Written by `init` from verified read-backs only. Later modes stop when a value i
 - Platform: `Pending init` (router source and version reported by the host catalog)
 - Ticket surface: `Pending init` (the one surface every later phase uses)
 - Verification: `Pending init`
+- IDE launch: `Pending init` (observed post-checkout window/terminal outcome)
 
 ## Supporting Artifacts
 

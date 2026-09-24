@@ -43,7 +43,7 @@ class TaskTemplateTest(unittest.TestCase):
         self.assertLess(text.index("### Release (Optional)"), text.index("## Task Flow"))
         self.assertLess(text.index("## Task Flow"), text.index("## Initialization Record"))
         record = text.split("## Initialization Record", 1)[1]
-        for field in ("Branch", "Worktree", "Platform", "Ticket surface", "Verification"):
+        for field in ("Branch", "Worktree", "Platform", "Ticket surface", "Verification", "IDE launch"):
             with self.subTest(field=field):
                 self.assertIn(f"- {field}: `Pending init`", record)
         self.assertNotIn("- Jira surface:", record)

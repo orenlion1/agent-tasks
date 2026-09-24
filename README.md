@@ -186,14 +186,14 @@ Use $agent-task init
 ```
 
 `init` opens the task draft in your editor. After you save and close it, `init` validates
-prerequisites, establishes the task's feature checkout, and creates its durable task record. After
-the checkout is read back, the configured IDE integration opens a separate window rooted at the
-resolved feature worktree (canonicalized once for every launch input) and opens a terminal in that same worktree through a documented
-terminal read-back capability. The Initialization Record remains `Pending init` until that launch
-succeeds; a failed or unsupported launch records a non-passed outcome, preserves the checkout, and
-cannot persist readiness. Standard VS Code `code --new-window` plus workspace tasks do not provide
-that read-back channel by themselves, so a host without a supported provider/API fails closed and
-does not claim readiness. The shortest complete route is:
+prerequisites, establishes the feature checkout, and creates its durable task record. After checkout
+read-back, the configured IDE integration may open a separate window and terminal in the canonical
+worktree through a documented read-back provider. `Initialization Record` separates core
+`Verification` from `IDE launch`: an unavailable or failed launch preserves the checkout, records
+`ide_launch=unavailable` or `ide_launch=failed`, never claims `ready_in_new_window=true`, and does not
+block core initialization. Standard VS Code `code --new-window` plus workspace tasks lack that
+channel; record `error=ide-terminal-readback-unsupported` and continue to the next lifecycle mode.
+The shortest complete route is:
 
 ```text
 Use $agent-task build-all
