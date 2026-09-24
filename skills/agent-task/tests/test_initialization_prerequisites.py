@@ -431,10 +431,10 @@ class InitializationPrerequisitesTest(unittest.TestCase):
             "`presentation.close: false`",
             "`runOptions.runOn: folderOpen`",
             "`task.allowAutomaticTasks` to `on`",
-            "documented terminal read-back capability",
-            "standard VS Code `code --new-window` command and workspace tasks do not themselves provide",
-            "fail closed as unsupported",
-            "error=ide-terminal-readback-unsupported",
+            "read-back is optional and does not gate IDE launch",
+            "a successful launch operation is sufficient to report `ready_in_new_window=true`",
+            "any configured IDE",
+            "do not create temporary launch files",
             "shell-metacharacter worktree paths",
             "must contain no raw worktree path",
             "`agent-task-terminal-ready:$AGENT_TASK_WORKTREE`",
@@ -472,10 +472,28 @@ class InitializationPrerequisitesTest(unittest.TestCase):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase.lower(), flat)
 
-        self.assertIn("documented terminal read-back capability", flat)
-        self.assertIn("the standard vs code `code --new-window` command and workspace tasks do not", flat)
-        self.assertIn("error=ide-terminal-readback-unsupported", flat)
+        self.assertIn("read-back is optional and does not gate ide launch", flat)
+        self.assertIn("a successful launch operation is sufficient to report `ready_in_new_window=true`", flat)
+        self.assertNotIn("fail closed as unsupported for the optional launch", flat)
+        self.assertNotIn("ide-terminal-readback-unsupported", flat)
         self.assertIn("does not block core initialization", flat)
+
+    def test_providerless_ide_launch_can_report_readiness_after_launch_acceptance(self) -> None:
+        initialization = INITIALIZATION.read_text(encoding="utf-8")
+        launch = initialization.split("### Open the New IDE Window", 1)[1].split(
+            "## Re-initialize on Drift", 1
+        )[0]
+        flat = " ".join(launch.split()).lower()
+
+        for phrase in (
+            "a configured ide launch is supported without a documented read-back provider",
+            "`ready_in_new_window=true` means the launch request was accepted",
+            "not that window, terminal, sentinel, or cwd were independently read back",
+            "when no documented terminal launch operation or read-back capability exists, launch only the ide window",
+            "an optional terminal or read-back failure after the ide launch request is accepted does not revoke",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, flat)
 
     def test_editor_work_overlaps_preflight_and_all_work_is_joined(self) -> None:
         initialization = INITIALIZATION.read_text(encoding="utf-8")

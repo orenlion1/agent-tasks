@@ -155,22 +155,21 @@ task, sentinel, cwd read-back, and result.
 - Reuse the configured IDE integration and pass `<canonical-worktree>` as an argument value, not by
   interpolating it into shell text. For VS Code, invoke the argument vector
   `code ["--new-window", <canonical-worktree>]` (displayed as `code --new-window "<worktree>"`);
-  if an integration accepts only a shell command, use its documented platform-correct escaping
-  or fail closed. The draft editor remains `code --reuse-window --wait "<file>"`, and the
-  new-window request must not replace or reuse the editor that gates draft completion.
-- Before creating launch files, check for the configured integration's documented terminal read-back
-  capability: a provider or API channel must return the new-window identity/state, task start,
-  terminal output including the readiness sentinel, and terminal cwd. The standard VS Code
-  `code --new-window` command and workspace tasks do not themselves provide that read-back channel;
-  without a documented extension/agent/provider capability, fail closed as unsupported for the
-  optional launch: do not invoke an unverified launch or create launch files. Record
-  `ide_launch=unavailable; error=ide-terminal-readback-unsupported;
-  ready_in_new_window=false`, preserve the checkout, and continue core initialization without
-  claiming readiness in the new window.
-- When the capability exists, make the VS Code terminal launch executable before opening the new
-  window. If no compatible `.vscode/tasks.json` and `.vscode/settings.json` already exist, create
-  those files as task-owned temporary launch files without overwriting any pre-existing `.vscode`
-  entry. The temporary task is labeled `agent-task-open-terminal`, uses `type: shell`,
+  if an integration accepts only a shell command, use its documented platform-correct escaping.
+  The draft editor remains `code --reuse-window --wait "<file>"`, and the new-window request must
+  not replace or reuse the editor that gates draft completion. Any configured IDE uses its documented
+  equivalent.
+- A configured IDE launch is supported without a documented read-back provider. Read-back is optional
+  and does not gate IDE launch. A successful launch operation is sufficient to report
+  `ready_in_new_window=true`. `ready_in_new_window=true` means the launch request was accepted, not
+  that window, terminal, sentinel, or cwd were independently read back. When no documented terminal
+  launch operation or read-back capability exists, launch only the IDE window; do not create temporary
+  launch files that cannot be safely cleaned up.
+- When a documented terminal launch operation and read-back capability both exist, make the VS Code
+  terminal launch executable before opening the new window. If no compatible `.vscode/tasks.json` and
+  `.vscode/settings.json` already exist, create those files as task-owned temporary launch files
+  without overwriting any pre-existing `.vscode` entry. The temporary task is labeled
+  `agent-task-open-terminal`, uses `type: shell`,
   `options.cwd` exactly `<canonical-worktree>`, and sets
   `options.env.AGENT_TASK_WORKTREE` to that same canonical value. It also uses
   `presentation.panel: new`, `presentation.close: false`, and `runOptions.runOn: folderOpen`; the
@@ -181,16 +180,22 @@ task, sentinel, cwd read-back, and result.
   shell interactive. Cover shell-metacharacter worktree paths. Use a pre-existing task only after
   reading back that it meets the same environment, escaping, and read-back contract. Do not invent
   or pass an undocumented CLI option to `code`.
-- Wait through the documented provider/API channel until the new window, task start,
-  terminal-ready sentinel, and terminal cwd all read back; compare the cwd with the same
-  `<canonical-worktree>`. A successful process spawn alone is not a successful launch when the
-  integration can report window, task, terminal, or cwd failure. Remove only task-owned temporary
-  launch files after the outcome is observed; never alter pre-existing `.vscode` files.
-- On success, report exactly
+- When both the documented terminal launch operation and read-back capability exist, wait through the
+  documented provider/API channel until the new window, task start, terminal-ready sentinel, and
+  terminal cwd all read back; compare the cwd with the same `<canonical-worktree>`. A successful
+  process spawn without an immediate launch error is sufficient when no read-back capability exists.
+  Remove only task-owned temporary launch files after the outcome is observed; never alter pre-existing
+  `.vscode` files.
+- On a successful launch operation without read-back, report exactly
+  `branch=<branch>; worktree=<worktree>; ide_launch=passed; ready_in_new_window=true`. When exact
+  provider read-backs are available, report
   `branch=<branch>; worktree=<worktree>; ide_window=passed; terminal=passed; ide_launch=passed` and
-  set `ready_in_new_window=true`. The result is still recorded separately from core verification.
-- On a provider or terminal failure, preserve the created task and worktree and report exactly
+  set `ready_in_new_window=true`. Neither result claims terminal or cwd read-back when it was not
+  observed. The result is still recorded separately from core verification.
+- On an IDE launch-operation failure, preserve the created task and worktree and report exactly
   `branch=<branch>; worktree=<worktree>; ide_launch=failed; error=<exact-redacted-error>; ready_in_new_window=false`.
+  An optional terminal or read-back failure after the IDE launch request is accepted does not revoke
+  `ide_launch=passed`; record that optional failure separately with the same redaction boundary.
   Report the exact redacted launch error: before reporting it, redact credentials, token-like values, environment assignments,
   personal/customer data, and paths outside the exact worktree from provider diagnostics while
   preserving the provider, operation, exit/status, and sanitized message exactly. If safe redaction
@@ -199,7 +204,8 @@ task, sentinel, cwd read-back, and result.
 - An unavailable or failed IDE launch is terminal for the launch attempt, not for `init`. Record the
   non-passed `IDE launch` outcome separately in the `Initialization Record`, continue to `Verify`,
   and allow core initialization to report `Verification: passed` when its checkout/task checks
-  succeed. This does not block core initialization and does not emit `ready_in_new_window=true`.
+  succeed. A successful launch request may report `ready_in_new_window=true` without read-back;
+  an unavailable or failed launch must not. This does not block core initialization.
 
 ## Re-initialize on Drift
 
@@ -229,21 +235,23 @@ existing hydrated task.
 
 - Gate this section's core readiness checks on the branch, worktree, task, and persisted core record:
   enter when the observed launch result is recorded separately and
-  `Initialization Record.Verification: passed` confirms core initialization. The `IDE launch` field
-  may be `passed`, `failed`, or `unavailable`; this is the core initialization verification and it is
-  not a claim that the new window is ready.
-- If the post-checkout IDE/terminal launch failed or was unsupported, preserve and report the exact
+  `Initialization Record.Verification: passed` confirms core initialization verification. The
+  `IDE launch` field may be `passed`, `failed`, or `unavailable`; a passed value records accepted IDE
+  launch, while
+  `ready_in_new_window=true` still does not claim independent window, terminal, sentinel, or cwd
+  read-back.
+- If the post-checkout IDE/terminal launch failed or was unavailable, preserve and report the exact
   launch outcome, continue the remaining core verification, and report `verification=passed` only
   after core initialization checks succeed and only for the core initialization result. An
   unavailable or failed IDE launch does not block core initialization. A failed launch must never
-  claim or retain `ready_in_new_window=true`.
+  claim or retain `ready_in_new_window=true`; a successful launch request may claim it without
+  independent read-back.
 - Confirm the branch, worktree, and task path match the resolver output.
 - Confirm mandatory fields and at least one acceptance test are complete.
 - Confirm no unresolved instructional placeholder remains, including `Pending init` values in the
   `Initialization Record`.
-- For a new task, confirm the observed IDE-window and terminal launch result before reporting core
-  readiness; when either outcome is unavailable, preserve and report the exact non-passed IDE launch
-  outcome instead of claiming new-window readiness.
+- For a new task, confirm the IDE launch operation before reporting core readiness. Independent
+  window, terminal, sentinel, and cwd read-back is optional and does not gate launch readiness.
 - Confirm the `Task Flow` guidance remains present and names each supported lifecycle mode.
 - Confirm the task checkout is on the resolved feature branch and report that it is ready for `spec`,
   including the exact next invocation: `Use $agent-task in spec mode for <task-path>.`
