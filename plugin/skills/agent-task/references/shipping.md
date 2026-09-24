@@ -159,3 +159,23 @@ child shared-state restriction while keeping the same before-PR evidence require
 - Stop on a failed gate, dependency conflict, scope ambiguity, missing external authority for an
   operation not granted above, or unavailable configured deployment path. Do not continue to the
   next ticket after an incomplete current ticket.
+
+### Blocked-State Reconciliation
+
+Treat a `Turn status: Blocked` feedback event as an observed outcome until Jira supplies the exact
+workflow read-back. Before projecting feedback, re-read the active ticket and reconcile the
+configured Jira destination using the verified external-blocker sequence in [tickets.md](tickets.md).
+If the transition is missed, divergent, or read-back fails, preserve the last verified Jira status,
+record recovery evidence, and stop the affected ticket's progress rather than claiming `Blocked`.
+Persist the stable blocked-event key and its transition-attempt/read-back evidence before the next
+feedback boundary, using the canonical immutable `blocker-instance` identity defined in
+[tickets.md](tickets.md); a repeated observation of the same normalized blocker tuple reuses that
+key and cannot duplicate the transition.
+
+At the turn-finalization boundary, repeat the same reconciliation before finalization can report
+progress or completion. Only an exact read-back of the resolved `ticket-blocked` target (stock
+configuration: `Blocked`) may support blocked workflow evidence, and only an exact read-back of the
+resolved `ticket-picked-up` target (stock configuration: `In Progress`) after the blocker clears may
+resume implementation. Comments remain a one-way record of the observed turn outcome; they never
+substitute for the verified Jira status or authorize a direct transition to the resolved
+`ticket-completed` target (stock configuration: `Done`).

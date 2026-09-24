@@ -14,10 +14,14 @@ LOADED = [
 # Measured total after the complete worktree-state audit, no-start placeholder additions, and
 # post-checkout IDE launch contract, executable terminal/redaction boundary, canonical path handling,
 # documented read-back capability gate, persisted verification guard, optional degraded launch
-# outcome, providerless launch acceptance, and wide angled Gantt layout guardrails. The protected
-# pull-request merge ref also includes
+# outcome, providerless launch acceptance, wide angled Gantt layout guardrails, and the verified
+# external-blocker Jira projection contract, including resolved configured-target guidance, the
+# unavailable-required-transition fail-closed case, durable event identity, canonical blocker
+# normalization/hash, explicit last-verified recovery state, executable boundary/negative-case
+# evidence, and persisted retry recovery records. The
+# protected pull-request merge ref also includes
 # the current main-branch turn-logging reference, so this records the merge-ref measurement.
-BUDGET_BYTES = 194_478
+BUDGET_BYTES = 202_332
 
 
 class ContextBudgetTest(unittest.TestCase):
