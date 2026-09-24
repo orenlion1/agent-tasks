@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Behavior checks for identity-bound runtime capture and projection."""
 
+from contextlib import redirect_stderr, redirect_stdout
 import importlib.util
+import io
 import json
 import os
 from pathlib import Path
@@ -523,6 +525,73 @@ class TurnRuntimeTest(unittest.TestCase):
                 self.assertEqual(self.capture(path)["unavailable"]["model"], "source_unavailable")
                 with self.assertRaises(runtime.MetadataError):
                     runtime.load_snapshot(path, "session-a", "turn-a", "codex")
+
+    def test_malformed_source_and_snapshot_paths_have_fixed_errors(self):
+        paths = [str(self.root / "PRIVATE\0PATH"), str(self.root / "PRIVATE\ud800PATH"),
+                 None, False, 0, [], {}, b"PRIVATE_PATH"]
+        for path in paths:
+            with self.subTest(operation="source", path=path):
+                result = self.capture(path)
+                self.assertEqual(result["unavailable"]["model"], "source_unavailable")
+                self.assertNotIn("PRIVATE", runtime.render(result, "json"))
+            with self.subTest(operation="snapshot", path=path):
+                with self.assertRaisesRegex(runtime.MetadataError, "^snapshot_read_failed$"):
+                    runtime.load_snapshot(path, "session-a", "turn-a", "codex")
+
+    def test_malformed_snapshot_targets_leave_no_files_and_valid_retry_succeeds(self):
+        result = self.capture(self.codex_file({"turn_id": "turn-a", "model": "gpt-6-sol", "effort": "high"}))
+        before = set(self.root.iterdir())
+        paths = [str(self.root / "PRIVATE\0TARGET"), str(self.root / "PRIVATE\ud800TARGET"),
+                 str(self.root / "PRIVATE\0DIR" / "capture.json"),
+                 str(self.root / "PRIVATE\ud800DIR" / "capture.json"), None, False, 0, [], {}, b"PRIVATE_PATH"]
+        for path in paths:
+            with self.subTest(path=path):
+                with self.assertRaisesRegex(runtime.MetadataError, "^snapshot_write_failed$"):
+                    runtime.save_snapshot(result, path)
+                self.assertEqual(set(self.root.iterdir()), before)
+        target = self.root / "capture.json"
+        runtime.save_snapshot(result, target)
+        self.assertEqual(runtime.load_snapshot(target, "session-a", "turn-a", "codex"), result)
+
+    def test_cli_main_malformed_paths_do_not_emit_paths_models_or_tracebacks(self):
+        source = self.codex_file({"turn_id": "turn-a", "model": "gpt-6-sol", "effort": "high"})
+        common = ["--host", "codex", "--session-id", "session-a", "--turn-id", "turn-a"]
+        before = set(self.root.iterdir())
+        for malformed in (str(self.root / "PRIVATE\0PATH"), str(self.root / "PRIVATE\ud800PATH")):
+            for command, reason in (("capture", "snapshot_write_failed"), ("render", "snapshot_read_failed")):
+                with self.subTest(command=command, malformed=malformed):
+                    argv = [command, *common, "--snapshot", malformed]
+                    if command == "capture":
+                        argv += ["--source", str(source)]
+                    stdout, stderr = io.StringIO(), io.StringIO()
+                    with redirect_stdout(stdout), redirect_stderr(stderr):
+                        status = runtime.main(argv)
+                    self.assertEqual(status, 2)
+                    self.assertEqual(stdout.getvalue(), "")
+                    self.assertEqual(stderr.getvalue(), f"runtime_metadata_error: {reason}\n")
+                    self.assertEqual(set(self.root.iterdir()), before)
+        target = self.root / "unavailable.json"
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with redirect_stdout(stdout), redirect_stderr(stderr):
+            status = runtime.main(["capture", *common, "--source", str(self.root / "PRIVATE\0SOURCE"),
+                                   "--snapshot", str(target)])
+        self.assertEqual(status, 0)
+        self.assertEqual(stderr.getvalue(), "")
+        self.assertNotIn("PRIVATE", stdout.getvalue())
+        self.assertNotIn("gpt-6-sol", stdout.getvalue())
+        self.assertEqual(json.loads(stdout.getvalue())["unavailable"]["model"], "source_unavailable")
+
+    def test_path_error_handling_preserves_metadata_error_reasons(self):
+        source = self.root / "malformed.json"
+        source.write_text("{")
+        self.assertEqual(self.capture(source)["unavailable"]["model"], "malformed_source")
+        with self.assertRaisesRegex(runtime.MetadataError, "^malformed_source$"):
+            runtime.load_snapshot(source, "session-a", "turn-a", "codex")
+        source.write_text("{}")
+        with self.assertRaisesRegex(runtime.MetadataError, "^invalid_snapshot$"):
+            runtime.load_snapshot(source, "session-a", "turn-a", "codex")
+        with self.assertRaisesRegex(runtime.MetadataError, "^invalid_snapshot$"):
+            runtime.save_snapshot({}, self.root / "unused.json")
 
     def test_invalid_claude_container_types_are_unavailable(self):
         for fields in ({"model": []}, {"effort": []}, {"thinking": []}):

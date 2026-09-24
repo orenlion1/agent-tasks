@@ -40,9 +40,11 @@ effort into Codex reasoning effort.
    manual-mode log/Jira rendering omits Effort under the existing display schema.
    Explicit zero remains zero. A fixture is not live
    request evidence. Model scope is request, rather than a response model claim.
-   For requests with messages, retain their ordered role/output_config metadata
-   and the empty content of effort-only system messages; ordinary message bodies
-   may be omitted. A system output_config.effort activates at the next user
+   For requests with messages, supply their ordered role/output_config metadata
+   and the empty content of effort-only system messages in the observer INPUT
+   envelope for inspection; ordinary message bodies may be omitted. Only derived
+   native controls enter snapshots, never messages or their content. A system
+   output_config.effort activates at the next user
    message, persists, and supersedes top-level effort. A later pending change
    does not alter the current user turn. Malformed message controls make effort
    unavailable, never a fallback to stale top-level values. No message bodies
@@ -162,9 +164,10 @@ def source_rows(source, jsonl):
     if source is None:
         raise MetadataError("source_unavailable")
     try:
-        if not stat.S_ISREG(Path(source).stat().st_mode):
+        source = Path(source)
+        if not stat.S_ISREG(source.stat().st_mode):
             raise MetadataError("source_unavailable")
-        with Path(source).open("r", encoding="utf-8") as stream:
+        with source.open("r", encoding="utf-8") as stream:
             if not jsonl:
                 text = stream.read(MAX_LINE + 1)
                 if len(text) > MAX_LINE:
@@ -184,7 +187,9 @@ def source_rows(source, jsonl):
                     rows.append((len(rows) + 1, row))
                 else:
                     rows.append((len(rows) + 1, None))
-    except (OSError, UnicodeError) as error:
+    except MetadataError:
+        raise
+    except (OSError, ValueError, TypeError) as error:
         raise MetadataError("source_unavailable") from error
 
 
@@ -403,7 +408,8 @@ def save_snapshot(snapshot, path):
     validate_snapshot(snapshot)
     content = json.dumps(snapshot, sort_keys=True, indent=2) + "\n"
     try:
-        fd, temporary = tempfile.mkstemp(prefix=".runtime-metadata-", suffix=".tmp", dir=Path(path).parent)
+        path = Path(path)
+        fd, temporary = tempfile.mkstemp(prefix=".runtime-metadata-", suffix=".tmp", dir=path.parent)
         try:
             try:
                 stream = os.fdopen(fd, "w", encoding="utf-8")
@@ -419,7 +425,9 @@ def save_snapshot(snapshot, path):
             os.link(temporary, path)
         finally:
             os.unlink(temporary)
-    except OSError as error:
+    except MetadataError:
+        raise
+    except (OSError, ValueError, TypeError) as error:
         raise MetadataError("snapshot_write_failed") from error
 
 
@@ -427,14 +435,17 @@ def load_snapshot(path, session_id, turn_id, host):
     if not isinstance(host, str) or host not in KINDS:
         raise MetadataError("invalid_arguments")
     try:
-        if not stat.S_ISREG(Path(path).stat().st_mode):
+        path = Path(path)
+        if not stat.S_ISREG(path.stat().st_mode):
             raise MetadataError("snapshot_read_failed")
-        with Path(path).open("r", encoding="utf-8") as stream:
+        with path.open("r", encoding="utf-8") as stream:
             text = stream.read(65537)
         if len(text) > 65536:
             raise MetadataError("invalid_snapshot")
         snapshot = validate_snapshot(decode(text))
-    except (OSError, UnicodeError) as error:
+    except MetadataError:
+        raise
+    except (OSError, ValueError, TypeError) as error:
         raise MetadataError("snapshot_read_failed") from error
     if snapshot["session_id"] != session_id or snapshot["turn_id"] != turn_id or snapshot["host"] != host:
         raise MetadataError("snapshot_identity_mismatch")
