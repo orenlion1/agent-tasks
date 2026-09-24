@@ -51,6 +51,34 @@ class TurnRuntimeTest(unittest.TestCase):
         self.assertEqual(result["provenance"], {"source_kind": "codex-session", "source_line": 3, "model_scope": "turn"})
         self.assertEqual(result["unavailable"], {})
 
+    def test_explicit_invalid_source_kinds_never_select_a_default_adapter(self):
+        sources = {
+            "codex": self.codex_file({"turn_id": "turn-a", "model": "gpt-6-sol", "effort": "high"}),
+            "claude-code": self.json_file("statusline.json", {
+                "session_id": "session-a", "prompt_id": "turn-a",
+                "model": {"id": "claude-opus-4-6"}, "effort": {"level": "high"}}),
+        }
+        for host, source in sources.items():
+            for source_kind in ("", False, 0, [], {}, True, 1, ["codex-session"], "unknown"):
+                with self.subTest(host=host, source_kind=source_kind):
+                    with self.assertRaisesRegex(runtime.MetadataError, "^invalid_arguments$"):
+                        self.capture(source, host, source_kind=source_kind)
+
+    def test_only_omitted_or_none_source_kind_uses_the_host_default(self):
+        cases = [
+            ("codex", "codex-session", "gpt-6-sol", self.codex_file({
+                "turn_id": "turn-a", "model": "gpt-6-sol", "effort": "high"})),
+            ("claude-code", "claude-statusline", "claude-opus-4-6", self.json_file("statusline.json", {
+                "session_id": "session-a", "prompt_id": "turn-a",
+                "model": {"id": "claude-opus-4-6"}, "effort": {"level": "high"}})),
+        ]
+        for host, kind, model, source in cases:
+            for options in ({}, {"source_kind": None}):
+                with self.subTest(host=host, options=options):
+                    result = self.capture(source, host, **options)
+                    self.assertEqual(result["provenance"]["source_kind"], kind)
+                    self.assertEqual(result["model"], model)
+
     def test_wrong_session_or_turn_never_borrows_values(self):
         for session, turn in (("other", "turn-a"), ("session-a", "other")):
             with self.subTest(session=session, turn=turn):

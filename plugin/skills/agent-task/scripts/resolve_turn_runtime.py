@@ -300,7 +300,8 @@ def resolve_claude(result, row):
 def resolve(host, session_id, turn_id, source, source_kind=None):
     if not isinstance(host, str) or host not in KINDS or not identifier(session_id) or not identifier(turn_id):
         raise MetadataError("invalid_arguments")
-    source_kind = source_kind or ("codex-session" if host == "codex" else "claude-statusline")
+    if source_kind is None:
+        source_kind = "codex-session" if host == "codex" else "claude-statusline"
     if not isinstance(source_kind, str) or source_kind not in KINDS[host]:
         raise MetadataError("invalid_arguments")
     result = {"schema": SCHEMA, "host": host, "session_id": session_id, "turn_id": turn_id,
