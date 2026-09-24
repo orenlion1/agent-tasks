@@ -163,11 +163,89 @@ exactly equal the configured target; do not record mismatched state.
 - When Jira is ahead of the merge or deployment evidence, leave it unchanged and stop. Reconcile
   only to evidence-backed state.
 - Authentication, authorization, connector, mutation, and read-back failures remain fail-closed;
-  they are not evidence that the optional `pull-request-opened` target is absent. For those failures, or
-  for an unavailable required transition, keep the last verified status, do not claim completion,
+  they are not evidence that the optional `pull-request-opened` target is absent. For those failures,
+  or for an unavailable required transition, keep the last verified status, do not claim completion,
   and report the exact ticket, attempted operation, observed state, and next safe action.
 - Keep the inventory and its Jira issue synchronized after every verified change. A partial batch is
   never complete.
+
+### Verified External-Blocker Projection
+
+`ticket-blocked` is a verified Jira workflow projection, not a synonym for an observed turn
+outcome. Only these observed conditions outside task authority may trigger the configured
+`ticket-blocked` destination: a missing credential, an unavailable connector or required
+transition, a required external approval, or a failed external dependency. Ordinary test failures,
+open review findings, and implementation uncertainty never trigger the `ticket-blocked` destination.
+Examples use packaged stock destinations (`Blocked`, `In Progress`, and `Done`); always resolve
+exact user-configured names from validated ticket-status configuration.
+
+### Blocked projection sequence
+
+- Read the current Jira workflow status before inspecting transitions or attempting any mutation.
+- Resolve the configured `ticket-blocked` destination by exact destination status (stock
+  configuration: `Blocked`), never by transition action, display, or name.
+- If the current status already exactly equals the resolved `ticket-blocked` destination (stock
+  configuration: `Blocked`), handle this idempotent no-op before inspecting whether its required
+  transition is available. Record zero transition attempts only after the immediate issue read-back
+  exactly equals that target. If that read-back diverges, preserve the last verified status, record
+  recovery evidence without claiming the target, and do not update inventory or feedback evidence.
+- If the current status differs and the configured `ticket-blocked` destination or its required
+  transition is unavailable, fail closed before mutation, preserve the last verified status in a
+  distinct `last_verified_status` evidence field, record an absent `read_back_status`, and record
+  recovery evidence without claiming the resolved target.
+- Otherwise attempt at most one transition for the event. Read the issue back immediately.
+  Require the returned status to exactly equal the resolved `ticket-blocked` destination before
+  updating the inventory or feedback evidence. Keep the observed turn outcome, transition attempt,
+  read-back status, and inventory permission as separate evidence fields.
+- On a transition failure or read-back mismatch, preserve the last verified status in a distinct
+  `last_verified_status` evidence field, record recovery evidence, and do not record the resolved
+  `ticket-blocked` target from the failed attempt. A stable retry re-reads the current status and may
+  not repeat a transition already attempted for the same event.
+
+Persist a stable blocked-event key as `{turn-id}:{jira-key}:{blocker-instance}` in the per-ticket
+evidence. Feedback and finalization observations of the same external blocker reuse that key; a new
+turn or changed blocker starts a new key. Persist an append-only transition-attempt and read-back
+history with it; a recovery record must retain the prior attempt record instead of replacing it, so
+a retry of the same key may re-read and recover but may not issue a second transition.
+
+`blocker-instance` is a canonical immutable blocker identity, never a timestamp or free-form
+observation. Build it from `(blocker-kind, blocker-source, immutable-resource-id, reason-code)`;
+normalize every field with Unicode NFKC, trim it, collapse Unicode whitespace to one ASCII space,
+and case-fold it. Reject an empty field and exclude credentials, tokens, customer data, and
+volatile error text. Reject U+001F in a field, then encode the four normalized fields as a
+length-prefixed UTF-8 tuple in fixed order: append `<byte-length>:<field>` for each field and hash
+the concatenated bytes as `sha256:<lowercase-hex>`. If an upstream system supplies a stable opaque
+identifier, use it as `immutable-resource-id`; otherwise use the validated stable external resource
+key. The same normalized tuple reuses the same `blocker-instance`; a changed tuple starts a new key.
+If no canonical blocker identity can be formed, fail closed before mutation and record recovery
+evidence.
+
+`Turn status: Blocked` is an observed outcome, never a Jira workflow state. At every eligible
+feedback boundary and at the turn-finalization boundary, reconcile the current Jira status against
+the configured destination before projecting evidence or reporting progress. A missed or divergent
+transition blocks progress or completion reporting until the exact status is read back. Comments and
+inventory must label observed turn status separately from verified Jira status.
+
+When the external blocker clears, read the current Jira workflow status first, resolve the
+configured `ticket-picked-up` destination (stock configuration: `In Progress`), and transition
+only through that destination. Read the issue back and require the exact resolved
+`ticket-picked-up` target before resuming; only then resume implementation. Never transition
+directly from the resolved `ticket-blocked` target to the resolved `ticket-completed` target (stock
+configuration: `Blocked` to `Done`).
+
+### Projection Matrix
+
+| Event | Required projection outcome |
+| --- | --- |
+| External blocker | Read current status, match the exact resolved `ticket-blocked` target (stock `Blocked`), attempt at most once, and require exact read-back. |
+| Required transition unavailable | Fail closed before mutation, preserve the last verified status and recovery evidence, and do not claim the resolved `ticket-blocked` target. |
+| Already at configured blocked target | Record a no-op with zero transition attempts only when the immediate read-back still equals the target; otherwise preserve the last verified status with recovery evidence. |
+| Transition failure | Preserve the last verified status and recovery evidence; do not claim the resolved `ticket-blocked` target. |
+| Wrong destination | Fail closed on the action/display mismatch and preserve the last verified status. |
+| Read-back mismatch | Preserve the last verified status and retry by stable event identity without a duplicate attempt. |
+| Ordinary test failure | Keep the ticket's implementation status; do not trigger `ticket-blocked`. |
+| Open review finding | Keep the ticket in its review lifecycle; do not trigger `ticket-blocked`. |
+| Blocker clears | Read first, reach the exact resolved `ticket-picked-up` target (stock `In Progress`), read back, then resume; never jump to the resolved completion target (stock `Done`). |
 
 ## Evidence Commits
 
