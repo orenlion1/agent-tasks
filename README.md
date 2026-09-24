@@ -187,12 +187,14 @@ Use $agent-task init
 
 `init` opens the task draft in your editor. After you save and close it, `init` validates
 prerequisites, establishes the feature checkout, and creates its durable task record. After checkout
-read-back, the configured IDE integration may open a separate window and terminal in the canonical
-worktree through a documented read-back provider. `Initialization Record` separates core
-`Verification` from `IDE launch`: an unavailable or failed launch preserves the checkout, records
-`ide_launch=unavailable` or `ide_launch=failed`, never claims `ready_in_new_window=true`, and does not
-block core initialization. Standard VS Code `code --new-window` plus workspace tasks lack that
-channel; record `error=ide-terminal-readback-unsupported` and continue to the next lifecycle mode.
+read-back, the configured IDE integration opens a separate window and terminal in the canonical
+worktree. IDE launch support excludes IDE window/terminal read-back, including identity, terminal
+start, readiness sentinel, and cwd: any configured IDE (VS Code, Zed, Cursor, or another) may receive
+the launch request without a read-back provider. `Initialization Record` separates core `Verification`
+from optional `IDE launch`. If read-back is unavailable,
+record `ide_launch=unavailable; error=ide-terminal-readback-unsupported; ready_in_new_window=false`,
+preserve the checkout and continue. A provider or terminal failure
+preserves the checkout, records `ide_launch=failed`, and never claims `ready_in_new_window=true`.
 The shortest complete route is:
 
 ```text

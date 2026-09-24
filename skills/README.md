@@ -543,14 +543,16 @@ for both the editor and the checks, then rereads the saved draft, resolves the t
 identifier independently, establishes the feature checkout, replaces template placeholders, writes
 the normalized task artifact, and fills the Initialization Record from verified read-backs. The
 record separates core `Verification` from the observed optional `IDE launch` outcome. After the
-checkout is read back, when a supported provider is available, the configured IDE integration opens a
-separate IDE window rooted at the resolved feature worktree and opens a terminal in that same worktree
-through a supported launch mechanism with a documented terminal read-back capability. Standard VS Code
-CLI/tasks alone do not provide that capability; a host without a provider records
-`ide_launch=unavailable; error=ide-terminal-readback-unsupported; ready_in_new_window=false` and
-continues core initialization. A failed provider launch preserves the checkout and records an exact
-non-passed outcome; neither result may claim new-window readiness. The completion report includes the
-exact task path and `spec` invocation so the next stage can start without reconstructing task identity.
+checkout is read back, the configured IDE integration opens a separate IDE window rooted at the
+resolved feature worktree and opens a terminal in that same worktree. IDE launch support excludes IDE
+window/terminal read-back, including identity, terminal start, readiness sentinel, and cwd: any
+configured IDE (VS Code, Zed, Cursor, or another) may receive the launch request without a read-back
+provider. When read-back is unavailable, record
+`ide_launch=unavailable; error=ide-terminal-readback-unsupported; ready_in_new_window=false`, preserve
+the checkout, and continue core initialization. A failed provider or terminal launch preserves the
+checkout and records an exact non-passed outcome; neither result may claim new-window readiness. The
+completion report includes the exact task path and `spec` invocation so the next stage can start
+without reconstructing task identity.
 
 ### 2. Create the specification
 
