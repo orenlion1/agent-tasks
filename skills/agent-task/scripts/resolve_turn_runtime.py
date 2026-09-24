@@ -35,9 +35,18 @@ effort into Codex reasoning effort.
    request with observed model, thinking and output_config fields. This is an
    explicit adapter envelope, not a native hook schema. Supply only an actual
    observed originating request, never manufacture it from desired configuration.
-   Preserve adaptive output_config.effort and manual thinking.budget_tokens as
-   separate native controls. Explicit zero remains zero. A fixture is not live
+   Preserve output_config.effort and manual thinking.budget_tokens as separate
+   native controls. Opus 4.5 supports both together: retain both in the snapshot;
+   manual-mode log/Jira rendering omits Effort under the existing display schema.
+   Explicit zero remains zero. A fixture is not live
    request evidence. Model scope is request, rather than a response model claim.
+   For requests with messages, retain their ordered role/output_config metadata
+   and the empty content of effort-only system messages; ordinary message bodies
+   may be omitted. A system output_config.effort activates at the next user
+   message, persists, and supersedes top-level effort. A later pending change
+   does not alter the current user turn. Malformed message controls make effort
+   unavailable, never a fallback to stale top-level values. No message bodies
+   enter snapshots or rendering. Model/beta compatibility is not inferred.
 
 3. Choose a new sanitized supporting artifact, such as
    logs/RUNTIME-{slug}-{host-turn-id}.json. Capture creates it exclusively with
@@ -88,6 +97,8 @@ Runtime contracts:
   https://code.claude.com/docs/en/statusline#available-data
   https://code.claude.com/docs/en/hooks#common-input-fields
   https://code.claude.com/docs/en/model-config
+  https://platform.claude.com/docs/en/build-with-claude/effort#effort-with-thinking
+  https://platform.claude.com/docs/en/build-with-claude/effort#per-message-effort-beta
 """
 
 import argparse
@@ -203,10 +214,36 @@ def native_valid(field, value):
     return type(value) is int and 0 <= value <= 2**53 - 1
 
 
+def request_effort(request):
+    """Resolve observed controls through the latest user boundary, ignoring text."""
+    config = request.get("output_config", {})
+    if not isinstance(config, dict):
+        raise MetadataError("invalid_metadata")
+    active = config.get("effort")
+    if "effort" in config and not native_valid("effort", active):
+        raise MetadataError("invalid_metadata")
+    messages = request.get("messages", [])
+    if not isinstance(messages, list):
+        raise MetadataError("invalid_metadata")
+    pending = None
+    for message in messages:
+        if not isinstance(message, dict) or message.get("role") not in ("system", "user", "assistant"):
+            raise MetadataError("invalid_metadata")
+        if "output_config" in message:
+            control = message["output_config"]
+            if (message["role"] != "system" or message.get("content") not in ("", [])
+                    or not isinstance(control, dict) or not native_valid("effort", control.get("effort"))):
+                raise MetadataError("invalid_metadata")
+            pending = control["effort"]
+        if message["role"] == "user" and pending is not None:
+            active, pending = pending, None
+    return active
+
+
 def resolve_claude(result, row):
     if not isinstance(row, dict):
         return unavailable(result, "malformed_source")
-    if row.get("session_id") != result["session_id"] or row.get("prompt_id") != result["turn_id"] or row.get("agent_id"):
+    if row.get("session_id") != result["session_id"] or row.get("prompt_id") != result["turn_id"] or "agent_id" in row:
         return unavailable(result, "identity_mismatch")
     kind = result["provenance"]["source_kind"]
     result["unavailable"]["reasoning_effort"] = "not_applicable"
@@ -227,9 +264,17 @@ def resolve_claude(result, row):
         result["provenance"]["model_scope"] = "session"
         model = row.get("model")
         observe(result, "model", [model.get("id") if isinstance(model, dict) else model], model_value if isinstance(model, dict) else lambda _: False)
-    effort = evidence.get("output_config" if kind == "claude-request" else "effort")
-    value = effort.get("effort" if kind == "claude-request" else "level") if isinstance(effort, dict) else effort
-    observe(result, "effort", [value], lambda item: isinstance(effort, dict) and native_valid("effort", item), native=True)
+    if kind == "claude-request":
+        try:
+            value = request_effort(evidence)
+        except MetadataError as error:
+            result["unavailable"]["effort"] = str(error)
+        else:
+            observe(result, "effort", [value], lambda item: native_valid("effort", item), native=True)
+    else:
+        effort = evidence.get("effort")
+        value = effort.get("level") if isinstance(effort, dict) else effort
+        observe(result, "effort", [value], lambda item: isinstance(effort, dict) and native_valid("effort", item), native=True)
     thinking = evidence.get("thinking")
     if thinking is not None:
         if not isinstance(thinking, dict):

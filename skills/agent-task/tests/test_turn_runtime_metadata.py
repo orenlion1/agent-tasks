@@ -163,7 +163,7 @@ class TurnRuntimeTest(unittest.TestCase):
         for thinking, effort in (({"type": "adaptive"}, "max"), ({"type": "enabled", "budget_tokens": 0}, None)):
             with self.subTest(thinking=thinking):
                 request = {"model": "claude-sonnet-4-6", "thinking": thinking,
-                           "messages": [{"content": "PRIVATE_PROMPT"}]}
+                           "messages": [{"role": "user", "content": "PRIVATE_PROMPT"}]}
                 if effort:
                     request["output_config"] = {"effort": effort}
                 source = self.json_file("request.json", {"session_id": "session-a", "prompt_id": "turn-a", "request": request})
@@ -188,6 +188,101 @@ class TurnRuntimeTest(unittest.TestCase):
             with self.subTest(changes=changes):
                 result = self.capture(source, "claude-code", source_kind="claude-hook")
                 self.assertEqual(result["native_reasoning"], {})
+
+    def test_claude_hook_rejects_any_present_subagent_identifier(self):
+        for agent_id in (None, "", False, 0, [], {}):
+            with self.subTest(agent_id=agent_id):
+                source = self.json_file("subagent-hook.json", {
+                    "session_id": "session-a", "prompt_id": "turn-a",
+                    "hook_event_name": "PreToolUse", "effort": {"level": "high"},
+                    "agent_id": agent_id,
+                })
+                result = self.capture(source, "claude-code", source_kind="claude-hook")
+                self.assertEqual(result["native_reasoning"], {})
+                self.assertEqual(result["unavailable"]["effort"], "identity_mismatch")
+
+    def test_opus45_effort_and_manual_budget_survive_capture_and_replay(self):
+        # https://platform.claude.com/docs/en/build-with-claude/effort#effort-with-thinking
+        source = self.json_file("opus45-request.json", {
+            "session_id": "session-a", "prompt_id": "turn-a", "request": {
+                "model": "claude-opus-4-5", "output_config": {"effort": "medium"},
+                "thinking": {"type": "enabled", "budget_tokens": 4096},
+            }})
+        result = self.capture(source, "claude-code", source_kind="claude-request")
+        expected = {"effort": "medium", "thinking_type": "enabled", "budget_tokens": 4096}
+        self.assertEqual(result["native_reasoning"], expected)
+        target = self.root / "opus45-capture.json"
+        runtime.save_snapshot(result, target)
+        source.unlink()
+        saved = runtime.load_snapshot(target, "session-a", "turn-a", "claude-code")
+        self.assertEqual(saved["native_reasoning"], expected)
+        log = runtime.render(saved, "log")
+        self.assertEqual(log, runtime.render(saved, "jira"))
+        self.assertIn("budget_tokens: 4096\n", log)
+        self.assertFalse(any(line.startswith("Effort:") for line in log.splitlines()))
+
+    def test_per_message_effort_overrides_top_level_and_persists(self):
+        for top_level in ({"output_config": {"effort": "high"}}, {}):
+            with self.subTest(top_level=top_level):
+                source = self.json_file("message-effort.json", {
+                    "session_id": "session-a", "prompt_id": "turn-a", "request": {
+                        "model": "claude-opus-5-5", **top_level,
+                        "messages": [
+                            {"role": "system", "content": [], "output_config": {"effort": "low"}},
+                            {"role": "user", "content": "PRIVATE_PROMPT"},
+                            {"role": "assistant", "content": "PRIVATE_REPLY"},
+                            {"role": "system", "content": "", "output_config": {"effort": "medium"}},
+                            {"role": "user", "content": "PRIVATE_PROMPT"},
+                            {"role": "assistant", "content": "PRIVATE_REPLY"},
+                            {"role": "user", "content": "PRIVATE_PROMPT"},
+                        ]}})
+                result = self.capture(source, "claude-code", source_kind="claude-request")
+                self.assertEqual(result["native_reasoning"]["effort"], "medium")
+                self.assertNotIn("PRIVATE", runtime.render(result, "json"))
+                target = self.root / ("message-capture-with-top.json" if top_level else "message-capture-no-top.json")
+                runtime.save_snapshot(result, target)
+                source.unlink()
+                saved = runtime.load_snapshot(target, "session-a", "turn-a")
+                self.assertEqual(runtime.render(saved, "log"), runtime.render(saved, "jira"))
+                self.assertIn("Effort: medium\n", runtime.render(saved))
+
+    def test_per_message_effort_waits_for_a_following_user_turn(self):
+        for first_override in (False, True):
+            messages = []
+            if first_override:
+                messages.append({"role": "system", "content": [], "output_config": {"effort": "low"}})
+            messages += [
+                {"role": "user", "content": "PRIVATE_PROMPT"},
+                {"role": "assistant", "content": "PRIVATE_REPLY"},
+                {"role": "system", "content": [], "output_config": {"effort": "medium"}},
+            ]
+            source = self.json_file("pending-effort.json", {
+                "session_id": "session-a", "prompt_id": "turn-a", "request": {
+                    "model": "claude-opus-5-5", "output_config": {"effort": "high"}, "messages": messages}})
+            with self.subTest(first_override=first_override):
+                result = self.capture(source, "claude-code", source_kind="claude-request")
+                self.assertEqual(result["native_reasoning"]["effort"], "low" if first_override else "high")
+
+    def test_malformed_message_effort_never_falls_back_to_top_level(self):
+        invalid_messages = [None, {}, [None], [{"role": "unknown"}],
+            [{"role": "system", "content": [], "output_config": None}],
+            [{"role": "system", "content": [], "output_config": {}}],
+            [{"role": "system", "content": [], "output_config": {"effort": []}}],
+            [{"role": "assistant", "content": [], "output_config": {"effort": "low"}}],
+            [{"role": "system", "content": "PRIVATE_TEXT", "output_config": {"effort": "low"}}],
+        ]
+        for messages in invalid_messages:
+            with self.subTest(messages=messages):
+                source = self.json_file("invalid-message-effort.json", {
+                    "session_id": "session-a", "prompt_id": "turn-a", "request": {
+                        "model": "claude-opus-5-5", "output_config": {"effort": "high"},
+                        "thinking": {"type": "adaptive"}, "messages": messages}})
+                result = self.capture(source, "claude-code", source_kind="claude-request")
+                self.assertNotIn("effort", result["native_reasoning"])
+                self.assertEqual(result["unavailable"]["effort"], "invalid_metadata")
+                self.assertEqual(result["model"], "claude-opus-5-5")
+                self.assertEqual(result["native_reasoning"]["thinking_type"], "adaptive")
+                self.assertNotIn("PRIVATE", runtime.render(result, "json"))
 
     def test_claude_invalid_native_values_never_become_observed(self):
         source = self.json_file("request.json", {
