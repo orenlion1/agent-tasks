@@ -57,7 +57,9 @@ effort into Codex reasoning effort.
    as part of capture. Nonregular, missing or invalid evidence yields unavailable.
 
 4. Render local log and Jira from the same saved snapshot with the same host,
-   session and turn IDs. Formats log and jira emit identical metadata. Preserve
+   session and turn IDs; --host is required for capture and render. The Python
+   load_snapshot API also requires the expected host. Formats log and jira emit
+   identical metadata. Preserve
    field-specific unavailable reasons when other fields are observed. Missing
    evidence must not block the rest of logging; invalid saved captures or identity
    mismatches exit 2 and must not be projected. A retry or resume reads the existing
@@ -420,7 +422,9 @@ def save_snapshot(snapshot, path):
         raise MetadataError("snapshot_write_failed") from error
 
 
-def load_snapshot(path, session_id, turn_id, host=None):
+def load_snapshot(path, session_id, turn_id, host):
+    if not isinstance(host, str) or host not in KINDS:
+        raise MetadataError("invalid_arguments")
     try:
         if not stat.S_ISREG(Path(path).stat().st_mode):
             raise MetadataError("snapshot_read_failed")
@@ -431,7 +435,7 @@ def load_snapshot(path, session_id, turn_id, host=None):
         snapshot = validate_snapshot(decode(text))
     except (OSError, UnicodeError) as error:
         raise MetadataError("snapshot_read_failed") from error
-    if snapshot["session_id"] != session_id or snapshot["turn_id"] != turn_id or (host is not None and snapshot["host"] != host):
+    if snapshot["session_id"] != session_id or snapshot["turn_id"] != turn_id or snapshot["host"] != host:
         raise MetadataError("snapshot_identity_mismatch")
     return snapshot
 
@@ -467,7 +471,7 @@ def main(argv=None):
         command.add_argument("--session-id", required=True)
         command.add_argument("--turn-id", required=True, help="Codex turn_id or Claude prompt_id")
         command.add_argument("--snapshot", type=Path, required=True)
-        command.add_argument("--host", choices=sorted(KINDS), required=name == "capture")
+        command.add_argument("--host", choices=sorted(KINDS), required=True)
         if name == "capture":
             command.add_argument("--source", type=Path, required=True)
             command.add_argument("--source-kind", choices=sorted(set.union(*KINDS.values())))

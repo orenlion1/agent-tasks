@@ -261,7 +261,7 @@ Every lifecycle comment begins with one field per line; verify that the returned
 - `Schema`: `agent-task-ticket-comment/v1`.
 - `Coding agent`: claude-code, codex, or unavailable.
 - `Model`: observed active model, or `unavailable`.
-- `Effort`: Claude Code Adaptive: low/medium/high/max; omit Manual/Token Budget/Codex.
+- `Effort`: Claude Code Adaptive: low/medium/high/xhigh/max; omit Manual/Token Budget/Codex.
 - `budget_tokens`: Claude Code Manual / Token Budget value; omit for Adaptive/Codex.
 - `Reasoning Effort`: the Codex setting, or `unavailable` otherwise.
 - `Mode`: `spec`, `plan`, or `ship`, also under

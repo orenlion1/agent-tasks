@@ -35,7 +35,7 @@ Each entry begins with `## Turn: {turn-id}` and records these fields before its 
 - `Coding agent`: codex, claude-code, or unavailable.
 - `Model`: observed active model identifier, e.g. `gpt-5.6-luna`, or `unavailable`.
 - `Reasoning Effort`: observed Codex reasoning-effort value, or `unavailable`.
-- `Effort`: Claude Code Adaptive: low/medium/high/max; omit Manual/Token Budget/Codex.
+- `Effort`: Claude Code Adaptive: low/medium/high/xhigh/max; omit Manual/Token Budget/Codex.
 - `budget_tokens`: Claude Code Manual / Token Budget value; omit for Adaptive/Codex.
 - `Started`: the local system date and time when the turn began, written as an ISO 8601 timestamp
   with the local UTC offset (for example, `2026-09-20T15:30:00-04:00`).

@@ -113,12 +113,12 @@ class TurnRuntimeTest(unittest.TestCase):
         runtime.save_snapshot(result, target)
         self.assertEqual(target.stat().st_mode & 0o777, 0o600)
         source.unlink()
-        saved = runtime.load_snapshot(target, "session-a", "turn-a")
+        saved = runtime.load_snapshot(target, "session-a", "turn-a", "codex")
         self.assertEqual(saved, result)
         with self.assertRaises(runtime.MetadataError):
             runtime.save_snapshot(result, target)
         with self.assertRaises(runtime.MetadataError):
-            runtime.load_snapshot(target, "session-a", "other-turn")
+            runtime.load_snapshot(target, "session-a", "other-turn", "codex")
 
     def test_partial_snapshot_write_leaves_no_target_and_retry_succeeds(self):
         result = self.capture(self.codex_file({"turn_id": "turn-a", "model": "gpt-6-sol", "effort": "high"}))
@@ -144,7 +144,7 @@ class TurnRuntimeTest(unittest.TestCase):
         self.assertFalse(target.exists())
         self.assertEqual(set(self.root.iterdir()), before)
         runtime.save_snapshot(result, target)
-        self.assertEqual(runtime.load_snapshot(target, "session-a", "turn-a"), result)
+        self.assertEqual(runtime.load_snapshot(target, "session-a", "turn-a", "codex"), result)
 
     def test_snapshot_sync_failure_preserves_existing_capture_and_cleans_staging(self):
         result = self.capture(self.codex_file({"turn_id": "turn-a", "model": "gpt-6-sol", "effort": "high"}))
@@ -173,7 +173,7 @@ class TurnRuntimeTest(unittest.TestCase):
             poisoned = dict(result, **{field: value})
             source = self.json_file("poisoned.json", poisoned)
             with self.assertRaises(runtime.MetadataError):
-                runtime.load_snapshot(source, "session-a", "turn-a")
+                runtime.load_snapshot(source, "session-a", "turn-a", "codex")
 
     def test_claude_statusline_captures_native_effort_and_scope(self):
         source = self.json_file("statusline.json", {
@@ -315,7 +315,7 @@ class TurnRuntimeTest(unittest.TestCase):
                 target = self.root / ("message-capture-with-top.json" if top_level else "message-capture-no-top.json")
                 runtime.save_snapshot(result, target)
                 source.unlink()
-                saved = runtime.load_snapshot(target, "session-a", "turn-a")
+                saved = runtime.load_snapshot(target, "session-a", "turn-a", "claude-code")
                 self.assertEqual(runtime.render(saved, "log"), runtime.render(saved, "jira"))
                 self.assertIn("Effort: medium\n", runtime.render(saved))
 
@@ -399,7 +399,7 @@ class TurnRuntimeTest(unittest.TestCase):
                 else:
                     snapshot["unavailable"]["effort"] = "missing_metadata"
                 with self.assertRaisesRegex(runtime.MetadataError, "^invalid_snapshot$"):
-                    runtime.load_snapshot(self.json_file("invalid-effort.json", snapshot), "session-a", "turn-a")
+                    runtime.load_snapshot(self.json_file("invalid-effort.json", snapshot), "session-a", "turn-a", "claude-code")
 
     def test_saved_observations_require_a_positive_source_line(self):
         sources = [
@@ -413,13 +413,13 @@ class TurnRuntimeTest(unittest.TestCase):
             with self.subTest(model=result["model"], native=result["native_reasoning"]):
                 result["provenance"]["source_line"] = None
                 with self.assertRaisesRegex(runtime.MetadataError, "^invalid_snapshot$"):
-                    runtime.load_snapshot(self.json_file("invalid-line.json", result), "session-a", "turn-a")
+                    runtime.load_snapshot(self.json_file("invalid-line.json", result), "session-a", "turn-a", result["host"])
 
     def test_cli_capture_and_both_projections_reuse_the_same_snapshot(self):
         source = self.codex_file({"turn_id": "turn-a", "model": "gpt-6-sol", "effort": "high"})
         snapshot = self.root / "capture.json"
-        common = ["--session-id", "session-a", "--turn-id", "turn-a", "--snapshot", str(snapshot)]
-        capture = subprocess.run([sys.executable, str(SCRIPT), "capture", "--host", "codex", "--source", str(source), *common], text=True, capture_output=True)
+        common = ["--host", "codex", "--session-id", "session-a", "--turn-id", "turn-a", "--snapshot", str(snapshot)]
+        capture = subprocess.run([sys.executable, str(SCRIPT), "capture", "--source", str(source), *common], text=True, capture_output=True)
         self.assertEqual(capture.returncode, 0, capture.stderr)
         source.unlink()
         projections = [subprocess.run([sys.executable, str(SCRIPT), "render", *common, "--format", mode], text=True, capture_output=True) for mode in ("log", "jira")]
@@ -428,6 +428,35 @@ class TurnRuntimeTest(unittest.TestCase):
         wrong = subprocess.run([sys.executable, str(SCRIPT), "render", *common, "--turn-id", "wrong"], text=True, capture_output=True)
         self.assertEqual(wrong.returncode, 2)
         self.assertEqual(wrong.stdout, "")
+
+    def test_cli_render_requires_matching_host_before_emitting_metadata(self):
+        result = self.capture(self.codex_file({"turn_id": "turn-a", "model": "gpt-6-sol", "effort": "high"}))
+        snapshot = self.root / "PRIVATE_SNAPSHOT.json"
+        runtime.save_snapshot(result, snapshot)
+        common = [sys.executable, str(SCRIPT), "render", "--session-id", "session-a",
+                  "--turn-id", "turn-a", "--snapshot", str(snapshot)]
+        for mode in ("log", "jira", "json"):
+            for host_args in ([], ["--host", "claude-code"]):
+                with self.subTest(mode=mode, host_args=host_args):
+                    rejected = subprocess.run([*common, "--format", mode, *host_args], text=True, capture_output=True)
+                    self.assertEqual(rejected.returncode, 2)
+                    self.assertEqual(rejected.stdout, "")
+                    self.assertNotIn(str(snapshot), rejected.stderr)
+                    self.assertNotIn("gpt-6-sol", rejected.stderr)
+                    self.assertIn("snapshot_identity_mismatch" if host_args else "--host", rejected.stderr)
+
+    def test_snapshot_loader_requires_an_explicit_valid_matching_host(self):
+        result = self.capture(self.codex_file({"turn_id": "turn-a", "model": "gpt-6-sol", "effort": "high"}))
+        snapshot = self.root / "capture.json"
+        runtime.save_snapshot(result, snapshot)
+        with self.assertRaises(TypeError):
+            runtime.load_snapshot(snapshot, "session-a", "turn-a")
+        for host in (None, "", [], "unknown"):
+            with self.subTest(host=host), self.assertRaisesRegex(runtime.MetadataError, "^invalid_arguments$"):
+                runtime.load_snapshot(snapshot, "session-a", "turn-a", host)
+        with self.assertRaisesRegex(runtime.MetadataError, "^snapshot_identity_mismatch$"):
+            runtime.load_snapshot(snapshot, "session-a", "turn-a", "claude-code")
+        self.assertEqual(runtime.load_snapshot(snapshot, "session-a", "turn-a", "codex"), result)
 
     def test_malformed_snapshot_types_fail_with_fixed_errors(self):
         valid = self.capture(self.codex_file({"turn_id": "turn-a", "model": "gpt-6-sol", "effort": "high"}))
@@ -442,7 +471,7 @@ class TurnRuntimeTest(unittest.TestCase):
             with self.subTest(change=change):
                 source = self.json_file("invalid-snapshot.json", {**valid, **change})
                 with self.assertRaisesRegex(runtime.MetadataError, "^invalid_snapshot$"):
-                    runtime.load_snapshot(source, "session-a", "turn-a")
+                    runtime.load_snapshot(source, "session-a", "turn-a", "codex")
 
     def test_duplicate_json_keys_or_multiple_session_headers_are_not_accepted(self):
         source = self.root / "duplicate.jsonl"
@@ -465,7 +494,7 @@ class TurnRuntimeTest(unittest.TestCase):
             with self.subTest(path=path.name):
                 self.assertEqual(self.capture(path)["unavailable"]["model"], "source_unavailable")
                 with self.assertRaises(runtime.MetadataError):
-                    runtime.load_snapshot(path, "session-a", "turn-a")
+                    runtime.load_snapshot(path, "session-a", "turn-a", "codex")
 
     def test_invalid_claude_container_types_are_unavailable(self):
         for fields in ({"model": []}, {"effort": []}, {"thinking": []}):
