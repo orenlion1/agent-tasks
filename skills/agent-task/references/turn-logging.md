@@ -263,9 +263,11 @@ Never infer gap ownership, runtime, cost, causality, productivity, or quality fr
 
 Render-test every Mermaid diagram and correct syntax or material layout failures before completion.
 Use compact diagram labels with exact values in adjacent tables when long values would overlap.
-For the end-to-end Gantt, use compact Gantt labels such as `Phase 1` through `Phase N`; put each phase's
-full name and exact endpoints in an adjacent phase table. Use a wide Gantt layout and angled time-axis
-labels so date stamps do not overlap or truncate. Before `gantt`, include a Mermaid Gantt init directive
+For the end-to-end Gantt, use compact Gantt labels with descriptive lifecycle and ticket-delivery labels;
+never use generic phase-number bars. Put exact timestamp sources and endpoints for each lane, timezone (UTC in the chart),
+and elapsed wall-clock values in an adjacent phase table. Show overlapping parent and child modes without
+summing their elapsed time. Use a wide Gantt layout and angled time-axis labels so date stamps do not overlap
+or truncate. Before `gantt`, include a Mermaid Gantt init directive
 with `themeCSS` for `.grid .tick text` applying `transform: rotate(-45deg)`, `transform-origin: 0 0`,
 and `text-anchor: end !important`; set `useWidth: 1200`, `leftPadding: 240`, `rightPadding: 90`,
 `barHeight: 30`, `barGap: 14`, `topPadding: 80`, `fontSize: 16`, `sectionFontSize: 16`, and
@@ -332,10 +334,16 @@ trigger a recursive bake.
 Include exactly these five local timing views, computed only from explicit timestamps:
 
 - An end-to-end Gantt timeline of the task's elapsed wall-clock phases.
-- A five-entity sequence diagram covering Codex, GitHub, GitHub Actions, Copilot, and Jira.
+- An evidence-driven end-to-end sequence diagram whose participant count follows the observed record.
 - A Copilot request-to-review latency chart.
 - A review feedback-loop diagram.
 - A compact table of totals, medians, and ranges.
+
+In the sequence, distinguish action timestamps from later read-backs. REST `201` proves request acceptance only,
+not a submitted review. Show recorded modes, user decisions, ticket actions, tests, review, pull request, CI,
+and merge interactions with their justified participants from the first recorded mode start through the cutoff;
+exclude events after the frozen cutoff.
+Label missing outcomes unobserved instead of inventing them.
 
 Calculate using only explicit timestamps already present in the record. Clearly distinguish
 elapsed event intervals from tool runtime: label an elapsed interval as elapsed wall-clock time

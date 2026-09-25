@@ -396,15 +396,32 @@ class TurnLoggingContractTest(unittest.TestCase):
 
         for phrase in (
             "end-to-end Gantt timeline",
-            "five-entity sequence diagram",
-            "Codex, GitHub, GitHub Actions, Copilot",
-            "Jira",
+            "evidence-driven end-to-end sequence diagram",
             "Copilot request-to-review latency chart",
             "review feedback-loop diagram",
             "compact table of totals, medians, and ranges",
         ):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, contract)
+
+    def test_diagrams_name_evidence_and_preserve_temporal_boundaries(self) -> None:
+        contract = self.logging_contract()
+
+        for phrase in (
+            "descriptive lifecycle and ticket-delivery labels",
+            "exact timestamp sources and endpoints for each lane",
+            "UTC",
+            "overlapping parent and child modes",
+            "participant count follows the observed record",
+            "action timestamps from later read-backs",
+            "REST `201` proves request acceptance only",
+            "from the first recorded mode start through the cutoff",
+            "exclude events after the frozen cutoff",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, contract)
+        self.assertNotIn("`Phase 1` through `Phase N`", contract)
+        self.assertNotIn("five-entity sequence diagram", contract)
 
     def test_timing_analysis_calculation_rules_are_explicit(self) -> None:
         contract = self.logging_contract()
