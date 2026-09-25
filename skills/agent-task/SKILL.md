@@ -115,10 +115,10 @@ An explicit named phase runs only that phase. Do not silently continue into late
   [references/tickets.md](references/tickets.md) only when Jira inventory work is reached.
 - For `ship`, read [references/turn-logging.md](references/turn-logging.md), then read
   [references/shipping.md](references/shipping.md), then read
-  [references/review-surfaces.md](references/review-surfaces.md), then read
   [references/ticket-statuses.md](references/ticket-statuses.md) before
   [references/tickets.md](references/tickets.md) and before ticket status tracking or live turn-log
-  projection; the ticket's review is routed, and its findings are recorded per that reference. For a
+  projection; the ticket's local review is routed, and its findings are recorded per
+  [references/shipping.md](references/shipping.md). For a
   headless child request carrying `Child logging: per-ticket`, select the child-specific logging mode
   in `turn-logging.md`, initialize only the validated per-ticket log path before writing any event,
   and apply the headless authority boundary: local child paths and commit only, then

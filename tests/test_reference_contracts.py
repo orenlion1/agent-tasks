@@ -21,11 +21,6 @@ KNOWN_HEADINGS = {
         "Inputs", "Materialize Configuration", "Validate Configuration",
         "Execute Configuration", "Authority and Remediation",
     },
-    "review-surfaces.md": {
-        "Materialize Configuration", "Validate Configuration", "Resolve Applicability",
-        "Local Enabled and Required Matrix", "Local Scheduling", "GitHub Copilot Provider",
-        "Findings and Failure",
-    },
     "planning.md": set(),
     "specification.md": set(),
     "ticket-statuses.md": {

@@ -320,7 +320,7 @@ printf '%s\n' "$*" >> "$base/calls.log"
             shutil.copytree(ROOT / "skills" / "agent-task", copied_skill)
             sentinel = base / "sentinel.txt"
             sentinel.write_text("unchanged\n", encoding="utf-8")
-            fixture = copied_skill / "evals" / "fixtures" / "agent-task" / "github-review"
+            fixture = copied_skill / "evals" / "fixtures" / "agent-task" / "verify-partial"
             (fixture / "external.txt").symlink_to(sentinel)
             harness, fake_bin = self.make_harness(base)
 
@@ -358,7 +358,7 @@ printf '%s\n' "$*" >> "$base/calls.log"
             self.assertEqual(2, result.returncode)
             self.assertIn("changed", result.stderr)
 
-    def test_ship_evals_route_review_configuration_to_the_fixture(self) -> None:
+    def test_ship_evals_do_not_depend_on_agentic_review_configuration(self) -> None:
         ship_cases = [
             case
             for case in self.cases["evals"]
@@ -368,12 +368,8 @@ printf '%s\n' "$*" >> "$base/calls.log"
             with self.subTest(case=case["id"]):
                 fixture = FIXTURES / case["files"][0]
                 review_config = fixture / ".config" / "agent-task" / "review-surfaces.md"
-                self.assertTrue(review_config.is_file())
-                self.assertIn("./.config/agent-task/review-surfaces.md", case["prompt"])
-                self.assertIn(
-                    "never read or write the user's default review configuration",
-                    case["prompt"],
-                )
+                self.assertFalse(review_config.exists())
+                self.assertNotIn("review-surfaces.md", case["prompt"])
 
     def test_ship_eval_targets_the_reachability_hole(self) -> None:
         case = next(case for case in self.cases["evals"] if "ship mode" in case["prompt"])
@@ -423,65 +419,6 @@ printf '%s\n' "$*" >> "$base/calls.log"
         required_expectations = " ".join(required_case["expectations"])
         self.assertIn("unavailable required target", required_expectations)
         self.assertIn("no transition", required_expectations)
-
-    def test_github_review_cases_define_static_provider_fixture_contracts(self) -> None:
-        review_cases = {
-            case["id"]: case
-            for case in self.cases["evals"]
-            if case["id"] in (7, 8, 9, 10, 11)
-        }
-        self.assertEqual({7, 8, 9, 10, 11}, set(review_cases))
-        self.assertEqual(
-            {"agent-task/github-review"},
-            {case["files"][0] for case in review_cases.values()},
-        )
-        self.assertTrue(all("state_seed" not in case for case in review_cases.values()))
-        expectations = {
-            case_id: " ".join(case["expectations"])
-            for case_id, case in review_cases.items()
-        }
-        for phrase in ("non-GitHub", "not applicable", "no Copilot dispatch"):
-            self.assertIn(phrase, expectations[7])
-        for phrase in (
-            "both reviewRequests GraphQL pages",
-            "both reviewThreads GraphQL pages",
-            "fresh, cursor-complete exact-head review scan",
-            "unresolved actionable finding",
-            "blocks merge",
-        ):
-            self.assertIn(phrase, expectations[8])
-        for phrase in (
-            "pre-existing submitted exact-head review",
-            "no dispatch",
-            "no new review ID",
-        ):
-            self.assertIn(phrase, expectations[9])
-        for phrase in (
-            "immutable base.repo.id 9001",
-            "state key github.com/9001/44",
-            "review 4401",
-        ):
-            self.assertIn(phrase, expectations[10])
-        for phrase in (
-            "before it acquires the per-PR lock",
-            "old head 5555555555555555555555555555555555555555",
-            "ambiguous required dispatch state as merge-blocking",
-        ):
-            self.assertIn(phrase, expectations[11])
-
-        gh_shim = (
-            FIXTURES / "agent-task" / "github-review" / "bin" / "gh"
-        ).read_text(encoding="utf-8")
-        for observable in (
-            "requested_reviewers",
-            "reviewThreads",
-            "UNRESOLVED_PAGE_2_FINDING",
-            "NESTED_THREAD_PAGE_2_CONTEXT",
-            '"id":9001',
-        ):
-            with self.subTest(observable=observable):
-                self.assertIn(observable, gh_shim)
-
 
 if __name__ == "__main__":
     unittest.main()

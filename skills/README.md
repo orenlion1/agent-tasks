@@ -341,43 +341,11 @@ fields, or unavailable required targets. An existing persistent file with `Requi
 therefore stays optional. To adopt the new default, edit only the `pull-request-opened` block and
 set `Target` to `In Review` and `Required` to `true`.
 
-## Configure Agentic Review
+## Code Review Ownership
 
-On first shipping, agent-task copies the packaged
-[`agent-task/assets/review-surfaces.md`](agent-task/assets/review-surfaces.md) to
-`~/.config/agent-task/review-surfaces.md` with an exclusive no-clobber write. That persistent file
-is never overwritten by installation, update, or reinstall.
-
-To enable agent-task's built-in GitHub Copilot pull-request review, keep this exact field in the
-persistent file; this is the `Enabled: true` setting:
-
-```markdown
-- **Enabled:** `true`
-```
-
-To disable agent-task dispatch and waiting, change only that field to `Enabled: false`:
-
-```markdown
-- **Enabled:** `false`
-```
-
-Disabling the surface does not disable local five-axis review, tests, branch protection, or other
-quality gates. The local values control agent-task policy only; they do not enable, disable, or
-mutate independently configured GitHub personal, repository, organization, or enterprise
-automatic-review policy. GitHub documents those controls separately in
-[Configuring GitHub Copilot code review](https://docs.github.com/en/copilot/how-tos/copilot-on-github/set-up-copilot/configure-code-review).
-
-For personal automation on GitHub.com, open your profile menu, choose **Copilot settings**, locate
-**Automatic Copilot code review**, and select **Enabled** or the disabled setting. For repository
-automation, open **Settings** → **Rulesets**, create or edit the targeted branch ruleset, and select
-or clear **Automatically request Copilot code review**. In that ruleset, **Review new pushes** and
-**Review draft pull requests** independently control those automatic triggers. Organization and
-enterprise owners use their corresponding Rulesets or AI controls described in the same guide.
-
-The stock surface is enabled and required, requests each eligible new head after local fixes are
-batched, and waits until the pull request is ready for review. See the
-[`review-surfaces.md`](agent-task/references/review-surfaces.md) contract for applicability,
-exact-head completion, provider failure, and migration-free persistence semantics.
+Agent Tasks performs local five-axis review and follows repository CI, branch protection, and
+pull-request review rules. It does not dispatch Copilot review or impose a separate submitted-review
+gate. Existing `~/.config/agent-task/review-surfaces.md` files are ignored and need no migration.
 
 ## Validate Playwright Readiness
 

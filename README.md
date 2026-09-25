@@ -166,15 +166,12 @@ existing persistent file with `Required: false` stays optional. To migrate, edit
 `pull-request-opened` block and set `Target` to `In Review` and `Required` to `true`. See
 [configuration contract](skills/agent-task/references/ticket-statuses.md).
 
-## Customize agentic review
+## Code review policy
 
-On first shipping, the [stock review file](skills/agent-task/assets/review-surfaces.md) seeds
-`~/.config/agent-task/review-surfaces.md`. Set `Enabled: true` to request GitHub Copilot review or
-`Enabled: false` to stop agent-task requests. The persistent file is never overwritten. This local
-setting does not change independent GitHub personal, repository, organization, or enterprise
-automatic-review policy. Separately, use profile **Copilot settings** → **Automatic Copilot code
-review** to enable or disable personal automation; for a repository, use **Settings** →
-**Rulesets** and select or clear **Automatically request Copilot code review**.
+Agent Tasks performs its local quality review and follows the repository's CI checks, branch
+protection, and pull-request review rules for merge. It does not manage Copilot review requests or
+require a submitted Copilot review. Existing `~/.config/agent-task/review-surfaces.md` files are
+ignored; repository policy controls any automatic or required review.
 
 ## Run the workflow
 
