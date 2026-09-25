@@ -14,6 +14,8 @@ TASK_LOG = ROOT.parents[1] / "logs" / "LOG-optimize-timing-analysis.md"
 GANTT_REGRESSION_LOG = (
     ROOT.parents[1] / "logs" / "LOG-allow-timing-analysis-to-rewrite-the-log-file.md"
 )
+ENRICHED_REPORT_LOG = ROOT.parents[1] / "logs" / "LOG-simplify-ticket-headers.md"
+ENRICHED_REPORT_RAW_SHA256 = "a2b59d849ef9f1abb2fcbe1b4b37eda40f4965eaf876897c522b72e374070a7e"
 RAW_EVENT_SHA256 = "82f443ea4685cce1727f3a4a3cbf8dc7305503d5e0fd3598a05a022014f7735e"
 
 VIEW_HEADINGS = (
@@ -257,6 +259,51 @@ class TurnLogAnalyticsContractTest(unittest.TestCase):
         table_start = log.index("| Phase |")
         table_end = log.index("\n\n", table_start)
         self.assertIn("Spec / plan / Jira / pickup", log[table_start:table_end])
+
+    def test_named_historical_report_uses_recorded_end_to_end_diagrams(self) -> None:
+        content = ENRICHED_REPORT_LOG.read_bytes()
+        self.assertEqual(1, content.count(b"<!-- agent-task-timing-analysis:start -->"))
+        self.assertEqual(1, content.count(b"<!-- agent-task-timing-analysis:end -->"))
+        self.assertEqual(1, content.count(b"## Timing Analysis\n"))
+        raw = content[content.index(b"## Turn: "):]
+        self.assertEqual(ENRICHED_REPORT_RAW_SHA256, hashlib.sha256(raw).hexdigest())
+
+        report = content.split(b"<!-- agent-task-timing-analysis:start -->", 1)[1].split(
+            b"<!-- agent-task-timing-analysis:end -->", 1
+        )[0].decode("utf-8")
+        self.assertEqual(1, report.count("2026-09-25T09:14:21-04:00"))
+        gantt = report.split("### End-to-End Gantt Timeline\n\n```mermaid\n", 1)[1].split("\n```", 1)[0]
+        for label in (
+            "build-all parent", "spec", "plan", "ship to cutoff", "Pickup to PR open",
+            "PR 522 open to merge", "Merge to Jira Done", "Frozen report cutoff",
+        ):
+            with self.subTest(lane=label):
+                self.assertTrue(label in gantt, f"missing Gantt lane: {label}")
+        for timestamp in ("2026-09-25 12:53:19", "2026-09-25 13:08:33", "2026-09-25 13:12:41"):
+            with self.subTest(timestamp=timestamp):
+                self.assertTrue(timestamp in gantt, f"missing Gantt endpoint: {timestamp}")
+        self.assertNotRegex(gantt, r"Phase [1-9]")
+        self.assertTrue("Exact start (UTC)" in report and "Start source" in report)
+
+        sequence = report.split("### End-to-End Sequence\n\n```mermaid\n", 1)[1].split("\n```", 1)[0]
+        for participant in (
+            "participant User", "participant Codex", "participant Jira", "Local Tests",
+            "participant GitHub", "GitHub Actions", "participant Copilot",
+        ):
+            with self.subTest(participant=participant):
+                self.assertTrue(participant in sequence, f"missing sequence participant: {participant}")
+        for event in (
+            "Focused red", "Focused green", "Context budget", "Local five-axis review",
+            "PR 522 created 12:53:19Z", "PR read-back 12:54:23Z", "Tests success",
+            "REST 201 observed", "No submitted review", "review optional for PR 522",
+            "Final review scan", "Protected merge 13:08:33Z", "Main-push Tests",
+            "SAMPLE-0742 Done", "Frozen cutoff 13:14:21Z",
+        ):
+            with self.subTest(event=event):
+                self.assertTrue(event in sequence, f"missing sequence event: {event}")
+        self.assertNotIn("SAMPLE-0741 Done", sequence)
+        self.assertIn("retired-revision", report)
+        self.assertIn("retired-revision", report)
 
 
 if __name__ == "__main__":
