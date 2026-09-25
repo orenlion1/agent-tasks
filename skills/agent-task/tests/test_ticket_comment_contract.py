@@ -60,7 +60,7 @@ class TicketCommentContractTest(unittest.TestCase):
             "comment-creation and bounded lookup operations",
             "every event is append-only",
             "event sequence",
-            "fresh comment for each user-visible feedback event",
+            "create one comment per event",
             "stable marker `agent-task-feedback:{slug}:{turn-id}:{jira-key}:{event-sequence}`",
             "never duplicate a confirmed event",
         ):
@@ -115,7 +115,11 @@ class TicketCommentContractTest(unittest.TestCase):
     def test_ticket_header_schema_points_at_every_mode_artifact(self) -> None:
         self.assertIn("### Ticket Header Schema", self.tickets)
         self.assertEqual(
-            ["Schema", "Task", "Spec", "Plan", "Log"],
+            [
+                "Schema", "Task", "Spec", "Plan", "Log", "Code repository",
+                "Code repository link", "Branch", "Worktree", "Coding agent",
+                "Model", "Effort", "budget_tokens", "Reasoning Effort",
+            ],
             self.schema_fields("### Ticket Header Schema"),
         )
         for phrase in (
@@ -124,46 +128,40 @@ class TicketCommentContractTest(unittest.TestCase):
             "`docs/specs/SPEC-{slug}.md`",
             "`docs/plans/PLAN-{slug}.md`",
             "`logs/LOG-{slug}.md`",
-            "every created Epic and child ticket description",
-            "Read back every created or updated issue and require that every field is present",
-            "ticket header is present",
+            "every created or updated Epic and child ticket description",
+            "On update, replace the header; keep the body",
+            "canonical HTTPS link",
+            "redacted/opaque",
+            "exact ordered ticket header fields and values",
         ):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, self.tickets)
 
-    def test_ticket_comment_schema_records_model_effort_and_mode(self) -> None:
+    def test_ticket_comment_schema_has_exactly_two_header_lines(self) -> None:
         self.assertIn("### Ticket Comment Schema", self.tickets)
         self.assertEqual(
-            [
-                "Schema", "Coding agent", "Model", "Effort", "budget_tokens",
-                "Reasoning Effort", "Mode", "Code repository", "Code repository link",
-                "Branch", "Worktree",
-            ],
+            ["Schema", "Mode"],
             self.schema_fields("### Ticket Comment Schema"),
         )
         for phrase in (
             "`agent-task-ticket-comment/v1`",
-            "Coding agent",
-            "Fable 5.1",
-            "Claude Code Adaptive",
-            "Claude Code Manual / Token Budget",
-            "Code repository link",
-            "`spec`, `plan`, or `ship`",
-            "Every lifecycle comment begins with",
-            "verify that the returned comment carries",
+            "exactly two header lines",
+            "`spec`, `plan`, `ship`, or `build-all`",
+            "verify the exact `Schema` and `Mode` lines",
+            "event content follows intact",
         ):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, self.tickets)
 
-    def test_ticket_comment_schema_records_agent_mapping_and_repository_context(self) -> None:
+    def test_ticket_description_records_native_agent_controls(self) -> None:
+        section = TICKETS.read_text(encoding="utf-8").split(
+            "### Ticket Header Schema", 1
+        )[1].split("\n## Status Lifecycle", 1)[0]
+        section = " ".join(section.split())
         for phrase in (
-            "`reasoning_effort: \"low\"`",
-            "`effort: \"medium\"`",
-            "`budget_tokens: ~4096 - 8192`",
+            "Claude Code Adaptive",
+            "Claude Code Manual / Token Budget",
             "Codex records the active model and reasoning effort",
-            "Claude Code uses `Model: Fable 5.1`",
-            "schema examples",
-            "live comment replaces them with observed values",
             "Code repository",
             "Branch",
             "Worktree",
@@ -171,7 +169,11 @@ class TicketCommentContractTest(unittest.TestCase):
             "unavailable",
         ):
             with self.subTest(phrase=phrase):
-                self.assertIn(phrase, self.tickets)
+                self.assertIn(phrase, section)
+        self.assertIn("omit `Effort` and `budget_tokens`", section)
+        self.assertIn("omit `budget_tokens`", section)
+        self.assertIn("omit `Effort`", section)
+        self.assertIn("always write `Reasoning Effort`", section)
 
     def test_status_lifecycle_is_self_contained_in_the_skill(self) -> None:
         self.assertIn("## Status Lifecycle", self.tickets)
