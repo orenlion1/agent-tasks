@@ -205,9 +205,18 @@ Last activity: 2026-09-14T00:00:10+00:00
             source = next(path for path in paths if path.name.endswith("buckets-dark.mmd")).read_text()
             self.assertIn("SPEC 10s", source)
             self.assertNotIn("Buckets", source)
+            rendered_mode = next(path for path in paths if path.name.endswith("buckets-dark.svg")).read_text()
+            self.assertIn("Exact elapsed values", rendered_mode)
+            self.assertIn("SPEC 10s", rendered_mode)
+            self.assertIn("display widths not to scale", rendered_mode)
             before = {p.name: p.read_bytes() for p in paths}
             module.render_turn(turn, "LOG-dynamic-skill-invocation-timing-analysis", output)
             self.assertEqual(before, {p.name: p.read_bytes() for p in paths})
+            mode_svg = next(path for path in paths if path.name.endswith("buckets-dark.svg"))
+            mode_svg.write_text(mode_svg.read_text().replace('data-invocation-chart-version="2"', ''))
+            with patch("shutil.which", return_value="/fixture/tool"), patch("subprocess.run", side_effect=render_fixture):
+                module.render_turn(turn, "LOG-dynamic-skill-invocation-timing-analysis", output)
+            self.assertIn('data-invocation-chart-version="2"', mode_svg.read_text())
             png = next(path for path in paths if path.name.endswith("skill-elapsed-dark.png"))
             png.write_bytes(b"corrupt")
             with self.assertRaises(ValueError):
@@ -276,6 +285,7 @@ Last activity: 2026-09-14T00:00:10+00:00
         self.assertIn("| T2 | second |", markdown)
         self.assertEqual(2, markdown.count("spec-driven-development`"))
         self.assertIn("LOG-dynamic-skill-invocation-timing-analysis-log-buckets-dark.png", markdown)
+        self.assertIn("[Renderer and duration key](../skills/agent-task/scripts/render_invocation_elapsed.py)", markdown)
         unsafe_turns = module.analyze_log(text.replace("## Turn: first", "## Turn: first|<img>"))
         safe_markdown = module.markdown_for_log(unsafe_turns, module.combine_turns(unsafe_turns),
                                                 "LOG-dynamic-skill-invocation-timing-analysis")

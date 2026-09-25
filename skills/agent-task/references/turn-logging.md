@@ -362,6 +362,8 @@ links for both charts, source and SVG links,
 boundary-source and elapsed tables, and any unresolved-evidence note. Verify every relative link
 against the staged asset set. Render-test the Mermaid mode sources, parse both SVG themes, check
 both PNG signatures and dimensions, and visually inspect both charts in dark and light themes.
+For narrow proportional mode bars, retain the timeline and show a clearly labeled exact-duration
+key with each nonzero value inside its own readable bar; say that key widths are not to scale.
 Keep elapsed wall-clock intervals separate from measured skill execution time. If no turn is
 eligible, state that in the chart subsection without inventing output.
 

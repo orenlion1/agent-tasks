@@ -422,6 +422,39 @@ def _skill_svg(turn, theme):
     return ("\n".join(out) + "\n").encode()
 
 
+def _append_mode_duration_key(root, turn, theme, box):
+    """Keep exact values inside readable bars when a proportional Gantt bar is narrow."""
+    import xml.etree.ElementTree as ET
+    namespace = "http://www.w3.org/2000/svg"
+    width, original_height = float(box[2]), float(box[3])
+    entries = [(mode, span) for mode, span in turn.spans.items() if span.seconds > 0]
+    if not entries:
+        return original_height
+    panel_height = 58 + len(entries) * 44
+    panel_top = original_height
+    panel_color = "#142037" if theme == "dark" else "#eef2ff"
+    label_color = "#f8fafc" if theme == "dark" else "#0f172a"
+    bar_color = "#3b82f6" if theme == "dark" else "#2563eb"
+    left = 240 if width >= 600 else 24
+    bar_width = min(260, width - left - 24)
+    root.set("viewBox", f"{box[0]} {box[1]} {box[2]} {original_height + panel_height:g}")
+    root.set("height", f"{original_height + panel_height:g}")
+    ET.SubElement(root, f"{{{namespace}}}rect", {"x": box[0], "y": f"{panel_top:g}",
+                  "width": box[2], "height": f"{panel_height:g}", "fill": panel_color})
+    title = ET.SubElement(root, f"{{{namespace}}}text", {"x": f"{left:g}", "y": f"{panel_top + 28:g}",
+                          "fill": label_color, "font-family": "Arial, Helvetica, sans-serif", "font-size": "17"})
+    title.text = "Exact elapsed values (duration keys; display widths not to scale)"
+    for index, (mode, span) in enumerate(entries):
+        y = panel_top + 43 + index * 44
+        ET.SubElement(root, f"{{{namespace}}}rect", {"x": f"{left:g}", "y": f"{y:g}",
+                      "width": f"{bar_width:g}", "height": "30", "rx": "3", "fill": bar_color})
+        label = ET.SubElement(root, f"{{{namespace}}}text", {"x": f"{left + bar_width / 2:g}",
+                              "y": f"{y + 21:g}", "fill": "#ffffff", "font-family": "Arial, Helvetica, sans-serif",
+                              "font-size": "16", "font-weight": "700", "text-anchor": "middle"})
+        label.text = f"{mode.upper()} {_duration(span.seconds)}"
+    return original_height + panel_height
+
+
 def render_turn(turn, stem, output_dir):
     """Write a complete deterministic dark/light asset set, or reuse it unchanged."""
     import os
@@ -476,7 +509,11 @@ def render_turn(turn, stem, output_dir):
         (skill_svg in existing and existing[skill_svg] != _skill_svg(turn, theme))
         for theme, (source, _, mmd, _, _, skill_svg, _) in sources.items()
     )
-    if len(existing) == len(paths) and not source_changed:
+    presentation_changed = any(
+        mode_svg in existing and b'data-invocation-chart-version="2"' not in existing[mode_svg]
+        for _, (_, _, _, mode_svg, _, _, _) in sources.items()
+    )
+    if len(existing) == len(paths) and not source_changed and not presentation_changed:
         return paths
     if shutil.which("mmdc") is None or shutil.which("rsvg-convert") is None:
         raise RuntimeError("mmdc and rsvg-convert are required")
@@ -493,11 +530,14 @@ def render_turn(turn, stem, output_dir):
             subprocess.run(["mmdc", "-i", str(temp_mmd), "-o", str(temp_mode_svg), "-w", "1900", "-b", background], check=True, capture_output=True, text=True)
             tree = ET.parse(temp_mode_svg)
             root = tree.getroot()
+            root.set("data-invocation-chart-version", "2")
             box = root.get("viewBox", "").split()
             if len(box) != 4:
                 raise ValueError("Mermaid SVG lacks a viewBox")
             ns = "http://www.w3.org/2000/svg"
-            root.insert(0, ET.Element(f"{{{ns}}}rect", {"x": "0", "y": "0", "width": box[2], "height": box[3], "fill": background}))
+            height = _append_mode_duration_key(root, turn, theme, box)
+            root.insert(0, ET.Element(f"{{{ns}}}rect", {"x": box[0], "y": box[1],
+                                                      "width": box[2], "height": f"{height:g}", "fill": background}))
             ET.register_namespace("", ns)
             tree.write(temp_mode_svg, encoding="utf-8", xml_declaration=True)
             subprocess.run(["rsvg-convert", "-o", str(temp_mode_png), str(temp_mode_svg)], check=True, capture_output=True, text=True)
@@ -543,7 +583,7 @@ def markdown_for_turn(turn, stem):
              "These intervals are elapsed wall-clock time between recorded markers, not measured skill execution time.", "",
              "#### Elapsed time by mode", "",
              f"![Elapsed time by mode, dark theme](assets/{base}-buckets-dark.png)", "",
-             f"[Light mode chart](assets/{base}-buckets-light.png) · [Dark SVG](assets/{base}-buckets-dark.svg) · [Light SVG](assets/{base}-buckets-light.svg) · [Dark Mermaid source](assets/{base}-buckets-dark.mmd) · [Light Mermaid source](assets/{base}-buckets-light.mmd)", "",
+             f"[Light mode chart](assets/{base}-buckets-light.png) · [Dark SVG](assets/{base}-buckets-dark.svg) · [Light SVG](assets/{base}-buckets-light.svg) · [Dark Mermaid timeline source](assets/{base}-buckets-dark.mmd) · [Light Mermaid timeline source](assets/{base}-buckets-light.mmd) · [Renderer and duration key](../skills/agent-task/scripts/render_invocation_elapsed.py)", "",
              "| Mode | Boundary source | Elapsed |", "| --- | --- | ---: |"]
     for mode, span in turn.spans.items():
         lines.append(f"| {mode} | {span.source} | {_duration(span.seconds)} |")

@@ -414,6 +414,8 @@ class TurnLoggingContractTest(unittest.TestCase):
             "one mode chart and one skill chart pair for the log",
             "inter-turn gaps",
             "dark PNG embeds and light-theme links",
+            "exact-duration key",
+            "key widths are not to scale",
             "`## Supporting Artifacts`",
             "raw turn bytes",
             "existing frozen task-wide report",
