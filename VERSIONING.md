@@ -245,8 +245,8 @@ branch content or use `owner/repo@version` for a deterministic release.
 | Mechanism | Installed unit | Scope | Ref pinning | Verification status |
 | --- | --- | --- | --- | --- |
 | `npx skills add` | Individual skill copy | Project or user | Tag, branch, or commit | Exact-tag CI plus local project-copy proof |
-| Claude Code | Scoped 25-file plugin | Host-selected | Not established | Exact clean and pristine reinstall trees exercised |
-| Codex | Scoped 25-file plugin | Host-managed | `--ref` on marketplace add | Exact clean and pristine reinstall trees exercised |
+| Claude Code | Scoped 23-file plugin | Host-selected | Not established | Exact clean and pristine reinstall trees exercised |
+| Codex | Scoped 23-file plugin | Host-managed | `--ref` on marketplace add | Exact clean and pristine reinstall trees exercised |
 | OpenCode V2 | Declared package plugin | Host-managed | Git tag, branch, or hash documented | Package/host contract exercised; V2 CLI pending |
 | GitHub Copilot CLI | Declared plugin | Persistent or session | Not established | Modeled, not exercised here |
 | Gemini CLI | Skills directory | Workspace or user | Pin a local checkout | Modeled, not exercised here |

@@ -71,7 +71,6 @@ For every frontend ticket:
 
 - Work ticket by ticket in dependency order. Before each ticket, verify prerequisites, live Jira
   identity when applicable, repository/worktree state, and the expected base revision. Materialize
-  and validate [review-surfaces.md](review-surfaces.md) before any external review, then materialize
   and validate [ticket-statuses.md](ticket-statuses.md) before reading [tickets.md](tickets.md).
   Transition the ticket and record its status per the Status Lifecycle in
   [tickets.md](tickets.md), committing the evidence per its Evidence Commits rule; initialize that
@@ -86,7 +85,7 @@ For every frontend ticket:
   pull request.
 - After the pull request is opened and read back, apply the same configured target again and record
   the idempotent second read-back through the two-boundary Status Lifecycle in
-  [tickets.md](tickets.md). Only then apply the configured external review surfaces.
+  [tickets.md](tickets.md).
 - This contract owns the record. Before a ticket's pull request is opened, its `### Ticket
   Evidence` section in the plan (defined in [tickets.md](tickets.md)) records the observed failing
   command and its result, the passing rerun, and every review finding labeled Critical or
@@ -113,25 +112,15 @@ child shared-state restriction while keeping the same before-PR evidence require
 - Use focused commits and the repository's protected path. A direct `ship` invocation already
   authorizes the required commit, push, pull-request, protected-merge, configured release,
   deployment, and exact-revision verification operations.
-- After a pull request is opened and read back, apply each enabled and applicable surface through
-  [review-surfaces.md](review-surfaces.md). Record its exact-head dispatch, completion, and finding
-  evidence. A required surface is merge-blocking on its own documented gate; a disabled,
-  non-applicable, or optional surface never weakens local review, tests, review findings, branch
-  protection, or required checks.
-- Immediately before merge, re-read the pull-request head and attempt every review page for each
-  enabled, applicable surface. Head movement remains a general exact-head blocker. For required
-  GitHub Copilot review, require a still-submitted, non-dismissed qualifying review on that exact head;
-  block when it disappeared or became `DISMISSED`/`CHANGES_REQUESTED`, or when pagination is
-  incomplete. For optional GitHub Copilot review, record a final-read or incomplete-pagination failure
-  and continue without requiring qualifying completion. In either mode, enumerate and disposition
-  every successfully observed Copilot review body, every review's paginated comments, and all
-  available outer review-thread pages plus every returned thread's independently paginated nested
-  comments; a newly observed unresolved Critical or Required finding remains a local merge blocker.
-  Cached review completion is never merge-boundary evidence. Bind the protected GitHub merge mutation
-  to the captured reviewed head with `gh pr merge --match-head-commit <captured-head-sha>` (or an
+- Immediately before merge, re-read the pull-request head, repository protection, and required CI
+  results for that exact head. Head movement blocks merge until the new head's local review and
+  checks pass. Let repository policy enforce any required pull-request reviews; Agent Tasks does
+  not request or require a separate provider review. Bind the protected GitHub merge mutation to
+  the captured verified head with `gh pr merge --match-head-commit <captured-head-sha>` (or an
   equivalently atomic expected-head provider precondition). If that precondition fails, do not retry
-  the merge: capture the new head and restart the complete exact-head review and check gate. Read the
-  pull request back after the mutation and require its merged head to equal the captured reviewed SHA.
+  the merge: capture the new head and restart the complete exact-head local review and check gate.
+  Read the pull request back after the mutation and require its merged head to equal the captured
+  verified SHA.
 - Throughout the ticket action, append each eligible feedback event to the local log and refresh
   its turn-log comment per [tickets.md](tickets.md) before sending the feedback. Close the logical
   comment with the observed turn outcome. The comment is never read back as state; a failed

@@ -62,7 +62,6 @@ class TicketSyncContractTest(unittest.TestCase):
             "After the pull request is opened and read back",
             "apply the same configured target again",
             "record the idempotent second read-back",
-            "Only then apply the configured external review surfaces",
         )
         missing = []
         for phrase in ordered_phrases:
@@ -74,6 +73,7 @@ class TicketSyncContractTest(unittest.TestCase):
         if not missing:
             positions = [shipping.index(phrase) for phrase in ordered_phrases]
             self.assertEqual(positions, sorted(positions))
+        self.assertNotIn("configured external review surfaces", shipping)
         self.assertIn("before performing local five-axis review", shipping)
 
         self.assertIn(
