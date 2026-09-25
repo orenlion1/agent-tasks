@@ -345,6 +345,34 @@ and merge interactions with their justified participants from the first recorded
 exclude events after the frozen cutoff.
 Label missing outcomes unobserved instead of inventing them.
 
+For a new enabled bake, calculate each eligible `## Turn:` independently, then combine its
+durations into one mode chart and one skill chart pair for the log. Exclude inter-turn gaps from
+all sums.
+Use `scripts/render_invocation_elapsed.py` from this skill directory with the selected
+`logs/LOG-{slug}.md` as `--log`. Stage its output outside the repository first; the published names
+are `logs/assets/LOG-{slug}-log-*`. Use the renderer's explicit `Mode started`/`Mode ended`,
+routing-comment, then ordered anchor precedence and its reconciliation table. A turn with no
+resolvable interval gets an unavailable-data note with the reported reason, not a borrowed interval
+from another turn. Do not pass the example-only `--exclude-skill release-plugin` option for normal
+logs; it applies only when reproducing `LOG-simplify-modes.md`.
+
+Include the renderer's log-level Markdown, including per-turn reconciliation, after the five local
+timing views and before `### Per-Mode Model Usage`. It provides dark PNG embeds and light-theme
+links for both charts, source and SVG links,
+boundary-source and elapsed tables, and any unresolved-evidence note. Verify every relative link
+against the staged asset set. Render-test the Mermaid mode sources, parse both SVG themes, check
+both PNG signatures and dimensions, and visually inspect both charts in dark and light themes.
+Keep elapsed wall-clock intervals separate from measured skill execution time. If no turn is
+eligible, state that in the chart subsection without inventing output.
+
+The renderer may refresh its own existing chart assets when a log changes before the bake. Once an
+existing frozen task-wide report is found, do not regenerate or overwrite its chart assets or
+links. Publish only after all report Mermaid blocks and staged charts render successfully; a
+render failure leaves the repository unchanged. Check existing chart paths for symlinks, invalid
+content, unrelated ownership, or concurrent changes before replacement. Read back every published
+asset and the inserted report, then index the verified asset paths under `## Supporting Artifacts`
+in the task. Preserve raw turn bytes and their chronological order throughout.
+
 Calculate using only explicit timestamps already present in the record. Clearly distinguish
 elapsed event intervals from tool runtime: label an elapsed interval as elapsed wall-clock time
 between two named endpoints, never as tool or model runtime. Label every unobserved gap. Omit an
@@ -365,7 +393,8 @@ changes abort the write and require rebuilding from a fresh snapshot. Read the s
 repeat the byte, count, and order checks; report the updated file path and verification evidence.
 A successful bake may rewrite or relocate the selected task log itself: the task's own
 `logs/LOG-{slug}.md`, or the existing task log named in an explicit presentation request. It must
-not mutate any file outside that selected log. Preserve all other files.
+mutate only the selected log and its task-stem chart assets under `logs/assets/` for a new enabled
+bake. Preserve all other files. On relocation of an existing report, mutate only the selected log.
 
 ### Per-Mode Model Usage
 

@@ -230,6 +230,81 @@ Last activity: 2026-09-14T00:00:10+00:00
                 module.render_turn(turn, "LOG-dynamic-skill-invocation-timing-analysis", output)
             self.assertFalse(outside.exists())
 
+    def test_changed_turn_refreshes_its_existing_chart_assets(self):
+        text = """## Turn: refresh
+- Last activity: 2026-09-14T00:00:10+00:00
+### Skill invocations
+1. `2026-09-14T00:00:00+00:00` — invoked `$agent-skills:spec-driven-development`.
+"""
+        def render_fixture(command, **_):
+            target = Path(command[command.index("-o") + 1])
+            if command[0] == "mmdc":
+                target.write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 50"/>')
+            else:
+                target.write_bytes(b"\x89PNG\r\n\x1a\nfixture")
+
+        with tempfile.TemporaryDirectory() as temp, patch("shutil.which", return_value="/fixture/tool"), patch("subprocess.run", side_effect=render_fixture):
+            output = Path(temp)
+            paths = module.render_turn(module.analyze_log(text)[0], "LOG-dynamic-skill-invocation-timing-analysis", output)
+            source = next(path for path in paths if path.name.endswith("buckets-dark.mmd"))
+            self.assertIn("SPEC 10s", source.read_text())
+            updated = module.analyze_log(text.replace("00:00:10", "00:00:12"))[0]
+            module.render_turn(updated, "LOG-dynamic-skill-invocation-timing-analysis", output)
+            self.assertIn("SPEC 12s", source.read_text())
+            self.assertEqual(10, len(list(output.iterdir())))
+
+    def test_log_pair_sums_independent_turns_without_between_turn_gap(self):
+        text = """## Turn: first
+- Last activity: 2026-09-14T00:00:10+00:00
+### Skill invocations
+1. `2026-09-14T00:00:00+00:00` — invoked `$agent-skills:spec-driven-development`.
+
+## Turn: second
+- Last activity: 2026-09-14T01:00:05+00:00
+### Skill invocations
+1. `2026-09-14T01:00:00+00:00` — invoked `$agent-skills:spec-driven-development`.
+"""
+        turns = module.analyze_log(text)
+        combined = module.combine_turns(turns)
+        self.assertEqual(15, combined.spans["Spec"].seconds)
+        self.assertEqual(0, combined.unassigned_seconds)
+        self.assertEqual(["T1 · spec-driven-development", "T2 · spec-driven-development"],
+                         [row.name for row in combined.rows if row.visible])
+        markdown = module.markdown_for_log(turns, combined, "LOG-dynamic-skill-invocation-timing-analysis")
+        self.assertIn("inter-turn gaps are excluded", markdown)
+        self.assertIn("| T1 | first |", markdown)
+        self.assertIn("| T2 | second |", markdown)
+        self.assertEqual(2, markdown.count("spec-driven-development`"))
+        self.assertIn("LOG-dynamic-skill-invocation-timing-analysis-log-buckets-dark.png", markdown)
+        unsafe_turns = module.analyze_log(text.replace("## Turn: first", "## Turn: first|<img>"))
+        safe_markdown = module.markdown_for_log(unsafe_turns, module.combine_turns(unsafe_turns),
+                                                "LOG-dynamic-skill-invocation-timing-analysis")
+        self.assertIn("first\\|&lt;img&gt;", safe_markdown)
+
+    def test_refresh_rejects_unrelated_existing_source(self):
+        text = """## Turn: collision
+- Last activity: 2026-09-14T00:00:10+00:00
+### Skill invocations
+1. `2026-09-14T00:00:00+00:00` — invoked `$agent-skills:spec-driven-development`.
+"""
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp)
+            source = output / "LOG-dynamic-skill-invocation-timing-analysis-collision-buckets-dark.mmd"
+            source.write_text("unrelated chart source")
+            with self.assertRaises(FileExistsError):
+                module.render_turn(module.analyze_log(text)[0], "LOG-dynamic-skill-invocation-timing-analysis", output)
+            self.assertEqual("unrelated chart source", source.read_text())
+
+    def test_real_turn_named_log_keeps_recorded_time_title(self):
+        text = """## Turn: log
+- Last activity: 2026-09-14T00:00:10+00:00
+### Skill invocations
+1. `2026-09-14T00:00:00+00:00` — invoked `$agent-skills:spec-driven-development`.
+"""
+        turn, = module.analyze_log(text)
+        source, _ = module._mode_source(turn, "dark")
+        self.assertIn("Elapsed time by mode (UTC)", source)
+
 
 if __name__ == "__main__":
     unittest.main()

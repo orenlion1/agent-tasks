@@ -404,6 +404,24 @@ class TurnLoggingContractTest(unittest.TestCase):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, contract)
 
+    def test_enabled_bake_renders_per_turn_invocation_charts_and_indexes_assets(self) -> None:
+        contract = self.logging_contract()
+
+        for phrase in (
+            "`scripts/render_invocation_elapsed.py`",
+            "`logs/assets/LOG-{slug}-log-*`",
+            "each eligible `## Turn:` independently",
+            "one mode chart and one skill chart pair for the log",
+            "inter-turn gaps",
+            "dark PNG embeds and light-theme links",
+            "`## Supporting Artifacts`",
+            "raw turn bytes",
+            "existing frozen task-wide report",
+            "example-only `--exclude-skill release-plugin`",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, contract)
+
     def test_diagrams_name_evidence_and_preserve_temporal_boundaries(self) -> None:
         contract = self.logging_contract()
 
@@ -447,7 +465,7 @@ class TurnLoggingContractTest(unittest.TestCase):
         self.assertIn("A render failure blocks the bake", contract)
         self.assertIn("mutates nothing", contract)
         self.assertIn("A successful bake may rewrite or relocate the selected task log itself", contract)
-        self.assertIn("It must not mutate any file outside that selected log", contract)
+        self.assertIn("only the selected log and its task-stem chart assets", contract)
         self.assertNotIn("Mutate only the target log file", contract)
 
     def test_batch_closure_gates_the_parent_transition_on_the_task_wide_bake(self) -> None:

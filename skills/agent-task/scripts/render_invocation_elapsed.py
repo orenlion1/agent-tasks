@@ -3,7 +3,8 @@
 
 import argparse
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
+from html import escape
 from pathlib import Path
 import re
 
@@ -71,6 +72,7 @@ class TurnAnalysis:
     rows: list[Row] = field(default_factory=list)
     issues: list[str] = field(default_factory=list)
     unassigned_seconds: int = 0
+    aggregate: bool = False
 
 
 def parse_timestamp(value):
@@ -297,6 +299,36 @@ def analyze_log(text, exclude_skills=()):
     return analyses
 
 
+def combine_turns(turns):
+    """Sum independently resolved turn intervals without counting time between turns."""
+    eligible = [turn for turn in turns if turn.invocations and turn.spans and turn.last_activity]
+    if not eligible:
+        raise ValueError("no turns have resolvable invocation timing")
+    anchor = datetime(2000, 1, 1, tzinfo=timezone.utc)
+    combined = TurnAnalysis("log", anchor)
+    combined.aggregate = True
+    combined.invocations.append(Invocation(1, anchor, "agent-task", "log aggregate", 0))
+    cursor = anchor
+    for mode in ("Init",) + MODES:
+        present = [turn.spans[mode] for turn in eligible if mode in turn.spans]
+        if not present:
+            continue
+        seconds = sum(span.seconds for span in present)
+        end = cursor + timedelta(seconds=seconds)
+        combined.spans[mode] = Span(mode, cursor, end, len(combined.spans), len(combined.spans) + 1,
+                                    f"sum of {len(present)} turn{'s' if len(present) != 1 else ''}")
+        cursor = end
+    for turn_number, turn in enumerate(eligible, 1):
+        for row in turn.rows:
+            name = f"T{turn_number} · {row.name}" if len(eligible) > 1 else row.name
+            combined.rows.append(Row(len(combined.rows) + 1, name, row.mode, row.start, row.end,
+                                     row.seconds, row.visible))
+    combined.unassigned_seconds = sum(turn.unassigned_seconds for turn in eligible)
+    combined.last_activity = cursor + timedelta(seconds=combined.unassigned_seconds)
+    combined.issues = [f"{turn.turn_id}: {issue}" for turn in turns for issue in turn.issues]
+    return combined
+
+
 def _duration(seconds):
     minutes, remainder = divmod(seconds, 60)
     return f"{minutes}m{remainder:02d}s" if minutes else f"{remainder}s"
@@ -321,8 +353,10 @@ def _mode_source(turn, theme):
                                         "barHeight": 30, "barGap": 14, "topPadding": 80,
                                         "fontSize": 16, "sectionFontSize": 16, "useMaxWidth": False}}
     zone = turn.invocations[0].at.tzname() or "recorded time"
+    title = ("Elapsed time by mode (turn gaps excluded)" if turn.aggregate
+             else f"Elapsed time by mode ({zone})")
     lines = [f"%%{{init: {json.dumps(settings, separators=(',', ':'))}}}%%", "gantt",
-             f"    title Elapsed time by mode ({zone})", "    dateFormat YYYY-MM-DDTHH:mm:ss", "    axisFormat %H:%M"]
+             f"    title {title}", "    dateFormat YYYY-MM-DDTHH:mm:ss", "    axisFormat %H:%M"]
     for number, (mode, span) in enumerate(turn.spans.items(), 1):
         stamp = span.start.strftime("%Y-%m-%dT%H:%M:%S")
         if span.seconds == 0:
@@ -334,7 +368,6 @@ def _mode_source(turn, theme):
 
 
 def _skill_svg(turn, theme):
-    from html import escape
     dark = theme == "dark"
     bg, band, text, accent, bar, grid = (("#0b1220", "#142037", "#f8fafc", "#93c5fd", "#60a5fa", "#64748b") if dark else
                                          ("#ffffff", "#eef2ff", "#0f172a", "#1d4ed8", "#2563eb", "#94a3b8"))
@@ -420,7 +453,10 @@ def render_turn(turn, stem, output_dir):
         skill_png = output_dir / f"{skill_base}.png"
         paths.extend((mmd, mode_svg, mode_png, skill_svg, skill_png))
         sources[theme] = (source.encode(), background, mmd, mode_svg, mode_png, skill_svg, skill_png)
-    existing = [path for path in paths if os.path.lexists(path)]
+    existing = {path: path.read_bytes() for path in paths if os.path.lexists(path) and not path.is_symlink() and path.is_file()}
+    for path in paths:
+        if os.path.lexists(path) and path not in existing:
+            raise ValueError(f"existing chart asset is not a regular file: {path}")
     for path in existing:
         if path.is_symlink() or not path.is_file() or path.stat().st_size == 0:
             raise ValueError(f"existing chart asset is not a nonempty regular file: {path}")
@@ -428,13 +464,19 @@ def render_turn(turn, stem, output_dir):
             ET.parse(path)
         elif path.suffix == ".png" and not path.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"):
             raise ValueError(f"existing PNG is invalid: {path}")
-    for theme, (source, _, mmd, _, _, skill_svg, _) in sources.items():
-        if mmd.exists() and mmd.read_bytes() != source:
-            raise FileExistsError(f"existing mode source differs: {mmd}")
-        skill = _skill_svg(turn, theme)
-        if skill_svg.exists() and skill_svg.read_bytes() != skill:
-            raise FileExistsError(f"existing skill source differs: {skill_svg}")
-    if len(existing) == len(paths):
+    for theme, (_, _, mmd, mode_svg, mode_png, skill_svg, skill_png) in sources.items():
+        theme_paths = (mmd, mode_svg, mode_png, skill_svg, skill_png)
+        if any(path in existing for path in theme_paths):
+            if mmd not in existing or b"gantt\n" not in existing[mmd] or b"title Elapsed time by mode" not in existing[mmd]:
+                raise FileExistsError(f"existing chart source is not renderer-owned: {mmd}")
+            if skill_svg in existing and b"<title>Skill Elapsed Times</title>" not in existing[skill_svg]:
+                raise FileExistsError(f"existing skill chart is not renderer-owned: {skill_svg}")
+    source_changed = any(
+        (mmd in existing and existing[mmd] != source) or
+        (skill_svg in existing and existing[skill_svg] != _skill_svg(turn, theme))
+        for theme, (source, _, mmd, _, _, skill_svg, _) in sources.items()
+    )
+    if len(existing) == len(paths) and not source_changed:
         return paths
     if shutil.which("mmdc") is None or shutil.which("rsvg-convert") is None:
         raise RuntimeError("mmdc and rsvg-convert are required")
@@ -470,11 +512,27 @@ def render_turn(turn, stem, output_dir):
                 elif candidate.suffix == ".png" and not candidate.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"):
                     raise ValueError(f"invalid PNG: {candidate}")
                 staged[target] = candidate
+        for target in staged:
+            if target in existing and target.read_bytes() != existing[target]:
+                raise RuntimeError(f"chart asset changed during rendering: {target}")
+            if target not in existing and os.path.lexists(target):
+                raise RuntimeError(f"chart path appeared during rendering: {target}")
         for target, candidate in staged.items():
-            if not os.path.lexists(target):
+            if target not in existing:
                 descriptor = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644)
                 with os.fdopen(descriptor, "wb") as handle:
                     handle.write(candidate.read_bytes())
+            elif existing[target] != candidate.read_bytes():
+                descriptor, temporary_name = tempfile.mkstemp(prefix=f".{target.name}.", dir=output_dir)
+                try:
+                    with os.fdopen(descriptor, "wb") as handle:
+                        handle.write(candidate.read_bytes())
+                    if target.is_symlink() or target.read_bytes() != existing[target]:
+                        raise RuntimeError(f"chart asset changed during rendering: {target}")
+                    os.replace(temporary_name, target)
+                finally:
+                    if os.path.lexists(temporary_name):
+                        os.unlink(temporary_name)
     return paths
 
 
@@ -505,8 +563,34 @@ def markdown_for_turn(turn, stem):
         lines.append(f"| {mode} | {_duration(span.seconds)} | {_duration(shown)} | {_duration(span.seconds - shown)} |")
     lines += ["", "Not shown includes routing, zero-second root, explicit example exclusions, and any uncovered portion within a mode; those intervals are never reassigned to a visible skill."]
     if turn.issues:
-        lines += ["", "Unresolved evidence: " + "; ".join(turn.issues) + "."]
+        lines += ["", "Unresolved evidence: " + "; ".join(escape(issue) for issue in turn.issues) + "."]
     return "\n".join(lines) + "\n"
+
+
+def markdown_for_log(turns, combined, stem):
+    """Describe the one log-level chart pair and retain each turn's source totals."""
+    fragment = markdown_for_turn(combined, stem)
+    intro = ("### Invocation Elapsed Time: all turns\n\n"
+             "Chart totals sum independently calculated turn intervals; inter-turn gaps are excluded. "
+             "T1, T2, and later prefixes identify eligible turns in source order.\n\n")
+    fragment = fragment.replace("### Invocation Elapsed Time: log\n\n", intro, 1)
+    table = ["| Label | Turn ID | Init | Spec | Plan | Ship | Unassigned | Evidence |",
+             "| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |"]
+    eligible_number = 0
+    for turn in turns:
+        turn_id = turn.turn_id.replace("|", "\\|").replace("<", "&lt;").replace(">", "&gt;")
+        issue_text = "; ".join(turn.issues).replace("|", "\\|").replace("<", "&lt;").replace(">", "&gt;")
+        if turn.invocations and turn.spans and turn.last_activity:
+            eligible_number += 1
+            cells = [_duration(turn.spans[mode].seconds) if mode in turn.spans else "—"
+                     for mode in ("Init",) + MODES]
+            table.append(f"| T{eligible_number} | {turn_id} | " + " | ".join(cells) +
+                         f" | {_duration(turn.unassigned_seconds)} | " +
+                         (issue_text if turn.issues else "resolved") + " |")
+        else:
+            table.append(f"| — | {turn_id} | — | — | — | — | — | " +
+                         (issue_text if turn.issues else "no eligible invocations") + " |")
+    return fragment.replace("#### Elapsed time by mode\n", "\n".join(table) + "\n\n#### Elapsed time by mode\n", 1)
 
 
 def main():
@@ -515,14 +599,14 @@ def main():
     parser.add_argument("--output-dir", required=True, type=Path)
     parser.add_argument("--exclude-skill", action="append", default=[], help="Example-specific visible-row exclusion; interval remains in the mode total")
     args = parser.parse_args()
-    for turn in analyze_log(args.log.read_text(encoding="utf-8"), exclude_skills=set(args.exclude_skill)):
-        if not turn.invocations:
-            continue
-        if not turn.spans:
-            print(f"Turn {turn.turn_id}: no resolvable mode interval ({'; '.join(turn.issues)})")
-            continue
-        render_turn(turn, args.log.stem, args.output_dir)
-        print(markdown_for_turn(turn, args.log.stem))
+    turns = analyze_log(args.log.read_text(encoding="utf-8"), exclude_skills=set(args.exclude_skill))
+    try:
+        combined = combine_turns(turns)
+    except ValueError as error:
+        print(f"Invocation charts unavailable: {error}")
+        return
+    render_turn(combined, args.log.stem, args.output_dir)
+    print(markdown_for_log(turns, combined, args.log.stem))
 
 
 if __name__ == "__main__":
