@@ -2,6 +2,7 @@
 """Contract for concurrent drafting and fail-closed task initialization."""
 
 from pathlib import Path
+import json
 import re
 import unittest
 
@@ -11,6 +12,7 @@ INITIALIZATION = ROOT / "references" / "initialization.md"
 PREREQUISITES = ROOT / "references" / "prerequisites.md"
 STOCK_PREREQUISITES = ROOT / "assets" / "prerequisites.md"
 README = ROOT.parent / "README.md"
+WORKSPACE_SETTINGS = ROOT.parent.parent / ".vscode" / "settings.json"
 
 
 def normalized(path: Path) -> str:
@@ -448,6 +450,44 @@ class InitializationPrerequisitesTest(unittest.TestCase):
             initialization.index("### Open the New IDE Window"),
             initialization.index("ready for `spec`"),
         )
+
+    def test_new_window_removes_no_color_from_child_after_editor_and_checkout(self) -> None:
+        initialization = INITIALIZATION.read_text(encoding="utf-8")
+        launch = initialization.split("### Open the New IDE Window", 1)[1].split(
+            "## Re-initialize on Drift", 1
+        )[0]
+
+        self.assertLess(
+            initialization.index("Wait for both the editor and every concurrent preflight to finish"),
+            initialization.index("## Resolve Identity"),
+        )
+        self.assertLess(
+            initialization.index("## Create the Task"),
+            initialization.index("### Open the New IDE Window"),
+        )
+        self.assertIn("Copy the parent environment to a child", launch)
+        self.assertLess(
+            launch.index("read back the resolved feature branch"),
+            launch.index("Copy the parent environment to a child"),
+        )
+        self.assertIn("remove `NO_COLOR` from the child before passing it to", launch)
+        self.assertIn("Preserve the parent; do not set `NO_COLOR=0` or force `TERM`", launch)
+        self.assertIn("Shell-only: run launch in a child process", launch)
+        self.assertIn("POSIX: `env -u NO_COLOR code ...`", launch)
+        self.assertIn("PowerShell: `pwsh -Command '$env:NO_COLOR=$null; code ...'`", launch)
+        self.assertIn('cmd: `cmd /C "set NO_COLOR=& code ..."`', launch)
+
+    def test_workspace_terminal_removes_no_color_on_macos(self) -> None:
+        settings = json.loads(WORKSPACE_SETTINGS.read_text(encoding="utf-8"))
+
+        self.assertIn("terminal.integrated.env.osx", settings)
+        self.assertEqual(settings["terminal.integrated.env.osx"], {"NO_COLOR": None})
+        self.assertEqual(
+            settings["workbench.editorAssociations"]["*.mmd"],
+            "brainfkt.mermaidPreviewOffline",
+        )
+        self.assertEqual(settings["mermaidPreviewOffline.canvas.background"], "white")
+        self.assertEqual(settings["mermaidPreviewOffline.canvas.pattern"], "none")
 
     def test_init_launch_failure_preserves_checkout_and_allows_core_readiness(self) -> None:
         initialization = INITIALIZATION.read_text(encoding="utf-8")

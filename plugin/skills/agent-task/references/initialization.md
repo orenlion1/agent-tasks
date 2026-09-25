@@ -143,28 +143,29 @@ The title and Epic may normalize to the same value; that is valid. Stop if valid
 
 ### Open the New IDE Window (Optional)
 
-Apply this section only when `Create the Task` has established a new task checkout. IDE launch is an
-optional post-checkout usability enhancement; core initialization must not depend on a host having a
-terminal read-back provider. Before attempting it, read back the resolved feature branch, worktree
-path, checkout, and normalized task path. If any checkout read-back fails, preserve the created task
-and worktree, report the exact checkout failure, and stop without opening a second window. Otherwise,
-use the host path API once to canonicalize the resolved worktree as `<canonical-worktree>`: it must be
-an existing absolute directory, and that exact value is the only worktree value used by the launch,
-task, sentinel, cwd read-back, and result.
+After `Create the Task` establishes a new task checkout, read back the resolved feature branch,
+worktree path, checkout, and normalized task path. On failure, preserve the task and worktree,
+report the exact checkout failure, and stop before opening a window. Use the host path API once to
+canonicalize the resolved worktree as `<canonical-worktree>`, an existing absolute directory.
+Use this exact path for launch, task, sentinel, cwd read-back, and result.
 
-- Reuse the configured IDE integration and pass `<canonical-worktree>` as an argument value, not by
+- Copy the parent environment to a child; remove `NO_COLOR` from the child before passing it to
+  `code --new-window`. Preserve the parent; do not set `NO_COLOR=0` or force `TERM`.
+  Shell-only: run launch in a child process. POSIX: `env -u NO_COLOR code ...`;
+  PowerShell: `pwsh -Command '$env:NO_COLOR=$null; code ...'`;
+  cmd: `cmd /C "set NO_COLOR=& code ..."`.
+- Pass `<canonical-worktree>` as an argument value via the configured IDE integration, not by
   interpolating it into shell text. For VS Code, invoke the argument vector
   `code ["--new-window", <canonical-worktree>]` (displayed as `code --new-window "<worktree>"`);
-  if an integration accepts only a shell command, use its documented platform-correct escaping.
-  The draft editor remains `code --reuse-window --wait "<file>"`, and the new-window request must
-  not replace or reuse the editor that gates draft completion. Any configured IDE uses its documented
-  equivalent.
+  shell-only integrations use documented platform-correct escaping. The draft editor remains
+  `code --reuse-window --wait "<file>"`; the new-window request must not replace its wait gate.
+  Any configured IDE uses its documented equivalent.
 - A configured IDE launch is supported without a documented read-back provider. Read-back is optional
   and does not gate IDE launch. A successful launch operation is sufficient to report
   `ready_in_new_window=true`. `ready_in_new_window=true` means the launch request was accepted, not
   that window, terminal, sentinel, or cwd were independently read back. When no documented terminal
   launch operation or read-back capability exists, launch only the IDE window; do not create temporary
-  launch files that cannot be safely cleaned up.
+  launch files.
 - When a documented terminal launch operation and read-back capability both exist, make the VS Code
   terminal launch executable before opening the new window. If no compatible `.vscode/tasks.json` and
   `.vscode/settings.json` already exist, create those files as task-owned temporary launch files
