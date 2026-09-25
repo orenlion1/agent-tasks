@@ -51,12 +51,16 @@ class AgentSkillsStyleTest(unittest.TestCase):
 
     def test_runnable_helpers_follow_agent_skills_script_conventions(self) -> None:
         helpers = sorted(path for path in SCRIPTS.iterdir() if path.is_file())
-        self.assertEqual(["resolve_task_names.sh", "resolve_turn_runtime.py"], [path.name for path in helpers])
-        helper = helpers[0]
+        self.assertEqual(["render_invocation_elapsed.py", "resolve_task_names.sh", "resolve_turn_runtime.py"], [path.name for path in helpers])
+        chart_renderer = helpers[0]
+        self.assertTrue(chart_renderer.read_text(encoding="utf-8").startswith("#!/usr/bin/env python3\n"))
+        self.assertTrue(chart_renderer.stat().st_mode & 0o111)
+        self.assertEqual(0, subprocess.run([str(chart_renderer), "--help"], capture_output=True).returncode)
+        helper = helpers[1]
         text = helper.read_text(encoding="utf-8")
         self.assertTrue(text.startswith("#!/bin/bash\nset -e\n"))
         self.assertTrue(helper.stat().st_mode & 0o111)
-        runtime = helpers[1]
+        runtime = helpers[2]
         self.assertTrue(runtime.read_text(encoding="utf-8").startswith("#!/usr/bin/env python3\n"))
         self.assertTrue(runtime.stat().st_mode & 0o111)
         result = subprocess.run([str(runtime), "--help"], capture_output=True, text=True)

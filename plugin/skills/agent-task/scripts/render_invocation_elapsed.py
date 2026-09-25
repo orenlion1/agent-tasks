@@ -1,0 +1,529 @@
+#!/usr/bin/env python3
+"""Render evidence-bounded elapsed charts from Agent Tasks turn logs."""
+
+import argparse
+from dataclasses import dataclass, field
+from datetime import datetime
+from pathlib import Path
+import re
+
+STAMP = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})")
+TURN = re.compile(r"(?m)^## Turn: (.+)$")
+SKILL = re.compile(r"\$(?:[\w-]+:)?([\w-]+)")
+PHASE = re.compile(r"lifecycle mode [`']?(spec|plan|ship)[`']?|\bmode[: ]+[`']?(spec|plan|ship)[`']?", re.I)
+MODES = ("Spec", "Plan", "Ship")
+ANCHORS = {"Spec": "spec-driven-development", "Plan": "planning-and-task-breakdown", "Ship": "incremental-implementation"}
+ROUTES = {
+    "Spec": re.compile(r"\b(?:specification|spec) routing\b|\brouting (?:loaded )?for specification\b", re.I),
+    "Plan": re.compile(r"\b(?:planning|plan) routing\b|\brouting (?:loaded )?for planning\b", re.I),
+    "Ship": re.compile(r"\b(?:ticket|ship|shipping|implementation) routing\b|\brouting (?:loaded )?for ticket\b", re.I),
+}
+
+
+@dataclass(frozen=True)
+class Invocation:
+    index: int
+    at: datetime
+    name: str
+    comment: str
+    position: int
+
+
+@dataclass(frozen=True)
+class Boundary:
+    mode: str
+    at: datetime
+    position: int
+    source: str
+
+
+@dataclass(frozen=True)
+class Span:
+    mode: str
+    start: datetime
+    end: datetime
+    start_position: int
+    end_position: int
+    source: str
+
+    @property
+    def seconds(self):
+        return int((self.end - self.start).total_seconds())
+
+
+@dataclass(frozen=True)
+class Row:
+    index: int
+    name: str
+    mode: str
+    start: datetime
+    end: datetime
+    seconds: int
+    visible: bool
+
+
+@dataclass
+class TurnAnalysis:
+    turn_id: str
+    last_activity: datetime | None
+    invocations: list[Invocation] = field(default_factory=list)
+    spans: dict[str, Span] = field(default_factory=dict)
+    rows: list[Row] = field(default_factory=list)
+    issues: list[str] = field(default_factory=list)
+    unassigned_seconds: int = 0
+
+
+def parse_timestamp(value):
+    return datetime.fromisoformat(value.replace("Z", "+00:00"))
+
+
+def _turn_blocks(text):
+    matches = list(TURN.finditer(text))
+    for number, match in enumerate(matches):
+        end = matches[number + 1].start() if number + 1 < len(matches) else len(text)
+        yield match.group(1).strip(), text[match.end():end]
+
+
+def _route_mode(invocation):
+    if invocation.name != "using-agent-skills":
+        return None
+    matches = [mode for mode, pattern in ROUTES.items() if pattern.search(invocation.comment)]
+    return matches[0] if len(matches) == 1 else None
+
+
+def _events(turn_id, block, analysis):
+    header = block.split("\n### ", 1)[0]
+    last = re.search(r"(?m)^-?\s*Last activity: [`]?([^\s`]+)", header)
+    if not last or not STAMP.fullmatch(last.group(1)):
+        analysis.issues.append("Missing or invalid Last activity")
+    else:
+        analysis.last_activity = parse_timestamp(last.group(1))
+    explicit_starts = {mode: [] for mode in MODES}
+    explicit_ends = {mode: [] for mode in MODES}
+
+    def add_skill(stamp, position, description):
+        match = SKILL.search(description)
+        name = match.group(1) if match else ("agent-task" if re.search(r"@Agent-Tasks\b", description, re.I) else None)
+        if name:
+            analysis.invocations.append(Invocation(len(analysis.invocations) + 1, stamp, name, description, position))
+
+    def add_boundary(stamp, position, description, action):
+        match = PHASE.search(description)
+        if not match:
+            return
+        mode = next(group for group in match.groups() if group).title()
+        boundary = Boundary(mode, stamp, position, "explicit")
+        (explicit_starts if action == "start" else explicit_ends)[mode].append(boundary)
+
+    lines = block.splitlines()
+    sections = []
+    section = None
+    in_fence = False
+    for position, line in enumerate(lines):
+        if line.strip().startswith("```"):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        if line.startswith("### "):
+            section = (line[4:].strip(), position, [])
+            sections.append(section)
+        elif section is not None and not line.lstrip().startswith(">"):
+            section[2].append((position, line))
+
+    for title, position, body in sections:
+        label = title.casefold()
+        if label in ("events", "event stream") or label.startswith("skill invocations"):
+            for line_position, line in body:
+                found = STAMP.search(line)
+                if not found:
+                    continue
+                stamp = parse_timestamp(found.group())
+                if "Skill invocation:" in line or re.search(r"\binvoked\s+`?(?:\$|@Agent-Tasks)", line, re.I):
+                    add_skill(stamp, line_position, line)
+                elif "Mode started:" in line:
+                    add_boundary(stamp, line_position, line, "start")
+                elif "Mode ended:" in line:
+                    add_boundary(stamp, line_position, line, "end")
+            continue
+        skill_heading = (label.startswith("skill invocation") or
+                         re.match(r"event \d+.*skill invocation", label) is not None)
+        mode_heading = (label.startswith("mode started") or label.startswith("mode ended") or
+                        re.match(r"event \d+.*mode boundary", label) is not None)
+        if not skill_heading and not mode_heading:
+            continue
+        body_text = "\n".join(line for _, line in body)
+        found = STAMP.search(title)
+        if not found:
+            timestamp_line = next((line for _, line in body if line.startswith("Timestamp:")), "")
+            found = STAMP.search(timestamp_line)
+        if not found:
+            analysis.issues.append(f"{title} lacks a timestamp")
+            continue
+        stamp = parse_timestamp(found.group())
+        description = title + "\n" + body_text
+        if skill_heading:
+            add_skill(stamp, position, description)
+        else:
+            action = ("start" if label.startswith("mode started") else
+                      "end" if label.startswith("mode ended") else
+                      "start" if re.search(r"\bboundary:\s*start\b", body_text, re.I) else
+                      "end" if re.search(r"\bboundary:\s*end\b", body_text, re.I) else None)
+            if action:
+                add_boundary(stamp, position, description, action)
+            else:
+                analysis.issues.append(f"{title} has no start/end action")
+    return explicit_starts, explicit_ends
+
+
+def _choose_starts(analysis, explicit_starts):
+    chosen = {}
+    ambiguous_routes = set()
+    for invocation in analysis.invocations:
+        if invocation.name != "using-agent-skills":
+            continue
+        matches = [mode for mode, pattern in ROUTES.items() if pattern.search(invocation.comment)]
+        if len(matches) > 1:
+            ambiguous_routes.update(matches)
+            analysis.issues.append("ambiguous routing comment for " + ", ".join(matches))
+    for mode in MODES:
+        explicit = explicit_starts[mode]
+        routes = [Boundary(mode, invocation.at, invocation.position, "routing")
+                  for invocation in analysis.invocations if _route_mode(invocation) == mode]
+        anchors = [Boundary(mode, invocation.at, invocation.position, "anchor")
+                   for invocation in analysis.invocations if invocation.name == ANCHORS[mode]]
+        for source, candidates in (("explicit", explicit), ("routing", routes), ("anchor", anchors)):
+            if source != "explicit" and mode in ambiguous_routes:
+                break
+            if candidates:
+                if source != "anchor" and len(candidates) > 1:
+                    analysis.issues.append(f"{mode} has conflicting {source} starts")
+                else:
+                    chosen[mode] = candidates[0]
+                break
+    previous = None
+    for mode in MODES:
+        candidate = chosen.get(mode)
+        if candidate is None:
+            continue
+        if previous and (candidate.position <= previous.position or candidate.at < previous.at):
+            analysis.issues.append(f"{mode} starts before or at {previous.mode}; boundary unresolved")
+            chosen.pop(mode)
+        else:
+            previous = candidate
+    return chosen
+
+
+def _build_spans(analysis, starts, explicit_ends):
+    if not analysis.invocations or analysis.last_activity is None:
+        return
+    first = analysis.invocations[0]
+    if any(invocation.at > next_invocation.at for invocation, next_invocation in zip(analysis.invocations, analysis.invocations[1:])):
+        analysis.issues.append("Invocation timestamps are backward")
+        return
+    if analysis.last_activity < analysis.invocations[-1].at:
+        analysis.issues.append("Last activity precedes the final invocation")
+        return
+    ordered = [starts[mode] for mode in MODES if mode in starts]
+    if ordered and first.position < ordered[0].position:
+        boundary = ordered[0]
+        analysis.spans["Init"] = Span("Init", first.at, boundary.at, first.position, boundary.position, "before first phase")
+    for index, mode in enumerate(MODES):
+        start = starts.get(mode)
+        if start is None:
+            continue
+        ends = explicit_ends[mode]
+        following_index = next((later_index for later_index in range(index + 1, len(MODES))
+                                if MODES[later_index] in starts), None)
+        following = starts[MODES[following_index]] if following_index is not None else None
+        if len(ends) > 1:
+            analysis.issues.append(f"{mode} has conflicting explicit ends")
+            continue
+        if ends:
+            end = ends[0]
+            if end.position <= start.position or end.at < start.at:
+                analysis.issues.append(f"{mode} explicit end precedes start")
+                continue
+            if following and (end.position > following.position or end.at > following.at):
+                analysis.issues.append(f"{mode} explicit end overlaps next phase")
+                continue
+        elif following and following_index > index + 1:
+            missing = ", ".join(MODES[index + 1:following_index])
+            analysis.issues.append(f"{mode} end unresolved: missing {missing} boundary")
+            continue
+        elif following:
+            end = following
+        else:
+            end = Boundary(mode, analysis.last_activity, len(analysis.invocations) + len(analysis.issues) + len(analysis.rows) + 10_000, "turn end")
+        if end.at > analysis.last_activity:
+            analysis.issues.append(f"{mode} end exceeds Last activity")
+            continue
+        analysis.spans[mode] = Span(mode, start.at, end.at, start.position, end.position, start.source)
+    if analysis.spans:
+        observed_start = min(first.at, *(span.start for span in analysis.spans.values()))
+        observed_seconds = int((analysis.last_activity - observed_start).total_seconds())
+        analysis.unassigned_seconds = observed_seconds - sum(span.seconds for span in analysis.spans.values())
+        if analysis.unassigned_seconds < 0:
+            analysis.issues.append("Mode spans overlap")
+            analysis.spans.clear()
+
+
+def _build_rows(analysis, exclusions):
+    for index, invocation in enumerate(analysis.invocations):
+        end = analysis.invocations[index + 1].at if index + 1 < len(analysis.invocations) else analysis.last_activity
+        if end is None or end < invocation.at:
+            continue
+        active = next((span for span in analysis.spans.values()
+                       if span.start_position <= invocation.position < span.end_position), None)
+        mode = active.mode if active else "Unassigned"
+        clipped_end = min(end, active.end) if active else end
+        seconds = max(0, int((clipped_end - invocation.at).total_seconds()))
+        visible = (mode != "Unassigned" and invocation.name not in exclusions
+                   and invocation.name != "using-agent-skills"
+                   and not (invocation.name == "agent-task" and seconds == 0))
+        analysis.rows.append(Row(invocation.index, invocation.name, mode, invocation.at, clipped_end, seconds, visible))
+
+
+def analyze_log(text, exclude_skills=()):
+    """Return independent analyses for every raw turn in text."""
+    analyses = []
+    for turn_id, block in _turn_blocks(text):
+        analysis = TurnAnalysis(turn_id, None)
+        starts, ends = _events(turn_id, block, analysis)
+        selected = _choose_starts(analysis, starts)
+        _build_spans(analysis, selected, ends)
+        _build_rows(analysis, set(exclude_skills))
+        analyses.append(analysis)
+    return analyses
+
+
+def _duration(seconds):
+    minutes, remainder = divmod(seconds, 60)
+    return f"{minutes}m{remainder:02d}s" if minutes else f"{remainder}s"
+
+
+def _mode_source(turn, theme):
+    import json
+    colors = ({"background": "#0b1220", "text": "#f8fafc", "bar": "#3b82f6", "edge": "#1d4ed8", "marker": "#93c5fd"}
+              if theme == "dark" else
+              {"background": "#ffffff", "text": "#0f172a", "bar": "#2563eb", "edge": "#1d4ed8", "marker": "#1d4ed8"})
+    section = "#142037" if theme == "dark" else "#eef2ff"
+    css = (f".grid .tick text {{ transform: rotate(-45deg); transform-origin: 0 0; text-anchor: end !important; fill: {colors['text']} !important; }} "
+           f".grid .tick line, .grid path {{ stroke: {colors['marker']} !important; }} "
+           f".section0 {{ fill: {section} !important; }} "
+           f".sectionTitle0, .titleText {{ fill: {colors['text']} !important; }} "
+           f".done0 {{ fill: {colors['bar']} !important; stroke: {colors['edge']} !important; }} "
+           ".doneText0 { fill: #ffffff !important; font-weight: 700 !important; } "
+           f".milestone {{ fill: {colors['marker']} !important; stroke: {colors['marker']} !important; }} "
+           f".milestoneText {{ fill: {colors['text']} !important; font-weight: 700 !important; }}")
+    settings = {"theme": "base", "themeVariables": {"background": colors["background"], "primaryTextColor": colors["text"]},
+                "themeCSS": css, "gantt": {"useWidth": 1900, "leftPadding": 240, "rightPadding": 90,
+                                        "barHeight": 30, "barGap": 14, "topPadding": 80,
+                                        "fontSize": 16, "sectionFontSize": 16, "useMaxWidth": False}}
+    zone = turn.invocations[0].at.tzname() or "recorded time"
+    lines = [f"%%{{init: {json.dumps(settings, separators=(',', ':'))}}}%%", "gantt",
+             f"    title Elapsed time by mode ({zone})", "    dateFormat YYYY-MM-DDTHH:mm:ss", "    axisFormat %H:%M"]
+    for number, (mode, span) in enumerate(turn.spans.items(), 1):
+        stamp = span.start.strftime("%Y-%m-%dT%H:%M:%S")
+        if span.seconds == 0:
+            lines.append(f"    START :milestone, mode{number}, {stamp}, 0s")
+        else:
+            label = "INIT" if mode == "Init" else mode.upper()
+            lines.append(f"    {label} {_duration(span.seconds)} :done, mode{number}, {stamp}, {span.seconds}s")
+    return "\n".join(lines) + "\n", colors["background"]
+
+
+def _skill_svg(turn, theme):
+    from html import escape
+    dark = theme == "dark"
+    bg, band, text, accent, bar, grid = (("#0b1220", "#142037", "#f8fafc", "#93c5fd", "#60a5fa", "#64748b") if dark else
+                                         ("#ffffff", "#eef2ff", "#0f172a", "#1d4ed8", "#2563eb", "#94a3b8"))
+    groups = [(mode, [row for row in turn.rows if row.visible and row.mode == mode])
+              for mode in ("Init",) + MODES]
+    groups = [(mode, rows) for mode, rows in groups if rows]
+    rows = [row for _, items in groups for row in items]
+    label_length = max((len(row.name) for row in rows), default=12)
+    left = max(410, 190 + label_length * 9)
+    width = max(1800, left + 1200)
+    plot_width = width - left - 100
+    row_height = 58
+    top = 145
+    height = top + max(1, len(rows)) * row_height + 65
+    largest = max((row.seconds for row in rows), default=1)
+    scale = max(1, largest)
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img" aria-label="Skill Elapsed Times">',
+           '<title>Skill Elapsed Times</title>',
+           '<desc>Elapsed wall-clock seconds between recorded skill invocations; not measured skill execution time.</desc>',
+           f'<rect width="{width}" height="{height}" fill="{bg}"/>',
+           f'<text x="{width/2:.0f}" y="42" fill="{text}" font-family="Arial, Helvetica, sans-serif" font-size="27" text-anchor="middle">Skill Elapsed Times</text>',
+           f'<text x="{left + plot_width/2:.0f}" y="78" fill="{text}" font-family="Arial, Helvetica, sans-serif" font-size="17" text-anchor="middle">Elapsed seconds</text>']
+    for tick in range(6):
+        value = largest * tick / 5
+        x = left + plot_width * tick / 5
+        out.append(f'<line x1="{x:.1f}" y1="110" x2="{x:.1f}" y2="{height-35}" stroke="{grid}" stroke-width="1" opacity="0.55"/>')
+        out.append(f'<text x="{x:.1f}" y="104" fill="{text}" font-family="Arial, Helvetica, sans-serif" font-size="15" text-anchor="middle">{value:.0f}</text>')
+    index = 0
+    for group_number, (mode, items) in enumerate(groups):
+        group_top = top + index * row_height
+        group_bottom = group_top + len(items) * row_height
+        if group_number % 2 == 0:
+            out.append(f'<rect x="0" y="{group_top}" width="{width}" height="{group_bottom-group_top}" fill="{band}"/>')
+        bracket_x = 76
+        out.append(f'<path d="M {bracket_x+22} {group_top+16} H {bracket_x} V {group_bottom-16} H {bracket_x+22}" fill="none" stroke="{accent}" stroke-width="3" stroke-linecap="round"/>')
+        out.append(f'<text x="{bracket_x-12}" y="{(group_top+group_bottom)/2:.1f}" fill="{accent}" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="end" dominant-baseline="middle">{mode}</text>')
+        for row in items:
+            y = top + index * row_height + row_height / 2
+            bar_width = plot_width * row.seconds / scale
+            out.append(f'<text x="{left-22}" y="{y:.1f}" fill="{text}" font-family="Arial, Helvetica, sans-serif" font-size="17" text-anchor="end" dominant-baseline="middle">{escape(row.name)}</text>')
+            if row.seconds:
+                out.append(f'<rect x="{left}" y="{y-15:.1f}" width="{max(4,bar_width):.1f}" height="30" fill="{bar}"/>')
+                value_x = min(width - 20, left + max(4,bar_width) + 10)
+                anchor = "end" if value_x == width - 20 else "start"
+                out.append(f'<text x="{value_x:.1f}" y="{y:.1f}" fill="{text}" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" text-anchor="{anchor}" dominant-baseline="middle">{row.seconds}</text>')
+            else:
+                out.append(f'<line x1="{left}" y1="{y-15:.1f}" x2="{left}" y2="{y+15:.1f}" stroke="{bar}" stroke-width="3"/>')
+            index += 1
+    if not rows:
+        out.append(f'<text x="{width/2:.0f}" y="{top+20}" fill="{text}" font-family="Arial, Helvetica, sans-serif" font-size="18" text-anchor="middle">No visible skill rows</text>')
+    out.append('</svg>')
+    return ("\n".join(out) + "\n").encode()
+
+
+def render_turn(turn, stem, output_dir):
+    """Write a complete deterministic dark/light asset set, or reuse it unchanged."""
+    import os
+    import shutil
+    import subprocess
+    import tempfile
+    import xml.etree.ElementTree as ET
+    if not re.fullmatch(r"LOG-[a-z0-9-]+", stem):
+        raise ValueError("log stem must be LOG-{slug}")
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", turn.turn_id):
+        raise ValueError("turn identifier is not filename-safe")
+    if not turn.invocations or not turn.spans or turn.last_activity is None:
+        raise ValueError("turn has no resolvable invocation timing")
+    output_dir = Path(output_dir)
+    if output_dir.is_symlink():
+        raise ValueError("chart output directory must not be a symlink")
+    output_dir.mkdir(parents=True, exist_ok=True)
+    base = f"{stem}-{turn.turn_id}"
+    paths = []
+    sources = {}
+    for theme in ("dark", "light"):
+        source, background = _mode_source(turn, theme)
+        mode_base = f"{base}-buckets-{theme}"
+        skill_base = f"{base}-skill-elapsed-{theme}"
+        mmd = output_dir / f"{mode_base}.mmd"
+        mode_svg = output_dir / f"{mode_base}.svg"
+        mode_png = output_dir / f"{mode_base}.png"
+        skill_svg = output_dir / f"{skill_base}.svg"
+        skill_png = output_dir / f"{skill_base}.png"
+        paths.extend((mmd, mode_svg, mode_png, skill_svg, skill_png))
+        sources[theme] = (source.encode(), background, mmd, mode_svg, mode_png, skill_svg, skill_png)
+    existing = [path for path in paths if os.path.lexists(path)]
+    for path in existing:
+        if path.is_symlink() or not path.is_file() or path.stat().st_size == 0:
+            raise ValueError(f"existing chart asset is not a nonempty regular file: {path}")
+        if path.suffix == ".svg":
+            ET.parse(path)
+        elif path.suffix == ".png" and not path.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"):
+            raise ValueError(f"existing PNG is invalid: {path}")
+    for theme, (source, _, mmd, _, _, skill_svg, _) in sources.items():
+        if mmd.exists() and mmd.read_bytes() != source:
+            raise FileExistsError(f"existing mode source differs: {mmd}")
+        skill = _skill_svg(turn, theme)
+        if skill_svg.exists() and skill_svg.read_bytes() != skill:
+            raise FileExistsError(f"existing skill source differs: {skill_svg}")
+    if len(existing) == len(paths):
+        return paths
+    if shutil.which("mmdc") is None or shutil.which("rsvg-convert") is None:
+        raise RuntimeError("mmdc and rsvg-convert are required")
+    with tempfile.TemporaryDirectory(prefix="invocation-elapsed-") as temporary:
+        temp = Path(temporary)
+        staged = {}
+        for theme, (source, background, mmd, mode_svg, mode_png, skill_svg, skill_png) in sources.items():
+            temp_mmd = temp / mmd.name
+            temp_mode_svg = temp / mode_svg.name
+            temp_mode_png = temp / mode_png.name
+            temp_skill_svg = temp / skill_svg.name
+            temp_skill_png = temp / skill_png.name
+            temp_mmd.write_bytes(source)
+            subprocess.run(["mmdc", "-i", str(temp_mmd), "-o", str(temp_mode_svg), "-w", "1900", "-b", background], check=True, capture_output=True, text=True)
+            tree = ET.parse(temp_mode_svg)
+            root = tree.getroot()
+            box = root.get("viewBox", "").split()
+            if len(box) != 4:
+                raise ValueError("Mermaid SVG lacks a viewBox")
+            ns = "http://www.w3.org/2000/svg"
+            root.insert(0, ET.Element(f"{{{ns}}}rect", {"x": "0", "y": "0", "width": box[2], "height": box[3], "fill": background}))
+            ET.register_namespace("", ns)
+            tree.write(temp_mode_svg, encoding="utf-8", xml_declaration=True)
+            subprocess.run(["rsvg-convert", "-o", str(temp_mode_png), str(temp_mode_svg)], check=True, capture_output=True, text=True)
+            temp_skill_svg.write_bytes(_skill_svg(turn, theme))
+            subprocess.run(["rsvg-convert", "-o", str(temp_skill_png), str(temp_skill_svg)], check=True, capture_output=True, text=True)
+            for target, candidate in ((mmd, temp_mmd), (mode_svg, temp_mode_svg), (mode_png, temp_mode_png),
+                                      (skill_svg, temp_skill_svg), (skill_png, temp_skill_png)):
+                if os.path.lexists(target) and (target.is_symlink() or not target.is_file()):
+                    raise FileExistsError(f"chart path is not a regular file: {target}")
+                if candidate.suffix == ".svg":
+                    ET.parse(candidate)
+                elif candidate.suffix == ".png" and not candidate.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"):
+                    raise ValueError(f"invalid PNG: {candidate}")
+                staged[target] = candidate
+        for target, candidate in staged.items():
+            if not os.path.lexists(target):
+                descriptor = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644)
+                with os.fdopen(descriptor, "wb") as handle:
+                    handle.write(candidate.read_bytes())
+    return paths
+
+
+def markdown_for_turn(turn, stem):
+    """Return links and exact values for inclusion above a raw turn."""
+    base = f"{stem}-{turn.turn_id}"
+    lines = [f"### Invocation Elapsed Time: {turn.turn_id}", "",
+             "These intervals are elapsed wall-clock time between recorded markers, not measured skill execution time.", "",
+             "#### Elapsed time by mode", "",
+             f"![Elapsed time by mode, dark theme](assets/{base}-buckets-dark.png)", "",
+             f"[Light mode chart](assets/{base}-buckets-light.png) · [Dark SVG](assets/{base}-buckets-dark.svg) · [Light SVG](assets/{base}-buckets-light.svg) · [Dark Mermaid source](assets/{base}-buckets-dark.mmd) · [Light Mermaid source](assets/{base}-buckets-light.mmd)", "",
+             "| Mode | Boundary source | Elapsed |", "| --- | --- | ---: |"]
+    for mode, span in turn.spans.items():
+        lines.append(f"| {mode} | {span.source} | {_duration(span.seconds)} |")
+    lines += ["", f"Unassigned between-mode or terminal gaps: {_duration(turn.unassigned_seconds)}.", "",
+              "#### Skill Elapsed Times", "",
+              f"![Skill Elapsed Times, dark theme](assets/{base}-skill-elapsed-dark.png)", "",
+              f"[Light skill chart](assets/{base}-skill-elapsed-light.png) · [Dark SVG](assets/{base}-skill-elapsed-dark.svg) · [Light SVG](assets/{base}-skill-elapsed-light.svg)", "",
+              "| Group | Invocation | Skill | Elapsed |", "| --- | ---: | --- | ---: |"]
+    for row in turn.rows:
+        if row.visible:
+            lines.append(f"| {row.mode} | {row.index} | `{row.name}` | {_duration(row.seconds)} |")
+    lines += ["", "| Mode | Total | Visible rows | Not shown |", "| --- | ---: | ---: | ---: |"]
+    for mode, span in turn.spans.items():
+        shown = sum(row.seconds for row in turn.rows if row.visible and row.mode == mode)
+        if shown > span.seconds:
+            raise ValueError(f"visible {mode} intervals exceed the mode total")
+        lines.append(f"| {mode} | {_duration(span.seconds)} | {_duration(shown)} | {_duration(span.seconds - shown)} |")
+    lines += ["", "Not shown includes routing, zero-second root, explicit example exclusions, and any uncovered portion within a mode; those intervals are never reassigned to a visible skill."]
+    if turn.issues:
+        lines += ["", "Unresolved evidence: " + "; ".join(turn.issues) + "."]
+    return "\n".join(lines) + "\n"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--log", required=True, type=Path)
+    parser.add_argument("--output-dir", required=True, type=Path)
+    parser.add_argument("--exclude-skill", action="append", default=[], help="Example-specific visible-row exclusion; interval remains in the mode total")
+    args = parser.parse_args()
+    for turn in analyze_log(args.log.read_text(encoding="utf-8"), exclude_skills=set(args.exclude_skill)):
+        if not turn.invocations:
+            continue
+        if not turn.spans:
+            print(f"Turn {turn.turn_id}: no resolvable mode interval ({'; '.join(turn.issues)})")
+            continue
+        render_turn(turn, args.log.stem, args.output_dir)
+        print(markdown_for_turn(turn, args.log.stem))
+
+
+if __name__ == "__main__":
+    main()
