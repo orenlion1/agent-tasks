@@ -207,7 +207,7 @@ class TurnLoggingContractTest(unittest.TestCase):
         tickets = normalized(TICKETS)
 
         self.assertIn("one new comment for each eligible feedback event", tickets)
-        self.assertIn("create a fresh comment for each user-visible feedback event", tickets)
+        self.assertIn("create one comment per event with the two-line schema", tickets)
         self.assertIn("picked up or its status or evidence is changed", tickets)
         self.assertIn("Do not fan one turn out to unrelated inventory rows", tickets)
         self.assertIn("`ship` and `build-all`", tickets)

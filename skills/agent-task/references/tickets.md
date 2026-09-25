@@ -83,9 +83,9 @@ the whole batch and prevents an avoidable partial prefix.
 - Create or update child tickets from the plan in bounded batches, carrying the ticket header
   below and each row's stable ID, goal, acceptance criteria, dependencies, and release text in
   non-invented fields or the description.
-- Read back every created or updated issue by returned ID and verify project, type, parent,
-  summary, status, dependencies, and that the ticket header is present. Persist the verified key,
-  status, and mapping evidence immediately.
+- Read back each created or updated issue by returned ID. Verify project, type, parent, summary,
+  status, dependencies, and exact ordered ticket header fields and values; mismatches stop sync.
+  Persist verified key, status, and mapping evidence immediately.
 - Resolve Release or fixVersion from live metadata; never invent a version, key, status, URL, or
   completion evidence. If an explicitly required fixVersion is absent, stop before mutation.
 - If a write, read-back, or local update fails, stop before further mutation and preserve the
@@ -97,15 +97,31 @@ the whole batch and prevents an avoidable partial prefix.
 
 ### Ticket Header Schema
 
-Write this header at the top of every created Epic and child ticket description so a reader can
-find the repository files that own the ticket, one field per line, followed by the description
-body. Read back every created or updated issue and require that every field is present:
+Start every created or updated Epic and child ticket description with these lines, then
+a blank line and the body. On update, replace the header; keep the body. Read back exact
+fields and values; missing, reordered, or mismatched values fail synchronization:
 
 - `Schema`: `agent-task-ticket-header/v1`.
 - `Task`: the repository-relative task path `docs/tasks/TASK-{slug}.md`.
 - `Spec`: the repository-relative specification path `docs/specs/SPEC-{slug}.md`.
 - `Plan`: the repository-relative plan path `docs/plans/PLAN-{slug}.md`.
 - `Log`: the repository-relative turn log path `logs/LOG-{slug}.md`.
+- `Code repository`: repository name.
+- `Code repository link`: canonical HTTPS link.
+- `Branch`: the working branch.
+- `Worktree`: redacted/opaque in Jira; never expose the local path.
+- `Coding agent`: claude-code, codex, or unavailable.
+- `Model`: observed active model, or `unavailable`.
+- `Effort`: Claude Code Adaptive setting; omit for Manual/Token Budget/Codex.
+- `budget_tokens`: Claude Code Manual / Token Budget value; omit for Adaptive/Codex.
+- `Reasoning Effort`: the Codex setting, or `unavailable` otherwise.
+
+Codex records the active model and reasoning effort; omit `Effort` and `budget_tokens`. Claude Code
+Adaptive uses `Effort` and must omit `budget_tokens`; Claude Code Manual / Token Budget uses
+`budget_tokens` and must omit `Effort`. For all hosts, always write `Reasoning Effort` last; use
+`unavailable` if not observed or inapplicable. Resolve controls through [Originating-Turn
+Capture](turn-logging.md#originating-turn-capture): `render --format jira` and `--format log` must
+use the same immutable snapshot and originating session/turn IDs. Never infer or refresh controls.
 
 ## Status Lifecycle
 
@@ -296,11 +312,10 @@ never as workflow state.
 - Before the first live projection, inspect comment-creation and bounded lookup operations. Comment
   update capability is not needed: every event is append-only. Stop before ticket action when either
   operation is unavailable.
-- Append feedback to the local log first, then create a fresh comment for each user-visible feedback
-  event before sending that message. Begin each with the ticket comment schema and include the
-  repository-relative task path, turn ID, local Ticket ID, Jira key, event sequence, `Started`,
-  `Last activity`, and exact resume invocation. Shared events appear once per active ticket, never
-  on an unrelated ticket.
+- Append feedback to the local log first; before sending, create one comment per event with the
+  two-line schema. Put task path, turn ID, local Ticket ID, Jira key, event sequence, `Started`,
+  `Last activity`, and exact resume invocation in its body. Project shared events only to the
+  active ticket.
 - The initial projection is ordered, idempotent, and lossless: it backfills same-turn specification
   and planning feedback as separate comments and preserves all parts in order.
 - `Turn status: In Progress` remains distinct from the Jira issue workflow status. Do not fan one
@@ -334,30 +349,16 @@ never as workflow state.
 
 ### Ticket Comment Schema
 
-Every lifecycle comment begins with one field per line; verify that the returned comment carries every field:
+Every lifecycle comment begins with exactly two header lines in this order; event content follows
+intact. Read back each comment by returned ID and verify the exact `Schema` and `Mode` lines.
+Missing, reordered, or mismatched lines fail synchronization:
 
 - `Schema`: `agent-task-ticket-comment/v1`.
-- `Coding agent`: claude-code, codex, or unavailable.
-- `Model`: observed active model, or `unavailable`.
-- `Effort`: Claude Code Adaptive: low/medium/high/xhigh/max; omit Manual/Token Budget/Codex.
-- `budget_tokens`: Claude Code Manual / Token Budget value; omit for Adaptive/Codex.
-- `Reasoning Effort`: the Codex setting, or `unavailable` otherwise.
-- `Mode`: `spec`, `plan`, or `ship`, also under
-  `build-all`; `build-all` itself for feedback emitted outside those phases.
-- `Code repository`: repository name.
-- `Code repository link`: canonical HTTPS link.
-- `Branch`: the working branch.
-- `Worktree`: redacted/opaque in Jira; never expose/infer
+- `Mode`: `spec`, `plan`, `ship`, or `build-all`; use the active child mode within `build-all`,
+  otherwise `build-all`.
 
-Claude Code uses `Model: Fable 5.1`; Codex records the active model and reasoning effort.
-These are schema examples; live comment replaces them with observed values, or `unavailable`. See
-[turn-logging.md](turn-logging.md#turn-entry-schema), including `reasoning_effort: "low"`,
-`effort: "medium"`, and `budget_tokens: ~4096 - 8192`.
-
-Use [Originating-Turn Capture](turn-logging.md#originating-turn-capture): `render --format jira`
-must read the local log's immutable `--snapshot` with the same originating session/turn IDs;
-its metadata must match `--format log` byte-for-byte, including provenance and unavailable reasons.
-Never refresh defaults, infer controls from examples, or backfill historical comments.
+Keep the marker, status, resume guidance, and complete message in the body. Add no repository,
+branch, worktree, agent, model, or native-control lines to the header.
 
 ## Boundaries
 
