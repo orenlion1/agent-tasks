@@ -9,6 +9,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "SKILL.md"
 LOGGING = ROOT / "references" / "turn-logging.md"
+PROCESSING = ROOT / "references" / "analysis-processing.md"
 ARTIFACTS = ROOT / "references" / "artifacts.md"
 TASK_TEMPLATE = ROOT / "assets" / "TASK.md"
 TICKETS = ROOT / "references" / "tickets.md"
@@ -26,6 +27,9 @@ class TurnLoggingContractTest(unittest.TestCase):
     def logging_contract(self) -> str:
         self.assertTrue(LOGGING.is_file(), "turn-logging.md must be distributed with the skill")
         return normalized(LOGGING)
+
+    def processing_contract(self) -> str:
+        return normalized(PROCESSING)
 
     def test_only_scoped_modes_load_the_shared_contract(self) -> None:
         skill = SKILL.read_text(encoding="utf-8")
@@ -298,7 +302,7 @@ class TurnLoggingContractTest(unittest.TestCase):
         self.assertIn("turn-log Jira projection", build_all)
 
     def test_timing_analysis_is_task_wide_and_distinct_from_the_analytics_prelude(self) -> None:
-        contract = self.logging_contract()
+        contract = self.processing_contract()
 
         self.assertIn("## Timing Analysis", contract)
         self.assertIn("task-wide", contract)
@@ -311,7 +315,7 @@ class TurnLoggingContractTest(unittest.TestCase):
         )
 
     def test_timing_analysis_freezes_a_cutoff_and_never_recurses(self) -> None:
-        contract = self.logging_contract()
+        contract = self.processing_contract()
 
         self.assertIn("Freeze the newest pre-bake event", contract)
         self.assertIn("Render the complete candidate outside the log", contract)
@@ -322,7 +326,7 @@ class TurnLoggingContractTest(unittest.TestCase):
         self.assertIn("never trigger a recursive bake", contract)
 
     def test_timing_analysis_enablement_is_fail_closed(self) -> None:
-        contract = self.logging_contract()
+        contract = self.processing_contract()
 
         self.assertIn("disabled bake produces no Timing Analysis mutation", contract)
         self.assertIn("an enabled but unavailable log fails closed", contract)
@@ -330,7 +334,7 @@ class TurnLoggingContractTest(unittest.TestCase):
         self.assertIn("idempotent", contract)
 
     def test_timing_analysis_precedes_raw_turns_without_separating_their_preludes(self) -> None:
-        contract = self.logging_contract()
+        contract = self.processing_contract()
 
         for phrase in (
             "after the log title and schema",
@@ -343,7 +347,7 @@ class TurnLoggingContractTest(unittest.TestCase):
                 self.assertIn(phrase, contract)
 
     def test_existing_timing_analysis_relocates_intact_without_rebaking(self) -> None:
-        contract = self.logging_contract()
+        contract = self.processing_contract()
 
         for phrase in (
             "relocate the complete existing report byte-for-byte",
@@ -356,7 +360,7 @@ class TurnLoggingContractTest(unittest.TestCase):
                 self.assertIn(phrase, contract)
 
     def test_timing_analysis_boundaries_exclude_fences_and_trailing_raw_events(self) -> None:
-        contract = self.logging_contract()
+        contract = self.processing_contract()
 
         for phrase in (
             "outside fenced code blocks",
@@ -370,7 +374,7 @@ class TurnLoggingContractTest(unittest.TestCase):
                 self.assertIn(phrase, contract)
 
     def test_timing_analysis_save_verifies_raw_bytes_and_concurrent_changes(self) -> None:
-        contract = self.logging_contract()
+        contract = self.processing_contract()
 
         for phrase in (
             "Read the target as bytes",
@@ -386,13 +390,13 @@ class TurnLoggingContractTest(unittest.TestCase):
                 self.assertIn(phrase, contract)
 
     def test_missing_timing_analysis_requires_eligible_generation_and_missing_data_labels(self) -> None:
-        contract = self.logging_contract()
+        contract = self.processing_contract()
 
         self.assertIn("If no report exists and the enabled bake is eligible", contract)
         self.assertIn("Clearly identify unavailable data in each affected view", contract)
 
     def test_timing_analysis_requires_the_five_views(self) -> None:
-        contract = self.logging_contract()
+        contract = self.processing_contract()
 
         for phrase in (
             "end-to-end Gantt timeline",
@@ -405,7 +409,7 @@ class TurnLoggingContractTest(unittest.TestCase):
                 self.assertIn(phrase, contract)
 
     def test_enabled_bake_renders_per_turn_invocation_charts_and_indexes_assets(self) -> None:
-        contract = self.logging_contract()
+        contract = self.processing_contract()
 
         for phrase in (
             "`scripts/render_invocation_elapsed.py`",
@@ -425,7 +429,7 @@ class TurnLoggingContractTest(unittest.TestCase):
                 self.assertIn(phrase, contract)
 
     def test_diagrams_name_evidence_and_preserve_temporal_boundaries(self) -> None:
-        contract = self.logging_contract()
+        contract = self.logging_contract() + " " + self.processing_contract()
 
         for phrase in (
             "descriptive lifecycle and ticket-delivery labels",
@@ -444,15 +448,15 @@ class TurnLoggingContractTest(unittest.TestCase):
         self.assertNotIn("five-entity sequence diagram", contract)
 
     def test_timing_analysis_calculation_rules_are_explicit(self) -> None:
-        contract = self.logging_contract()
+        contract = self.processing_contract()
 
         for phrase in (
             "only explicit timestamps",
-            "elapsed time",
+            "elapsed wall-clock time",
             "tool runtime",
             "label",
             "unobserved gap",
-            "omit",
+            "Omit an incomplete timing pair",
             "incomplete",
             "Never invent attribution",
         ):
@@ -460,7 +464,7 @@ class TurnLoggingContractTest(unittest.TestCase):
                 self.assertIn(phrase, contract)
 
     def test_timing_analysis_render_tests_before_insertion_allows_log_rewrite_and_relocation(self) -> None:
-        contract = self.logging_contract()
+        contract = self.processing_contract()
 
         self.assertIn("Render-test every required Mermaid block", contract)
         self.assertIn("before insertion", contract)

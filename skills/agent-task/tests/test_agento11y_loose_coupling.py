@@ -8,6 +8,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 POLICY = ROOT / "references" / "timing-analysis.md"
 LOGGING = ROOT / "references" / "turn-logging.md"
+PROCESSING = ROOT / "references" / "analysis-processing.md"
 INITIALIZATION = ROOT / "references" / "initialization.md"
 STOCK = ROOT / "assets" / "timing-analysis.md"
 
@@ -142,7 +143,7 @@ class AgentO11yLooseCouplingTest(unittest.TestCase):
 
     def test_task_wide_bake_is_independent_of_the_dependency_toggle(self) -> None:
         self.require(
-            LOGGING,
+            PROCESSING,
             "Neither `AgentO11y Enabled: false` nor unavailable telemetry disables the task-wide bake",
             "explicit timestamps already recorded in the log, GitHub, and Jira",
             "never from telemetry",

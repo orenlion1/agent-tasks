@@ -14,7 +14,8 @@ persistent file during these reads. When any filesystem entry already exists, re
 persistent configuration and validate the complete file; never layer stock defaults over an
 existing file or fall back to stock after a read or validation error.
 
-At the `ship`/`build-all` Batch Closure boundary, materialize only when no filesystem entry exists:
+At the `ship`/`build-all` Batch Closure boundary and standalone `timing-analysis` entry, materialize
+only when no filesystem entry exists:
 validate stock, create the parent directory when needed, and use an exclusive no-clobber create to
 copy the stock file byte-for-byte. Recheck the destination at the write boundary. If another
 process creates any entry first, leave it untouched and validate it as the persistent configuration.

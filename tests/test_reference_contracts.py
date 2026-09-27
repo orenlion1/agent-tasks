@@ -9,6 +9,8 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 REFERENCES = ROOT / "skills" / "agent-task" / "references"
 KNOWN_HEADINGS = {
+    "analysis-processing.md": {"Analysis Invocation", "Timing Analysis Configuration", "Timing Analysis"},
+    "standalone-timing-analysis.md": {"Select and Validate", "Run and Verify"},
     "artifacts.md": {"Scope", "Destination and Naming", "Durable Index", "Retirement"},
     "build-all.md": set(),
     "shipping.md": {"Mandatory Frontend Quality Gate", "Headless Child Shipping Boundary"},

@@ -16,9 +16,258 @@ SPEC.loader.exec_module(module)
 
 
 class InvocationElapsedChartsTest(unittest.TestCase):
+    def test_standalone_analysis_cutoff_excludes_later_activity_and_turn_gap(self):
+        historical = (ROOT / "logs/LOG-simplify-modes.md").read_text()
+        current = """
+## Turn: analysis
+- Last activity: 2026-09-27T00:00:20+00:00
+### Events
+1. 2026-09-27T00:00:10+00:00 — Mode started: lifecycle mode `timing-analysis`.
+2. 2026-09-27T00:00:10+00:00 — Skill invocation: `$agent-tasks:agent-task`.
+### Agent feedback
+Observed analysis preparation.
+### Events
+3. 2026-09-27T00:00:15+00:00 — Mode analysis cutoff: lifecycle mode `timing-analysis`.
+4. 2026-09-27T00:00:19+00:00 — Skill invocation: `$agent-skills:extra-skill`.
+5. 2026-09-27T00:00:20+00:00 — Mode ended: lifecycle mode `timing-analysis`.
+"""
+        parsed = module.analyze_log(historical + current, exclude_skills={"release-plugin"})
+        turns = [parsed[0], parsed[-1]]
+        analysis = turns[-1]
+        self.assertEqual(5, analysis.spans["Timing Analysis"].seconds)
+        self.assertIn("partial interval", analysis.spans["Timing Analysis"].source)
+        self.assertEqual("2026-09-27T00:00:15+00:00", analysis.last_activity.isoformat())
+        self.assertEqual(["agent-task"], [row.name for row in analysis.rows])
+        combined = module.combine_turns(turns)
+        self.assertEqual({"Init": 0, "Spec": 303, "Plan": 139, "Ship": 1798, "Timing Analysis": 5},
+                         {mode: span.seconds for mode, span in combined.spans.items()})
+        markdown = module.markdown_for_log(turns, combined, "LOG-simplify-modes")
+        self.assertIn("| Timing Analysis |", markdown)
+        self.assertIn("partial interval", markdown)
+        self.assertIn("true mode end remains unavailable", markdown)
+        self.assertIn("Timing Analysis", module._skill_svg(combined, "dark").decode())
+
+    def test_analysis_requires_explicit_endpoint_instead_of_last_activity(self):
+        text = """## Turn: incomplete
+- Last activity: 2026-09-27T00:00:20+00:00
+### Events
+1. 2026-09-27T00:00:10+00:00 — Mode started: lifecycle mode `timing-analysis`.
+2. 2026-09-27T00:00:10+00:00 — Skill invocation: `$agent-tasks:agent-task`.
+"""
+        turn, = module.analyze_log(text)
+        self.assertNotIn("Timing Analysis", turn.spans)
+        self.assertTrue(any("Timing Analysis end unavailable" in issue for issue in turn.issues))
+
+    def test_completed_analysis_uses_explicit_heading_end(self):
+        text = """## Turn: completed
+Last activity: 2026-09-27T00:00:20+00:00
+### Mode started
+Lifecycle mode: timing-analysis
+Timestamp: 2026-09-27T00:00:10+00:00
+### Skill invocation
+Timestamp: 2026-09-27T00:00:10+00:00
+Invocation: @Agent-Tasks
+### Mode ended
+Lifecycle mode: timing-analysis
+Timestamp: 2026-09-27T00:00:16+00:00
+"""
+        turn, = module.analyze_log(text)
+        self.assertEqual(6, turn.spans["Timing Analysis"].seconds)
+        self.assertEqual("explicit; local timing only; invocation identity unavailable",
+                         turn.spans["Timing Analysis"].source)
+        self.assertEqual(4, turn.unassigned_seconds)
+
+    def test_nested_analysis_leaf_totals_preserve_parent_endpoints(self):
+        text = """## Turn: nested
+- Last activity: 2026-09-27T00:00:20+00:00
+### Events
+1. 2026-09-27T00:00:00+00:00 — Mode started: lifecycle mode `ship`.
+2. 2026-09-27T00:00:00+00:00 — Skill invocation: `$agent-skills:incremental-implementation`.
+3. 2026-09-27T00:00:10+00:00 — Mode started: lifecycle mode `timing-analysis`.
+4. 2026-09-27T00:00:10+00:00 — Skill invocation: `$agent-tasks:agent-task`.
+5. 2026-09-27T00:00:15+00:00 — Mode ended: lifecycle mode `timing-analysis`.
+6. 2026-09-27T00:00:15+00:00 — Skill invocation: `$agent-skills:shipping-and-launch`.
+7. 2026-09-27T00:00:20+00:00 — Mode ended: lifecycle mode `ship`.
+"""
+        turn, = module.analyze_log(text)
+        self.assertEqual({"Ship": 15, "Timing Analysis": 5},
+                         {mode: span.seconds for mode, span in turn.spans.items()})
+        self.assertEqual(20, turn.parent_spans["Ship"].seconds)
+        self.assertEqual(0, turn.unassigned_seconds)
+        self.assertEqual([("Ship", 10), ("Timing Analysis", 5), ("Ship", 5)],
+                         [(row.mode, row.seconds) for row in turn.rows])
+        markdown = module.markdown_for_log([turn], module.combine_turns([turn]), "LOG-nested")
+        self.assertIn("non-additive", markdown)
+        self.assertIn("2026-09-27T00:00:20+00:00", markdown)
+        source, _ = module._mode_source(turn, "dark")
+        self.assertIn("TIMING ANALYSIS 5s", source)
+
+    def test_heading_cutoff_is_partial_without_a_fabricated_end(self):
+        text = """## Turn: headed-cutoff
+Last activity: 2026-09-27T00:00:20+00:00
+### Event 1 — Mode boundary — 2026-09-27T00:00:10+00:00
+Lifecycle mode: timing-analysis; boundary: start.
+### Skill invocation
+Timestamp: 2026-09-27T00:00:10+00:00
+Invocation: @Agent-Tasks
+### Mode analysis cutoff
+Lifecycle mode: timing-analysis
+Timestamp: 2026-09-27T00:00:16+00:00
+"""
+        turn, = module.analyze_log(text)
+        self.assertEqual(6, turn.spans["Timing Analysis"].seconds)
+        self.assertIn("partial interval", turn.spans["Timing Analysis"].source)
+
+    def test_analysis_conflicting_or_backward_boundaries_are_unavailable(self):
+        base = """## Turn: invalid-analysis
+- Last activity: 2026-09-27T00:00:20+00:00
+### Events
+1. 2026-09-27T00:00:10+00:00 — Mode started: lifecycle mode `timing-analysis`.
+2. 2026-09-27T00:00:10+00:00 — Skill invocation: `$agent-tasks:agent-task`.
+"""
+        endpoints = (
+            "3. 2026-09-27T00:00:09+00:00 — Mode analysis cutoff: lifecycle mode `timing-analysis`.\n",
+            "3. 2026-09-27T00:00:15+00:00 — Mode ended: lifecycle mode `timing-analysis`.\n"
+            "4. 2026-09-27T00:00:16+00:00 — Mode ended: lifecycle mode `timing-analysis`.\n",
+        )
+        for endpoint in endpoints:
+            with self.subTest(endpoint=endpoint):
+                turn, = module.analyze_log(base + endpoint)
+                self.assertNotIn("Timing Analysis", turn.spans)
+                self.assertTrue(turn.issues)
+
+    def test_unresolved_analysis_is_not_charged_to_its_parent(self):
+        text = """## Turn: unresolved-child
+- Last activity: 2026-09-27T00:00:20+00:00
+### Events
+1. 2026-09-27T00:00:00+00:00 — Mode started: lifecycle mode `ship`.
+2. 2026-09-27T00:00:00+00:00 — Skill invocation: `$agent-skills:incremental-implementation`.
+3. 2026-09-27T00:00:10+00:00 — Mode started: lifecycle mode `timing-analysis`.
+4. 2026-09-27T00:00:10+00:00 — Skill invocation: `$agent-tasks:agent-task`.
+"""
+        turn, = module.analyze_log(text)
+        self.assertEqual(10, turn.spans["Ship"].seconds)
+        self.assertEqual(10, turn.unassigned_seconds)
+        self.assertNotIn("Timing Analysis", turn.spans)
+        self.assertFalse(any(row.visible and row.name == "agent-task" for row in turn.rows))
+
+    def test_crossing_or_conflicting_analysis_does_not_inflate_parent_totals(self):
+        base = """## Turn: ambiguous-child
+- Last activity: 2026-09-27T00:00:20+00:00
+### Events
+1. 2026-09-27T00:00:00+00:00 — Mode started: lifecycle mode `ship`.
+2. 2026-09-27T00:00:00+00:00 — Skill invocation: `$agent-skills:incremental-implementation`.
+3. 2026-09-27T00:00:05+00:00 — Mode started: lifecycle mode `timing-analysis`.
+4. 2026-09-27T00:00:05+00:00 — Skill invocation: `$agent-tasks:agent-task`.
+"""
+        tails = (
+            "5. 2026-09-27T00:00:10+00:00 — Mode ended: lifecycle mode `ship`.\n"
+            "6. 2026-09-27T00:00:15+00:00 — Mode ended: lifecycle mode `timing-analysis`.\n",
+            "5. 2026-09-27T00:00:06+00:00 — Mode started: lifecycle mode `timing-analysis`.\n"
+            "6. 2026-09-27T00:00:15+00:00 — Mode ended: lifecycle mode `timing-analysis`.\n"
+            "7. 2026-09-27T00:00:20+00:00 — Mode ended: lifecycle mode `ship`.\n",
+        )
+        for tail in tails:
+            with self.subTest(tail=tail):
+                turn, = module.analyze_log(base + tail)
+                self.assertEqual({}, turn.spans)
+                self.assertIn("Ship", turn.parent_spans)
+                self.assertTrue(turn.issues)
+
+    def test_analysis_endpoint_identity_must_match_its_start(self):
+        text = """## Turn: mismatched-identity
+- Last activity: 2026-09-27T00:00:20+00:00
+### Events
+1. 2026-09-27T00:00:10+00:00 — Mode started: lifecycle mode `timing-analysis`; invocation ID first.
+2. 2026-09-27T00:00:10+00:00 — Skill invocation: `$agent-tasks:agent-task`.
+3. 2026-09-27T00:00:15+00:00 — Mode analysis cutoff: lifecycle mode `timing-analysis`; invocation ID second.
+"""
+        turn, = module.analyze_log(text)
+        self.assertNotIn("Timing Analysis", turn.spans)
+        self.assertTrue(any("identity" in issue for issue in turn.issues))
+
+    def test_full_opaque_identity_and_existing_event_forms_are_compared(self):
+        forms = ("invocation ID {value}", "invocation: {value}", "invocation `{value}`",
+                 "invocation ID: `{value}`")
+        for form in forms:
+            for end_id, valid in (("run:first", True), ("run:second", False)):
+                with self.subTest(form=form, end_id=end_id):
+                    text = """## Turn: full-identity
+- Last activity: 2026-09-27T00:00:20+00:00
+### Events
+1. 2026-09-27T00:00:10+00:00 — Mode started: lifecycle mode `timing-analysis`; START.
+2. 2026-09-27T00:00:10+00:00 — Skill invocation: `$agent-tasks:agent-task`.
+3. 2026-09-27T00:00:15+00:00 — Mode analysis cutoff: lifecycle mode `timing-analysis`; END.
+""".replace("START", form.format(value="run:first")).replace("END", form.format(value=end_id))
+                    turn, = module.analyze_log(text)
+                    self.assertEqual(valid, "Timing Analysis" in turn.spans)
+                    if not valid:
+                        self.assertTrue(any("identity" in issue for issue in turn.issues))
+
+    def test_explicit_analysis_parent_identity_must_match_end_and_overlapped_parent(self):
+        for start_parent, end_parent, valid in (("run:ship", "run:ship", True),
+                                                ("other", "other", False),
+                                                ("run:ship", "changed", False),
+                                                ("None", "None", False)):
+            with self.subTest(start_parent=start_parent, end_parent=end_parent):
+                text = """## Turn: parents
+- Last activity: 2026-09-27T00:00:20+00:00
+### Events
+1. 2026-09-27T00:00:00+00:00 — Mode started: lifecycle mode `ship`; invocation: run:ship; parent: run:build-all.
+2. 2026-09-27T00:00:00+00:00 — Skill invocation: `$agent-skills:incremental-implementation`.
+3. 2026-09-27T00:00:05+00:00 — Mode started: lifecycle mode `timing-analysis`; invocation ID run:analysis; parent invocation ID START_PARENT.
+4. 2026-09-27T00:00:05+00:00 — Skill invocation: `$agent-tasks:agent-task`.
+5. 2026-09-27T00:00:10+00:00 — Mode ended: lifecycle mode `timing-analysis`; invocation ID run:analysis; parent invocation ID END_PARENT.
+6. 2026-09-27T00:00:20+00:00 — Mode ended: lifecycle mode `ship`; invocation: run:ship; parent: run:build-all.
+""".replace("START_PARENT", start_parent).replace("END_PARENT", end_parent)
+                turn, = module.analyze_log(text)
+                self.assertEqual(valid, "Timing Analysis" in turn.spans)
+                self.assertEqual(20, turn.parent_spans["Ship"].seconds)
+                if valid:
+                    self.assertEqual(15, turn.spans["Ship"].seconds)
+                else:
+                    self.assertTrue(any("parent identity" in issue for issue in turn.issues))
+                    self.assertGreater(turn.unassigned_seconds, 0)
+
+    def test_legacy_analysis_without_identity_is_explicitly_local_evidence(self):
+        text = """## Turn: legacy
+- Last activity: 2026-09-27T00:00:20+00:00
+### Events
+1. 2026-09-27T00:00:10+00:00 — Mode started: lifecycle mode `timing-analysis`.
+2. 2026-09-27T00:00:10+00:00 — Skill invocation: `$agent-tasks:agent-task`.
+3. 2026-09-27T00:00:15+00:00 — Mode ended: lifecycle mode `timing-analysis`.
+"""
+        turn, = module.analyze_log(text)
+        self.assertEqual(5, turn.spans["Timing Analysis"].seconds)
+        self.assertIn("local timing only", turn.spans["Timing Analysis"].source)
+        self.assertIn("identity unavailable", turn.spans["Timing Analysis"].source)
+
+    def test_conflicting_analysis_preserves_disjoint_completed_phases(self):
+        text = """## Turn: disjoint
+- Last activity: 2026-09-27T00:00:20+00:00
+### Events
+1. 2026-09-27T00:00:00+00:00 — Mode started: lifecycle mode `spec`.
+2. 2026-09-27T00:00:00+00:00 — Skill invocation: `$agent-skills:spec-driven-development`.
+3. 2026-09-27T00:00:02+00:00 — Mode ended: lifecycle mode `spec`.
+4. 2026-09-27T00:00:02+00:00 — Mode started: lifecycle mode `plan`.
+5. 2026-09-27T00:00:02+00:00 — Skill invocation: `$agent-skills:planning-and-task-breakdown`.
+6. 2026-09-27T00:00:04+00:00 — Mode ended: lifecycle mode `plan`.
+7. 2026-09-27T00:00:04+00:00 — Mode started: lifecycle mode `ship`.
+8. 2026-09-27T00:00:04+00:00 — Skill invocation: `$agent-skills:incremental-implementation`.
+9. 2026-09-27T00:00:05+00:00 — Mode started: lifecycle mode `timing-analysis`; invocation ID first.
+10. 2026-09-27T00:00:06+00:00 — Mode started: lifecycle mode `timing-analysis`; invocation ID second.
+11. 2026-09-27T00:00:10+00:00 — Mode ended: lifecycle mode `timing-analysis`; invocation ID second.
+12. 2026-09-27T00:00:20+00:00 — Mode ended: lifecycle mode `ship`.
+"""
+        turn, = module.analyze_log(text)
+        self.assertEqual({"Spec": 2, "Plan": 2}, {mode: span.seconds for mode, span in turn.spans.items()})
+        self.assertEqual(16, turn.unassigned_seconds)
+        self.assertEqual(16, turn.parent_spans["Ship"].seconds)
+
     def test_legacy_routing_cues_start_at_router_not_anchor(self):
         text = (ROOT / "logs/LOG-simplify-modes.md").read_text()
-        turn, = module.analyze_log(text, exclude_skills={"release-plugin"})
+        turn = module.analyze_log(text, exclude_skills={"release-plugin"})[0]
+        self.assertEqual("25b1cc2c-faba-460f-88df-3c1c2b6bb5e5", turn.turn_id)
         self.assertEqual({"Init": 0, "Spec": 303, "Plan": 139, "Ship": 1798},
                          {name: span.seconds for name, span in turn.spans.items()})
         self.assertEqual({"Spec": "routing", "Plan": "routing", "Ship": "routing"},
@@ -32,7 +281,7 @@ class InvocationElapsedChartsTest(unittest.TestCase):
         self.assertEqual(537, turn.spans["Ship"].seconds - sum(
             row.seconds for row in turn.rows if row.mode == "Ship" and row.visible))
         self.assertFalse(any("release-plugin" in row.name and row.visible for row in turn.rows))
-        default_turn, = module.analyze_log(text)
+        default_turn = module.analyze_log(text)[0]
         release, = (row for row in default_turn.rows if row.name == "release-plugin")
         self.assertTrue(release.visible)
         self.assertEqual(537, release.seconds)

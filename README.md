@@ -42,7 +42,7 @@ flowchart LR
 ```
 
 A representative flow: each stage leaves a durable file behind, and the skills it invokes vary
-by task. See the [full routing diagram](docs/diagrams/TASK-FLOW-DIAGRAM.md).
+by task. See the [delivery routing diagram](docs/diagrams/TASK-FLOW-DIAGRAM.md).
 
 ## Quick Start
 
@@ -99,7 +99,7 @@ Then start a new session and confirm `agent-task` is listed.
 
 ## How the native plugin is packaged
 
-Codex and Claude Code install a dedicated 25-file runtime distribution under `plugin/`, generated
+Codex and Claude Code install a dedicated 26-file runtime distribution under `plugin/`, generated
 from canonical `skills/agent-task` sources; CI excludes repository-only maintenance files and
 verifies a pristine reinstall. Stable OpenCode 1.18 lacks the V2 skill transform, so use the
 per-skill fallback below there; the [skills guide](skills/README.md) covers that boundary.
@@ -207,12 +207,22 @@ Use $agent-task build-all
 | `plan` | Break the specification into ordered work and synchronize bug-tracking tickets |
 | `ship` | Complete planned tickets, protected merge, configured deployment, live verification, and closure |
 | `build-all` | Run `spec`, `plan`, and `ship` without stopping between modes |
+| `timing-analysis` | Full report on an existing log, without running delivery |
 
-Modes are resumable: if a run stops, invoke the same mode again.
+Resume by invoking the same mode.
+
+Analyze a log:
+
+```text
+Use $agent-task in timing-analysis mode for logs/LOG-simplify-modes.md
+```
+
+The [shared processor](skills/agent-task/references/analysis-processing.md) also runs at closure,
+preserves frozen reports/assets, and measures analysis through its cutoff. Standalone permits local writes only.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/TASK-FLOW-DIAGRAM-dark.png">
-  <img alt="Full routing from each agent-task mode to the agent-skills it invokes" src="docs/diagrams/TASK-FLOW-DIAGRAM-light.png">
+  <img alt="Delivery lifecycle routing to the agent-skills platform" src="docs/diagrams/TASK-FLOW-DIAGRAM-light.png">
 </picture>
 
 ## Understand the outputs
@@ -240,7 +250,7 @@ shipping updates bug-tracking tickets.
 preserving reports and records byte-for-byte: explicit timestamps, elapsed versus runtime, unobserved
 gaps, render-tested diagrams.
 
-Closure creates `~/.config/agent-task/timing-analysis.md` if absent; update/reinstall never overwrite
+Closure or standalone analysis creates `~/.config/agent-task/timing-analysis.md` if absent; update/reinstall never overwrite
 it. To disable the bake:
 
 ```markdown

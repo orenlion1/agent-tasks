@@ -2,7 +2,7 @@
 """Render evidence-bounded elapsed charts from Agent Tasks turn logs."""
 
 import argparse
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta, timezone
 from html import escape
 from pathlib import Path
@@ -11,8 +11,10 @@ import re
 STAMP = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})")
 TURN = re.compile(r"(?m)^## Turn: (.+)$")
 SKILL = re.compile(r"\$(?:[\w-]+:)?([\w-]+)")
-PHASE = re.compile(r"lifecycle mode [`']?(spec|plan|ship)[`']?|\bmode[: ]+[`']?(spec|plan|ship)[`']?", re.I)
-MODES = ("Spec", "Plan", "Ship")
+PHASE = re.compile(r"\b(?:lifecycle )?mode[: ]+[`']?(timing-analysis|spec|plan|ship)(?![\w-])[`']?", re.I)
+LIFECYCLE_MODES = ("Spec", "Plan", "Ship")
+ANALYSIS_MODE = "Timing Analysis"
+MODES = LIFECYCLE_MODES + (ANALYSIS_MODE,)
 ANCHORS = {"Spec": "spec-driven-development", "Plan": "planning-and-task-breakdown", "Ship": "incremental-implementation"}
 ROUTES = {
     "Spec": re.compile(r"\b(?:specification|spec) routing\b|\brouting (?:loaded )?for specification\b", re.I),
@@ -36,6 +38,9 @@ class Boundary:
     at: datetime
     position: int
     source: str
+    invocation_id: str | None = None
+    parent_invocation_id: str | None = None
+    identity_error: str | None = None
 
 
 @dataclass(frozen=True)
@@ -46,10 +51,16 @@ class Span:
     start_position: int
     end_position: int
     source: str
+    parts: tuple[tuple[datetime, datetime], ...] | None = None
+    invocation_id: str | None = None
 
     @property
     def seconds(self):
-        return int((self.end - self.start).total_seconds())
+        return sum(int((end - start).total_seconds()) for start, end in self.intervals)
+
+    @property
+    def intervals(self):
+        return self.parts if self.parts is not None else ((self.start, self.end),)
 
 
 @dataclass(frozen=True)
@@ -73,6 +84,8 @@ class TurnAnalysis:
     issues: list[str] = field(default_factory=list)
     unassigned_seconds: int = 0
     aggregate: bool = False
+    parent_spans: dict[str, Span] = field(default_factory=dict)
+    analysis_boundaries_invalid: bool = False
 
 
 def parse_timestamp(value):
@@ -93,6 +106,34 @@ def _route_mode(invocation):
     return matches[0] if len(matches) == 1 else None
 
 
+def _boundary_identity(description):
+    """Read opaque IDs without truncating punctuation or confusing parent and child."""
+    pattern = re.compile(
+        r"(?<![\w-])(?P<field>parent(?:\s+invocation(?:\s+ID)?)?|invocation(?:\s+ID)?)"
+        r"\s*(?::\s*|\s+)(?:`(?P<code>[^`\n]+)`|'(?P<quoted>[^'\n]+)'|(?P<plain>[^\s;]+))",
+        re.I,
+    )
+    fields = {}
+    for match in pattern.finditer(description):
+        key = "parent" if match.group("field").lower().startswith("parent") else "invocation"
+        value = match.group("code") or match.group("quoted") or match.group("plain").rstrip(".")
+        if key in fields and fields[key] != value:
+            return None, None, "conflicting explicit identity fields"
+        fields[key] = value
+    return fields.get("invocation"), fields.get("parent"), None
+
+
+def _identity_conflict(start, end):
+    if start.identity_error or end.identity_error:
+        return start.identity_error or end.identity_error
+    if start.invocation_id and end.invocation_id and start.invocation_id != end.invocation_id:
+        return "endpoint identity does not match start"
+    if (start.parent_invocation_id is not None and end.parent_invocation_id is not None
+            and start.parent_invocation_id != end.parent_invocation_id):
+        return "parent identity does not match start"
+    return None
+
+
 def _events(turn_id, block, analysis):
     header = block.split("\n### ", 1)[0]
     last = re.search(r"(?m)^-?\s*Last activity: [`]?([^\s`]+)", header)
@@ -102,6 +143,7 @@ def _events(turn_id, block, analysis):
         analysis.last_activity = parse_timestamp(last.group(1))
     explicit_starts = {mode: [] for mode in MODES}
     explicit_ends = {mode: [] for mode in MODES}
+    cutoffs = []
 
     def add_skill(stamp, position, description):
         match = SKILL.search(description)
@@ -113,9 +155,14 @@ def _events(turn_id, block, analysis):
         match = PHASE.search(description)
         if not match:
             return
-        mode = next(group for group in match.groups() if group).title()
-        boundary = Boundary(mode, stamp, position, "explicit")
-        (explicit_starts if action == "start" else explicit_ends)[mode].append(boundary)
+        mode = match.group(1).replace("-", " ").title()
+        invocation_id, parent_id, identity_error = _boundary_identity(description)
+        boundary = Boundary(mode, stamp, position, "explicit", invocation_id, parent_id, identity_error)
+        if action == "cutoff":
+            if mode == ANALYSIS_MODE:
+                cutoffs.append(boundary)
+        else:
+            (explicit_starts if action == "start" else explicit_ends)[mode].append(boundary)
 
     lines = block.splitlines()
     sections = []
@@ -147,10 +194,13 @@ def _events(turn_id, block, analysis):
                     add_boundary(stamp, line_position, line, "start")
                 elif "Mode ended:" in line:
                     add_boundary(stamp, line_position, line, "end")
+                elif "Mode analysis cutoff:" in line:
+                    add_boundary(stamp, line_position, line, "cutoff")
             continue
         skill_heading = (label.startswith("skill invocation") or
                          re.match(r"event \d+.*skill invocation", label) is not None)
         mode_heading = (label.startswith("mode started") or label.startswith("mode ended") or
+                        label.startswith("mode analysis cutoff") or
                         re.match(r"event \d+.*mode boundary", label) is not None)
         if not skill_heading and not mode_heading:
             continue
@@ -167,15 +217,17 @@ def _events(turn_id, block, analysis):
         if skill_heading:
             add_skill(stamp, position, description)
         else:
-            action = ("start" if label.startswith("mode started") else
+            action = ("cutoff" if label.startswith("mode analysis cutoff") else
+                      "start" if label.startswith("mode started") else
                       "end" if label.startswith("mode ended") else
                       "start" if re.search(r"\bboundary:\s*start\b", body_text, re.I) else
-                      "end" if re.search(r"\bboundary:\s*end\b", body_text, re.I) else None)
+                      "end" if re.search(r"\bboundary:\s*end\b", body_text, re.I) else
+                      "cutoff" if re.search(r"\bboundary:\s*(?:analysis )?cutoff\b", body_text, re.I) else None)
             if action:
                 add_boundary(stamp, position, description, action)
             else:
                 analysis.issues.append(f"{title} has no start/end action")
-    return explicit_starts, explicit_ends
+    return explicit_starts, explicit_ends, cutoffs
 
 
 def _choose_starts(analysis, explicit_starts):
@@ -188,7 +240,7 @@ def _choose_starts(analysis, explicit_starts):
         if len(matches) > 1:
             ambiguous_routes.update(matches)
             analysis.issues.append("ambiguous routing comment for " + ", ".join(matches))
-    for mode in MODES:
+    for mode in LIFECYCLE_MODES:
         explicit = explicit_starts[mode]
         routes = [Boundary(mode, invocation.at, invocation.position, "routing")
                   for invocation in analysis.invocations if _route_mode(invocation) == mode]
@@ -204,7 +256,7 @@ def _choose_starts(analysis, explicit_starts):
                     chosen[mode] = candidates[0]
                 break
     previous = None
-    for mode in MODES:
+    for mode in LIFECYCLE_MODES:
         candidate = chosen.get(mode)
         if candidate is None:
             continue
@@ -216,7 +268,99 @@ def _choose_starts(analysis, explicit_starts):
     return chosen
 
 
-def _build_spans(analysis, starts, explicit_ends):
+def _resolve_analysis_span(analysis, starts, ends, cutoffs):
+    """Analysis has no inferred endpoint; a cutoff freezes its observed subtotal."""
+    candidates = starts[ANALYSIS_MODE]
+    if not candidates:
+        if ends[ANALYSIS_MODE] or cutoffs:
+            analysis.issues.append("Timing Analysis start unavailable")
+            analysis.analysis_boundaries_invalid = True
+        return None, None
+    if len(candidates) != 1:
+        analysis.issues.append("Timing Analysis has conflicting explicit starts")
+        analysis.analysis_boundaries_invalid = True
+        return min(candidates, key=lambda item: (item.at, item.position)), None
+    start = candidates[0]
+    endpoints = cutoffs if cutoffs else ends[ANALYSIS_MODE]
+    if not endpoints:
+        analysis.issues.append("Timing Analysis end unavailable: missing explicit end or cutoff")
+        return start, None
+    if len(endpoints) != 1:
+        analysis.issues.append("Timing Analysis has conflicting explicit endpoints")
+        return start, None
+    end = endpoints[0]
+    identity_conflict = _identity_conflict(start, end)
+    if identity_conflict:
+        analysis.issues.append("Timing Analysis " + identity_conflict)
+        analysis.analysis_boundaries_invalid = True
+        return start, None
+    if end.position <= start.position or end.at < start.at:
+        analysis.issues.append("Timing Analysis endpoint precedes start")
+        return start, None
+    if analysis.last_activity is None or end.at > analysis.last_activity:
+        analysis.issues.append("Timing Analysis endpoint exceeds or lacks Last activity")
+        return start, None
+    source = "explicit"
+    if cutoffs:
+        source = "explicit cutoff; partial interval; true mode end remains unavailable"
+        analysis.last_activity = end.at
+        analysis.invocations = [item for item in analysis.invocations
+                                if item.position < end.position and item.at <= end.at]
+        for boundaries in (starts, ends):
+            for mode in boundaries:
+                boundaries[mode] = [item for item in boundaries[mode]
+                                    if item.position <= end.position and item.at <= end.at]
+    if not start.invocation_id or not end.invocation_id:
+        source += "; local timing only; invocation identity unavailable"
+    return start, Span(ANALYSIS_MODE, start.at, end.at, start.position, end.position, source,
+                       invocation_id=start.invocation_id)
+
+
+def _apply_analysis_span(analysis, start, child):
+    if analysis.analysis_boundaries_invalid:
+        affected = [span for span in analysis.spans.values() if start is None or span.end > start.at]
+        for span in affected:
+            analysis.parent_spans[span.mode] = analysis.spans.pop(span.mode)
+        return
+    if start is None:
+        return
+    # An unresolved child is unassigned, never silently charged to its parent.
+    end = child.end if child else analysis.last_activity
+    overlaps = [span for span in analysis.spans.values()
+                if span.start < end and start.at < span.end]
+    if any(start.parent_invocation_id == "None" or
+           (start.parent_invocation_id is not None and parent.invocation_id is not None
+            and start.parent_invocation_id != parent.invocation_id) for parent in overlaps):
+        analysis.issues.append("Timing Analysis parent identity does not match overlapping phase")
+        for parent in overlaps:
+            analysis.parent_spans[parent.mode] = analysis.spans.pop(parent.mode)
+        return
+    if any(start.at < parent.start or end > parent.end or
+           start.position < parent.start_position or
+           (child and child.end_position > parent.end_position) for parent in overlaps):
+        analysis.issues.append("Timing Analysis overlaps a phase without containment")
+        for parent in overlaps:
+            analysis.parent_spans[parent.mode] = analysis.spans.pop(parent.mode)
+        return
+    for parent in overlaps:
+        analysis.parent_spans[parent.mode] = parent
+        parts = tuple((left, right) for left, right in
+                      ((parent.start, start.at), (end, parent.end)) if left < right)
+        analysis.spans[parent.mode] = Span(parent.mode, parent.start, parent.end,
+                                          parent.start_position, parent.end_position,
+                                          parent.source + "; excludes Timing Analysis child", parts,
+                                          parent.invocation_id)
+        if start.parent_invocation_id is None or parent.invocation_id is None:
+            note = "; local timing only; parent identity unavailable"
+            analysis.spans[parent.mode] = replace(analysis.spans[parent.mode],
+                                                  source=analysis.spans[parent.mode].source + note)
+            if child:
+                child = replace(child, source=child.source + note)
+    if child:
+        analysis.spans[ANALYSIS_MODE] = child
+
+
+def _build_spans(analysis, starts, explicit_ends, analysis_start=None, analysis_span=None):
     if not analysis.invocations or analysis.last_activity is None:
         return
     first = analysis.invocations[0]
@@ -226,23 +370,29 @@ def _build_spans(analysis, starts, explicit_ends):
     if analysis.last_activity < analysis.invocations[-1].at:
         analysis.issues.append("Last activity precedes the final invocation")
         return
-    ordered = [starts[mode] for mode in MODES if mode in starts]
+    ordered = [starts[mode] for mode in LIFECYCLE_MODES if mode in starts]
+    if not ordered and analysis_start:
+        ordered = [analysis_start]
     if ordered and first.position < ordered[0].position:
         boundary = ordered[0]
         analysis.spans["Init"] = Span("Init", first.at, boundary.at, first.position, boundary.position, "before first phase")
-    for index, mode in enumerate(MODES):
+    for index, mode in enumerate(LIFECYCLE_MODES):
         start = starts.get(mode)
         if start is None:
             continue
         ends = explicit_ends[mode]
-        following_index = next((later_index for later_index in range(index + 1, len(MODES))
-                                if MODES[later_index] in starts), None)
-        following = starts[MODES[following_index]] if following_index is not None else None
+        following_index = next((later_index for later_index in range(index + 1, len(LIFECYCLE_MODES))
+                                if LIFECYCLE_MODES[later_index] in starts), None)
+        following = starts[LIFECYCLE_MODES[following_index]] if following_index is not None else None
         if len(ends) > 1:
             analysis.issues.append(f"{mode} has conflicting explicit ends")
             continue
         if ends:
             end = ends[0]
+            identity_conflict = _identity_conflict(start, end)
+            if identity_conflict:
+                analysis.issues.append(f"{mode} {identity_conflict}")
+                continue
             if end.position <= start.position or end.at < start.at:
                 analysis.issues.append(f"{mode} explicit end precedes start")
                 continue
@@ -250,7 +400,7 @@ def _build_spans(analysis, starts, explicit_ends):
                 analysis.issues.append(f"{mode} explicit end overlaps next phase")
                 continue
         elif following and following_index > index + 1:
-            missing = ", ".join(MODES[index + 1:following_index])
+            missing = ", ".join(LIFECYCLE_MODES[index + 1:following_index])
             analysis.issues.append(f"{mode} end unresolved: missing {missing} boundary")
             continue
         elif following:
@@ -260,9 +410,12 @@ def _build_spans(analysis, starts, explicit_ends):
         if end.at > analysis.last_activity:
             analysis.issues.append(f"{mode} end exceeds Last activity")
             continue
-        analysis.spans[mode] = Span(mode, start.at, end.at, start.position, end.position, start.source)
-    if analysis.spans:
-        observed_start = min(first.at, *(span.start for span in analysis.spans.values()))
+        analysis.spans[mode] = Span(mode, start.at, end.at, start.position, end.position, start.source,
+                                    invocation_id=start.invocation_id)
+    _apply_analysis_span(analysis, analysis_start, analysis_span)
+    if analysis.spans or analysis.parent_spans:
+        observed_start = min(first.at, *(span.start for span in
+                                        (*analysis.spans.values(), *analysis.parent_spans.values())))
         observed_seconds = int((analysis.last_activity - observed_start).total_seconds())
         analysis.unassigned_seconds = observed_seconds - sum(span.seconds for span in analysis.spans.values())
         if analysis.unassigned_seconds < 0:
@@ -275,10 +428,12 @@ def _build_rows(analysis, exclusions):
         end = analysis.invocations[index + 1].at if index + 1 < len(analysis.invocations) else analysis.last_activity
         if end is None or end < invocation.at:
             continue
-        active = next((span for span in analysis.spans.values()
+        active = next((span for span in sorted(analysis.spans.values(), key=lambda span: span.mode != ANALYSIS_MODE)
                        if span.start_position <= invocation.position < span.end_position), None)
         mode = active.mode if active else "Unassigned"
-        clipped_end = min(end, active.end) if active else end
+        interval = next(((start, finish) for start, finish in active.intervals
+                         if start <= invocation.at < finish), None) if active else None
+        clipped_end = min(end, interval[1]) if interval else invocation.at if active else end
         seconds = max(0, int((clipped_end - invocation.at).total_seconds()))
         visible = (mode != "Unassigned" and invocation.name not in exclusions
                    and invocation.name != "using-agent-skills"
@@ -291,9 +446,10 @@ def analyze_log(text, exclude_skills=()):
     analyses = []
     for turn_id, block in _turn_blocks(text):
         analysis = TurnAnalysis(turn_id, None)
-        starts, ends = _events(turn_id, block, analysis)
+        starts, ends, cutoffs = _events(turn_id, block, analysis)
+        analysis_start, analysis_span = _resolve_analysis_span(analysis, starts, ends, cutoffs)
         selected = _choose_starts(analysis, starts)
-        _build_spans(analysis, selected, ends)
+        _build_spans(analysis, selected, ends, analysis_start, analysis_span)
         _build_rows(analysis, set(exclude_skills))
         analyses.append(analysis)
     return analyses
@@ -315,8 +471,13 @@ def combine_turns(turns):
             continue
         seconds = sum(span.seconds for span in present)
         end = cursor + timedelta(seconds=seconds)
+        source = f"sum of {len(present)} turn{'s' if len(present) != 1 else ''}"
+        if any("partial interval" in span.source for span in present):
+            source += "; includes partial interval; true mode end remains unavailable"
+        if any("identity unavailable" in span.source for span in present):
+            source += "; includes local timing only; identity unavailable"
         combined.spans[mode] = Span(mode, cursor, end, len(combined.spans), len(combined.spans) + 1,
-                                    f"sum of {len(present)} turn{'s' if len(present) != 1 else ''}")
+                                    source)
         cursor = end
     for turn_number, turn in enumerate(eligible, 1):
         for row in turn.rows:
@@ -358,12 +519,14 @@ def _mode_source(turn, theme):
     lines = [f"%%{{init: {json.dumps(settings, separators=(',', ':'))}}}%%", "gantt",
              f"    title {title}", "    dateFormat YYYY-MM-DDTHH:mm:ss", "    axisFormat %H:%M"]
     for number, (mode, span) in enumerate(turn.spans.items(), 1):
-        stamp = span.start.strftime("%Y-%m-%dT%H:%M:%S")
-        if span.seconds == 0:
-            lines.append(f"    START :milestone, mode{number}, {stamp}, 0s")
-        else:
+        for part, (start, end) in enumerate(span.intervals, 1):
+            stamp = start.strftime("%Y-%m-%dT%H:%M:%S")
+            seconds = int((end - start).total_seconds())
             label = "INIT" if mode == "Init" else mode.upper()
-            lines.append(f"    {label} {_duration(span.seconds)} :done, mode{number}, {stamp}, {span.seconds}s")
+            if seconds == 0:
+                lines.append(f"    START :milestone, mode{number}p{part}, {stamp}, 0s")
+            else:
+                lines.append(f"    {label} {_duration(seconds)} :done, mode{number}p{part}, {stamp}, {seconds}s")
     return "\n".join(lines) + "\n", colors["background"]
 
 
@@ -376,7 +539,8 @@ def _skill_svg(turn, theme):
     groups = [(mode, rows) for mode, rows in groups if rows]
     rows = [row for _, items in groups for row in items]
     label_length = max((len(row.name) for row in rows), default=12)
-    left = max(410, 190 + label_length * 9)
+    bracket_x = 164 if any(mode == ANALYSIS_MODE for mode, _ in groups) else 76
+    left = max(410, bracket_x + 114 + label_length * 9)
     width = max(1800, left + 1200)
     plot_width = width - left - 100
     row_height = 58
@@ -401,7 +565,6 @@ def _skill_svg(turn, theme):
         group_bottom = group_top + len(items) * row_height
         if group_number % 2 == 0:
             out.append(f'<rect x="0" y="{group_top}" width="{width}" height="{group_bottom-group_top}" fill="{band}"/>')
-        bracket_x = 76
         out.append(f'<path d="M {bracket_x+22} {group_top+16} H {bracket_x} V {group_bottom-16} H {bracket_x+22}" fill="none" stroke="{accent}" stroke-width="3" stroke-linecap="round"/>')
         out.append(f'<text x="{bracket_x-12}" y="{(group_top+group_bottom)/2:.1f}" fill="{accent}" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="end" dominant-baseline="middle">{mode}</text>')
         for row in items:
@@ -614,8 +777,9 @@ def markdown_for_log(turns, combined, stem):
              "Chart totals sum independently calculated turn intervals; inter-turn gaps are excluded. "
              "T1, T2, and later prefixes identify eligible turns in source order.\n\n")
     fragment = fragment.replace("### Invocation Elapsed Time: log\n\n", intro, 1)
-    table = ["| Label | Turn ID | Init | Spec | Plan | Ship | Unassigned | Evidence |",
-             "| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |"]
+    modes = ("Init",) + MODES
+    table = ["| Label | Turn ID | " + " | ".join(modes) + " | Unassigned | Evidence |",
+             "| --- | --- | " + " | ".join("---:" for _ in modes) + " | ---: | --- |"]
     eligible_number = 0
     for turn in turns:
         turn_id = turn.turn_id.replace("|", "\\|").replace("<", "&lt;").replace(">", "&gt;")
@@ -623,13 +787,21 @@ def markdown_for_log(turns, combined, stem):
         if turn.invocations and turn.spans and turn.last_activity:
             eligible_number += 1
             cells = [_duration(turn.spans[mode].seconds) if mode in turn.spans else "—"
-                     for mode in ("Init",) + MODES]
+                     for mode in modes]
             table.append(f"| T{eligible_number} | {turn_id} | " + " | ".join(cells) +
                          f" | {_duration(turn.unassigned_seconds)} | " +
                          (issue_text if turn.issues else "resolved") + " |")
         else:
-            table.append(f"| — | {turn_id} | — | — | — | — | — | " +
+            table.append(f"| — | {turn_id} | " + " | ".join("—" for _ in modes) + " | — | " +
                          (issue_text if turn.issues else "no eligible invocations") + " |")
+    parents = [(turn.turn_id, span) for turn in turns for span in turn.parent_spans.values()]
+    if parents:
+        table += ["", "Parent intervals are non-additive evidence; leaf totals exclude Timing Analysis children.", "",
+                  "| Turn ID | Parent mode | Recorded start | Recorded endpoint | Parent elapsed |",
+                  "| --- | --- | --- | --- | ---: |"]
+        for turn_id, span in parents:
+            safe_id = escape(turn_id).replace("|", "\\|")
+            table.append(f"| {safe_id} | {span.mode} | {span.start.isoformat()} | {span.end.isoformat()} | {_duration(span.seconds)} |")
     return fragment.replace("#### Elapsed time by mode\n", "\n".join(table) + "\n\n#### Elapsed time by mode\n", 1)
 
 

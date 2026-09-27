@@ -82,7 +82,7 @@ class RepositoryReadmeTest(unittest.TestCase):
         self.assertIn("skills/agent-task/assets/TASK.md", workflow)
         self.assertIn("Use $agent-task init", workflow)
         self.assertIn("Use $agent-task build-all", workflow)
-        for mode in ("init", "spec", "plan", "ship", "build-all"):
+        for mode in ("init", "spec", "plan", "ship", "build-all", "timing-analysis"):
             with self.subTest(mode=mode):
                 self.assertIn(f"`{mode}`", workflow)
 

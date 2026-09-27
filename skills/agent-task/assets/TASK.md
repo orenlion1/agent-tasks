@@ -74,6 +74,11 @@ not load or perform turn logging, create a log, or list one under Supporting Art
 | `plan` | Implementation plan and, when authorized, verified Jira inventory |
 | `ship` | Ticket execution, protected merge, deployment, and exact-revision live read-back evidence |
 | `build-all` | Resumable execution of `spec`, `plan`, and `ship` |
+| `timing-analysis` | Full report on the existing task log, without delivery work |
+
+Use `$agent-task` in `timing-analysis` mode for this task or its existing log to run the shared
+report independently. It appends analysis timing events, preserves frozen reports, and grants only
+local analysis/log/chart writes; it does not require completed delivery or authorize ticket changes.
 
 After `init`, follow the remaining modes individually in order:
 

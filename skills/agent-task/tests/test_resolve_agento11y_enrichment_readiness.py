@@ -9,6 +9,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 POLICY = ROOT / "references" / "timing-analysis.md"
 LOGGING = ROOT / "references" / "turn-logging.md"
+PROCESSING = ROOT / "references" / "analysis-processing.md"
 STOCK_POLICY = ROOT / "assets" / "timing-analysis.md"
 
 
@@ -98,8 +99,8 @@ class ResolveAgentO11yReadinessTest(unittest.TestCase):
             "Exclude them from per-mode telemetry attribution",
             "Deduplicate by source/context, conversation ID, and generation ID",
             "never invent missing IDs",
-            "Without tags, require the unique cwd/branch/conversation match",
         )
+        self.require(PROCESSING, "Without tags, require the unique cwd/branch/conversation match")
 
     def test_recorded_mode_fixture_preserves_canonical_parent_identity(self) -> None:
         log = Path(__file__).parents[3] / "logs" / "LOG-resolve-agento11y-enrichment-readiness-and-mode-attribution.md"

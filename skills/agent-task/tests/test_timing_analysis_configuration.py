@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 REPO = ROOT.parents[1]
 STOCK = ROOT / "assets" / "timing-analysis.md"
 CONTRACT = ROOT / "references" / "turn-logging.md"
+PROCESSING = ROOT / "references" / "analysis-processing.md"
 POLICY = ROOT / "references" / "timing-analysis.md"
 
 
@@ -59,12 +60,15 @@ class TimingAnalysisConfigurationTest(unittest.TestCase):
             "must not be treated as disabled",
             "without falling back to stock",
         )
-        self.require_phrases(CONTRACT, "blocks the bake and parent closure")
+        self.require_phrases(PROCESSING, "blocks the bake and parent closure")
 
     def test_configuration_is_resolved_at_the_shared_closure_boundary(self) -> None:
         self.require_phrases(
             CONTRACT,
             "At the `ship`/`build-all` Batch Closure boundary",
+        )
+        self.require_phrases(
+            PROCESSING,
             "Do not materialize this configuration during `init`, `spec`, or `plan`",
             "before checking for an existing bake",
         )
@@ -76,7 +80,7 @@ class TimingAnalysisConfigurationTest(unittest.TestCase):
 
     def test_enabled_requires_the_bake_and_false_records_an_explicit_skip(self) -> None:
         self.require_phrases(
-            CONTRACT,
+            PROCESSING,
             "Timing Analysis is enabled by default",
             "With `Enabled: true`, require the task-wide bake",
             "With `Enabled: false`, record an explicit disabled skip",
@@ -90,13 +94,13 @@ class TimingAnalysisConfigurationTest(unittest.TestCase):
             "Raw turn logging remains required for `spec`, `plan`, `ship`, and `build-all`",
             "does not disable raw turn logging or the per-turn `## Analytics Prelude`",
         )
-        timing = CONTRACT.read_text(encoding="utf-8").split("## Timing Analysis\n", 1)[1]
+        timing = PROCESSING.read_text(encoding="utf-8").split("## Timing Analysis\n", 1)[1]
         self.assertNotIn("Only when turn logging is enabled", timing)
         self.assertNotIn("A disabled current-turn log", timing)
 
     def test_setting_changes_never_rewrite_or_duplicate_an_existing_bake(self) -> None:
         self.require_phrases(
-            CONTRACT,
+            PROCESSING,
             "Changing the setting never removes or rewrites a prior bake",
             "Re-enabling does not duplicate or retroactively backfill it",
             "never move the cutoff",

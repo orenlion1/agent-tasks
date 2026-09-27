@@ -16,7 +16,7 @@ conditions between them, and the Jira contracts; every engineering practice is r
 
 ## When to Use
 
-- The request names a mode: `init`, `spec`, `plan`, `ship`, or `build-all`.
+- The request names a mode: `init`, `spec`, `plan`, `ship`, `build-all`, or `timing-analysis`.
 - The request asks to run the agent-tasks lifecycle, or hands over structured requirements or an
   existing `docs/tasks/TASK-{slug}.md`.
 - Do not use for project work that is not part of an agent-tasks lifecycle; route that through `using-agent-skills`
@@ -36,13 +36,17 @@ is an inferred mode at most.
 - `ship`: execute the task-matched plan ticket by ticket, merge through the protected path, run
   the configured release and deployment, verify the exact live revision, and close eligible work.
 - `build-all`: Execute `spec`, `plan`, and `ship` in order.
+- `timing-analysis`: run the full shared report on an existing task log without delivery work.
 
 An explicit named phase runs only that phase. Do not silently continue into later phases.
 
 ## Shared Contract
 
 - Treat `docs/tasks/TASK-{slug}.md` as the durable task record and source of task identity.
-- Derive `{slug}` only from `# Task Title`; derive `{epic-or-ticket-id}` only from
+  Standalone `timing-analysis` may use a validated existing log without a task; its entry reference
+  defines identity and the local artifact index for that case.
+- Derive `{slug}` only from `# Task Title` for task inputs; direct standalone log selection
+  uses the verified basename/header identity in its entry reference. Derive `{epic-or-ticket-id}` only from
   `Ticketing.Epic`. Never combine them in artifact filenames.
 - Before a routed skill creates or materially updates a workflow document or other supporting
   artifact, read and apply the temporary artifact-naming workaround in
@@ -57,6 +61,8 @@ An explicit named phase runs only that phase. Do not silently continue into late
   report both values; never follow an unrecorded platform under authority. The recovery is
   re-initialization: rerun `init` on the same task, which re-runs the preflight and rewrites only
   the drifted record values (see [references/initialization.md](references/initialization.md)).
+  Standalone analysis runs its shared report procedure without lifecycle routing or an init-record
+  prerequisite; it does not initialize missing historical state.
 - Use the provider recorded under `Ticket surface` for every ticket read and write. Never infer a
   provider from the host, Jira configuration, or available tools, and never switch providers
   mid-task.
@@ -74,6 +80,11 @@ An explicit named phase runs only that phase. Do not silently continue into late
 - Preserve unrelated work and stop on conflicting task identity or state.
 
 ## Authority
+
+- `timing-analysis` grants only local analysis/log/chart writes and verified asset indexing in an
+  existing matching task; no delivery or Jira mutation
+  authority. Its standalone entry does not require an Initialization Record, specification, plan,
+  or ticket inventory. Other grants require the current user instruction.
 
 - A direct `ship` invocation is one whose current user instruction names `ship` explicitly as this
   skill's mode, for example "Use $agent-task in ship mode for docs/tasks/TASK-{slug}.md". The
@@ -100,6 +111,9 @@ An explicit named phase runs only that phase. Do not silently continue into late
   deployment controls.
 
 ## Run the Selected Mode
+
+- For `timing-analysis`, read [references/standalone-timing-analysis.md](references/standalone-timing-analysis.md)
+  first; it validates the existing log before loading logging and the shared report processor.
 
 - For `init`, read [references/initialization.md](references/initialization.md) and
   [references/prerequisites.md](references/prerequisites.md), then use
@@ -151,7 +165,9 @@ An explicit named phase runs only that phase. Do not silently continue into late
 
 ## Verification
 
-Before reporting completion of any mode, confirm from read-backs, not from memory:
+Before reporting completion, confirm from read-backs, not from memory. Standalone `timing-analysis`
+uses its entry reference's report, asset, identity, and integrity checks; the following delivery
+checks apply to lifecycle modes and never require inventing missing historical task artifacts:
 
 - [ ] The task, specification, and plan named in the report exist at their slug-only paths and the
   `Initialization Record` is complete.

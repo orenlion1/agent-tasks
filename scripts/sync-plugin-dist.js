@@ -23,6 +23,8 @@ const files = [
   "skills/agent-task/assets/ticket-statuses.md",
   "skills/agent-task/assets/timing-analysis.md",
   "skills/agent-task/references/artifacts.md",
+  "skills/agent-task/references/analysis-processing.md",
+  "skills/agent-task/references/standalone-timing-analysis.md",
   "skills/agent-task/references/build-all.md",
   "skills/agent-task/references/shipping.md",
   "skills/agent-task/references/initialization.md",

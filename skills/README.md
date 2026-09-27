@@ -474,6 +474,7 @@ updates.
 | Create plan and tickets | `plan` | `docs/plans/PLAN-{slug}.md` and, when authorized, verified Jira inventory |
 | Ship the plan | `ship` | Ticket execution through protected merge, configured deployment, exact-revision live read-back, and Jira closure |
 | `spec`, `plan`, and `ship` continuously | `build-all` | Resumable execution of `spec`, `plan`, and `ship` |
+| Analyze an existing task log | `timing-analysis` | Shared full report and charts, independent of delivery |
 
 The `spec`, `plan`, `ship`, and `build-all` modes append to the task's exact Markdown
 `logs/LOG-{slug}.md` file. Each record contains all user-visible agent feedback and nested skill
@@ -595,13 +596,30 @@ to the parent separately. A phase without a verified key or Jira-write authority
 and records the exact unprojected gap. A closing terminal summary supplements the event stream
 rather than replacing earlier events.
 
+Run the same complete report independently on an existing log or matching task:
+
+```text
+Use $agent-task in timing-analysis mode for logs/LOG-simplify-modes.md
+Use $agent-task in timing-analysis mode for docs/tasks/TASK-simplify-modes.md
+```
+
+Standalone needs no specification, plan, Jira inventory, or completed delivery. It grants local
+analysis/log/chart writes and verified asset indexing in an existing matching task only. It never
+starts delivery or grants ticket, commit, push, merge, release, or deployment authority. A direct log
+can be analyzed without a task artifact; the report lists its verified assets. The
+[standalone entry](agent-task/references/standalone-timing-analysis.md) and automatic closure call
+one [full agent-executed processor](agent-task/references/analysis-processing.md), including the
+five local views, invocation charts, conditional usage, and render/byte verification. The Python
+chart renderer alone does not produce that full report. Reruns preserve frozen reports and assets;
+new raw analysis invocation events still append.
+
 Task-wide Timing Analysis is enabled by default. Only once every planned ticket completes,
 `ship` and `build-all` save one `## Timing Analysis` before the first raw `## Turn:` and its
 analytics prelude. Existing reports move intact without duplication or recalculation; raw records
 remain byte-for-byte unchanged. The Mermaid views use explicit timestamps, with elapsed time kept
 distinct from tool runtime, unobserved gaps labeled, and every block render-tested before it lands.
 
-At that Batch Closure boundary, the absent `~/.config/agent-task/timing-analysis.md` is seeded from
+At that Batch Closure boundary or standalone entry, the absent `~/.config/agent-task/timing-analysis.md` is seeded from
 [`assets/timing-analysis.md`](agent-task/assets/timing-analysis.md) using an exclusive no-clobber
 create and exact read-back. Existing user configuration is never overwritten by installation,
 update, or reinstall. To disable the task-wide bake, edit the persistent file to contain:
@@ -662,10 +680,11 @@ and analytics/closure without falling back to defaults; raw logging still contin
 [Timing Analysis Configuration](agent-task/references/turn-logging.md#timing-analysis-configuration).
 
 When both settings and host readiness permit it, task-wide Timing Analysis adds per-mode model
-usage graphs and a coverage table for observed `spec`, `plan`, and `ship` phases. Explicit child
+usage graphs and a coverage table for observed `spec`, `plan`, `ship`, and `timing-analysis` modes. Explicit child
 boundaries inside `build-all` support attribution without counting the same generation again under
-its parent. A pre-bake checkpoint bounds the still-active `ship` interval without claiming mode
-completion; its metrics are partial through that cutoff. Boundary-crossing, conflicting, and unmatched
+its parent. Analysis records its own leaf start and pre-bake cutoff, without claiming its true
+end. Its metrics are observed partial subtotals through that cutoff; later rendering, publication,
+and completion events never rebake the report. Ship remains a non-additive parent interval. Boundary-crossing, conflicting, and unmatched
 generations stay separate; missing
 metrics are unavailable, never zero. Input/output usage, explicit model execution duration, and
 source-reported cost/currency appear only when supported. Every observed mode gets a measured,

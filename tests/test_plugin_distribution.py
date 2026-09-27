@@ -23,6 +23,8 @@ RUNTIME_SKILL_FILES = (
     "assets/ticket-statuses.md",
     "assets/timing-analysis.md",
     "references/artifacts.md",
+    "references/analysis-processing.md",
+    "references/standalone-timing-analysis.md",
     "references/build-all.md",
     "references/shipping.md",
     "references/initialization.md",

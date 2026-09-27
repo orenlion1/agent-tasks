@@ -8,6 +8,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 POLICY = ROOT / "references" / "timing-analysis.md"
 LOGGING = ROOT / "references" / "turn-logging.md"
+PROCESSING = ROOT / "references" / "analysis-processing.md"
 BUILD_ALL = ROOT / "references" / "build-all.md"
 
 
@@ -58,7 +59,7 @@ class PerModeModelUsageTest(unittest.TestCase):
 
     def test_attribution_requires_identity_and_one_explicit_leaf_analysis_interval(self) -> None:
         self.require(
-            LOGGING,
+            PROCESSING,
             "Require a verified task/conversation match before mode attribution",
             "direct task/turn/mode tags must agree with the recorded boundaries",
             "generation start must be at or after the mode start and before the analysis interval end",
@@ -85,7 +86,7 @@ class PerModeModelUsageTest(unittest.TestCase):
 
     def test_duplicate_and_parent_records_cannot_inflate_usage(self) -> None:
         self.require(
-            LOGGING,
+            PROCESSING,
             "Deduplicate by source/context, conversation ID, and generation ID",
             "conflicting duplicates or missing stable IDs are excluded",
             "Assign each generation once to one leaf mode",
@@ -96,7 +97,7 @@ class PerModeModelUsageTest(unittest.TestCase):
 
     def test_duration_and_cost_require_explicit_source_semantics(self) -> None:
         self.require(
-            LOGGING,
+            PROCESSING,
             "model execution duration only from an explicit source field",
             "known unit and measurement semantics",
             "source-reported cost with its currency",
@@ -107,7 +108,7 @@ class PerModeModelUsageTest(unittest.TestCase):
 
     def test_partial_coverage_is_not_a_complete_total_or_zero(self) -> None:
         self.require(
-            LOGGING,
+            PROCESSING,
             "Missing values are unavailable, never zero; preserve explicit observed zero",
             "available/eligible generation counts for each metric",
             "Label partial aggregates as observed subtotals",
@@ -118,7 +119,7 @@ class PerModeModelUsageTest(unittest.TestCase):
 
     def test_report_groups_graphs_and_metrics_by_observed_mode_host_and_model(self) -> None:
         self.require(
-            LOGGING,
+            PROCESSING,
             "`### Per-Mode Model Usage` inside the task-wide Timing Analysis",
             "Group by observed lifecycle mode, coding host, provider, and model",
             "include `spec`, `plan`, and `ship` when observed",
@@ -131,7 +132,7 @@ class PerModeModelUsageTest(unittest.TestCase):
 
     def test_each_mode_has_a_measured_suggestion_or_a_specific_evidence_gap(self) -> None:
         self.require(
-            LOGGING,
+            PROCESSING,
             "For each observed mode, state an actionable suggestion",
             "name the supporting metric, value, coverage, and limitation",
             "When evidence is insufficient, say so and propose a specific next measurement",
@@ -140,7 +141,7 @@ class PerModeModelUsageTest(unittest.TestCase):
 
     def test_enrichment_preserves_local_views_frozen_cutoff_and_raw_bytes(self) -> None:
         self.require(
-            LOGGING,
+            PROCESSING,
             "The five local timing views remain sourced only from explicit timestamps",
             "never from telemetry",
             "exclude generations completing after the frozen cutoff",
