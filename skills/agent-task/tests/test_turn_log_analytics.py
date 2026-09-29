@@ -267,17 +267,33 @@ class TurnLogAnalyticsContractTest(unittest.TestCase):
         self.assertEqual(1, content.count(b"<!-- agent-task-timing-analysis:start -->"))
         self.assertEqual(1, content.count(b"<!-- agent-task-timing-analysis:end -->"))
         self.assertEqual(1, content.count(b"## Timing Analysis\n"))
-        raw = content[content.index(b"## Turn: "):]
+        raw_start = content.index(b"## Turn: ")
+        next_prelude = content.find(b"\n## Analytics Prelude\n", raw_start)
+        next_turn = content.find(b"\n## Turn: ", raw_start + len(b"## Turn: "))
+        raw_end = min(
+            position for position in (next_prelude, next_turn, len(content)) if position >= 0
+        )
+        raw = content[raw_start:raw_end]
         self.assertEqual(ENRICHED_REPORT_RAW_SHA256, hashlib.sha256(raw).hexdigest())
+        self.assertEqual(2, content.count(b"## Turn: "))
+        self.assertIn(b"## Turn: f31145ff-475b-4ff6-b702-170e8f522f3b", content)
+        self.assertIn(
+            b"## Analytics Prelude\n\nTurn: `f31145ff-475b-4ff6-b702-170e8f522f3b`",
+            content,
+        )
 
         report = content.split(b"<!-- agent-task-timing-analysis:start -->", 1)[1].split(
             b"<!-- agent-task-timing-analysis:end -->", 1
         )[0].decode("utf-8")
         self.assertEqual(1, report.count("2026-09-25T09:14:21-04:00"))
-        gantt = report.split("### End-to-End Gantt Timeline\n\n```mermaid\n", 1)[1].split("\n```", 1)[0]
+        gantt = report.split("### End-to-end Gantt timeline\n\n", 1)[1].split(
+            "```mermaid\n", 1
+        )[1].split("\n```", 1)[0]
         for label in (
-            "build-all parent", "spec", "plan", "ship to cutoff", "Pickup to PR open",
-            "PR 522 open to merge", "Merge to Jira Done", "Frozen report cutoff",
+            "build-all parent", "spec", "plan", "ship to cutoff", "section E1 / SAMPLE-0741",
+            "To Do read-back", "In Progress at cutoff", "section T1 / SAMPLE-0742",
+            "Pickup to PR open", "PR 522 open to protected merge", "Jira Done",
+            "Frozen report cutoff",
         ):
             with self.subTest(lane=label):
                 self.assertTrue(label in gantt, f"missing Gantt lane: {label}")
