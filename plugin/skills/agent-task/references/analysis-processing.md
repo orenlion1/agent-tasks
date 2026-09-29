@@ -1,8 +1,10 @@
 # Shared Timing Analysis Processing
 
 This is the complete agent-executed report workflow for both entry points: standalone
-`timing-analysis` and automatic `ship`/`build-all` Batch Closure. The Python renderer supplies
-invocation charts only; it does not replace this full report procedure.
+`timing-analysis` and automatic `ship`/`build-all` Batch Closure. The Python invocation renderer
+and scoped AgentO11y retrieval helper supply evidence; neither replaces this full report procedure.
+Use `logs/LOG-simplify-ticket-headers.md` as a worked example of sequence detail, reconciled
+usage, coverage, and graphs.
 
 ## Analysis Invocation
 
@@ -64,8 +66,13 @@ This is task-wide and distinct from the per-turn `## Analytics Prelude` in
 remain sourced only from explicit timestamps already recorded in the log, GitHub, and Jira — never
 from telemetry; conditional per-mode enrichment is separate below. A
 disabled bake produces no Timing Analysis mutation; an enabled but unavailable log fails closed
-instead of skipping silently. The bake is idempotent on rerun and never duplicates or regenerates
-an existing report.
+instead of skipping silently. An automatic bake or ordinary standalone rerun is idempotent and
+never duplicates or regenerates an existing report. An explicit user request to enrich or improve
+an existing report is a narrow derived-report refresh: preserve its frozen cutoff and the entire
+pre-bake raw region, including title and schema bytes; stage and verify only the requested report
+and its task-stem assets. Do not use later evidence to revise frozen timing totals. Record the
+later telemetry query timestamp and coverage separately. A request to run standalone analysis
+without a refresh instruction keeps the report frozen.
 
 Place the complete report after the log title and schema and before the first raw `## Turn:`.
 If present, place it before the first turn's `## Analytics Prelude`, keeping that prelude immediately
@@ -73,7 +80,8 @@ beside its own turn. This applies to any turn ID, without matching a particular 
 still append at EOF.
 
 When an existing report is below the raw turns, relocate the complete existing report byte-for-byte;
-never recalculate it or change its frozen cutoff. A report already in the required position is a no-op.
+never recalculate it or change its frozen cutoff. A report already in the required position is a no-op
+unless the user explicitly requested a derived-report refresh.
 An explicit presentation request may relocate an existing report even for a completed task or a disabled
 bake, without reopening the task or running the bake. Automatic placement remains part of enabled,
 eligible closure; never backfill or reopen completed tasks solely to change presentation.
@@ -94,17 +102,41 @@ trigger a recursive bake.
 
 Include exactly these five local timing views, computed only from explicit timestamps:
 
-- An end-to-end Gantt timeline of the task's elapsed wall-clock phases.
+- An end-to-end Gantt timeline of the task's elapsed wall-clock lifecycle and delivery phases.
 - An evidence-driven end-to-end sequence diagram whose participant count follows the observed record.
 - A Copilot request-to-review latency chart.
 - A review feedback-loop diagram.
 - A compact table of totals, medians, and ranges.
 
-In the sequence, distinguish action timestamps from later read-backs. REST `201` proves request acceptance only,
-not a submitted review. Show recorded modes, user decisions, ticket actions, tests, review, pull request, CI,
-and merge interactions with their justified participants from the first recorded mode start through the cutoff;
-exclude events after the frozen cutoff.
-Label missing outcomes unobserved instead of inventing them.
+Title the first view `### End-to-end Gantt timeline`. Use
+`logs/LOG-discoverable-turn-log-and-ticket-schemas.md` as the lane-detail example: show evidenced
+lifecycle modes, a separate lane group for each observed
+ticket, ticket pickup to PR opening, PR opening to protected merge or closure, Jira Done milestones,
+and the frozen cutoff. When a task has multiple PR attempts, retain the closed-unmerged attempts
+and their endpoints instead of folding them into one generic phase bar. Add an exact endpoint and
+source table beside the Gantt; distinguish provider action times from later local read-backs and
+mark overlapping parent/child lanes non-additive. Do not substitute generic `P1`/`P2` bars for
+known modes, tickets, and PRs. If a mode start is estimated, backfilled, or absent, label its bar
+an observed window with the true start unavailable; never present it as an exact mode duration.
+Describe an upper or lower bound only when explicit endpoint evidence supports that direction.
+For legacy logs without canonical mode boundaries, show only supported observed windows and state
+which lifecycle mode durations cannot be recovered. A separate non-overlapping phase table may
+define response-usage buckets for the sequence, without replacing these delivery lanes.
+
+Title the view `### Evidence-driven sequence`. Match the detail of the ticket-headers example:
+show each evidenced mode handoff, user decision, ticket transition, test result, review request or
+submission, pull request creation, CI check, protected merge, and relevant closure read-back as
+separate interactions with only the participants observed in this task. Distinguish action
+timestamps from later read-backs and label each timestamped arrow `T+<elapsed>` from one named
+task-start origin, not a clock time or operation duration. REST `201` proves request acceptance only,
+not a submitted review. State the exact external action times and later local observation times
+in adjacent prose or an evidence table. Show recorded modes, user decisions, ticket actions, tests,
+review, pull request, CI, and merge interactions from the first recorded mode start through the
+cutoff; exclude events after the frozen cutoff from timing and usage totals. If later closure events
+help readers follow the sequence, put an explicit after-cutoff separator before them. Label missing
+outcomes unobserved instead of inventing them. When response-level usage is reconciled below, add
+compact phase notes with counted response and token subtotals and an adjacent exact-value table;
+never attribute those tokens to an individual Jira, GitHub, Copilot, tool, or user arrow.
 
 For a new enabled bake, calculate each eligible `## Turn:` independently, then combine its
 durations into one mode chart and one skill chart pair for the log. Exclude inter-turn gaps from
@@ -130,7 +162,9 @@ eligible, state that in the chart subsection without inventing output.
 
 The renderer may refresh its own existing chart assets when a log changes before the bake. Once an
 existing frozen task-wide report is found, do not regenerate or overwrite its chart assets or
-links. Publish only after all report Mermaid blocks and staged charts render successfully; a
+links on an ordinary rerun. An explicit user-directed derived-report refresh may replace only
+the affected task-stem charts after staging and the same read-back checks. Publish only after all
+report Mermaid blocks and staged charts render successfully; a
 render failure leaves the repository unchanged relative to the pre-publication snapshot.
 Append-only raw failure events may follow; the report and chart assets stay untouched. Check existing chart paths for symlinks, invalid
 content, unrelated ownership, or concurrent changes before replacement. Read back every published
@@ -154,7 +188,9 @@ After the analysis start/cutoff events append, establish a preservation snapshot
 and stage the candidate outside the log. Keep later raw events out of the publication transaction. Compare the original and candidate
 with only the identified Timing Analysis region excluded: raw bytes and their order are identical,
 and title/schema and per-turn preludes are unchanged. For relocation, also verify the existing report
-bytes are identical. Confirm exactly one task-wide report precedes the first raw turn and its prelude.
+bytes are identical. For an explicit refresh, preserve its cutoff and compare every byte outside
+the identified report region, including pre-bake header metadata. Confirm exactly one task-wide
+report precedes the first raw turn and its prelude.
 Immediately before saving, re-read the target and compare it with the original snapshot; concurrent
 changes abort the write and require rebuilding from a fresh snapshot. Read the saved file back and
 repeat the byte, count, and order checks; report the updated file path and verification evidence.
@@ -166,12 +202,35 @@ Preserve all other files. On relocation of an existing report, mutate only the s
 
 ### Per-Mode Model Usage
 
-For a new enabled bake, include `### Per-Mode Model Usage` inside the task-wide Timing Analysis
+For a new enabled bake or an explicit user-directed derived-report refresh, include `### Per-Mode Model Usage` inside the task-wide Timing Analysis
 markers, after the five local timing views and invocation charts. Apply the shared two-toggle readiness gate and the
 [Analytics Prelude's user-scoped read-only query and redaction rules](turn-logging.md#analytics-prelude). On disabled or unavailable
 AgentO11y enrichment, record only the exact skip reason here; generate no enriched graphs or
 enrichment-based suggestions. An `Enabled: false` bake adds no section. Existing reports remain
-frozen: never backfill an existing report for newly available telemetry.
+frozen on automatic and ordinary standalone runs: never backfill an existing report for newly
+available telemetry without an explicit user request. Even on a requested refresh, later retrieval
+does not move the original analysis cutoff or introduce post-cutoff evidence into frozen totals.
+
+When the selected log contains a Codex session ID, run
+`scripts/retrieve_agento11y_usage.py` with `--from`, `--to`, and `--conversation-id` from the
+validated log and bounded task interval. Pass `--expected-cwd` when its exact worktree is verified;
+otherwise independently verify the unique conversation/worktree match before attribution. The
+helper reads the active host's effective `config.tags.user` from `agento11y doctor --json`, obtains
+the current gcx context, and applies `span.agento11y.tag.user` on the server-side conversation
+search. It never embeds a particular username. It retrieves only the selected conversation ID from
+that scoped search and returns generation IDs, timestamps, model identity, and usage; captured
+prompts, tool payloads, user tag, worktree path, and raw errors are not printed. The scoped search
+must fit within one complete page; narrow the time range if it does not. Do not switch to an
+unfiltered search or use a detail ID that was not found by the exact-user search.
+
+The AgentO11y doctor lookup and each gcx search and detail request get one initial attempt and up
+to five retries for transient HTTP 429/5xx, timeout, or connection failures, with bounded backoff. A temporarily empty scoped
+search also gets those five retries when the log supplies a known conversation ID. Authentication,
+filter rejection, unsafe identity, mismatched user/worktree, malformed data, and incomplete pages
+fail closed without a broader query. After exhaustion, mark only AgentO11y enrichment unavailable
+with the sanitized retrieval reason and attempt count; keep the five local timing views. Run no
+retrieval when either enrichment toggle is disabled. Other coding hosts use the same exact-user,
+bounded-retry, completeness, and safe-projection rules with their supported host identity source.
 
 Require a verified task/conversation match before mode attribution; bound queries to the task's
 recorded intervals and exclude generations completing after the frozen cutoff. Consistent direct
@@ -199,6 +258,25 @@ both child and parent totals. `build-all` rollups are non-additive and show thei
 parent-only records remain unassigned. Retain per-generation values and never sum cumulative
 metadata again; cumulative-only usage without a verified per-generation delta stays unavailable.
 
+For a generation crossing mode or phase boundaries, use finer host-native per-response usage only
+when the source records have stable session and response identity, explicit completion timestamps,
+and the same measured token fields. Identify compaction by an explicit compaction event linked to
+its response ID; exclude only a compaction response demonstrably omitted by the matched AgentO11y
+generation, and report its values separately. Sum every other response in the complete matched
+generation and reconcile input, cached input, output, reasoning output, and total tokens exactly
+to the AgentO11y usage fields. Check that cached input is within input and reasoning output within
+output. If any field, identity, scope, or equality check fails, do not make response-level mode or
+sequence claims; retain the generation-level exclusion and explain the gap. Never prorate a
+generation by elapsed time or treat an excluded compaction response as zero.
+
+Once reconciled, place response usage in the leaf-mode and sequence-phase intervals containing its
+completion timestamp. A response whose start could cross a child-mode boundary remains unassigned
+unless a trustworthy start is recorded. Exclude completions after the frozen cutoff from the
+pre-cutoff subtotal. Label each bucket `observed subtotal`, list counted versus eligible response
+records, and keep parent envelopes non-additive. A response's tokens describe that response; they
+do not measure the cost or runtime of the nearby repository, Jira, GitHub, Copilot, or user action.
+Use the ticket-headers sequence and usage tables as the presentation example.
+
 Group by observed lifecycle mode, coding host, provider, and model; include `spec`, `plan`, and
 `ship` when observed; include `timing-analysis` when observed, including its frozen partial interval. Never infer coding host from the model name; absent identifiers are
 unavailable. Render supported generation-count and token-composition graphs with an adjacent
@@ -206,6 +284,13 @@ exact-value and coverage table. Use compact labels mapped to exact observed iden
 group report unique generation count and supported input, output, cached input, and reasoning usage;
 avoid double-counting cached input within input or reasoning within output. Compute fresh input or
 shares only with documented compatible partitions and a nonzero denominator.
+When exact response reconciliation supports finer mode totals, render observed input/output token
+volume and cached/fresh-input plus reasoning/other-output composition by mode. Show separate scales
+for very different input and output magnitudes, preserve exact values in the neighboring table,
+omit zero or unavailable logarithmic points, and distinguish unassigned and parent rows from plotted
+leaf modes. Stage dark and light PNG/SVG charts, verify table/chart agreement, and visually inspect
+both themes before publication. A task-specific renderer may follow the ticket-headers example;
+it must read the report table rather than duplicate values in chart code.
 
 Report model execution duration only from an explicit source field with known unit and measurement
 semantics; generation spans remain end-to-end agent spans and never substitute for model execution.

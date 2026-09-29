@@ -39,6 +39,7 @@ const files = [
   "skills/agent-task/scripts/resolve_task_names.sh",
   "skills/agent-task/scripts/resolve_turn_runtime.py",
   "skills/agent-task/scripts/render_invocation_elapsed.py",
+  "skills/agent-task/scripts/retrieve_agento11y_usage.py",
 ];
 
 function listFiles(directory, prefix = "") {

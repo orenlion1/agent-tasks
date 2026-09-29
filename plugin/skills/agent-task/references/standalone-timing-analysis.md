@@ -30,9 +30,15 @@ with the same task, mode, and host turn identity. Do not load ticket statuses or
 
 Invoke [analysis-processing.md](analysis-processing.md) exactly once. It owns configuration
 validation, analysis start/cutoff/end events, disabled outcomes, existing frozen reports, all five
-local timing views, invocation charts, conditional usage, staged rendering, and raw-byte checks.
+local timing views, the detailed evidence-driven sequence, invocation charts, scoped AgentO11y
+retrieval with five transient retries, reconciled per-mode and sequence-phase usage, staged
+rendering, and raw-byte checks.
 A missing telemetry field or historical endpoint gets its precise unavailable label; supported
-local measurements still render. A frozen report and its chart assets stay unchanged on rerun.
+local measurements still render. A frozen report and its chart assets stay unchanged on an ordinary
+rerun. When the user explicitly requests enrichment or a presentation update to that report,
+refresh only the derived report and its affected task-stem assets under the shared processor's
+frozen-cutoff, raw-byte, staging, and read-back checks. Use the ticket-headers log linked there as
+the target level of sequence detail and metric coverage.
 
 When a matching task exists, record verified assets in its Supporting Artifacts without changing
 delivery state. Otherwise use the report's local artifact list; verify it after publication.

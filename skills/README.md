@@ -610,14 +610,20 @@ can be analyzed without a task artifact; the report lists its verified assets. T
 [standalone entry](agent-task/references/standalone-timing-analysis.md) and automatic closure call
 one [full agent-executed processor](agent-task/references/analysis-processing.md), including the
 five local views, invocation charts, conditional usage, and render/byte verification. The Python
-chart renderer alone does not produce that full report. Reruns preserve frozen reports and assets;
-new raw analysis invocation events still append.
+chart renderer alone does not produce that full report. Ordinary reruns preserve frozen reports
+and assets; an explicit user request can refresh derived presentation or enrichment while preserving
+the original cutoff and raw bytes. New raw analysis invocation events still append.
 
 Task-wide Timing Analysis is enabled by default. Only once every planned ticket completes,
 `ship` and `build-all` save one `## Timing Analysis` before the first raw `## Turn:` and its
 analytics prelude. Existing reports move intact without duplication or recalculation; raw records
 remain byte-for-byte unchanged. The Mermaid views use explicit timestamps, with elapsed time kept
 distinct from tool runtime, unobserved gaps labeled, and every block render-tested before it lands.
+The Gantt keeps separate observed lifecycle and ticket lanes, PR-open to merge or closure intervals,
+Jira Done milestones, and the frozen cutoff, with exact endpoint sources beside the chart. The
+[discoverable turn-log example](../logs/LOG-discoverable-turn-log-and-ticket-schemas.md#end-to-end-gantt-timeline)
+shows this level of delivery detail; a backfilled or estimated mode start is labeled an upper-bound
+window, never an exact mode duration.
 
 At that Batch Closure boundary or standalone entry, the absent `~/.config/agent-task/timing-analysis.md` is seeded from
 [`assets/timing-analysis.md`](agent-task/assets/timing-analysis.md) using an exclusive no-clobber
@@ -672,9 +678,16 @@ AgentO11y means no enrichment discovery, doctor, installation prompts or telemet
 
 Enabled queries also require installed `agento11y` and `gcx`, configured integration for the active
 coding host, and that host's verified effective `user` tag and matching context. Apply that filter
-before bounded conversation matching. Missing or ambiguous identity skips only
-telemetry; it never permits an unfiltered query. Local R1 intervals, R8 coverage, and other supported
-views continue from their evidence. Invalid/unreadable policy blocks init before identity resolution
+as `span.agento11y.tag.user` through `gcx agento11y conversations search --filters` before bounded
+conversation matching; the CLI help's filter-key list omits this working custom span field.
+Missing or ambiguous identity skips only telemetry; it never permits an unfiltered query.
+For a known Codex session ID, the scoped [retrieval helper](agent-task/scripts/retrieve_agento11y_usage.py)
+returns usage metadata without prompts, tool content, or a hard-coded user tag. Each gcx search or
+detail request makes one initial attempt plus five retries for transient 429/5xx, timeout, or
+connection errors; a briefly empty scoped search for the known session also retries. Other
+failures stop without broadening the query.
+Local R1 intervals, R8 coverage, and other supported views continue from their evidence.
+Invalid/unreadable policy blocks init before identity resolution
 and analytics/closure without falling back to defaults; raw logging still continues. See the shared
 [timing policy](agent-task/references/timing-analysis.md) and
 [Timing Analysis Configuration](agent-task/references/turn-logging.md#timing-analysis-configuration).
@@ -683,14 +696,20 @@ When both settings and host readiness permit it, task-wide Timing Analysis adds 
 usage graphs and a coverage table for observed `spec`, `plan`, `ship`, and `timing-analysis` modes. Explicit child
 boundaries inside `build-all` support attribution without counting the same generation again under
 its parent. Analysis records its own leaf start and pre-bake cutoff, without claiming its true
-end. Its metrics are observed partial subtotals through that cutoff; later rendering, publication,
+end. A generation crossing boundaries can support finer response-level usage only when host-native
+response records reconcile exactly to its AgentO11y metrics. The
+[ticket-headers example](../logs/LOG-simplify-ticket-headers.md#timing-analysis) shows an
+evidence-driven sequence with elapsed `T+` arrows, phase usage notes, exact-value tables, and
+dark/light token volume and composition charts. Its metrics are observed partial subtotals through
+the cutoff; later rendering, publication,
 and completion events never rebake the report. Ship remains a non-additive parent interval. Boundary-crossing, conflicting, and unmatched
 generations stay separate; missing
 metrics are unavailable, never zero. Input/output usage, explicit model execution duration, and
 source-reported cost/currency appear only when supported. Every observed mode gets a measured,
 qualified next step, or an explicit insufficient-evidence statement and a next measurement.
 The report identifies its source, query time, analyzed interval, frozen cutoff, and exclusions.
-Dependency/retrieval gaps preserve the five local timing views; existing reports remain frozen.
+Dependency/retrieval gaps preserve the five local timing views; existing reports remain frozen on
+ordinary reruns.
 
 ## Resume a Task
 

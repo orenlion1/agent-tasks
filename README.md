@@ -4,12 +4,11 @@
 
 Agent Skills makes the agent capable. **agent-tasks makes the work follow your standards.**
 
-Use `agent-task` to route a defect or enhancement through the lifecycle with consistent artifacts,
-ticket transitions, and durable resume evidence.
+Use `agent-task` to route a defect or enhancement through a lifecycle with durable artifacts,
+tickets, and resume evidence.
 
 [`agent-skills`](https://github.com/addyosmani/agent-skills) supplies the engineering workflows.
-[`agent-task`](skills/agent-task/SKILL.md) is the customization layer that applies those workflows
-to one task, with a default lifecycle and persistent prerequisites your organization can customize.
+[`agent-task`](skills/agent-task/SKILL.md) applies them to one task; you can customize prerequisites.
 
 The workflow adds:
 
@@ -46,11 +45,8 @@ by task. See the [delivery routing diagram](docs/diagrams/TASK-FLOW-DIAGRAM.md).
 
 ## Quick Start
 
-You can use the default workflow immediately if your bug tracker uses `To Do`, `In Progress`,
-`Blocked`, `In Review`, and `Done`.
-
-The normal path is `To Do` → `In Progress` → `In Review` → `Done`. `Blocked` records work that
-cannot advance until an external condition changes.
+The default bug tracker uses `To Do` → `In Progress` → `In Review` → `Done`; `Blocked` records an
+external dependency.
 
 Installation requires repository read access; private forks or mirrors need matching credentials.
 Prefer a supported host's native plugin:
@@ -99,7 +95,7 @@ Then start a new session and confirm `agent-task` is listed.
 
 ## How the native plugin is packaged
 
-Codex and Claude Code install a dedicated 26-file runtime distribution under `plugin/`, generated
+Codex and Claude Code install a dedicated 27-file runtime distribution under `plugin/`, generated
 from canonical `skills/agent-task` sources; CI excludes repository-only maintenance files and
 verifies a pristine reinstall. Stable OpenCode 1.18 lacks the V2 skill transform, so use the
 per-skill fallback below there; the [skills guide](skills/README.md) covers that boundary.
@@ -182,16 +178,11 @@ ask the agent:
 Use $agent-task init
 ```
 
-`init` opens the task draft in your editor. After you save and close it, `init` validates
-prerequisites, establishes the feature checkout, and creates its durable task record. After checkout
-read-back, the configured IDE integration opens a separate window and terminal in the worktree when
-supported. IDE launch support excludes IDE window/terminal read-back (identity, terminal start,
-sentinel, cwd): any configured IDE (VS Code, Zed, Cursor, or another) may receive the request without
-a provider. Read-back is optional and does not gate IDE launch; an accepted launch records
-`ide_launch=passed; ready_in_new_window=true`, meaning launch accepted rather than independent window
-or terminal read-back. If the launch
-operation is unavailable or fails, preserve the checkout and record `ide_launch=unavailable` or
-`ide_launch=failed` with `ready_in_new_window=false`.
+`init` opens the task draft. After you save and close it, `init` validates prerequisites, creates
+the feature checkout and task record, and requests a new IDE window/terminal when configured.
+`ide_launch=passed; ready_in_new_window=true` records accepted launch, without independent
+window/terminal read-back. Unavailable or failed launch preserves the checkout and records
+`ready_in_new_window=false`.
 The shortest complete route is:
 
 ```text
@@ -246,12 +237,16 @@ repository.
 `spec`, `plan`, `ship`, and `build-all` log feedback/skills to `logs/LOG-{slug}.md`;
 shipping updates bug-tracking tickets.
 
-`## Timing Analysis`, enabled by default after every planned ticket completes, precedes raw turns,
-preserving reports and records byte-for-byte: explicit timestamps, elapsed versus runtime, unobserved
-gaps, render-tested diagrams.
+`## Timing Analysis` is enabled by default after every planned ticket completes. It precedes raw
+turns and preserves them byte-for-byte. Its render-tested Gantt uses explicit timestamps for
+lifecycle, ticket, PR, Jira Done, and cutoff lanes; elapsed intervals are distinct from runtime,
+and unobserved gaps remain labeled. The sequence uses elapsed `T+` arrows. Reconciled AgentO11y
+responses can add per-mode and sequence-phase token subtotals. See the
+[Gantt](logs/LOG-discoverable-turn-log-and-ticket-schemas.md#end-to-end-gantt-timeline) and
+[enriched sequence](logs/LOG-simplify-ticket-headers.md#evidence-driven-sequence) examples.
 
-Closure or standalone analysis creates `~/.config/agent-task/timing-analysis.md` if absent; update/reinstall never overwrite
-it. To disable the bake:
+Closure or standalone analysis creates `~/.config/agent-task/timing-analysis.md` if absent;
+updates never overwrite it. To disable the bake:
 
 ```markdown
 # Timing Analysis
@@ -261,7 +256,7 @@ Schema: `agent-task-timing-analysis/v1`
 - **Enabled:** `false`
 ```
 
-Opt out before closure; re-enable with:
+Re-enable with:
 
 ```markdown
 - **Enabled:** `true`

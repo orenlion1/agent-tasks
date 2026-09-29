@@ -182,9 +182,29 @@ Verify the query context and exact `user` tag from the active coding host's effe
 configuration using only safe metadata, including environment override precedence. The identity
 must belong to that verified context; never guess from OS identity, task examples, or cached values.
 Apply the exact tag as a server-side filter before any turn/conversation discovery request. Check
-the supported query interface first; never invent a filter key. Missing or ambiguous user identity,
+the supported query interface first; never invent a filter key. For `gcx agento11y conversations
+search`, the exact tag field is `span.agento11y.tag.user`. Once the effective tag is verified, set
+`--filters` to `span.agento11y.tag.user = "<verified-user-tag>"`, replacing the placeholder with
+that tag, never a fixed example value. The `gcx` help's filter-key list is not exhaustive for
+custom span attributes. Check that `--filters` is available, then make a bounded, read-only scoped
+query with this field, `--from`, `--to`, and `--page-size 1` to verify acceptance. Capture the
+response privately and verify the returned user scope before using any record. An empty result
+does not mean the filter is unsupported; report no matched conversation for that interval. An
+actual rejection of the scoped filter or a returned record outside the verified user scope blocks
+enrichment. If the verified tag cannot be represented safely in the filter expression, skip
+enrichment. Missing or ambiguous user identity,
 unsupported server-side filtering, unavailable dependencies/context, or failed queries skip only
 telemetry enrichment with the precise reason; never fall back to an unfiltered request.
+
+For a validated Codex session ID, use `scripts/retrieve_agento11y_usage.py` from this skill
+directory for the bounded search and selected conversation detail. It derives the effective tag
+at runtime, projects only generation metadata and usage, and gives its doctor lookup and each gcx
+data request one initial attempt plus five retries for transient HTTP 429/5xx, timeout, or
+connection errors. A
+temporarily empty scoped search gets the same retries for that known session ID. Authentication,
+filter, identity, and pagination failures stop without unfiltered fallback; after retry exhaustion,
+record the sanitized unavailable reason and continue supported local views. Apply the same bounded
+retry and exact-user behavior when another host requires its own verified identity source.
 
 Verify active-session hook trust independently from installed-plugin and connectivity diagnostics.
 Verify the supported exact-user server-side query interface before any conversation discovery; an

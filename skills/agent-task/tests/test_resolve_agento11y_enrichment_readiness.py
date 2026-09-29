@@ -52,6 +52,26 @@ class ResolveAgentO11yReadinessTest(unittest.TestCase):
         discovery = text.index("Bound the filtered search to the turn and its boundary-crossing candidates")
         self.assertLess(readiness, discovery)
 
+    def test_gcx_custom_span_user_filter_is_checked_with_a_scoped_query(self) -> None:
+        text = self.require(
+            LOGGING,
+            "`span.agento11y.tag.user`",
+            '`span.agento11y.tag.user = "<verified-user-tag>"`',
+            "never a fixed example value",
+            "help's filter-key list is not exhaustive",
+            "bounded, read-only scoped query",
+            "An empty result does not mean the filter is unsupported",
+            "actual rejection of the scoped filter or a returned record outside the verified user scope",
+            "never fall back to an unfiltered request",
+        )
+        self.assertLess(text.index("exact `user` tag"), text.index("`span.agento11y.tag.user`"))
+        self.assertNotIn("example-user", text)
+        self.require(
+            POLICY,
+            "`span.agento11y.tag.user`",
+            "do not infer unsupported filtering from `gcx` help alone",
+        )
+
     def test_disabled_policy_suppresses_diagnostics_but_keeps_local_views(self) -> None:
         self.require(
             POLICY,

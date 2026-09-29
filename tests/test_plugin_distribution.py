@@ -39,6 +39,7 @@ RUNTIME_SKILL_FILES = (
     "scripts/resolve_task_names.sh",
     "scripts/resolve_turn_runtime.py",
     "scripts/render_invocation_elapsed.py",
+    "scripts/retrieve_agento11y_usage.py",
 )
 ALLOWED_FILES = {
     "LICENSE",

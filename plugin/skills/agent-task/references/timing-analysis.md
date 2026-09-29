@@ -67,7 +67,10 @@ successful doctor exit do not prove that the active session can export or retrie
 Verify active-session hook trust and the supported exact-user server-side query interface before
 any conversation discovery; if either is unavailable, report the precise dependency blocker and
 perform no unfiltered conversation discovery. Verify the exact configured `user` tag from the
-active host before applying it as the server-side filter.
+active host before applying it as the server-side filter. For `gcx` conversation search, use
+`span.agento11y.tag.user` with the verified tag as specified in
+[turn-logging.md](turn-logging.md#analytics-prelude); do not infer unsupported filtering from `gcx`
+help alone. Check acceptance with a bounded scoped request and keep its response private.
 
 When `AgentO11y Enabled` is true and conversation export is incomplete, report that generation
 export is unavailable and identify only the missing configuration fields by name:
