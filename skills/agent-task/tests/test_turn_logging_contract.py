@@ -480,6 +480,35 @@ class TurnLoggingContractTest(unittest.TestCase):
                 self.assertIn(phrase, processing)
         self.assertIn("requested presentation repair", self.logging_contract())
 
+    def test_chart_theme_fidelity_is_verified_separately_from_contrast(self) -> None:
+        processing = self.processing_contract()
+        for phrase in (
+            "Theme fidelity and text contrast are separate acceptance criteria",
+            "host's configured Mermaid theme",
+            "not the operating system's color preference",
+            "native large surfaces and unboxed colors",
+            "targeted outside-label correction",
+            "small paired boxes",
+            "matching explicit canvas background",
+            "same inherited source under light and dark host configurations",
+            "opposite browser color preference",
+            "mixed diagram order",
+            "composited section bands",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertTrue(phrase in processing, f"Missing shared theme rule: {phrase}")
+        self.assertFalse("Gantt section bands use explicit neutral fills" in processing,
+                         "The shared policy must not require fixed light section bands")
+        logging = self.logging_contract()
+        for phrase in (
+            "theme fidelity separately from contrast",
+            "inherited host theme",
+            "matching export backgrounds",
+            "small paired boxes",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertTrue(phrase in logging, f"Missing prelude theme rule: {phrase}")
+
     def test_timing_analysis_calculation_rules_are_explicit(self) -> None:
         contract = self.processing_contract()
 

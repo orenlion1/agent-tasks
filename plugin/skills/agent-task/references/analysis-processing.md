@@ -183,6 +183,10 @@ the compact phase label; `issue.text` is the full plain label for the endpoint t
 `issue.mermaid` is escaped diagram text with generated line breaks; `diagram` is the init directive
 to place before `gantt`, `sequenceDiagram`, or `flowchart`. Repeat with the appropriate `kind`
 (`gantt`, `sequence`, `flowchart`); use `inherit` for embedded reports and `light`/`dark` for exports.
+`inherit` follows the host's configured Mermaid theme, not the operating system's color preference.
+For explicit exports, select the requested Mermaid theme and a matching explicit canvas background;
+for example, Mermaid CLI uses `-t default -b '#ffffff'` for light and
+`-t dark -b '#0b1220'` for dark. A transparent SVG does not set the surrounding page's background.
 Numeric `layout` overrides are bounded per diagram. Start Gantt at width 1400 and left padding 360;
 increase space and adjust wrapping for the actual longest label. Never clip or abbreviate a title
 to fit a fixed width. A missing recorded title is `null` and displays `title unavailable`.
@@ -231,8 +235,11 @@ after-cutoff separator. Do not drop evidence to simplify presentation.
 
 The shared directives pair boxed text `#111827` with explicit gray, blue or yellow fills and visible
 borders. Keep unboxed labels, arrows, and axes theme-appropriate; no blanket text-color override.
-Gantt section bands use explicit neutral fills paired with section titles and outside labels;
-exercise all four alternating section styles and short active/done bars when checking contrast.
+Preserve native large surfaces and unboxed colors, including Gantt section bands and titles.
+Use the helper's targeted outside-label correction to inherit theme-appropriate Gantt text when
+active/done bar styles would otherwise override it. Keep intentional small paired boxes readable;
+do not recolor all text, remove every fill, or force light panels across a dark chart.
+Exercise all four alternating section styles and short active/done bars when checking contrast.
 Sequence numbers use white 18px bold digits on blue radius-10 circles with no stroke; keep the
 quote-free marker selector, actor/note semibold layout settings and at least 24px box margin.
 Number size and spacing must preserve message order without obscuring labels. Flowchart styling
@@ -240,8 +247,14 @@ covers SVG text and HTML labels. The invocation renderer reuses the shared Gantt
 preserving its separate mode palette, width and exact-duration key.
 
 Render representative Gantt, sequence and flowchart diagrams in light and dark themes before
-publication. Check effective exported styles and computed foreground/background contrast, including
-outside Gantt labels and flowchart edge labels; successful rendering alone does not prove CSS applied.
+publication. Theme fidelity and text contrast are separate acceptance criteria: broad surfaces must
+retain the selected theme even when a mismatched surface has readable text. Check effective exported
+styles and computed foreground/background contrast, including composited section bands, outside
+Gantt labels and flowchart edge labels; successful rendering alone does not prove CSS applied.
+Render the same inherited source under light and dark host configurations with an opposite browser
+color preference, and explicit source themes under the opposite host theme with matching canvases.
+Check mixed diagram order in one host session to detect leaked theme state or CSS between charts.
+Reject both unintended light broad regions in dark output and blanket recoloring of paired boxes.
 Visually inspect full titles/keys, wrapped labels, note fit, arrows and single- and double-digit
 sequence numbers, verifying all numbers and message order. Use observed participant counts, and test
 long labels and different counts when changing shared presentation. Wait for fonts and layout to settle

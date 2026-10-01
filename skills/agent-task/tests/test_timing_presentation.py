@@ -181,17 +181,23 @@ class TimingPresentationTest(unittest.TestCase):
         self.assertEqual(600, config["sequence"]["noteFontWeight"])
         self.assertGreaterEqual(config["sequence"]["boxMargin"], 24)
 
-    def test_all_gantt_section_bands_pair_unboxed_labels_with_neutral_surfaces(self):
+    def test_gantt_keeps_broad_surfaces_and_outside_text_with_selected_theme(self):
         for theme in ("inherit", "light", "dark"):
             with self.subTest(theme=theme):
                 config = presentation.mermaid_config("gantt", theme)
                 variables = config["themeVariables"]
-                self.assertEqual("#111827", variables["taskTextOutsideColor"])
-                self.assertEqual("#e2e8f0", variables["sectionBkgColor"])
-                self.assertEqual("#e2e8f0", variables["sectionBkgColor2"])
-                self.assertEqual("#f1f5f9", variables["altSectionBkgColor"])
-                self.assertIn(".section { opacity: 1 !important; }", config["themeCSS"])
-                self.assertIn(".sectionTitle { fill: #111827 !important; }", config["themeCSS"])
+                for native in ("sectionBkgColor", "sectionBkgColor2", "altSectionBkgColor",
+                               "taskTextOutsideColor", "textColor", "titleColor"):
+                    self.assertNotIn(native, variables)
+                css = config["themeCSS"]
+                self.assertNotRegex(css, r"\.section(?:Title)?\s*\{")
+                self.assertNotIn("prefers-color-scheme", css)
+                self.assertIn("text.taskTextOutsideLeft[class], text.taskTextOutsideRight[class] "
+                              "{ fill: inherit !important; }", css)
+                # Local task boxes stay paired while their surrounding surface follows the host.
+                self.assertEqual("#111827", variables["taskTextDarkColor"])
+                self.assertEqual("#dbeafe", variables["activeTaskBkgColor"])
+                self.assertEqual("#f1f5f9", variables["doneTaskBkgColor"])
 
     def test_only_bounded_known_layout_overrides_are_accepted(self):
         self.assertEqual(1900, presentation.mermaid_config("gantt", layout={"useWidth": 1900})["gantt"]["useWidth"])
