@@ -133,20 +133,20 @@ def mermaid_text(value, wrap=48):
 
 
 def mermaid_config(kind, theme="inherit", layout=None):
-    """Pair boxes and Gantt bands with text; keep outer axes and arrows themed."""
+    """Pair box colors with text; keep broad surfaces and unboxed ink themed."""
     if kind not in ("gantt", "sequence", "flowchart") or theme not in ("inherit", "light", "dark"):
         raise ValueError("expected gantt, sequence or flowchart and inherit, light or dark theme")
     ink, surface, border = "#111827", "#f1f5f9", "#475569"
     if kind == "gantt":
         variables = {"taskBkgColor": "#dbeafe", "taskBorderColor": "#334155",
-                     "taskTextColor": ink, "taskTextDarkColor": ink, "taskTextOutsideColor": ink,
-                     "sectionBkgColor": "#e2e8f0", "sectionBkgColor2": "#e2e8f0",
-                     "altSectionBkgColor": surface,
+                     "taskTextColor": ink, "taskTextDarkColor": ink,
                      "activeTaskBkgColor": "#dbeafe", "activeTaskBorderColor": "#334155",
                      "doneTaskBkgColor": surface, "doneTaskBorderColor": border}
+        # [class] outranks Mermaid's compound state selectors only for outside labels.
         css = (".grid .tick text { transform: rotate(-45deg); transform-origin: 0 0; "
                "text-anchor: end !important; } .taskText { font-weight: 600; } "
-               ".section { opacity: 1 !important; } .sectionTitle { fill: #111827 !important; }")
+               "text.taskTextOutsideLeft[class], text.taskTextOutsideRight[class] "
+               "{ fill: inherit !important; }")
         settings = dict(useWidth=1400, leftPadding=360, rightPadding=90, barHeight=30,
                         barGap=14, topPadding=80, fontSize=16, sectionFontSize=16, useMaxWidth=False)
         bounds = dict(useWidth=(800, 6000), leftPadding=(160, 2000), rightPadding=(40, 400),

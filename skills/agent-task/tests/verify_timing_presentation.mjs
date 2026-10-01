@@ -1,6 +1,7 @@
 // Inspect computed styles and geometry in the renderer's own Chromium runtime.
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import path from "node:path";
 import { createRequire } from "node:module";
 
 const [renderer, manifestPath] = process.argv.slice(2);
@@ -16,10 +17,63 @@ function clockLabel(instant, zone) {
   const offset = value("timeZoneName").replace("GMT", "").replace(":", "") || "+0000";
   return `${value("hour")}:${value("minute")} ${offset}`;
 }
+
+async function hostFixtures() {
+  const entries = [];
+  const mermaidScript = path.join(path.dirname(require.resolve("mermaid")), "mermaid.min.js");
+  for (const theme of ["light", "dark"]) {
+    const cases = manifest.filter(item => item.theme === theme && item.sourceTheme === "inherit");
+    assert.deepEqual(cases.map(item => item.kind).sort(), ["flowchart", "flowchart-svg", "gantt", "sequence"]);
+    if (theme === "dark") cases.reverse();
+    const page = await browser.newPage();
+    const preference = theme === "dark" ? "light" : "dark";
+    await page.emulateTimezone(cases[0].timezone);
+    await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: preference }]);
+    await page.setContent(`<style>body{margin:0;background:${theme === "dark" ? "#0b1220" : "#ffffff"};}</style><main></main>`);
+    await page.addScriptTag({ path: mermaidScript });
+    await page.evaluate(host => mermaid.initialize({ startOnLoad: false, theme: host }),
+      theme === "dark" ? "dark" : "default");
+    let previous = [];
+    for (const [index, item] of cases.entries()) {
+      const source = fs.readFileSync(item.sourcePath, "utf8");
+      const svg = await page.evaluate(async ({ source, id }) => {
+        const result = await mermaid.render(id, source);
+        const holder = document.createElement("div");
+        holder.innerHTML = result.svg;
+        document.querySelector("main").append(holder);
+        await document.fonts.ready;
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        return result.svg;
+      }, { source, id: `host-${theme}-${index}` });
+      const signatures = await page.evaluate(() => [...document.querySelectorAll("main svg")].map(svg =>
+        [...svg.querySelectorAll("text, tspan, rect, circle, path, polygon, line, .nodeLabel, .edgeLabel span")].map(element => {
+          const style = getComputedStyle(element);
+          return [element.tagName, element.getAttribute("class"), element.textContent,
+            style.fill, style.color, style.backgroundColor, style.stroke, style.opacity,
+            style.fontSize, style.fontWeight, style.visibility];
+        })));
+      assert.deepEqual(signatures.slice(0, previous.length), previous,
+        `${theme}: rendering ${item.kind} changed a previously rendered diagram's styles`);
+      previous = signatures;
+      const output = item.path.replace(new RegExp(`-${theme}\\.svg$`), `-host-${theme}.svg`);
+      assert.notEqual(output, item.path);
+      fs.writeFileSync(output, svg);
+      entries.push({ ...item, name: `${item.name}-host`, path: output, renderContext: "host",
+        browserPreference: preference, diagramOrder: cases.map(item => item.kind) });
+    }
+    assert.equal(await page.evaluate(() => matchMedia("(prefers-color-scheme: dark)").matches), preference === "dark");
+    await page.close();
+  }
+  return entries;
+}
+
 try {
-  for (const item of manifest) {
+  const hostEntries = await hostFixtures();
+  for (const item of [...manifest, ...hostEntries]) {
     const page = await browser.newPage();
     await page.emulateTimezone(item.timezone);
+    if (item.browserPreference) await page.emulateMediaFeatures([
+      { name: "prefers-color-scheme", value: item.browserPreference }]);
     await page.setViewport({ width: 2600, height: 1800, deviceScaleFactor: 1 });
     await page.setContent(`<style>body{margin:0;background:${item.theme === "dark" ? "#0b1220" : "#ffffff"};}</style>` + fs.readFileSync(item.path, "utf8"));
     await page.evaluate(async () => {
@@ -58,6 +112,10 @@ try {
       }).reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0);
       const canvas = blend(rgb(getComputedStyle(svg).backgroundColor), rgb(getComputedStyle(document.body).backgroundColor));
       const bands = [...document.querySelectorAll("rect.section")];
+      const sectionPalette = bands.map(band => {
+        const background = blend(rgb(getComputedStyle(band).fill), canvas, Number(getComputedStyle(band).opacity));
+        return { className: band.getAttribute("class"), background, luminance: luminance(background) };
+      });
       const ganttContrast = [...document.querySelectorAll("text.sectionTitle, text.taskTextOutsideLeft, text.taskTextOutsideRight")].map(text => {
         const box = rect(text), x = (box.left + box.right) / 2, y = (box.top + box.bottom) / 2;
         const band = bands.find(element => {
@@ -88,20 +146,25 @@ try {
         actorBoxes: styles("rect.actor"), noteBoxes: styles("rect.note"),
         messages: styles(".messageText"), nodes: styles(".nodeLabel, .node .label text"),
         nodeSpans: styles(".node .label text tspan"),
-        nodeBoxes: styles(".node > rect"), edges: styles(".edgeLabel span"),
+        nodeBoxes: styles(".node > rect"), edges: styles(".edgeLabel span, .edgeLabel text, .edgeLabel text tspan"),
         tasks: styles("text.taskText"), outsideTasks: styles(".taskTextOutsideLeft,.taskTextOutsideRight"),
         taskBoxes: styles("rect.task"), sections: styles("[class*='sectionTitle']"),
-        sectionBands: styles("rect.section"), ganttContrast,
+        sectionBands: styles("rect.section"), sectionPalette, ganttContrast,
+        canvas: { background: canvas, luminance: luminance(canvas) },
         clockTicks: [...document.querySelectorAll(".grid .tick text")].map(text => ({
           text: text.textContent.trim(), visible: text.getClientRects().length > 0 &&
             getComputedStyle(text).visibility !== "hidden" && getComputedStyle(text).opacity !== "0" })),
         renderedAxis, browserTimezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        browserDarkPreference: matchMedia("(prefers-color-scheme: dark)").matches,
         svgNodeLabels: document.querySelector(".node .label text") !== null };
     }, item.axis);
     assert.equal(evidence.browserTimezone, new Intl.DateTimeFormat("en", {
       timeZone: item.timezone }).resolvedOptions().timeZone, "Chromium timezone was not pinned");
+    if (item.browserPreference) assert.equal(evidence.browserDarkPreference, item.browserPreference === "dark");
     assert.deepEqual(evidence.outside, [], `${item.kind}/${item.theme}: text outside SVG`);
     assert.deepEqual(evidence.boxOverflow, [], `${item.kind}/${item.theme}: text outside boxes`);
+    assert.ok(item.theme === "dark" ? evidence.canvas.luminance <= 0.20 : evidence.canvas.luminance >= 0.80,
+      `${item.name}/${item.theme}: exported canvas does not match the selected theme`);
     const ink = "rgb(17, 24, 39)";
     if (item.kind === "sequence") {
       assert.deepEqual(evidence.numbers.map(value => Number(value.text)), Array.from({ length: 12 }, (_, i) => i + 1));
@@ -115,7 +178,8 @@ try {
       for (const text of [...evidence.actors, ...evidence.notes]) assert.equal(text.fill, ink);
       for (const box of evidence.actorBoxes) assert.equal(box.fill, "rgb(241, 245, 249)");
       for (const box of evidence.noteBoxes) assert.equal(box.fill, "rgb(254, 243, 199)");
-      if (item.theme === "dark") for (const text of evidence.messages) assert.equal(text.fill, "rgb(211, 211, 211)");
+      for (const text of evidence.messages) assert.equal(text.fill,
+        item.theme === "dark" ? "rgb(211, 211, 211)" : "rgb(51, 51, 51)");
     } else if (item.kind === "gantt") {
       assert.equal(evidence.width, 1400);
       assert.ok(evidence.sections.some(value => value.text.includes("DEMO-012")));
@@ -124,8 +188,17 @@ try {
       assert.ok(evidence.tasks.length && evidence.outsideTasks.length);
       for (const text of evidence.tasks) assert.equal(text.fill, ink);
       assert.ok(evidence.outsideTasks.some(value => value.className.includes("activeText")));
+      for (let band = 0; band < 4; band++) {
+        for (const state of ["active", "done"]) assert.ok(evidence.outsideTasks.some(value =>
+          new RegExp(`\\b${state}Text${band}\\b`).test(value.className)), `Missing ${state} outside label on section ${band}`);
+      }
       for (const text of evidence.ganttContrast) assert.ok(text.ratio >= 4.5,
         `${item.kind}/${item.theme}: ${text.text} contrast ${text.ratio.toFixed(2)} is below 4.5`);
+      assert.ok(evidence.sectionPalette.length >= 4, "Missing four-section theme fixture");
+      for (const surface of [evidence.canvas, ...evidence.sectionPalette]) {
+        assert.ok(item.theme === "dark" ? surface.luminance <= 0.20 : surface.luminance >= 0.80,
+          `${item.kind}/${item.theme}: broad background luminance ${surface.luminance.toFixed(3)} violates theme fidelity despite passing text contrast`);
+      }
     } else if (item.kind === "timezone") {
       const start = Date.parse(item.axis.start), end = Date.parse(item.axis.end);
       const axis = evidence.renderedAxis;
@@ -172,10 +245,14 @@ try {
       for (const text of evidence.nodes) assert.equal(item.kind === "flowchart-svg" ? text.fill : text.color, ink);
       for (const text of evidence.nodeSpans) assert.equal(text.fill, ink);
       for (const box of evidence.nodeBoxes) assert.equal(box.fill, "rgb(241, 245, 249)");
-      if (item.theme === "dark") for (const text of evidence.edges) assert.equal(text.color, "rgb(204, 204, 204)");
+      assert.ok(evidence.edges.length, "Missing rendered flowchart edge-label evidence");
+      for (const text of evidence.edges) assert.equal(item.kind === "flowchart-svg" ? text.fill : text.color,
+        item.theme === "dark" ? "rgb(204, 204, 204)" : "rgb(51, 51, 51)");
     }
     await (await page.$("svg")).screenshot({ path: item.path.replace(/\.svg$/, ".png") });
-    results.push({ kind: item.kind, name: item.name, theme: item.theme, timezone: item.timezone, ...evidence });
+    results.push({ kind: item.kind, name: item.name, theme: item.theme, timezone: item.timezone,
+      sourceTheme: item.sourceTheme, hostTheme: item.hostTheme, renderContext: item.renderContext ?? "export",
+      browserPreference: item.browserPreference, diagramOrder: item.diagramOrder, ...evidence });
     await page.close();
   }
 } finally {
