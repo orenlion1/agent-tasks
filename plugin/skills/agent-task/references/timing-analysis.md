@@ -55,19 +55,19 @@ enrichment. Resolve both settings before enrichment discovery:
 | `true` | `true` | Enrich only after the readiness checks below |
 
 Before enrichment, both `agento11y` and `gcx` must be installed and configured for the active coding
-host, with a verified context and exact server-side user filter as defined in
-[turn-logging.md](turn-logging.md#analytics-prelude). Missing tools, wrong-host configuration,
-unavailable context, or retrieval failure skip only enrichment: record the precise reason and
+host. Missing tools, wrong-host configuration, unavailable context, or retrieval failure skip only
+enrichment: record the precise reason and
 leave enabled local timing analysis available. During analytics, do not install tools, initiate
 authentication, or change configuration to render a report. Raw logging and supported local
 prelude views continue regardless of enrichment availability.
 
-Readiness has independent configuration and trust checks. Installation, connectivity, and a
-successful doctor exit do not prove that the active session can export or retrieve usable data.
-Verify active-session hook trust and the supported exact-user server-side query interface before
-any conversation discovery; if either is unavailable, report the precise dependency blocker and
-perform no unfiltered conversation discovery. Verify the exact configured `user` tag from the
-active host before applying it as the server-side filter. For `gcx` conversation search, use
+Separate active capture readiness from historical retrieval readiness: active-session hook trust
+is required to claim new capture is ready. Unknown hook trust does not block authorized read-only
+retrieval of stored conversations and does not prove historical data is absent. Do not enable or
+execute hooks to retrieve historical data. Retrieval still requires both toggles, a verified
+context, effective `user` tag, and exact-user server-side filtering before conversation discovery;
+doctor success alone is insufficient. On failure, report the blocker with no unfiltered
+conversation discovery. Match the export tenant before `gcx` search; use
 `span.agento11y.tag.user` with the verified tag as specified in
 [turn-logging.md](turn-logging.md#analytics-prelude); do not infer unsupported filtering from `gcx`
 help alone. Check acceptance with a bounded scoped request and keep its response private.

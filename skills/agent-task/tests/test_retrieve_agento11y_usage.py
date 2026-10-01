@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import subprocess
 import unittest
+from unittest.mock import patch
 
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "retrieve_agento11y_usage.py"
@@ -120,10 +121,58 @@ class RetrievalTest(unittest.TestCase):
         self.assertIn('span.agento11y.tag.user = "another-valid-user"', searches[0])
         self.assertTrue(result["user_scope_verified"])
         self.assertTrue(result["cwd_scope_verified"])
+        self.assertEqual("sample-context", result["context"])
+        for command in (call for call in calls if "search" in call or "get" in call):
+            self.assertEqual("sample-context", command[command.index("--context") + 1])
         self.assertEqual(9, result["generations"][0]["usage"]["input_tokens"])
         serialized = json.dumps(result)
         for private in (tag, "/private/worktree", "private prompt", "private completion"):
             self.assertNotIn(private, serialized)
+
+    def test_explicit_context_routes_scoped_search_and_detail_without_global_change(self):
+        calls = []
+
+        def runner(command, **kwargs):
+            calls.append(command)
+            if command[:2] == ["agento11y", "doctor"]:
+                return response({"config": {"tags": {"user": "verified-user"}}})
+            if command[:4] == ["gcx", "agento11y", "conversations", "search"]:
+                return response([{"conversation_id": SESSION}])
+            if command[:4] == ["gcx", "agento11y", "conversations", "get"]:
+                return response({"conversation_id": SESSION, "generation_count": 0,
+                                 "generations": []})
+            self.fail(f"unexpected command: {command}")
+
+        result = retrieval.retrieve(
+            "2026-09-25T12:20:00Z", "2026-09-25T14:00:00Z", SESSION,
+            context="verified-export-context", runner=runner, sleeper=lambda _: None,
+        )
+        self.assertEqual("verified-export-context", result["context"])
+        self.assertEqual(3, len(calls))
+        for command in calls[1:]:
+            self.assertEqual("verified-export-context", command[command.index("--context") + 1])
+        self.assertIn('span.agento11y.tag.user = "verified-user"', calls[1])
+        self.assertIn(SESSION, calls[2])
+
+    def test_invalid_explicit_context_fails_before_any_request(self):
+        for context in ("", "  ", "one\ntwo", "one\n", "one\rtwo", "one\u2028two", 7):
+            with self.subTest(context=context), self.assertRaisesRegex(
+                retrieval.RetrievalError, "context must be a nonempty single line"
+            ):
+                retrieval.retrieve(
+                    "2026-09-25T12:20:00Z", "2026-09-25T14:00:00Z", SESSION,
+                    context=context, runner=lambda *args, **kwargs: self.fail("unexpected request"),
+                )
+
+    def test_cli_passes_explicit_context_to_retrieval(self):
+        argv = [str(SCRIPT), "--from", "2026-09-25T12:20:00Z",
+                "--to", "2026-09-25T14:00:00Z", "--conversation-id", SESSION,
+                "--context", "verified-export-context"]
+        with patch.object(retrieval.sys, "argv", argv), \
+             patch.object(retrieval, "retrieve", return_value={}) as retrieve, \
+             patch("builtins.print"):
+            self.assertEqual(0, retrieval.main())
+        self.assertEqual("verified-export-context", retrieve.call_args.kwargs["context"])
 
     def test_wrong_user_detail_fails_closed_without_retry(self):
         calls = []

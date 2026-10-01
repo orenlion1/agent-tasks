@@ -52,6 +52,33 @@ class ResolveAgentO11yReadinessTest(unittest.TestCase):
         discovery = text.index("Bound the filtered search to the turn and its boundary-crossing candidates")
         self.assertLess(readiness, discovery)
 
+    def test_historical_retrieval_is_independent_of_active_capture_trust(self) -> None:
+        policy = self.require(
+            POLICY,
+            "Separate active capture readiness from historical retrieval readiness",
+            "active-session hook trust is required to claim new capture is ready",
+            "Unknown hook trust does not block authorized read-only retrieval of stored conversations",
+            "does not prove historical data is absent",
+            "verified context, effective `user` tag, and exact-user server-side filtering",
+            "Do not enable or execute hooks to retrieve historical data",
+        )
+        self.assertNotIn("if either is unavailable", policy)
+        logging = self.require(
+            LOGGING,
+            "historical retrieval readiness",
+            "Unverified active-session hook trust limits new capture claims, not authorized historical reads",
+            "Keep capture readiness, retrieval readiness, and the later conversation match separate",
+        )
+        self.assertNotIn("Verify active-session hook trust independently", logging)
+        self.require(
+            PROCESSING,
+            "historical retrieval readiness",
+            "Unknown active-session hook trust is not a reason to skip an authorized historical refresh",
+            "later retrieval does not move the original analysis cutoff",
+            "reconcile input, cached input, output, reasoning output, and total tokens exactly",
+            "If any field, identity, scope, or equality check fails, do not make response-level mode or sequence claims",
+        )
+
     def test_gcx_custom_span_user_filter_is_checked_with_a_scoped_query(self) -> None:
         text = self.require(
             LOGGING,
@@ -71,6 +98,16 @@ class ResolveAgentO11yReadinessTest(unittest.TestCase):
             "`span.agento11y.tag.user`",
             "do not infer unsupported filtering from `gcx` help alone",
         )
+
+    def test_query_context_must_match_export_tenant_without_global_mutation(self) -> None:
+        self.require(POLICY, "Match the export tenant before `gcx` search")
+        self.require(
+            LOGGING,
+            "stack ID matches `AGENTO11Y_AUTH_TENANT_ID`",
+            "if the active gcx context differs, pass the verified context via `--context`",
+            "without changing global configuration",
+        )
+        self.require(PROCESSING, "verified `--context` (active gcx context by default)")
 
     def test_disabled_policy_suppresses_diagnostics_but_keeps_local_views(self) -> None:
         self.require(

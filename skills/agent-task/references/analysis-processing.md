@@ -360,8 +360,10 @@ Preserve all other files. On relocation of an existing report, mutate only the s
 ### Per-Mode Model Usage
 
 For a new enabled bake or an explicit user-directed derived-report refresh, include `### Per-Mode Model Usage` inside the task-wide Timing Analysis
-markers, after the five local timing views and invocation charts. Apply the shared two-toggle readiness gate and the
-[Analytics Prelude's user-scoped read-only query and redaction rules](turn-logging.md#analytics-prelude). On disabled or unavailable
+markers, after the five local timing views and invocation charts. Apply the shared two-toggle gate,
+historical retrieval readiness, and the
+[Analytics Prelude's user-scoped read-only query and redaction rules](turn-logging.md#analytics-prelude).
+Unknown active-session hook trust is not a reason to skip an authorized historical refresh. On disabled or unavailable
 AgentO11y enrichment, record the exact skip reason here; generate no enriched graphs or
 enrichment-based suggestions. Retain the required takeaway/suggestion pair and a recommendation
 for each locally observed mode: identify the unavailable metric and its coverage limitation, then
@@ -371,17 +373,15 @@ frozen on automatic and ordinary standalone runs: never backfill an existing rep
 available telemetry without an explicit user request. Even on a requested refresh, later retrieval
 does not move the original analysis cutoff or introduce post-cutoff evidence into frozen totals.
 
-When the selected log contains a Codex session ID, run
-`scripts/retrieve_agento11y_usage.py` with `--from`, `--to`, and `--conversation-id` from the
-validated log and bounded task interval. Pass `--expected-cwd` when its exact worktree is verified;
-otherwise independently verify the unique conversation/worktree match before attribution. The
-helper reads the active host's effective `config.tags.user` from `agento11y doctor --json`, obtains
-the current gcx context, and applies `span.agento11y.tag.user` on the server-side conversation
-search. It never embeds a particular username. It retrieves only the selected conversation ID from
-that scoped search and returns generation IDs, timestamps, model identity, and usage; captured
-prompts, tool payloads, user tag, worktree path, and raw errors are not printed. The scoped search
-must fit within one complete page; narrow the time range if it does not. Do not switch to an
-unfiltered search or use a detail ID that was not found by the exact-user search.
+For a recorded Codex session, run `scripts/retrieve_agento11y_usage.py` with verified `--from`,
+`--to`, `--conversation-id`, verified `--context` (active gcx context by default), and `--expected-cwd`
+when verified; otherwise verify the unique worktree match. It reads effective
+`config.tags.user` from `agento11y doctor --json` and filters `span.agento11y.tag.user` server-side.
+Only an ID found in that complete single-page scoped search can be retrieved. Output
+contains generation IDs, timestamps, model and usage, never prompts, tool payloads, user tags,
+worktree paths or raw errors. Narrow incomplete pages; never use unfiltered discovery.
+Discovery may extend to the verified containing host-turn completion to find a crossing
+generation, without moving the frozen cutoff or widening identity scope.
 
 The AgentO11y doctor lookup and each gcx search and detail request get one initial attempt and up
 to five retries for transient HTTP 429/5xx, timeout, or connection failures, with bounded backoff. A temporarily empty scoped
@@ -392,8 +392,8 @@ with the sanitized retrieval reason and attempt count; keep the five local timin
 retrieval when either enrichment toggle is disabled. Other coding hosts use the same exact-user,
 bounded-retry, completeness, and safe-projection rules with their supported host identity source.
 
-Require a verified task/conversation match before mode attribution; bound queries to the task's
-recorded intervals and exclude generations completing after the frozen cutoff. Consistent direct
+Require a verified task/conversation match before mode attribution;
+exclude generations completing after the frozen cutoff from whole-generation totals. Consistent direct
 task/turn/mode tags must agree with the recorded boundaries. Without tags, require the unique
 cwd/branch/conversation match. The analysis interval ends at the recorded mode end, or only for the
 verified current leaf, its explicit pre-bake `Mode analysis cutoff` checkpoint. For either route,
@@ -436,6 +436,11 @@ pre-cutoff subtotal. Label each bucket `observed subtotal`, list counted versus 
 records, and keep parent envelopes non-additive. A response's tokens describe that response; they
 do not measure the cost or runtime of the nearby repository, Jira, GitHub, Copilot, or user action.
 Use the ticket-headers sequence and usage tables as the presentation example.
+
+Native usage-recorded timestamps may support sequence observation windows with the
+same identity, deduplication, compaction, and exact-field reconciliation. Label usage recorded
+during each window, not mode-attributed execution totals; disclose missing response start/completion pairs.
+Preserve timestamp precision, cutoff, coverage and exclusions.
 
 Group by observed lifecycle mode, coding host, provider, and model; include `spec`, `plan`, and
 `ship` when observed; include `timing-analysis` when observed, including its frozen partial interval. Never infer coding host from the model name; absent identifiers are

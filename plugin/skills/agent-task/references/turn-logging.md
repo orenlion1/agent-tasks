@@ -176,13 +176,15 @@ preserving its original evidence scope, cutoff, completion endpoint, and every r
 First resolve the dependency configuration read-only through
 [timing-analysis.md](timing-analysis.md). Apply its two-toggle enrichment gate before any telemetry
 discovery or query; the per-turn prelude still renders supported local views. AgentO11y disablement
-or unavailability never suppresses supported local views. When both settings and active-host
-readiness permit enrichment, invoke the `agento11y` and `gcx` skills to discover the active host's
+or unavailability never suppresses supported local views. When both settings and historical
+retrieval readiness permit enrichment, invoke the `agento11y` and `gcx` skills to discover the active host's
 configured AgentO11y context and, when usable, make a read-only live query. Do not assume a context
 is absent because a task, prompt, or previous log did not name it.
 
 Verify the query context and exact `user` tag from the active coding host's effective AgentO11y
-configuration using only safe metadata, including environment override precedence. The identity
+configuration using only safe metadata, including environment override precedence. Verify its
+stack ID matches `AGENTO11Y_AUTH_TENANT_ID`; if the active gcx context differs, pass the verified
+context via `--context`, without changing global configuration. The identity
 must belong to that verified context; never guess from OS identity, task examples, or cached values.
 Apply the exact tag as a server-side filter before any turn/conversation discovery request. Check
 the supported query interface first; never invent a filter key. For `gcx agento11y conversations
@@ -209,11 +211,11 @@ filter, identity, and pagination failures stop without unfiltered fallback; afte
 record the sanitized unavailable reason and continue supported local views. Apply the same bounded
 retry and exact-user behavior when another host requires its own verified identity source.
 
-Verify active-session hook trust independently from installed-plugin and connectivity diagnostics.
+Unverified active-session hook trust limits new capture claims, not authorized historical reads.
 Verify the supported exact-user server-side query interface before any conversation discovery; an
 interface that cannot apply the exact `user` tag is a dependency blocker, and there is no unfiltered
-conversation discovery fallback. Keep the readiness result separate from the later conversation
-match so a successful doctor exit cannot be treated as enrichment readiness.
+conversation discovery fallback. Keep capture readiness, retrieval readiness, and the later
+conversation match separate; doctor success alone cannot establish any matched usage.
 When configuration is incomplete, require the user to repair the configuration or explicitly set
 `AgentO11y Enabled` to `false`; do not make that choice on the user's behalf.
 
