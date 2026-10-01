@@ -3,12 +3,15 @@
 
 import importlib.util
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
+from zoneinfo import TZPATH, ZoneInfo
 
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts/timing_presentation.py"
@@ -18,6 +21,61 @@ SPEC.loader.exec_module(presentation)
 
 
 class TimingPresentationTest(unittest.TestCase):
+    def test_os_timezone_ignores_process_override_and_reads_its_actual_rules(self):
+        source = next(Path(root) / "America/New_York" for root in TZPATH
+                      if (Path(root) / "America/New_York").is_file())
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            zone_file = root / "zoneinfo/America/New_York"
+            zone_file.parent.mkdir(parents=True)
+            zone_file.write_bytes(source.read_bytes())
+            localtime = root / "localtime"
+            localtime.symlink_to(zone_file)
+            with patch.dict(os.environ, {"TZ": "Pacific/Honolulu"}):
+                zone = presentation.resolve_os_timezone(localtime, root / "timezone")
+            self.assertEqual("America/New_York", zone.key)
+            self.assertEqual("2026-01-01T07:00:00-05:00", presentation.local_timestamp("2026-01-01T12:00:00Z", zone))
+            self.assertEqual("2026-07-01T08:00:00-04:00", presentation.local_timestamp("2026-07-01T12:00:00Z", zone))
+
+    def test_copied_os_timezone_file_requires_matching_zone_evidence(self):
+        source = next(Path(root) / "America/New_York" for root in TZPATH
+                      if (Path(root) / "America/New_York").is_file())
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            localtime, name = root / "localtime", root / "timezone"
+            localtime.write_bytes(source.read_bytes())
+            name.write_text("America/New_York\n")
+            self.assertEqual("America/New_York", presentation.resolve_os_timezone(localtime, name).key)
+            name.write_text("Pacific/Honolulu\n")
+            with self.assertRaises(ValueError):
+                presentation.resolve_os_timezone(localtime, name)
+            with self.assertRaises(ValueError):
+                presentation.resolve_os_timezone(root / "missing", name)
+
+    def test_local_presentation_preserves_instants_at_dst_fold_and_spring_gap(self):
+        zone = ZoneInfo("America/New_York")
+        fold = ["2026-11-01T05:30:00.123456Z", "2026-11-01T06:30:00.123456Z"]
+        local = [presentation.local_timestamp(value, zone) for value in fold]
+        self.assertEqual(["2026-11-01T01:30:00.123456-04:00", "2026-11-01T01:30:00.123456-05:00"], local)
+        self.assertEqual(["Start", "60m 00s"], presentation.sequence_intervals(local))
+        spring = [presentation.local_timestamp(value, zone) for value in
+                  ("2026-03-08T06:30:00Z", "2026-03-08T07:30:00Z")]
+        self.assertEqual(["2026-03-08T01:30:00-05:00", "2026-03-08T03:30:00-04:00"], spring)
+        self.assertEqual(["Start", "60m 00s"], presentation.sequence_intervals(spring))
+        self.assertEqual("2026-01-01T17:45:00+05:45", presentation.local_timestamp(
+            "2026-01-01T12:00:00Z", ZoneInfo("Asia/Kathmandu")))
+        with self.assertRaises(ValueError):
+            presentation.local_timestamp("2026-01-01T12:00:00", zone)
+
+    def test_timestamp_cli_uses_os_zone_even_with_conflicting_process_timezone(self):
+        request = {"timestamps": ["2026-07-01T12:00:00Z", None]}
+        result = subprocess.run([sys.executable, str(SCRIPT)], input=json.dumps(request),
+                                text=True, capture_output=True, env={**os.environ, "TZ": "Pacific/Honolulu"})
+        self.assertEqual(0, result.returncode, result.stderr)
+        zone = presentation.resolve_os_timezone()
+        self.assertEqual({"timestamps": {"timezone": zone.key, "values": [
+            presentation.local_timestamp(request["timestamps"][0], zone), None]}}, json.loads(result.stdout))
+
     def test_intervals_ignore_untimed_messages_and_keep_same_time_observations(self):
         checkpoints = [None, "2026-01-01T00:00:00Z", None,
                        "2026-01-01T00:01:00Z", "2025-12-31T19:01:00-05:00",

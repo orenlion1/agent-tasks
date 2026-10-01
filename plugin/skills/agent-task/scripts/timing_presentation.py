@@ -2,17 +2,56 @@
 """Format explicit evidence for Timing Analysis; never read or rewrite reports.
 
 Read a JSON object from stdin or --input. Optional keys are intervals (timestamps
-or null), usage (token counts), issue (issue_type/title/key/wrap), and diagram
-(kind/theme/layout). Output contains labels and a Mermaid init directive.
+or null), timestamps (clock instants or null), usage (token counts), issue
+(issue_type/title/key/wrap), and diagram (kind/theme/layout).
 """
 
 import argparse
-from datetime import datetime
+from datetime import datetime, timezone
+from io import BytesIO
 import json
 from pathlib import Path
 import re
 import sys
 import textwrap
+from zoneinfo import TZPATH, ZoneInfo, ZoneInfoNotFoundError
+
+
+def resolve_os_timezone(localtime_path=Path("/etc/localtime"), timezone_path=Path("/etc/timezone")):
+    """Read OS TZif rules and their IANA identity, never the process TZ override."""
+    try:
+        localtime_path = Path(localtime_path)
+        resolved = localtime_path.resolve(strict=True)
+        rules = localtime_path.read_bytes()
+        if "/zoneinfo/" in str(resolved):
+            name = str(resolved).rsplit("/zoneinfo/", 1)[1]
+            if name.startswith(("posix/", "right/")):
+                name = name.split("/", 1)[1]
+        else:
+            name = Path(timezone_path).read_text(encoding="utf-8").strip()
+            if not name or any(part in ("", ".", "..") for part in name.split("/")):
+                raise ValueError("invalid OS timezone identity")
+            candidates = [Path(root) / name for root in TZPATH]
+            if not any(path.is_file() and path.read_bytes() == rules for path in candidates):
+                raise ValueError("OS timezone name does not match its active TZif file")
+        # Validate the identifier independently before using it to configure Chromium.
+        ZoneInfo(name)
+        return ZoneInfo.from_file(BytesIO(rules), key=name)
+    except (OSError, ValueError, ZoneInfoNotFoundError, EOFError) as error:
+        raise ValueError("OS timezone unavailable or inconsistent; no process-TZ or UTC fallback") from error
+
+
+def local_timestamp(value, zone=None):
+    """Display an aware instant with its date-specific OS-local numeric offset."""
+    if value is None:
+        return None
+    try:
+        instant = value if isinstance(value, datetime) else datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except (AttributeError, TypeError, ValueError):
+        raise ValueError("clock timestamp must be an aware ISO timestamp or null") from None
+    if instant.utcoffset() is None:
+        raise ValueError("clock timestamp requires an explicit source timezone")
+    return instant.astimezone(zone if zone is not None else resolve_os_timezone()).isoformat()
 
 
 def sequence_intervals(checkpoints):
@@ -32,6 +71,7 @@ def sequence_intervals(checkpoints):
             raise ValueError("invalid checkpoint timestamp") from None
         if current.utcoffset() is None:
             raise ValueError("checkpoint timestamp requires an explicit timezone")
+        current = current.astimezone(timezone.utc)
         if previous is None:
             label = "Start"
         else:
@@ -158,11 +198,17 @@ def main():
     args = parser.parse_args()
     try:
         request = json.loads(sys.stdin.read() if args.input == "-" else Path(args.input).read_text(encoding="utf-8"))
-        if not isinstance(request, dict) or not request or set(request) - {"intervals", "usage", "issue", "diagram"}:
-            raise ValueError("expected an object containing intervals, usage, issue or diagram")
+        if not isinstance(request, dict) or not request or set(request) - {"intervals", "timestamps", "usage", "issue", "diagram"}:
+            raise ValueError("expected an object containing intervals, timestamps, usage, issue or diagram")
         output = {}
         if "intervals" in request:
             output["intervals"] = sequence_intervals(request["intervals"])
+        if "timestamps" in request:
+            if not isinstance(request["timestamps"], list):
+                raise ValueError("timestamps must be a list of aware ISO timestamps or null")
+            zone = resolve_os_timezone()
+            output["timestamps"] = {"timezone": zone.key,
+                                    "values": [local_timestamp(value, zone) for value in request["timestamps"]]}
         if "usage" in request:
             output["usage"] = phase_usage(**request["usage"])
         if "issue" in request:

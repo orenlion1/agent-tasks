@@ -434,7 +434,7 @@ class TurnLoggingContractTest(unittest.TestCase):
         for phrase in (
             "descriptive lifecycle and ticket-delivery labels",
             "exact timestamp sources and endpoints for each lane",
-            "UTC",
+            "operating system's configured local timezone",
             "overlapping parent and child modes",
             "participant count follows the observed record",
             "action timestamps from later read-backs",
@@ -446,6 +446,39 @@ class TurnLoggingContractTest(unittest.TestCase):
                 self.assertIn(phrase, contract)
         self.assertNotIn("`Phase 1` through `Phase N`", contract)
         self.assertNotIn("five-entity sequence diagram", contract)
+
+    def test_chart_clock_times_use_the_os_timezone_without_changing_evidence(self) -> None:
+        processing = self.processing_contract()
+        for phrase in (
+            "operating system's configured local timezone",
+            "axes, milestones, endpoints, cutoff annotations, and tooltips",
+            "date-specific offsets",
+            "original source timestamps",
+            "instant-based elapsed arithmetic",
+            "Duration-only charts and sequence intervals remain timezone-neutral",
+            "`resolve_os_timezone()`",
+            "`local_timestamp()`",
+            "`timestamps`",
+            "pin render workers to the resolved OS timezone",
+            "epoch-based instants",
+            "fail closed rather than substitute UTC",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, processing)
+        self.assertNotIn("timezone (UTC in the chart)", self.logging_contract())
+
+    def test_requested_rehydration_repairs_only_selected_derived_regions(self) -> None:
+        processing = self.processing_contract()
+        for phrase in (
+            "explicit user request to rehydrate",
+            "selected completed-turn `## Analytics Prelude` regions",
+            "original prelude completion endpoint",
+            "only explicitly selected derived regions",
+            "unselected preludes",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, processing)
+        self.assertIn("requested presentation repair", self.logging_contract())
 
     def test_timing_analysis_calculation_rules_are_explicit(self) -> None:
         contract = self.processing_contract()

@@ -62,7 +62,8 @@ class Span:
 
     @property
     def seconds(self):
-        return sum(int((end - start).total_seconds()) for start, end in self.intervals)
+        return sum(int((end.astimezone(timezone.utc) - start.astimezone(timezone.utc)).total_seconds())
+                   for start, end in self.intervals)
 
     @property
     def intervals(self):
@@ -501,8 +502,9 @@ def _duration(seconds):
     return f"{minutes}m{remainder:02d}s" if minutes else f"{remainder}s"
 
 
-def _mode_source(turn, theme):
+def _mode_source(turn, theme, display_zone=None):
     import json
+    display_zone = display_zone if display_zone is not None else presentation.resolve_os_timezone()
     colors = ({"background": "#0b1220", "text": "#f8fafc", "bar": "#3b82f6", "edge": "#1d4ed8", "marker": "#93c5fd"}
               if theme == "dark" else
               {"background": "#ffffff", "text": "#0f172a", "bar": "#2563eb", "edge": "#1d4ed8", "marker": "#1d4ed8"})
@@ -522,15 +524,16 @@ def _mode_source(turn, theme):
         doneTaskBkgColor=colors["bar"], doneTaskBorderColor=colors["edge"],
         taskTextColor="#ffffff", taskTextDarkColor="#ffffff", taskTextOutsideColor=colors["text"])
     settings["themeCSS"] += " " + css
-    zone = turn.invocations[0].at.tzname() or "recorded time"
-    title = ("Elapsed time by mode (turn gaps excluded)" if turn.aggregate
-             else f"Elapsed time by mode ({zone})")
+    if turn.aggregate:
+        settings["themeCSS"] += " .grid .tick text { display: none !important; }"
+    title = ("Elapsed time by mode (cumulative elapsed; turn gaps excluded)" if turn.aggregate
+             else f"Elapsed time by mode ({display_zone.key}; local time with offset)")
     lines = [f"%%{{init: {json.dumps(settings, separators=(',', ':'))}}}%%", "gantt",
-             f"    title {title}", "    dateFormat YYYY-MM-DDTHH:mm:ss", "    axisFormat %H:%M"]
+             f"    title {title}", "    dateFormat x", "    axisFormat %H:%M %Z"]
     for number, (mode, span) in enumerate(turn.spans.items(), 1):
         for part, (start, end) in enumerate(span.intervals, 1):
-            stamp = start.strftime("%Y-%m-%dT%H:%M:%S")
-            seconds = int((end - start).total_seconds())
+            stamp = (start.astimezone(timezone.utc) - datetime(1970, 1, 1, tzinfo=timezone.utc)) // timedelta(milliseconds=1)
+            seconds = int((end.astimezone(timezone.utc) - start.astimezone(timezone.utc)).total_seconds())
             label = "INIT" if mode == "Init" else mode.upper()
             if seconds == 0:
                 lines.append(f"    START :milestone, mode{number}p{part}, {stamp}, 0s")
@@ -640,6 +643,7 @@ def render_turn(turn, stem, output_dir):
         raise ValueError("turn identifier is not filename-safe")
     if not turn.invocations or not turn.spans or turn.last_activity is None:
         raise ValueError("turn has no resolvable invocation timing")
+    display_zone = presentation.resolve_os_timezone()
     output_dir = Path(output_dir)
     if output_dir.is_symlink():
         raise ValueError("chart output directory must not be a symlink")
@@ -648,7 +652,7 @@ def render_turn(turn, stem, output_dir):
     paths = []
     sources = {}
     for theme in ("dark", "light"):
-        source, background = _mode_source(turn, theme)
+        source, background = _mode_source(turn, theme, display_zone)
         mode_base = f"{base}-buckets-{theme}"
         skill_base = f"{base}-skill-elapsed-{theme}"
         mmd = output_dir / f"{mode_base}.mmd"
@@ -699,7 +703,8 @@ def render_turn(turn, stem, output_dir):
             temp_skill_svg = temp / skill_svg.name
             temp_skill_png = temp / skill_png.name
             temp_mmd.write_bytes(source)
-            subprocess.run(["mmdc", "-i", str(temp_mmd), "-o", str(temp_mode_svg), "-w", "1900", "-b", background], check=True, capture_output=True, text=True)
+            subprocess.run(["mmdc", "-i", str(temp_mmd), "-o", str(temp_mode_svg), "-w", "1900", "-b", background],
+                           check=True, capture_output=True, text=True, env={**os.environ, "TZ": display_zone.key})
             tree = ET.parse(temp_mode_svg)
             root = tree.getroot()
             root.set("data-invocation-chart-version", "2")

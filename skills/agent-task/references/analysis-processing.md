@@ -76,6 +76,13 @@ and its task-stem assets. Do not use later evidence to revise frozen timing tota
 later telemetry query timestamp and coverage separately. A request to run standalone analysis
 without a refresh instruction keeps the report frozen.
 
+An explicit user request to rehydrate selected charts also permits presentation repair of
+selected completed-turn `## Analytics Prelude` regions and their affected task-stem assets.
+Preserve the report's frozen cutoff, original prelude completion endpoint, original source values,
+and each region's evidence scope; never extend a prior view with later events. Preserve unselected
+preludes. This bounded repair does not reopen delivery or change raw evidence, and an ordinary
+rerun still preserves every existing report, prelude, and asset.
+
 Place the complete report after the log title and schema and before the first raw `## Turn:`.
 If present, place it before the first turn's `## Analytics Prelude`, keeping that prelude immediately
 beside its own turn. This applies to any turn ID, without matching a particular UUID. Later raw events
@@ -179,6 +186,25 @@ to place before `gantt`, `sequenceDiagram`, or `flowchart`. Repeat with the appr
 Numeric `layout` overrides are bounded per diagram. Start Gantt at width 1400 and left padding 360;
 increase space and adjust wrapping for the actual longest label. Never clip or abbreviate a title
 to fit a fixed width. A missing recorded title is `null` and displays `title unavailable`.
+
+Resolve the operating system's configured local timezone once per render using the helper's
+`resolve_os_timezone()`; use `local_timestamp()` for clock labels. Its optional CLI `timestamps`
+list accepts source ISO timestamps or null and returns `timestamps` with the resolved IANA
+`timezone` and local ISO `values`. Use an empty list to resolve the zone alone. Do not infer the
+zone from a source offset, process `TZ`, browser default, or assumed location; if OS timezone
+resolution is unavailable, fail closed rather than substitute UTC.
+
+Display all real clock times on chart axes, milestones, endpoints, cutoff annotations, and tooltips
+in that resolved zone and explicitly label the chart's timezone. Apply date-specific offsets,
+including daylight-saving transitions; show offsets wherever repeated local times need distinction.
+Use epoch-based instants for real Gantt geometry (`dateFormat x`), then pin render workers to the
+resolved OS timezone so ticks agree with labels. Do not position events using timezone-naive local
+strings. Preserve original source timestamps, offsets, fractional precision, source attribution,
+and instant-based elapsed arithmetic in the adjacent evidence tables. Display conversion must not
+change instants, chronology, interval totals, cutoff membership, or usage totals.
+Duration-only charts and sequence intervals remain timezone-neutral; never present a synthetic
+aggregate anchor as a real local date or clock time. Verify mixed source offsets, local-date
+rollover, daylight-saving transitions, and actual exported ticks in both themes.
 
 Use `Epic / <recorded title> (<key>)` and `Task / <recorded title> (<key>)` consistently in Gantt
 sections and supporting tables. Resolve exact capitalization, titles and keys from recorded ticket
@@ -302,9 +328,12 @@ This does not suppress required append-only analysis outcome events.
 After the analysis start/cutoff events append, establish a preservation snapshot. Read the target as bytes
 and stage the candidate outside the log. Keep later raw events out of the publication transaction. Compare the original and candidate
 with only the identified Timing Analysis region excluded: raw bytes and their order are identical,
-and title/schema and per-turn preludes are unchanged. For relocation, also verify the existing report
+and title/schema and per-turn preludes are unchanged. For explicitly requested report/prelude
+rehydration, exclude only explicitly selected derived regions from the comparison; raw bytes,
+title/schema, pre-bake header metadata, and unselected preludes remain unchanged. Preserve each
+selected region's original cutoff and completion endpoint. For relocation, also verify the existing report
 bytes are identical. For an explicit refresh, preserve its cutoff and compare every byte outside
-the identified report region, including pre-bake header metadata. Confirm exactly one task-wide
+the identified derived regions, including pre-bake header metadata. Confirm exactly one task-wide
 report precedes the first raw turn and its prelude.
 Immediately before saving, re-read the target and compare it with the original snapshot; concurrent
 changes abort the write and require rebuilding from a fresh snapshot. Read the saved file back and

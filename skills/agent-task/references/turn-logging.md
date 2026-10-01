@@ -165,10 +165,13 @@ Only when turn logging is enabled, add an analytics prelude to each completed tu
 log, place it after the log title and schema and immediately before the raw turn record. In a
 multi-turn log, place each prelude immediately before its own completed `## Turn:` block without
 moving or rewriting any prior raw turn. The prelude is a derived view: never use it to reconstruct
-resume state, ticket status, authority, or event order. Its one permitted presentation change is
+resume state, ticket status, authority, or event order. Its ordinary presentation operation is
 insertion ahead of its raw record after that turn is closed; the raw event content and relative
 chronological order remain byte-for-byte unchanged. Initialization never enables turn logging. On
 an incomplete turn, keep appending raw events and do not synthesize completion analytics.
+An explicitly requested presentation repair may change the selected completed-turn prelude and
+its affected assets under the shared [rehydration rules](analysis-processing.md#timing-analysis),
+preserving its original evidence scope, cutoff, completion endpoint, and every raw byte.
 
 First resolve the dependency configuration read-only through
 [timing-analysis.md](timing-analysis.md). Apply its two-toggle enrichment gate before any telemetry
@@ -286,8 +289,11 @@ Never infer gap ownership, runtime, cost, causality, productivity, or quality fr
 Render-test every Mermaid diagram and correct syntax or material layout failures before completion.
 Use compact diagram labels with exact values in adjacent tables when long values would overlap.
 For the end-to-end Gantt, use compact Gantt labels with descriptive lifecycle and ticket-delivery labels;
-never use generic phase-number bars. Put exact timestamp sources and endpoints for each lane, timezone (UTC in the chart),
-and elapsed wall-clock values in an adjacent phase table. Show overlapping parent and child modes without
+never use generic phase-number bars. Put exact timestamp sources and endpoints for each lane and
+elapsed wall-clock values in an adjacent phase table. Display every chart clock time in the
+operating system's configured local timezone and explicitly label that zone, following the shared
+conversion rules below; preserve original source timestamps in the evidence table. Duration-only
+charts and sequence intervals remain timezone-neutral. Show overlapping parent and child modes without
 summing their elapsed time. Use a wide Gantt layout and angled time-axis labels so date stamps do not overlap
 or truncate. Use the shared [presentation helper and verification gate](analysis-processing.md#shared-presentation)
 for the Mermaid Gantt init directive, full recorded issue labels, wrapping, paired box colors and
