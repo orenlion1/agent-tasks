@@ -152,7 +152,7 @@ def safe_generation(generation, expected_user, expected_cwd):
     }
 
 
-def retrieve(start, end, conversation_id, *, expected_cwd=None,
+def retrieve(start, end, conversation_id, *, expected_cwd=None, context=None,
              runner=subprocess.run, sleeper=time.sleep):
     if rfc3339(start) >= rfc3339(end):
         raise RetrievalError("query start must precede query end")
@@ -160,8 +160,13 @@ def retrieve(start, end, conversation_id, *, expected_cwd=None,
         UUID(conversation_id)
     except ValueError as error:
         raise RetrievalError("conversation ID must be a UUID from the selected log") from error
+    if context is not None and (
+        not isinstance(context, str) or not context.strip() or context.splitlines() != [context]
+    ):
+        raise RetrievalError("context must be a nonempty single line")
     user_tag = effective_user_tag(runner=runner, sleeper=sleeper)
-    context = active_context(runner=runner)
+    if context is None:
+        context = active_context(runner=runner)
     search = [
         "gcx", "agento11y", "conversations", "search", "--context", context,
         "--filters", "span.agento11y.tag.user = " + json.dumps(user_tag),
@@ -214,10 +219,11 @@ def main():
     parser.add_argument("--to", dest="end", required=True)
     parser.add_argument("--conversation-id", required=True)
     parser.add_argument("--expected-cwd")
+    parser.add_argument("--context", help="verified export context; defaults to the active gcx context")
     args = parser.parse_args()
     try:
         result = retrieve(args.start, args.end, args.conversation_id,
-                          expected_cwd=args.expected_cwd)
+                          expected_cwd=args.expected_cwd, context=args.context)
     except RetrievalError as error:
         print(f"AgentO11y retrieval unavailable: {error}", file=sys.stderr)
         return 1

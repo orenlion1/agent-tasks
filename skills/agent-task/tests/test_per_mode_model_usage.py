@@ -95,6 +95,17 @@ class PerModeModelUsageTest(unittest.TestCase):
             "never sum cumulative metadata again",
         )
 
+    def test_discovery_and_usage_observation_do_not_relax_runtime_attribution(self) -> None:
+        self.require(
+            PROCESSING,
+            "Discovery may extend to the verified containing host-turn completion",
+            "without moving the frozen cutoff",
+            "usage-recorded timestamps may support sequence observation windows",
+            "not mode-attributed execution totals",
+            "missing response start/completion pairs",
+            "same identity, deduplication, compaction, and exact-field reconciliation",
+        )
+
     def test_duration_and_cost_require_explicit_source_semantics(self) -> None:
         self.require(
             PROCESSING,
