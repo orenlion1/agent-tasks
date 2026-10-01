@@ -40,6 +40,7 @@ const files = [
   "skills/agent-task/scripts/resolve_turn_runtime.py",
   "skills/agent-task/scripts/render_invocation_elapsed.py",
   "skills/agent-task/scripts/retrieve_agento11y_usage.py",
+  "skills/agent-task/scripts/timing_presentation.py",
   "skills/agent-task/scripts/validate_timing_analysis.py",
 ];
 

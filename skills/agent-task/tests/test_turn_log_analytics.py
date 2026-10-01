@@ -290,8 +290,11 @@ class TurnLogAnalyticsContractTest(unittest.TestCase):
             "```mermaid\n", 1
         )[1].split("\n```", 1)[0]
         for label in (
-            "build-all parent", "spec", "plan", "ship to cutoff", "section E1 / SAMPLE-0741",
-            "To Do read-back", "In Progress at cutoff", "section T1 / SAMPLE-0742",
+            "build-all parent", "spec", "plan", "ship to cutoff",
+            "section Epic / Simplify Ticket headers (SAMPLE-0741)",
+            "To Do read-back", "In Progress at cutoff",
+            "section Task / Move ticket metadata<br/>header to descriptions<br/>"
+            "and simplify comment headers (SAMPLE-0742)",
             "Pickup to PR open", "PR 522 open to protected merge", "Jira Done",
             "Frozen report cutoff",
         ):
@@ -301,28 +304,36 @@ class TurnLogAnalyticsContractTest(unittest.TestCase):
             with self.subTest(timestamp=timestamp):
                 self.assertTrue(timestamp in gantt, f"missing Gantt endpoint: {timestamp}")
         self.assertNotRegex(gantt, r"Phase [1-9]")
+        self.assertNotRegex(gantt, r"section [ET]1 / DEMO-")
         self.assertTrue("Exact start (UTC)" in report and "Start source" in report)
+        self.assertIn("2026-09-25T13:12:41.205Z", report)
 
         sequence = report.split("### Evidence-driven sequence", 1)[1].split(
             "```mermaid\n", 1
         )[1].split("\n```", 1)[0]
         for participant in (
             "participant U as User", "participant A as Codex", "participant S as Agent Skills",
-            "participant R as Repository and tests", "participant J as Jira",
+            "participant R as Repository<br/>and tests", "participant J as Jira",
             "participant G as GitHub", "participant W as Actions", "participant C as Copilot",
         ):
             with self.subTest(participant=participant):
                 self.assertTrue(participant in sequence, f"missing sequence participant: {participant}")
         for event in (
-            "T+0 build-all request", "spec skill invoked", "planning skill invoked",
+            "Start - build-all request", "2m 05s - spec skill invoked",
+            "Same recorded time - planning skill invoked",
             "focused RED then GREEN checks", "stacked-header issue",
-            "PR created T+25m49s", "Required Tests started", "REST 201",
-            "No review submitted", "review optional for PR 522",
+            "1m 35s - PR created", "6s - required Tests started", "REST 201",
+            "1m 55s - poll found no submitted review", "review optional for PR 522",
+            "1m 05s - empty review scan",
             "Protected merge of exact head", "Main-push Tests", "SAMPLE-0742 to Done",
             "frozen analysis cutoff recorded", "Later events excluded",
         ):
             with self.subTest(event=event):
                 self.assertTrue(event in sequence, f"missing sequence event: {event}")
+        self.assertNotIn("T+", sequence)
+        self.assertNotIn("No review submitted by final scan", sequence)
+        self.assertIn("Untimed arrows and notes do not reset that reference", report)
+        self.assertIn("No Copilot submission or delivery timestamp was observed", report)
         self.assertIn("P1 to ship start, 49 responses", sequence)
         self.assertIn("P4 to cutoff, 33 responses", sequence)
         self.assertIn("192 | 21,623,403", report)
