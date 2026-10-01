@@ -5,8 +5,14 @@ import argparse
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta, timezone
 from html import escape
+import importlib.util
 from pathlib import Path
 import re
+
+_PRESENTATION_SPEC = importlib.util.spec_from_file_location(
+    "timing_presentation", Path(__file__).with_name("timing_presentation.py"))
+presentation = importlib.util.module_from_spec(_PRESENTATION_SPEC)
+_PRESENTATION_SPEC.loader.exec_module(presentation)
 
 STAMP = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})")
 TURN = re.compile(r"(?m)^## Turn: (.+)$")
@@ -501,7 +507,7 @@ def _mode_source(turn, theme):
               if theme == "dark" else
               {"background": "#ffffff", "text": "#0f172a", "bar": "#2563eb", "edge": "#1d4ed8", "marker": "#1d4ed8"})
     section = "#142037" if theme == "dark" else "#eef2ff"
-    css = (f".grid .tick text {{ transform: rotate(-45deg); transform-origin: 0 0; text-anchor: end !important; fill: {colors['text']} !important; }} "
+    css = (f".grid .tick text {{ fill: {colors['text']} !important; }} "
            f".grid .tick line, .grid path {{ stroke: {colors['marker']} !important; }} "
            f".section0 {{ fill: {section} !important; }} "
            f".sectionTitle0, .titleText {{ fill: {colors['text']} !important; }} "
@@ -509,10 +515,13 @@ def _mode_source(turn, theme):
            ".doneText0 { fill: #ffffff !important; font-weight: 700 !important; } "
            f".milestone {{ fill: {colors['marker']} !important; stroke: {colors['marker']} !important; }} "
            f".milestoneText {{ fill: {colors['text']} !important; font-weight: 700 !important; }}")
-    settings = {"theme": "base", "themeVariables": {"background": colors["background"], "primaryTextColor": colors["text"]},
-                "themeCSS": css, "gantt": {"useWidth": 1900, "leftPadding": 240, "rightPadding": 90,
-                                        "barHeight": 30, "barGap": 14, "topPadding": 80,
-                                        "fontSize": 16, "sectionFontSize": 16, "useMaxWidth": False}}
+    settings = presentation.mermaid_config("gantt", layout={"useWidth": 1900, "leftPadding": 240})
+    settings["theme"] = "base"
+    settings["themeVariables"].update(
+        background=colors["background"], primaryTextColor=colors["text"],
+        doneTaskBkgColor=colors["bar"], doneTaskBorderColor=colors["edge"],
+        taskTextColor="#ffffff", taskTextDarkColor="#ffffff", taskTextOutsideColor=colors["text"])
+    settings["themeCSS"] += " " + css
     zone = turn.invocations[0].at.tzname() or "recorded time"
     title = ("Elapsed time by mode (turn gaps excluded)" if turn.aggregate
              else f"Elapsed time by mode ({zone})")

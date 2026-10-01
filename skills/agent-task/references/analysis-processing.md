@@ -4,7 +4,9 @@ This is the complete agent-executed report workflow for both entry points: stand
 `timing-analysis` and automatic `ship`/`build-all` Batch Closure. The Python invocation renderer
 and scoped AgentO11y retrieval helper supply evidence; neither replaces this full report procedure.
 Use `logs/LOG-simplify-ticket-headers.md` as a worked example of sequence detail, reconciled
-usage, coverage, and graphs.
+usage, coverage, and graphs. Its **Presentation changes: root cause and resolution — 2026-10-01**
+section records the approved presentation and bounded local-render evidence; the original host
+contrast cause remains unverified. Reuse its decisions, never its task IDs, counts or participant list.
 
 ## Analysis Invocation
 
@@ -147,6 +149,78 @@ enabled reports and explicitly requested repairs, after the existing configurati
 decisions. Disabled analysis and ordinary frozen-report reruns do not run this new content gate,
 silently backfill missing commentary, or reopen completed tasks.
 
+### Shared Presentation
+
+For both entry points, use `scripts/timing_presentation.py` to format explicit evidence for new
+reports and authorized repairs. It supplies labels and init directives, not a report generator or
+evidence collector. Set `PRESENTATION_EVIDENCE` to a staged JSON file outside the repository and
+`AGENT_TASK_SKILL_ROOT` to the installed skill directory, then run:
+
+```sh
+python3 "$AGENT_TASK_SKILL_ROOT/scripts/timing_presentation.py" --input "$PRESENTATION_EVIDENCE"
+```
+
+Input example (replace every illustrative value with recorded evidence; omit unused sections):
+
+```json
+{
+  "intervals": ["2000-01-01T00:00:00Z", null, "2000-01-01T00:01:05Z"],
+  "usage": {"input_tokens": 1000, "output_tokens": 30, "cached_input_tokens": null},
+  "issue": {"issue_type": "Task", "title": "Recorded title", "key": "EXAMPLE-1", "wrap": 48},
+  "diagram": {"kind": "gantt", "theme": "inherit"}
+}
+```
+
+Consume the JSON output: `intervals` preserves arrow order and untimed null entries; `usage` is
+the compact phase label; `issue.text` is the full plain label for the endpoint table and
+`issue.mermaid` is escaped diagram text with generated line breaks; `diagram` is the init directive
+to place before `gantt`, `sequenceDiagram`, or `flowchart`. Repeat with the appropriate `kind`
+(`gantt`, `sequence`, `flowchart`); use `inherit` for embedded reports and `light`/`dark` for exports.
+Numeric `layout` overrides are bounded per diagram. Start Gantt at width 1400 and left padding 360;
+increase space and adjust wrapping for the actual longest label. Never clip or abbreviate a title
+to fit a fixed width. A missing recorded title is `null` and displays `title unavailable`.
+
+Use `Epic / <recorded title> (<key>)` and `Task / <recorded title> (<key>)` consistently in Gantt
+sections and supporting tables. Resolve exact capitalization, titles and keys from recorded ticket
+evidence. Remove the redundant E/T legend. Preserve original labels in tables; use escaped labels
+for Mermaid, including punctuation, rather than inserting arbitrary recorded text as diagram syntax.
+
+Compute each sequence label from the preceding timed checkpoint. The first is `Start`; exact
+coincidences say `Same recorded time`, never zero operation runtime. Untimed arrows and notes do not reset
+the reference. Reject decreasing or timezone-naive checkpoints; separate compound timestamped messages
+into individual arrows. Display positive intervals at whole-second precision (truncate fractions,
+with `<1s` for a positive subsecond gap), while preserving fractional exact endpoints in the evidence
+table. Do not sum rounded display labels as exact totals or use cumulative task-start offsets.
+Keep provider actions distinct from read-backs, and explain in prose that elapsed intervals include
+unobserved gaps and do not establish service, tool or model runtime.
+
+When response-level usage is reconciled, phase notes show counted responses followed by a second
+line of input, output and cached-input counts. Use millions with two decimals, thousands with one decimal and smaller counts exactly
+(for example, `3.68M input / 25.4k output / 3.57M cached`). Keep exact counts and coverage in the
+adjacent table. Missing telemetry is `null`/unavailable, never fabricated zero; explicit zero remains
+zero, and cached input is a subset of input. Preserve phase boundaries and frozen subtotals.
+Remove redundant duration-definition and no-review-summary bars while retaining the duration
+explanation, timed polling/final-scan arrows, review-availability statements, phase usage notes and
+after-cutoff separator. Do not drop evidence to simplify presentation.
+
+The shared directives pair boxed text `#111827` with explicit gray, blue or yellow fills and visible
+borders. Keep unboxed labels, arrows, and axes theme-appropriate; no blanket text-color override.
+Sequence numbers use white 18px bold digits on blue radius-10 circles with no stroke; keep the
+quote-free marker selector, actor/note semibold layout settings and at least 24px box margin.
+Number size and spacing must preserve message order without obscuring labels. Flowchart styling
+covers SVG text and HTML labels. The invocation renderer reuses the shared Gantt config while
+preserving its separate mode palette, width and exact-duration key.
+
+Render representative Gantt, sequence and flowchart diagrams in light and dark themes before
+publication. Check effective exported styles and computed foreground/background contrast, including
+outside Gantt labels and flowchart edge labels; successful rendering alone does not prove CSS applied.
+Visually inspect full titles/keys, wrapped labels, note fit, arrows and single- and double-digit
+sequence numbers, verifying all numbers and message order. Use observed participant counts, and test
+long labels and different counts when changing shared presentation. Wait for fonts and layout to settle
+before inspection. Correct clipping, overlap or ignored styles and rerender affected diagrams.
+Record the renderer version and distinguish local export validation from unverified host behavior.
+This gate never changes frozen cutoffs, usage totals, exact endpoints or historical log bytes.
+
 Title the first view `### End-to-end Gantt timeline`. Use
 `logs/LOG-discoverable-turn-log-and-ticket-schemas.md` as the lane-detail example: show evidenced
 lifecycle modes, a separate lane group for each observed
@@ -166,8 +240,8 @@ Title the view `### Evidence-driven sequence`. Match the detail of the ticket-he
 show each evidenced mode handoff, user decision, ticket transition, test result, review request or
 submission, pull request creation, CI check, protected merge, and relevant closure read-back as
 separate interactions with only the participants observed in this task. Distinguish action
-timestamps from later read-backs and label each timestamped arrow `T+<elapsed>` from one named
-task-start origin, not a clock time or operation duration. REST `201` proves request acceptance only,
+timestamps from later read-backs and apply the shared consecutive-checkpoint interval labels.
+Name the first timed observation in adjacent prose. REST `201` proves request acceptance only,
 not a submitted review. State the exact external action times and later local observation times
 in adjacent prose or an evidence table. Show recorded modes, user decisions, ticket actions, tests,
 review, pull request, CI, and merge interactions from the first recorded mode start through the

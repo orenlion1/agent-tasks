@@ -289,11 +289,12 @@ For the end-to-end Gantt, use compact Gantt labels with descriptive lifecycle an
 never use generic phase-number bars. Put exact timestamp sources and endpoints for each lane, timezone (UTC in the chart),
 and elapsed wall-clock values in an adjacent phase table. Show overlapping parent and child modes without
 summing their elapsed time. Use a wide Gantt layout and angled time-axis labels so date stamps do not overlap
-or truncate. Before `gantt`, include a Mermaid Gantt init directive
-with `themeCSS` for `.grid .tick text` applying `transform: rotate(-45deg)`, `transform-origin: 0 0`,
-and `text-anchor: end !important`; set `useWidth: 1200`, `leftPadding: 240`, `rightPadding: 90`,
-`barHeight: 30`, `barGap: 14`, `topPadding: 80`, `fontSize: 16`, `sectionFontSize: 16`, and
-`useMaxWidth: false`. Never put comma-rich prose in a Gantt bar label.
+or truncate. Use the shared [presentation helper and verification gate](analysis-processing.md#shared-presentation)
+for the Mermaid Gantt init directive, full recorded issue labels, wrapping, paired box colors and
+light/dark export inspection. Its angled-axis defaults preserve `transform: rotate(-45deg)`,
+`transform-origin: 0 0` and `text-anchor: end !important`; enlarge the layout for full titles.
+Never put unescaped comma-rich prose in a Gantt bar label. The shared rules apply to new output
+and requested repairs; ordinary frozen reruns preserve their existing report and assets.
 The analytics prelude may summarize raw evidence but must not remove, reorder, or silently correct
 the underlying record.
 
