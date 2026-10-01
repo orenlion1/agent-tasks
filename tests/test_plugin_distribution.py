@@ -40,6 +40,7 @@ RUNTIME_SKILL_FILES = (
     "scripts/resolve_turn_runtime.py",
     "scripts/render_invocation_elapsed.py",
     "scripts/retrieve_agento11y_usage.py",
+    "scripts/timing_presentation.py",
     "scripts/validate_timing_analysis.py",
 )
 ALLOWED_FILES = {

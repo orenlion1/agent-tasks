@@ -54,6 +54,7 @@ class AgentSkillsStyleTest(unittest.TestCase):
         self.assertEqual([
             "render_invocation_elapsed.py", "resolve_task_names.sh",
             "resolve_turn_runtime.py", "retrieve_agento11y_usage.py",
+            "timing_presentation.py",
             "validate_timing_analysis.py",
         ], [path.name for path in helpers])
         chart_renderer = helpers[0]
@@ -71,7 +72,13 @@ class AgentSkillsStyleTest(unittest.TestCase):
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertIn("capture", result.stdout)
         self.assertIn("render", result.stdout)
-        validator = helpers[4]
+        presentation = helpers[4]
+        self.assertTrue(presentation.read_text(encoding="utf-8").startswith("#!/usr/bin/env python3\n"))
+        self.assertTrue(presentation.stat().st_mode & 0o111)
+        presentation_help = subprocess.run([str(presentation), "--help"], capture_output=True, text=True)
+        self.assertEqual(0, presentation_help.returncode, presentation_help.stderr)
+        self.assertIn("--input", presentation_help.stdout)
+        validator = helpers[5]
         self.assertTrue(validator.read_text(encoding="utf-8").startswith("#!/usr/bin/env python3\n"))
         self.assertTrue(validator.stat().st_mode & 0o111)
         validation_help = subprocess.run([str(validator), "--help"], capture_output=True, text=True)
