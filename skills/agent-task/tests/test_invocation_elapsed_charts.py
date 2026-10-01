@@ -2,6 +2,7 @@
 """Behavioral checks for per-turn invocation timing and chart artifacts."""
 
 import importlib.util
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -16,6 +17,36 @@ SPEC.loader.exec_module(module)
 
 
 class InvocationElapsedChartsTest(unittest.TestCase):
+    def test_mode_chart_reuses_shared_presentation_without_changing_intervals(self):
+        text = """## Turn: presentation
+- Last activity: 2026-01-01T00:01:05Z
+### Events
+1. 2026-01-01T00:00:00Z — Mode started: lifecycle mode `spec`.
+2. 2026-01-01T00:00:00Z — Skill invocation: `$agent-skills:spec-driven-development`.
+3. 2026-01-01T00:01:05Z — Mode ended: lifecycle mode `spec`.
+"""
+        turn, = module.analyze_log(text)
+        bodies = []
+        for theme, background, ink, bar in (("dark", "#0b1220", "#f8fafc", "#3b82f6"),
+                                            ("light", "#ffffff", "#0f172a", "#2563eb")):
+            with self.subTest(theme=theme):
+                source, actual_background = module._mode_source(turn, theme)
+                directive, body = source.split("\n", 1)
+                bodies.append(body)
+                config = json.loads(directive[len("%%{init: "):-len("}%%")])
+                self.assertEqual(background, actual_background)
+                self.assertEqual("#dbeafe", config["themeVariables"]["taskBkgColor"])
+                self.assertEqual(bar, config["themeVariables"]["doneTaskBkgColor"])
+                self.assertEqual("#ffffff", config["themeVariables"]["taskTextColor"])
+                self.assertEqual(ink, config["themeVariables"]["taskTextOutsideColor"])
+                self.assertEqual(1900, config["gantt"]["useWidth"])
+                self.assertEqual(240, config["gantt"]["leftPadding"])
+                self.assertEqual(1, config["themeCSS"].count("transform: rotate(-45deg)"))
+                self.assertIn("SPEC 1m05s :done, mode", body)
+                self.assertIn("2026-01-01T00:00:00, 65s", body)
+        self.assertEqual(*bodies)
+        self.assertEqual(65, turn.spans["Spec"].seconds)
+
     def test_standalone_analysis_cutoff_excludes_later_activity_and_turn_gap(self):
         historical = (ROOT / "logs/LOG-simplify-modes.md").read_text()
         current = """

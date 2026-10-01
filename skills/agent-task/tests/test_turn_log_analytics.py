@@ -3,12 +3,16 @@
 
 from pathlib import Path
 import hashlib
+import json
 import re
+import subprocess
+import sys
 import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACT = ROOT / "references" / "turn-logging.md"
+PROCESSING = ROOT / "references" / "analysis-processing.md"
 EXAMPLE = ROOT.parents[1] / "logs" / "LOG-configurable-ticket-status.md"
 TASK_LOG = ROOT.parents[1] / "logs" / "LOG-optimize-timing-analysis.md"
 GANTT_REGRESSION_LOG = (
@@ -39,6 +43,30 @@ def normalized(path: Path) -> str:
 
 
 class TurnLogAnalyticsContractTest(unittest.TestCase):
+    def test_shared_presentation_guidance_uses_executable_evidence_formatting(self):
+        processing = PROCESSING.read_text(encoding="utf-8")
+        self.assertTrue('python3 "$AGENT_TASK_SKILL_ROOT/scripts/timing_presentation.py"' in processing,
+                        "shared guidance must invoke the presentation helper")
+        self.assertIn('"$PRESENTATION_EVIDENCE"', processing)
+        example = re.search(r"```json\n(.*?)\n```", processing, re.S)
+        self.assertIsNotNone(example, "shared guidance needs a copyable JSON evidence example")
+        request = json.loads(example[1])
+        result = subprocess.run([sys.executable, str(ROOT / "scripts/timing_presentation.py")],
+                                input=json.dumps(request), text=True, capture_output=True)
+        self.assertEqual(0, result.returncode, result.stderr)
+        output = json.loads(result.stdout)
+        self.assertEqual(set(request), set(output))
+        for section in ("intervals", "usage", "issue", "diagram"):
+            self.assertIn(section, output)
+        for phrase in ("preceding timed checkpoint", "Untimed arrows and notes do not reset",
+                       "Same recorded time", "fractional exact endpoints", "Epic / <recorded title> (<key>)",
+                       "Task / <recorded title> (<key>)", "cached input is a subset of input",
+                       "duration-definition and no-review-summary bars", "effective exported styles",
+                       "single- and double-digit", "unboxed labels, arrows, and axes"):
+            self.assertIn(phrase, normalized(PROCESSING))
+        self.assertNotIn("label each timestamped arrow `T+", processing)
+        self.assertIn("analysis-processing.md#shared-presentation", CONTRACT.read_text(encoding="utf-8"))
+
     def test_completed_enabled_logs_prepend_analytics_to_raw_evidence(self) -> None:
         contract = normalized(CONTRACT)
 
