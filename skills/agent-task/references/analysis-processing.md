@@ -108,6 +108,45 @@ Include exactly these five local timing views, computed only from explicit times
 - A review feedback-loop diagram.
 - A compact table of totals, medians, and ranges.
 
+### Task-wide interpretive completeness
+
+For every new enabled report and explicit derived-report repair, each of the five local views
+and `### Per-Mode Model Usage` must contain exactly one `**Key takeaway:**` paragraph
+immediately followed by exactly one `**Key suggestion:**` paragraph. Both paragraphs must be
+nonempty, ordinary prose directly under their own view heading. A table, fenced example, nested
+subsection, another view, raw turn, or per-turn Analytics Prelude cannot satisfy this requirement.
+The takeaway explains what that view's evidence establishes and its limits; the suggestion names
+an evidence-backed action or concrete next measurement. Keep supported interpretations when
+telemetry is unavailable; never invent zero usage, attribution, causal improvements, or savings.
+
+Use these level-three view titles in new reports and requested repairs: `End-to-end Gantt timeline`,
+`Evidence-driven sequence`, `Copilot Request-to-Review Latency`, `Review Feedback Loop`,
+`Timing Totals`, and `Per-Mode Model Usage`. Invocation chart subsections remain between the local
+views and model usage and do not replace any required view or its pair.
+
+Validate the actual candidate task-wide report before publication, then validate the saved log
+again after read-back with this skill's read-only helper:
+
+```sh
+python3 "$AGENT_TASK_SKILL_ROOT/scripts/validate_timing_analysis.py" --log "$CANDIDATE_LOG"
+python3 "$AGENT_TASK_SKILL_ROOT/scripts/validate_timing_analysis.py" --log "$SELECTED_LOG"
+```
+
+Set `AGENT_TASK_SKILL_ROOT` to the installed skill directory, `CANDIDATE_LOG` to the staged
+candidate outside the repository, and `SELECTED_LOG` to the selected log. The helper checks the
+marked task-wide region, unique required views, pair count, paragraph adjacency and scope, and
+per-mode recommendation coverage. For an unmarked legacy report, identify its full unambiguous
+boundary first and validate a temporary marked copy; preserve its unmarked publication format.
+Reject ambiguous boundaries instead of guessing. Review every interpretation against the exact
+metric, value, coverage, and limitation in that frozen report; structural validation does not
+establish semantic truth or actionability. A failure blocks publication and leaves the report and
+assets unchanged, subject to the existing raw-event and concurrent-write rules below.
+
+Both standalone and automatic entry points use this completeness gate. It applies only to new
+enabled reports and explicitly requested repairs, after the existing configuration and frozen-report
+decisions. Disabled analysis and ordinary frozen-report reruns do not run this new content gate,
+silently backfill missing commentary, or reopen completed tasks.
+
 Title the first view `### End-to-end Gantt timeline`. Use
 `logs/LOG-discoverable-turn-log-and-ticket-schemas.md` as the lane-detail example: show evidenced
 lifecycle modes, a separate lane group for each observed
@@ -205,8 +244,11 @@ Preserve all other files. On relocation of an existing report, mutate only the s
 For a new enabled bake or an explicit user-directed derived-report refresh, include `### Per-Mode Model Usage` inside the task-wide Timing Analysis
 markers, after the five local timing views and invocation charts. Apply the shared two-toggle readiness gate and the
 [Analytics Prelude's user-scoped read-only query and redaction rules](turn-logging.md#analytics-prelude). On disabled or unavailable
-AgentO11y enrichment, record only the exact skip reason here; generate no enriched graphs or
-enrichment-based suggestions. An `Enabled: false` bake adds no section. Existing reports remain
+AgentO11y enrichment, record the exact skip reason here; generate no enriched graphs or
+enrichment-based suggestions. Retain the required takeaway/suggestion pair and a recommendation
+for each locally observed mode: identify the unavailable metric and its coverage limitation, then
+name a concrete next measurement. This is a measurement suggestion, never invented enrichment.
+An `Enabled: false` bake adds no section. Existing reports remain
 frozen on automatic and ordinary standalone runs: never backfill an existing report for newly
 available telemetry without an explicit user request. Even on a requested refresh, later retrieval
 does not move the original analysis cutoff or introduce post-cutoff evidence into frozen totals.
@@ -309,5 +351,18 @@ a measured fresh-input concentration can support a trial of smaller context with
 measurement; it does not establish savings. When evidence is insufficient, say so and propose a
 specific next measurement, such as complete mode tags or per-generation duration. Keep suggestions
 within observed scope; do not claim model quality, productivity, savings, or causal improvements.
+Write these recommendations in one table within this view with the exact columns
+`Mode | Metric | Value | Coverage | Limitation | Action`, one nonempty row for each observed mode.
+Keep this table separate from the view's single takeaway/suggestion pair. Determine the observed
+mode set from the frozen report's evidence tables headed `Mode`, `Mode or scope`, `Lane`, `Phase`,
+or `Interval`, including
+non-additive parent modes, never from recommendation rows themselves. When local evidence
+establishes a mode that those tables cannot represent (including unavailable telemetry), pass a
+repeatable `--observed-mode MODE` to both validator calls; these arguments add to table-derived
+coverage and cannot remove an observed mode. Record the independent local evidence for each
+argument. Do not borrow modes from later turns beyond the cutoff or treat unassigned records as
+a mode. With no independently observed mode, write `Observed modes: unavailable;` followed by
+the specific nonempty evidence limitation, and omit mode rows. Absence of evidence tables alone
+does not establish that no mode was observed.
 Apply the report's existing Mermaid rendering, frozen-cutoff, and raw-byte integrity checks to this
 section. Optional telemetry failure never waives those checks or the five local views.
