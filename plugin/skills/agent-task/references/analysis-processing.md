@@ -205,6 +205,8 @@ after-cutoff separator. Do not drop evidence to simplify presentation.
 
 The shared directives pair boxed text `#111827` with explicit gray, blue or yellow fills and visible
 borders. Keep unboxed labels, arrows, and axes theme-appropriate; no blanket text-color override.
+Gantt section bands use explicit neutral fills paired with section titles and outside labels;
+exercise all four alternating section styles and short active/done bars when checking contrast.
 Sequence numbers use white 18px bold digits on blue radius-10 circles with no stroke; keep the
 quote-free marker selector, actor/note semibold layout settings and at least 24px box margin.
 Number size and spacing must preserve message order without obscuring labels. Flowchart styling

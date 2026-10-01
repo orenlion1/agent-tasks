@@ -25,7 +25,7 @@ try {
         const style = getComputedStyle(element);
         return { text: element.textContent.trim(), fill: style.fill, color: style.color,
           background: style.backgroundColor, stroke: style.stroke, size: style.fontSize,
-          weight: style.fontWeight, radius: style.r };
+          weight: style.fontWeight, radius: style.r, className: element.getAttribute("class") };
       });
       const svg = document.querySelector("svg"), bounds = rect(svg);
       const outside = [...svg.querySelectorAll("text, foreignObject")].filter(element => {
@@ -39,6 +39,29 @@ try {
           if (!boxes.some(box => contains(box, rect(text)))) boxOverflow.push(text.textContent.trim());
         }
       }
+      const rgb = value => value.match(/[\d.]+/g).map(Number);
+      const blend = (foreground, background, opacity = 1) => foreground.slice(0, 3).map((value, index) => {
+        const alpha = (foreground[3] ?? 1) * opacity;
+        return value * alpha + background[index] * (1 - alpha);
+      });
+      const luminance = color => color.slice(0, 3).map(value => {
+        const channel = value / 255;
+        return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+      }).reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0);
+      const canvas = blend(rgb(getComputedStyle(svg).backgroundColor), rgb(getComputedStyle(document.body).backgroundColor));
+      const bands = [...document.querySelectorAll("rect.section")];
+      const ganttContrast = [...document.querySelectorAll("text.sectionTitle, text.taskTextOutsideLeft, text.taskTextOutsideRight")].map(text => {
+        const box = rect(text), x = (box.left + box.right) / 2, y = (box.top + box.bottom) / 2;
+        const band = bands.find(element => {
+          const bounds = rect(element);
+          return x >= bounds.left && x <= bounds.right && y >= bounds.top && y <= bounds.bottom;
+        });
+        const background = band ? blend(rgb(getComputedStyle(band).fill), canvas, Number(getComputedStyle(band).opacity)) : canvas;
+        const foreground = blend(rgb(getComputedStyle(text).fill), background, Number(getComputedStyle(text).opacity));
+        const light = luminance(foreground), dark = luminance(background);
+        return { text: text.textContent.trim(), foreground, background,
+          ratio: (Math.max(light, dark) + 0.05) / (Math.min(light, dark) + 0.05) };
+      });
       return { width: bounds.width, height: bounds.height, outside, boxOverflow,
         numbers: styles(".sequenceNumber"), circles: styles("marker[id$='-sequencenumber'] circle"),
         actors: styles("text.actor, text.actor tspan"), notes: styles(".noteText, .noteText tspan"),
@@ -48,6 +71,7 @@ try {
         nodeBoxes: styles(".node > rect"), edges: styles(".edgeLabel span"),
         tasks: styles("text.taskText"), outsideTasks: styles(".taskTextOutsideLeft,.taskTextOutsideRight"),
         taskBoxes: styles("rect.task"), sections: styles("[class*='sectionTitle']"),
+        sectionBands: styles("rect.section"), ganttContrast,
         svgNodeLabels: document.querySelector(".node .label text") !== null };
     });
     assert.deepEqual(evidence.outside, [], `${item.kind}/${item.theme}: text outside SVG`);
@@ -69,9 +93,13 @@ try {
     } else if (item.kind === "gantt") {
       assert.equal(evidence.width, 1400);
       assert.ok(evidence.sections.some(value => value.text.includes("DEMO-012")));
+      assert.ok(evidence.sections.some(value => value.text.includes("DEMO-013")));
+      assert.ok(evidence.sections.some(value => value.text.includes("DEMO-014")));
       assert.ok(evidence.tasks.length && evidence.outsideTasks.length);
       for (const text of evidence.tasks) assert.equal(text.fill, ink);
-      if (item.theme === "dark") for (const text of evidence.outsideTasks) assert.equal(text.fill, "rgb(211, 211, 211)");
+      assert.ok(evidence.outsideTasks.some(value => value.className.includes("activeText")));
+      for (const text of evidence.ganttContrast) assert.ok(text.ratio >= 4.5,
+        `${item.kind}/${item.theme}: ${text.text} contrast ${text.ratio.toFixed(2)} is below 4.5`);
     } else if (item.kind === "invocation") {
       assert.equal(evidence.width, 1900);
       assert.equal(evidence.tasks.length, 1);

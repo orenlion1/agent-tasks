@@ -32,11 +32,18 @@ gantt
     axisFormat %H:%M
     section Epic / Reporting readability (DEMO-1)
     In Progress to cutoff :active, epic, 2026-01-01 12:00:00, 2026-01-01 12:20:00
+    Short active outside on first band :active, active0, 2026-01-01 12:19:00, 2026-01-01 12:19:10
     section {label}
     Pickup to PR open :done, pickup, 2026-01-01 12:00:00, 2026-01-01 12:09:00
     PR open to protected merge :done, merge, 2026-01-01 12:09:00, 2026-01-01 12:19:00
     Jira Done read-back :milestone, done, 2026-01-01 12:19:00, 0s
     Short interval with outside label :done, short, 2026-01-01 12:19:00, 2026-01-01 12:19:10
+    section Task / Third section contrast (DEMO-013)
+    Short done outside on third band :done, done2, 2026-01-01 12:08:00, 2026-01-01 12:08:10
+    Short active outside on third band :active, active2, 2026-01-01 12:08:00, 2026-01-01 12:08:10
+    section Task / Fourth section contrast (DEMO-014)
+    Short active outside on fourth band :active, active3, 2026-01-01 12:18:00, 2026-01-01 12:18:10
+    Short done outside on fourth band :done, done3, 2026-01-01 12:18:00, 2026-01-01 12:18:10
 """
     sequence = presentation.mermaid_init("sequence") + """
 sequenceDiagram
