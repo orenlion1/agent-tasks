@@ -3,10 +3,13 @@
 
 import importlib.util
 import json
+import os
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[3]
 SCRIPT = ROOT / "skills/agent-task/scripts/render_invocation_elapsed.py"
@@ -17,6 +20,54 @@ SPEC.loader.exec_module(module)
 
 
 class InvocationElapsedChartsTest(unittest.TestCase):
+    def test_local_chart_conversion_preserves_recorded_evidence_offsets(self):
+        text = """## Turn: source-offset
+- Last activity: 2026-01-01T00:00:20.123456-05:00
+### Events
+1. 2026-01-01T00:00:00.123456-05:00 — Mode started: lifecycle mode `ship`.
+2. 2026-01-01T00:00:00.123456-05:00 — Skill invocation: `$agent-skills:incremental-implementation`.
+3. 2026-01-01T00:00:05.123456-05:00 — Mode started: lifecycle mode `timing-analysis`.
+4. 2026-01-01T00:00:05.123456-05:00 — Skill invocation: `$agent-tasks:agent-task`.
+5. 2026-01-01T00:00:10.123456-05:00 — Mode ended: lifecycle mode `timing-analysis`.
+6. 2026-01-01T00:00:20.123456-05:00 — Mode ended: lifecycle mode `ship`.
+"""
+        turns = module.analyze_log(text)
+        turn, = turns
+        source, _ = module._mode_source(turn, "light", display_zone=ZoneInfo("Asia/Kathmandu"))
+        self.assertIn("Asia/Kathmandu", source)
+        markdown = module.markdown_for_log(turns, module.combine_turns(turns), "LOG-offset")
+        self.assertIn("| 2026-01-01T00:00:00.123456-05:00 | 2026-01-01T00:00:20.123456-05:00 |", markdown)
+        self.assertEqual(20, turn.parent_spans["Ship"].seconds)
+
+    def test_clock_chart_uses_os_zone_and_absolute_instants_through_dst(self):
+        zone = ZoneInfo("America/New_York")
+        start = datetime.fromisoformat("2026-11-01T05:30:00+00:00").astimezone(zone)
+        end = datetime.fromisoformat("2026-11-01T06:30:00+00:00").astimezone(zone)
+        turn = module.TurnAnalysis("fold", end)
+        turn.invocations = [module.Invocation(1, start, "fixture", "", 0)]
+        turn.spans = {"Spec": module.Span("Spec", start, end, 0, 1, "fixture")}
+        self.assertEqual(3600, turn.spans["Spec"].seconds)
+        source, _ = module._mode_source(turn, "dark", display_zone=zone)
+        self.assertIn("America/New_York", source)
+        self.assertIn("dateFormat x", source)
+        self.assertIn("axisFormat %H:%M %Z", source)
+        self.assertIn(f"{int(start.timestamp() * 1000)}, 3600s", source)
+        self.assertEqual(start, turn.spans["Spec"].start)
+
+    def test_aggregate_clock_ticks_are_hidden_and_not_presented_as_observations(self):
+        text = """## Turn: duration
+- Last activity: 2026-01-01T00:01:05Z
+### Events
+1. 2026-01-01T00:00:00Z — Mode started: lifecycle mode `spec`.
+2. 2026-01-01T00:00:00Z — Skill invocation: `$agent-skills:spec-driven-development`.
+3. 2026-01-01T00:01:05Z — Mode ended: lifecycle mode `spec`.
+"""
+        combined = module.combine_turns(module.analyze_log(text))
+        source, _ = module._mode_source(combined, "light", display_zone=ZoneInfo("America/New_York"))
+        self.assertIn("cumulative elapsed; turn gaps excluded", source)
+        self.assertIn(".grid .tick text { display: none !important; }", source)
+        self.assertEqual(65, combined.spans["Spec"].seconds)
+
     def test_mode_chart_reuses_shared_presentation_without_changing_intervals(self):
         text = """## Turn: presentation
 - Last activity: 2026-01-01T00:01:05Z
@@ -43,7 +94,7 @@ class InvocationElapsedChartsTest(unittest.TestCase):
                 self.assertEqual(240, config["gantt"]["leftPadding"])
                 self.assertEqual(1, config["themeCSS"].count("transform: rotate(-45deg)"))
                 self.assertIn("SPEC 1m05s :done, mode", body)
-                self.assertIn("2026-01-01T00:00:00, 65s", body)
+                self.assertIn("1767225600000, 65s", body)
         self.assertEqual(*bodies)
         self.assertEqual(65, turn.spans["Spec"].seconds)
 
@@ -467,14 +518,15 @@ Last activity: 2026-09-14T00:00:10+00:00
         turn, = module.analyze_log(text)
         with tempfile.TemporaryDirectory() as temp:
             output = Path(temp)
-            def render_fixture(command, **_):
+            def render_fixture(command, **options):
                 target = Path(command[command.index("-o") + 1])
                 if command[0] == "mmdc":
+                    self.assertEqual(module.presentation.resolve_os_timezone().key, options["env"]["TZ"])
                     target.write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 50"/>')
                 else:
                     target.write_bytes(b"\x89PNG\r\n\x1a\nfixture")
 
-            with patch("shutil.which", return_value="/fixture/tool"), patch("subprocess.run", side_effect=render_fixture):
+            with patch.dict(os.environ, {"TZ": "Pacific/Honolulu"}), patch("shutil.which", return_value="/fixture/tool"), patch("subprocess.run", side_effect=render_fixture):
                 paths = module.render_turn(turn, "LOG-dynamic-skill-invocation-timing-analysis", output)
             self.assertEqual(10, len(paths))
             for path in paths:
@@ -592,8 +644,8 @@ Last activity: 2026-09-14T00:00:10+00:00
 1. `2026-09-14T00:00:00+00:00` — invoked `$agent-skills:spec-driven-development`.
 """
         turn, = module.analyze_log(text)
-        source, _ = module._mode_source(turn, "dark")
-        self.assertIn("Elapsed time by mode (UTC)", source)
+        source, _ = module._mode_source(turn, "dark", display_zone=ZoneInfo("America/New_York"))
+        self.assertIn("Elapsed time by mode (America/New_York; local time with offset)", source)
 
 
 if __name__ == "__main__":

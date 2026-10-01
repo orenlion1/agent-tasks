@@ -9,16 +9,24 @@ const { default: puppeteer } = await import(require.resolve("puppeteer"));
 const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
 const browser = await puppeteer.launch({ headless: true });
 const results = [];
+function clockLabel(instant, zone) {
+  const parts = new Intl.DateTimeFormat("en-GB", { timeZone: zone, hourCycle: "h23",
+    hour: "2-digit", minute: "2-digit", timeZoneName: "longOffset" }).formatToParts(instant);
+  const value = type => parts.find(part => part.type === type).value;
+  const offset = value("timeZoneName").replace("GMT", "").replace(":", "") || "+0000";
+  return `${value("hour")}:${value("minute")} ${offset}`;
+}
 try {
   for (const item of manifest) {
     const page = await browser.newPage();
+    await page.emulateTimezone(item.timezone);
     await page.setViewport({ width: 2600, height: 1800, deviceScaleFactor: 1 });
     await page.setContent(`<style>body{margin:0;background:${item.theme === "dark" ? "#0b1220" : "#ffffff"};}</style>` + fs.readFileSync(item.path, "utf8"));
     await page.evaluate(async () => {
       await document.fonts.ready;
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     });
-    const evidence = await page.evaluate(() => {
+    const evidence = await page.evaluate(axis => {
       const rect = element => element.getBoundingClientRect();
       const contains = (outer, inner) => inner.left >= outer.left - 1 && inner.right <= outer.right + 1 && inner.top >= outer.top - 1 && inner.bottom <= outer.bottom + 1;
       const styles = selector => [...document.querySelectorAll(selector)].map(element => {
@@ -62,6 +70,18 @@ try {
         return { text: text.textContent.trim(), foreground, background,
           ratio: (Math.max(light, dark) + 0.05) / (Math.min(light, dark) + 0.05) };
       });
+      let renderedAxis = null;
+      if (axis) {
+        const bars = [...document.querySelectorAll("rect.task")].filter(bar =>
+          bar.id === axis.bar_id || bar.id.endsWith(`-${axis.bar_id}`));
+        if (bars.length !== 1) throw new Error(`Expected one actual task bar ${axis.bar_id}`);
+        const [bar] = bars;
+        const box = rect(bar);
+        const ruler = rect(document.querySelector(".grid .domain"));
+        renderedAxis = { start: box.left, end: box.right, rulerStart: ruler.left, rulerEnd: ruler.right,
+          ticks: [...document.querySelectorAll(".grid .tick")].map(tick => ({
+            x: tick.getScreenCTM().e, text: tick.querySelector("text").textContent.trim() })) };
+      }
       return { width: bounds.width, height: bounds.height, outside, boxOverflow,
         numbers: styles(".sequenceNumber"), circles: styles("marker[id$='-sequencenumber'] circle"),
         actors: styles("text.actor, text.actor tspan"), notes: styles(".noteText, .noteText tspan"),
@@ -72,8 +92,14 @@ try {
         tasks: styles("text.taskText"), outsideTasks: styles(".taskTextOutsideLeft,.taskTextOutsideRight"),
         taskBoxes: styles("rect.task"), sections: styles("[class*='sectionTitle']"),
         sectionBands: styles("rect.section"), ganttContrast,
+        clockTicks: [...document.querySelectorAll(".grid .tick text")].map(text => ({
+          text: text.textContent.trim(), visible: text.getClientRects().length > 0 &&
+            getComputedStyle(text).visibility !== "hidden" && getComputedStyle(text).opacity !== "0" })),
+        renderedAxis, browserTimezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
         svgNodeLabels: document.querySelector(".node .label text") !== null };
-    });
+    }, item.axis);
+    assert.equal(evidence.browserTimezone, new Intl.DateTimeFormat("en", {
+      timeZone: item.timezone }).resolvedOptions().timeZone, "Chromium timezone was not pinned");
     assert.deepEqual(evidence.outside, [], `${item.kind}/${item.theme}: text outside SVG`);
     assert.deepEqual(evidence.boxOverflow, [], `${item.kind}/${item.theme}: text outside boxes`);
     const ink = "rgb(17, 24, 39)";
@@ -100,7 +126,34 @@ try {
       assert.ok(evidence.outsideTasks.some(value => value.className.includes("activeText")));
       for (const text of evidence.ganttContrast) assert.ok(text.ratio >= 4.5,
         `${item.kind}/${item.theme}: ${text.text} contrast ${text.ratio.toFixed(2)} is below 4.5`);
-    } else if (item.kind === "invocation") {
+    } else if (item.kind === "timezone") {
+      const start = Date.parse(item.axis.start), end = Date.parse(item.axis.end);
+      const axis = evidence.renderedAxis;
+      assert.ok(Number.isFinite(start) && end > start && axis.end > axis.start);
+      // D3 aligns its ruler by half a pixel; compare that ruler to the real bar.
+      assert.ok(Math.abs(axis.rulerStart - axis.start) <= 1 && Math.abs(axis.rulerEnd - axis.end) <= 1);
+      assert.ok(axis.ticks.length >= 2, `${item.name}: missing clock ticks`);
+      assert.equal(evidence.tasks[0].text, `SPEC ${(end - start) / 60000}m00s`);
+      const checked = axis.ticks.map(tick => {
+        // Bind the exported label to its instant using actual bar/tick geometry.
+        const fraction = (tick.x - axis.rulerStart) / (axis.rulerEnd - axis.rulerStart);
+        assert.ok(fraction >= -0.00001 && fraction <= 1.00001, `${item.name}: tick outside source interval`);
+        const projected = start + fraction * (end - start);
+        const instant = Math.round(projected / 60000) * 60000;
+        const pixelInMilliseconds = (end - start) / (axis.rulerEnd - axis.rulerStart);
+        assert.ok(Math.abs(projected - instant) <= pixelInMilliseconds + 1,
+          `${item.name}: unexpected tick geometry`);
+        const expected = clockLabel(instant, item.timezone);
+        assert.equal(tick.text, expected, `${item.name}/${item.theme}: axis at ${new Date(instant).toISOString()}`);
+        return { instant: new Date(instant).toISOString(), label: tick.text };
+      });
+      evidence.verifiedTicks = checked;
+      if (item.name.startsWith("ny-")) {
+        assert.equal(checked.length, (end - start) / 3600000 + 1);
+        assert.equal(checked[0].instant, new Date(start).toISOString());
+        assert.equal(checked.at(-1).instant, new Date(end).toISOString());
+      }
+    } else if (item.kind === "invocation" || item.kind === "invocation-aggregate") {
       assert.equal(evidence.width, 1900);
       assert.equal(evidence.tasks.length, 1);
       assert.equal(evidence.outsideTasks.length, 1);
@@ -110,6 +163,9 @@ try {
       assert.equal(evidence.outsideTasks[0].fill, item.theme === "dark" ? "rgb(248, 250, 252)" : "rgb(15, 23, 42)");
       assert.equal(evidence.taskBoxes.length, 2);
       for (const box of evidence.taskBoxes) assert.equal(box.fill, item.theme === "dark" ? "rgb(59, 130, 246)" : "rgb(37, 99, 235)");
+      if (item.kind === "invocation-aggregate") {
+        assert.ok(evidence.clockTicks.every(tick => !tick.visible), "Aggregate duration chart exposes synthetic wall-clock ticks");
+      }
     } else {
       assert.equal(evidence.nodes.length, 3);
       assert.equal(evidence.svgNodeLabels, item.kind === "flowchart-svg");
@@ -119,7 +175,7 @@ try {
       if (item.theme === "dark") for (const text of evidence.edges) assert.equal(text.color, "rgb(204, 204, 204)");
     }
     await (await page.$("svg")).screenshot({ path: item.path.replace(/\.svg$/, ".png") });
-    results.push({ kind: item.kind, theme: item.theme, ...evidence });
+    results.push({ kind: item.kind, name: item.name, theme: item.theme, timezone: item.timezone, ...evidence });
     await page.close();
   }
 } finally {
@@ -127,4 +183,4 @@ try {
 }
 const output = manifestPath.replace(/-render-manifest\.json$/, "-computed-styles.json");
 fs.writeFileSync(output, JSON.stringify(results, null, 2) + "\n");
-console.log(`Verified ${results.length} light/dark exports: effective styles, numbering, SVG bounds and box fit.`);
+console.log(`Verified ${results.length} light/dark exports: actual local clock ticks, effective styles, numbering, SVG bounds and box fit.`);
