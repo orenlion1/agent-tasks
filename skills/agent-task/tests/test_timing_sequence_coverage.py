@@ -1,0 +1,229 @@
+#!/usr/bin/env python3
+"""Raw-event coverage for the task-wide Timing Analysis sequence."""
+
+import importlib.util
+from pathlib import Path
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SPEC = importlib.util.spec_from_file_location(
+    "validate_timing_analysis", ROOT / "scripts" / "validate_timing_analysis.py"
+)
+validator = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(validator)
+
+CUTOFF = "2026-10-02T09:05:00-04:00"
+PARTICIPANTS = [
+    "participant User", "participant Codex", "participant AgentSkills as Agent Skills",
+    "participant LocalChecks as Local Checks", "participant Actions as GitHub Actions",
+]
+ARROWS = [
+    "User->>Codex: Start - task requested",
+    "Codex->>AgentSkills: 1m 00s - invoke $agent-skills:using-agent-skills",
+    "Codex->>AgentSkills: Same recorded time - invoke $agent-skills:using-agent-skills",
+    "Codex->>AgentSkills: 1m 00s - invoke $agent-skills:test-driven-development",
+    "Codex->>LocalChecks: 1m 00s - local tests passed",
+    "Actions->>Codex: 1m 00s - GitHub Actions passed",
+]
+ROWS = [
+    ("task requested", "09:00:00", "turn start", "User->>Codex", "Start"),
+    ("router invoked", "09:01:00", "raw skill invocation", "Codex->>AgentSkills", "1m 00s"),
+    ("router invoked again", "09:01:00", "raw skill invocation", "Codex->>AgentSkills", "Same recorded time"),
+    ("test skill invoked", "09:02:00", "raw skill invocation", "Codex->>AgentSkills", "1m 00s"),
+    ("local tests passed", "09:03:00", "raw verification event", "Codex->>LocalChecks", "1m 00s"),
+    ("GitHub Actions passed", "09:04:00", "GitHub check completedAt", "Actions->>Codex", "1m 00s"),
+]
+SKILLS = [
+    (1, "09:01:00", "$agent-skills:using-agent-skills"),
+    (2, "09:01:00", "$agent-skills:using-agent-skills"),
+    (3, "09:02:00", "$agent-skills:test-driven-development"),
+]
+
+
+def sample(participants=PARTICIPANTS, arrows=ARROWS, rows=ROWS, skills=SKILLS,
+           cutoff=CUTOFF):
+    table = "\n".join(
+        f"| {name} | `2026-10-02T{at}-04:00` | {source} | `{actors}` | {gap} |"
+        for name, at, source, actors, gap in rows
+    )
+    raw = "\n".join(
+        f"### Skill invocation {number} — 2026-10-02T{at}-04:00\n\n"
+        f"- Invocation: `{name}`\n- Parent: `$agent-task`\n"
+        for number, at, name in skills
+    )
+    return f"""# Agent Task Turn Log: synthetic
+
+Schema: agent-task-turn-log/v1
+
+<!-- agent-task-timing-analysis:start -->
+## Timing Analysis
+
+Frozen cutoff: `{cutoff}`.
+
+### Evidence-driven sequence
+
+```mermaid
+sequenceDiagram
+    {chr(10).join(participants)}
+    {chr(10).join(arrows)}
+```
+
+| Checkpoint | Exact instant | Source | Participants | Gap from preceding timed checkpoint |
+| --- | --- | --- | --- | --- |
+{table}
+
+<!-- agent-task-timing-analysis:end -->
+
+## Turn: synthetic-1
+
+- Coding agent: codex
+
+{raw}
+"""
+
+
+class TimingSequenceCoverageTest(unittest.TestCase):
+    def check(self, text):
+        return validator.validate_sequence_coverage(text)
+
+    def assert_invalid(self, text):
+        with self.assertRaises(ValueError):
+            self.check(text)
+
+    def test_complete_inventory_accepts_repeated_and_same_time_invocations(self):
+        self.check(sample())
+
+    def test_no_skill_invocations_needs_no_skill_participant(self):
+        local_arrow = ARROWS[4].replace("1m 00s", "3m 00s")
+        local_row = (*ROWS[4][:4], "3m 00s")
+        self.check(sample(
+            participants=[p for p in PARTICIPANTS if "AgentSkills" not in p],
+            arrows=[ARROWS[0], local_arrow, ARROWS[5]],
+            rows=[ROWS[0], local_row, ROWS[5]],
+            skills=[],
+        ))
+
+    def test_post_cutoff_invocation_does_not_change_frozen_coverage(self):
+        self.check(sample(skills=[*SKILLS, (4, "09:06:00", "$gcx")]))
+
+    def test_missing_invocation_arrow_is_rejected(self):
+        self.assert_invalid(sample(arrows=[ARROWS[0], *ARROWS[2:]], rows=[ROWS[0], *ROWS[2:]]))
+
+    def test_missing_repeated_invocation_is_rejected(self):
+        self.assert_invalid(sample(arrows=[ARROWS[0], ARROWS[1], *ARROWS[3:]],
+                                   rows=[ROWS[0], ROWS[1], *ROWS[3:]]))
+
+    def test_undeclared_skill_participant_is_rejected(self):
+        self.assert_invalid(sample(participants=[p for p in PARTICIPANTS if "AgentSkills" not in p]))
+
+    def test_skill_invocation_cannot_be_drawn_as_a_provider_interaction(self):
+        arrows = [arrow.replace("Codex->>AgentSkills", "Codex->>Jira") for arrow in ARROWS]
+        rows = [(*row[:3], row[3].replace("Codex->>AgentSkills", "Codex->>Jira"), row[4])
+                for row in ROWS]
+        self.assert_invalid(sample(participants=[*PARTICIPANTS, "participant Jira"],
+                                   arrows=arrows, rows=rows))
+
+    def test_agent_skills_namespace_uses_its_own_participant(self):
+        arrows = [arrow.replace("Codex->>AgentSkills", "Codex->>TelemetrySkills") for arrow in ARROWS]
+        rows = [(*row[:3], row[3].replace("Codex->>AgentSkills", "Codex->>TelemetrySkills"), row[4])
+                for row in ROWS]
+        self.assert_invalid(sample(participants=[*PARTICIPANTS, "participant TelemetrySkills as Telemetry Skills"],
+                                   arrows=arrows, rows=rows))
+
+    def test_skill_invocation_must_originate_with_the_recorded_agent(self):
+        arrows = [arrow.replace("Codex->>AgentSkills", "Jira->>AgentSkills") for arrow in ARROWS]
+        rows = [(*row[:3], row[3].replace("Codex->>AgentSkills", "Jira->>AgentSkills"), row[4])
+                for row in ROWS]
+        self.assert_invalid(sample(participants=[*PARTICIPANTS, "participant Jira"],
+                                   arrows=arrows, rows=rows))
+
+    def test_same_time_skill_order_follows_raw_source_order(self):
+        skills = [SKILLS[0], (2, "09:01:00", "$agent-skills:test-driven-development"),
+                  (3, "09:02:00", "$agent-skills:using-agent-skills")]
+        ordered = [*ARROWS]
+        ordered[2] = ordered[2].replace("using-agent-skills", "test-driven-development")
+        ordered[3] = ordered[3].replace("test-driven-development", "using-agent-skills")
+        self.check(sample(arrows=ordered, skills=skills))
+        reordered = [*ordered]
+        reordered[1] = ordered[1].replace("using-agent-skills", "test-driven-development")
+        reordered[2] = ordered[2].replace("test-driven-development", "using-agent-skills")
+        self.assert_invalid(sample(arrows=reordered, skills=skills))
+
+    def test_hidden_heading_mermaid_and_inventory_do_not_replace_visible_evidence(self):
+        report = sample().replace(
+            "### Evidence-driven sequence",
+            "<!--\n### Evidence-driven sequence\n-->\n\n### Evidence-driven sequence", 1,
+        )
+        report = report.replace(
+            "```mermaid\nsequenceDiagram",
+            "<!--\n```mermaid\nsequenceDiagram\n    User->>Codex: Start - fake\n```\n-->\n\n"
+            "```mermaid\nsequenceDiagram", 1,
+        )
+        report = report.replace(
+            "| Checkpoint | Exact instant | Source | Participants | Gap from preceding timed checkpoint |",
+            "<!--\n| Checkpoint | Exact instant | Source | Participants | Gap from preceding timed checkpoint |\n"
+            "| --- | --- | --- | --- | --- |\n| fake | `2026-10-02T09:00:00-04:00` | fake | `User->>Codex` | Start |\n"
+            "-->\n\n| Checkpoint | Exact instant | Source | Participants | Gap from preceding timed checkpoint |", 1,
+        )
+        self.check(report)
+
+    def test_coding_agent_alias_is_not_fixed_to_codex(self):
+        report = sample().replace("Coding agent: codex", "Coding agent: claude-code")
+        report = report.replace("participant Codex", "participant ClaudeCode as Claude Code")
+        report = report.replace("->>Codex", "->>ClaudeCode").replace("Codex->>", "ClaudeCode->>")
+        self.check(report)
+        conflated = report.replace("Actions->>ClaudeCode", "LocalChecks->>ClaudeCode")
+        self.assert_invalid(conflated)
+
+    def test_unavailable_coding_agent_keeps_local_and_actions_distinct(self):
+        report = sample().replace("Coding agent: codex", "Coding agent: unavailable")
+        self.check(report)
+        conflated = report.replace("participant LocalChecks as Local Checks",
+                                    "participant Checks as Local Checks and GitHub Actions")
+        conflated = conflated.replace("    participant Actions as GitHub Actions\n", "")
+        conflated = conflated.replace("LocalChecks", "Checks").replace("Actions->>", "Checks->>")
+        self.assert_invalid(conflated)
+
+    def test_skill_row_requires_raw_source_and_exact_timestamp(self):
+        wrong_source = [*ROWS]
+        wrong_source[1] = (*wrong_source[1][:2], "GitHub check completedAt", *wrong_source[1][3:])
+        self.assert_invalid(sample(rows=wrong_source))
+        wrong_time = [*ROWS]
+        wrong_time[1] = (wrong_time[1][0], "09:01:01", *wrong_time[1][2:])
+        self.assert_invalid(sample(rows=wrong_time))
+
+    def test_local_checks_and_actions_need_distinct_participants(self):
+        arrows = [*ARROWS]
+        arrows[-1] = arrows[-1].replace("Actions->>Codex", "LocalChecks->>Codex")
+        rows = [*ROWS]
+        rows[-1] = (*rows[-1][:3], "LocalChecks->>Codex", rows[-1][4])
+        self.assert_invalid(sample(arrows=arrows, rows=rows))
+
+    def test_local_and_actions_sources_require_their_own_named_actors(self):
+        actions_arrows = [*ARROWS]
+        actions_arrows[-1] = actions_arrows[-1].replace("Actions->>Codex", "Jira->>Codex")
+        actions_rows = [*ROWS]
+        actions_rows[-1] = (*actions_rows[-1][:3], "Jira->>Codex", actions_rows[-1][4])
+        self.assert_invalid(sample(participants=[*PARTICIPANTS, "participant Jira"],
+                                   arrows=actions_arrows, rows=actions_rows))
+        local_arrows = [*ARROWS]
+        local_arrows[-2] = local_arrows[-2].replace("Codex->>LocalChecks", "Codex->>Jira")
+        local_rows = [*ROWS]
+        local_rows[-2] = (*local_rows[-2][:3], "Codex->>Jira", local_rows[-2][4])
+        self.assert_invalid(sample(participants=[*PARTICIPANTS, "participant Jira"],
+                                   arrows=local_arrows, rows=local_rows))
+
+    def test_decreasing_checkpoints_are_rejected(self):
+        rows = [*ROWS]
+        rows[-1] = (rows[-1][0], "09:02:30", *rows[-1][2:])
+        self.assert_invalid(sample(rows=rows))
+
+    def test_named_historical_report_uses_the_same_reusable_gate(self):
+        report = ROOT.parents[1] / "logs" / "LOG-replace-target-quarter-with-optional-sprint-in-agent-tasks-ticketing.md"
+        observed = validator.validate_report(report.read_text(), sequence_coverage=True)
+        self.assertIn("timing-analysis", observed)
+
+
+if __name__ == "__main__":
+    unittest.main()

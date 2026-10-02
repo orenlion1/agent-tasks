@@ -141,6 +141,12 @@ python3 "$AGENT_TASK_SKILL_ROOT/scripts/validate_timing_analysis.py" --log "$CAN
 python3 "$AGENT_TASK_SKILL_ROOT/scripts/validate_timing_analysis.py" --log "$SELECTED_LOG"
 ```
 
+For each new enabled report or explicitly requested derived-report repair, add
+`--sequence-coverage` to both commands. It checks the event inventory, timed arrows, declared
+participants, and every pre-cutoff raw skill invocation. The unflagged command remains the
+structural check for ordinary frozen-report inspection; an ordinary rerun never retrofits an old
+report. A sequence-coverage failure blocks publication just like a structural failure.
+
 Set `AGENT_TASK_SKILL_ROOT` to the installed skill directory, `CANDIDATE_LOG` to the staged
 candidate outside the repository, and `SELECTED_LOG` to the selected log. The helper checks the
 marked task-wide region, unique required views, pair count, paragraph adjacency and scope, and
@@ -282,6 +288,26 @@ show each evidenced mode handoff, user decision, ticket transition, test result,
 submission, pull request creation, CI check, protected merge, and relevant closure read-back as
 separate interactions with only the participants observed in this task. Distinguish action
 timestamps from later read-backs and apply the shared consecutive-checkpoint interval labels.
+Before drawing, inventory every material pre-cutoff event in raw source order: its exact timestamp,
+source, actor and participant, interaction, and sequence disposition. Include recorded skill
+invocations and mode handoffs, user decisions, local checks, provider actions and read-backs, and
+relevant closure events. The inventory has no fixed participant count. Keep repeated and same-time
+skill calls as separate rows in their recorded order; never use a post-cutoff event to change the
+frozen timing or usage population. Keep an observed action distinct from a later local read-back.
+Publish the pre-cutoff inventory beside the diagram as the timed checkpoint table with exactly
+`Checkpoint | Exact instant | Source | Participants | Gap from preceding timed checkpoint` columns.
+Give every timed arrow one row in the same order, put its exact offset-aware instant and evidence
+source there, and record its declared Mermaid `actor->>participant` aliases in `Participants`.
+Calculate each gap from the preceding table row and use that gap as the arrow-label prefix.
+
+Show every recorded skill call as an agent-to-skill arrow labeled `invoke $exact-skill-name`.
+Declare the skill participant explicitly; use separate participants where the observed skills have
+different provenance, including Agent Skills routing and Agent Tasks. Invocation means the agent
+called a skill; do not add an independent skill execution, response, or runtime arrow without
+separate observed evidence. When both local repository tests and GitHub Actions checks appear,
+give them distinct participants and retain their distinct source timestamps. Run the semantic
+`--sequence-coverage` gate against both the staged candidate and saved log; reconcile any missing,
+extra, mislabeled, or reordered invocation with the raw events before publication.
 Name the first timed observation in adjacent prose. REST `201` proves request acceptance only,
 not a submitted review. State the exact external action times and later local observation times
 in adjacent prose or an evidence table. Show recorded modes, user decisions, ticket actions, tests,

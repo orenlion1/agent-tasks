@@ -20,9 +20,10 @@ LOADED = [
 # normalization/hash, explicit last-verified recovery state, executable boundary/negative-case
 # evidence, and persisted retry recovery records. The
 # protected pull-request merge ref also includes
-# the current main-branch turn-logging reference, plus optional Sprint ticketing.
+# the current main-branch turn-logging reference, optional Sprint ticketing, and the
+# pre-cutoff sequence inventory and skill-invocation coverage procedure.
 # This is the exact measured total, with no spare bytes.
-BUDGET_BYTES = 203_867
+BUDGET_BYTES = 206_138
 
 
 class ContextBudgetTest(unittest.TestCase):

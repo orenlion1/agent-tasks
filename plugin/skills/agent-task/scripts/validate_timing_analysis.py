@@ -7,6 +7,7 @@ this gate; enabled new reports and explicitly authorized repairs do.
 """
 
 import argparse
+from datetime import datetime
 from pathlib import Path
 import re
 import sys
@@ -187,10 +188,202 @@ def tables(paragraphs):
         yield rows[0], rows[2:]
 
 
-def validate_report(source, observed_modes=()):
+def _aware_instant(value):
+    try:
+        instant = datetime.fromisoformat(value.strip("`").replace("Z", "+00:00"))
+    except ValueError as error:
+        raise ValueError(f"Invalid sequence timestamp: {value}") from error
+    if instant.tzinfo is None or instant.utcoffset() is None:
+        raise ValueError(f"Sequence timestamp lacks an offset: {value}")
+    return instant
+
+
+def _sequence_gap(previous, current):
+    if previous is None:
+        return "Start"
+    seconds = (current - previous).total_seconds()
+    if seconds < 0:
+        raise ValueError("Sequence checkpoints decrease in time")
+    if seconds == 0:
+        return "Same recorded time"
+    if seconds < 1:
+        return "<1s"
+    hours, remainder = divmod(int(seconds), 3600)
+    minutes, seconds = divmod(remainder, 60)
+    if hours:
+        return f"{hours}h {minutes:02d}m {seconds:02d}s"
+    return f"{minutes}m {seconds:02d}s" if minutes else f"{seconds}s"
+
+
+def _sequence_view(source):
+    raw_lines = source.splitlines(keepends=True)
+    visible = visible_lines(source)
+    if visible.count(START) != 1 or visible.count(END) != 1:
+        raise ValueError("Sequence coverage requires one marked report")
+    start, end = visible.index(START), visible.index(END)
+    if start >= end:
+        raise ValueError("Sequence coverage requires ordered report markers")
+    report_lines = raw_lines[start + 1:end]
+    report_visible = visible[start + 1:end]
+    cutoff_match = re.search(r"Frozen cutoff:\s*`([^`]+)`", "\n".join(report_visible))
+    if not cutoff_match:
+        raise ValueError("Sequence coverage requires an explicit frozen cutoff")
+    headings = [index for index, line in enumerate(report_visible)
+                if line == "### Evidence-driven sequence"]
+    if len(headings) != 1:
+        raise ValueError("Sequence coverage requires an Evidence-driven sequence")
+    first = headings[0] + 1
+    last = next((index for index in range(first, len(report_visible))
+                 if re.match(r"^### [^#]", report_visible[index])), len(report_visible))
+    view = "".join(report_lines[first:last])
+    blocks = []
+    for match in re.finditer(r"(?ms)^ {0,3}```mermaid[ \t]*\n(.*?)\n {0,3}```[ \t]*$", view):
+        if visible_lines(view[:match.start()] + "VISIBLE_FENCE")[-1] == HIDDEN:
+            continue
+        if re.search(r"(?m)^sequenceDiagram\s*$", match.group(1)):
+            blocks.append((match.group(1), view[:match.end()].count("\n")))
+    if len(blocks) != 1:
+        raise ValueError("Sequence coverage requires one Mermaid sequenceDiagram")
+    block, after_block = blocks[0]
+    return _aware_instant(cutoff_match.group(1)), view, block, after_block
+
+
+def _sequence_inventory(view, after_block):
+    lines = visible_lines(view)[after_block:]
+    header = ["Checkpoint", "Exact instant", "Source", "Participants",
+              "Gap from preceding timed checkpoint"]
+    for index, line in enumerate(lines):
+        if not line.startswith("|"):
+            continue
+        cells = [cell.strip() for cell in re.split(r"(?<!\\)\|", line)[1:-1]]
+        if cells != header:
+            continue
+        if index + 1 >= len(lines) or not all(re.fullmatch(r":?-{3,}:?", cell.strip())
+                                                for cell in re.split(r"(?<!\\)\|", lines[index + 1])[1:-1]):
+            raise ValueError("Sequence event inventory has no divider")
+        rows = []
+        for row_line in lines[index + 2:]:
+            if not row_line.startswith("|"):
+                break
+            row = [cell.strip() for cell in re.split(r"(?<!\\)\|", row_line)[1:-1]]
+            if len(row) != len(header) or not all(row):
+                raise ValueError("Sequence event inventory has an incomplete row")
+            rows.append(dict(zip(header, row)))
+        if not rows:
+            raise ValueError("Sequence event inventory is empty")
+        return rows
+    raise ValueError("Sequence event and participant inventory is missing")
+
+
+def _sequence_arrows(block):
+    participants = {}
+    arrows = []
+    for line in block.splitlines():
+        participant = re.match(r"^\s*participant\s+(\w+)(?:\s+as\s+.+)?$", line)
+        if participant:
+            alias = participant.group(1)
+            participants[alias] = line.split(" as ", 1)[1].strip() if " as " in line else alias
+            continue
+        if re.search(r"\bafter[- ]cutoff\b", line, re.I):
+            break
+        arrow = re.match(r"^\s*(\w+)->>(\w+):\s*(.+)$", line)
+        if arrow:
+            arrows.append(arrow.groups())
+    if not arrows:
+        raise ValueError("Sequence diagram has no pre-cutoff arrows")
+    return participants, arrows
+
+
+def _raw_skill_invocations(source, cutoff):
+    raw = source.split(END, 1)[1]
+    skills = []
+    for match in re.finditer(r"(?ms)^### Skill invocation \d+ — ([^\n]+)\n\n(.*?)(?=^### |\Z)", raw):
+        instant = _aware_instant(match.group(1))
+        if instant > cutoff:
+            continue
+        invocation = re.search(r"(?m)^- Invocation:\s*`(\$[^`]+)`", match.group(2))
+        if not invocation:
+            raise ValueError("Pre-cutoff skill invocation lacks its recorded name")
+        skills.append((instant, invocation.group(1)))
+    return skills
+
+
+def validate_sequence_coverage(source):
+    """Compare pre-cutoff raw skill events with the sequence and its event inventory."""
+    cutoff, view, block, after_block = _sequence_view(source)
+    rows = _sequence_inventory(view, after_block)
+    participants, arrows = _sequence_arrows(block)
+    if len(rows) != len(arrows):
+        raise ValueError("Sequence arrows and event inventory have different counts")
+    skill_arrows = []
+    raw = source.split(END, 1)[1]
+    coding_agents = set(re.findall(r"(?m)^- Coding agent:\s*(\S+)", raw))
+    expected_agent = {"codex": "codex", "claude-code": "claude"}.get(
+        next(iter(coding_agents)) if len(coding_agents) == 1 else None
+    )
+    agent_actors = {alias for alias, display in participants.items()
+                    if expected_agent and expected_agent in display.casefold()}
+    local_targets = set()
+    actions_targets = set()
+    previous = None
+    for row, (actor, target, label) in zip(rows, arrows):
+        if actor not in participants or target not in participants:
+            raise ValueError(f"Undeclared sequence participant: {actor}->>{target}")
+        if row["Participants"].strip("`") != f"{actor}->>{target}":
+            raise ValueError("Sequence arrow and inventory participants differ")
+        instant = _aware_instant(row["Exact instant"])
+        if instant > cutoff:
+            raise ValueError("Pre-cutoff inventory includes an after-cutoff event")
+        gap = _sequence_gap(previous, instant)
+        if row["Gap from preceding timed checkpoint"] != gap or not label.startswith(gap + " - "):
+            raise ValueError("Sequence arrow does not match its timed checkpoint")
+        source_name = row["Source"].lower()
+        if "raw verification" in source_name or "local test" in source_name:
+            local_actors = [alias for alias in (actor, target)
+                            if "local" in participants[alias].casefold()
+                            and ("check" in participants[alias].casefold()
+                                 or "test" in participants[alias].casefold())]
+            if len(local_actors) != 1:
+                raise ValueError("Local verification lacks a local-check participant")
+            local_targets.add(local_actors[0])
+        if "github check" in source_name or "actions run" in source_name:
+            actions_actors = [alias for alias in (actor, target)
+                              if "github actions" in participants[alias].casefold()]
+            if len(actions_actors) != 1:
+                raise ValueError("GitHub check lacks a GitHub Actions participant")
+            actions_targets.add(actions_actors[0])
+        if "invoke $" in label:
+            if "skill invocation" not in source_name or actor == target:
+                raise ValueError("Skill arrow lacks a raw invocation source or distinct participant")
+            name = re.search(r"\binvoke\s+(\$[\w:-]+)", label)
+            if not name:
+                raise ValueError("Skill arrow lacks an exact invocation name")
+            skill_name = name.group(1)
+            target_name = participants[target].casefold()
+            if expected_agent and actor not in agent_actors:
+                raise ValueError("Skill invocation does not originate with the recorded coding agent")
+            if skill_name.startswith("$agent-skills:"):
+                valid_target = "agent skills" in target_name
+            elif skill_name.startswith("$agent-tasks:"):
+                valid_target = "agent tasks" in target_name
+            else:
+                valid_target = skill_name[1:].casefold() in target_name or "skill" in target_name
+            if not valid_target:
+                raise ValueError("Skill invocation targets a non-skill participant")
+            skill_arrows.append((instant, skill_name))
+        previous = instant
+    if local_targets and actions_targets and local_targets & actions_targets:
+        raise ValueError("Local checks and GitHub Actions share a sequence participant")
+    if skill_arrows != _raw_skill_invocations(source, cutoff):
+        raise ValueError("Sequence omits, reorders, or mislabels a pre-cutoff skill invocation")
+
+
+def validate_report(source, observed_modes=(), sequence_coverage=False):
     """Return independently observed modes, or raise ValueError on invalid content."""
     sections, scoped, all_paragraphs = report_sections(source)
     check_pairs(sections)
+    if sequence_coverage:
+        validate_sequence_coverage(source)
     observed = set(observed_modes)
     if observed - MODES:
         raise ValueError("Unknown explicit observed modes: " + ", ".join(sorted(observed - MODES)))
@@ -238,9 +431,12 @@ def main(argv=None):
     parser.add_argument("--log", required=True, type=Path)
     parser.add_argument("--observed-mode", action="append", default=[], choices=sorted(MODES),
                         help="Add a mode verified from independent local evidence; never narrows table evidence")
+    parser.add_argument("--sequence-coverage", action="store_true",
+                        help="Check the pre-cutoff event inventory and raw skill invocation coverage")
     args = parser.parse_args(argv)
     try:
-        modes = validate_report(args.log.read_text(encoding="utf-8"), args.observed_mode)
+        modes = validate_report(args.log.read_text(encoding="utf-8"), args.observed_mode,
+                                sequence_coverage=args.sequence_coverage)
     except (OSError, UnicodeError, ValueError) as error:
         print(f"Timing Analysis content invalid: {error}", file=sys.stderr)
         return 1
