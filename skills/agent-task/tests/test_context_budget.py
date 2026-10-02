@@ -20,8 +20,9 @@ LOADED = [
 # normalization/hash, explicit last-verified recovery state, executable boundary/negative-case
 # evidence, and persisted retry recovery records. The
 # protected pull-request merge ref also includes
-# the current main-branch turn-logging reference, so this records the merge-ref measurement.
-BUDGET_BYTES = 202_332
+# the current main-branch turn-logging reference, plus optional Sprint ticketing.
+# This is the exact measured total, with no spare bytes.
+BUDGET_BYTES = 203_867
 
 
 class ContextBudgetTest(unittest.TestCase):

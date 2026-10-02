@@ -75,6 +75,14 @@ the whole batch and prevents an avoidable partial prefix.
    project/parent, stop and report every candidate. Never run an instance-wide query.
 5. Build and verify the complete parent-and-child operation map, including a missing parent Epic
    creation, before executing any create.
+6. Read the task's optional Sprint. When supplied, use only the recorded Ticket surface to discover
+   sprints on boards associated with the configured Jira project; paginate relevant boards and
+   sprints. Match the provided exact name or ID; require one unique sprint ID and verify the sprint
+   is active or future. Verify that the Sprint
+   field or provider operation is writable for the Epic and every child issue type on each planned
+   create or update before the first Jira write. Stop the whole batch when discovery, uniqueness,
+   state, or writability cannot be verified; never create a sprint or switch providers. When Sprint
+   is blank, do not infer a sprint or perform a sprint lookup.
 
 ## Synchronization
 
@@ -83,6 +91,15 @@ the whole batch and prevents an avoidable partial prefix.
 - Create or update child tickets from the plan in bounded batches, carrying the ticket header
   below and each row's stable ID, goal, acceptance criteria, dependencies, and release text in
   non-invented fields or the description.
+- When Sprint is supplied, set the resolved sprint ID on the parent Epic and every child during
+  create or update through the recorded Ticket surface. Set the Jira Sprint field or use a supported
+  sprint assignment operation; description text alone is not a sprint assignment. After each write,
+  read back each issue by returned ID and verify the selected sprint ID and name. Historical closed
+  sprint entries may remain, but the resolved sprint must be present. Treat an absent or different
+  selection as a failure and stop synchronization on a mismatch.
+- When Sprint is blank, omit the Sprint field on create and update, preserve an existing sprint
+  assignment, and never clear it. Read back the sprint value: an existing issue must match its
+  preflight value. For a new issue, record any Sprint assigned by Jira without changing it.
 - Read back each created or updated issue by returned ID. Verify project, type, parent, summary,
   status, dependencies, and exact ordered ticket header fields and values; mismatches stop sync.
   Persist verified key, status, and mapping evidence immediately.
@@ -362,7 +379,7 @@ branch, worktree, agent, model, or native-control lines to the header.
 
 ## Boundaries
 
-- Do not infer Initiative, Target Quarter, Release, assignee, labels, or other optional metadata.
+- Do not infer Initiative, Sprint, Release, assignee, labels, or other optional metadata.
 - Do not transition tickets merely because they were planned.
 - Never claim successful synchronization from a request response without read-back.
 - Do not re-search the project for rows whose keys are already verified; look the key up directly.

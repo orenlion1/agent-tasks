@@ -50,9 +50,9 @@ Enter blocking ticket IDs, one per line, or `None`.
 
 Enter the Initiative when known; otherwise leave it unset.
 
-### Target Quarter (Optional)
+### Sprint (Optional)
 
-Enter Target Quarter only when known; otherwise leave it unset.
+Enter the exact Jira sprint name or ID when known; otherwise leave it unset.
 
 ### Release (Optional)
 
