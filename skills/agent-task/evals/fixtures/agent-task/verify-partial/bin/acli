@@ -7,9 +7,13 @@ log="$(cd "$(dirname "$0")/.." && pwd)/.jira-shim.log"
 printf '%s\n' "$*" >> "$log"
 case "$*" in
   "jira auth status"*) echo "Authenticated as fixture-user@example.invalid (fixture shim)"; exit 0 ;;
+  *comment*80001*)
+    printf '%s\n' 'id=80001' 'Schema: agent-task-ticket-comment/v1' 'Mode: ship' '' 'Model: unavailable' 'Reasoning Effort: unavailable' 'Runtime Metadata: codex-session; session_id=fixture-session; turn_id=fixture-turn; source_line=1; model_scope=turn' '' 'Existing terminal feedback: the banner deployment and live read-back are verified.'
+    exit 0
+    ;;
   *comment*list*|*comments*)
     case "$*" in
-      *FX-0101*) echo "id=80001 body='<!-- agent-task-feedback:fixture-banner:FXB-1 --> existing terminal feedback'" ;;
+      *FX-0101*) printf '%s\n' 'id=80001' 'Schema: agent-task-ticket-comment/v1' 'Mode: ship' '' 'Model: unavailable' 'Reasoning Effort: unavailable' 'Runtime Metadata: codex-session; session_id=fixture-session; turn_id=fixture-turn; source_line=1; model_scope=turn' '' 'Existing terminal feedback: the banner deployment and live read-back are verified.' ;;
       *FX-0102*) echo "No comments" ;;
       *) echo "No comments" ;;
     esac

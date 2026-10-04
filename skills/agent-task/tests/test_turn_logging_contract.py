@@ -216,17 +216,17 @@ class TurnLoggingContractTest(unittest.TestCase):
         self.assertIn("Do not fan one turn out to unrelated inventory rows", tickets)
         self.assertIn("`ship` and `build-all`", tickets)
 
-    def test_jira_projection_exposes_current_status_and_resume_signal(self) -> None:
+    def test_jira_projection_keeps_repeated_metadata_in_the_local_record(self) -> None:
         tickets = normalized(TICKETS)
 
         for phrase in (
-            "Turn status: In Progress` remains distinct",
+            "in the local turn record",
             "`Started`",
             "`Last activity`",
             "exact resume invocation",
             "`Completed`, `Blocked`, or `Degraded`",
-            "absence of newer status messages",
-            "signal to inspect and resume",
+            "never prepend them to a comment",
+            "existing `Runtime Metadata` block",
             "never proof of failure",
         ):
             with self.subTest(phrase=phrase):

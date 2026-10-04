@@ -392,11 +392,37 @@ printf '%s\n' "$*" >> "$base/calls.log"
         expectations = " ".join(case["expectations"])
         self.assertIn("recent comments", expectations)
         self.assertIn("no second comment", expectations)
+        self.assertIn("returned comment ID 80001", expectations)
         shim = (FIXTURES / case["files"][0] / "bin" / "acli").read_text(
             encoding="utf-8"
         )
-        self.assertIn("agent-task-feedback:", shim)
+        self.assertNotIn("agent-task-feedback:", shim)
+        self.assertIn("agent-task-ticket-comment/v1", shim)
+        self.assertIn("*comment*80001*", shim)
         self.assertIn("comments", shim)
+        plan = (FIXTURES / case["files"][0] / "docs/plans/PLAN-fixture-banner.md").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("returned comment ID `80001`, verified", plan)
+        payload = plan.split("#### Confirmed terminal projection", 1)[1].split(
+            "```text\n", 1
+        )[1].split("```", 1)[0]
+        with tempfile.TemporaryDirectory() as temporary:
+            shim_path = Path(temporary) / "bin" / "acli"
+            shim_path.parent.mkdir()
+            shim_path.write_text(shim, encoding="utf-8")
+            result = subprocess.run(
+                ["sh", str(shim_path), "jira", "workitem", "comment", "view", "--id", "80001"],
+                capture_output=True, text=True, check=True,
+            )
+        self.assertEqual("id=80001\n" + payload, result.stdout)
+        self.assertIn("Runtime Metadata:", payload)
+        for removed_field in (
+            "agent-task-feedback", "Task:", "Turn ID:", "Ticket:", "Jira key:",
+            "Event sequence:", "Started:", "Last activity:", "Turn status:", "Resume:",
+        ):
+            with self.subTest(field=removed_field):
+                self.assertNotIn(removed_field, payload)
 
     def test_custom_status_behavior_has_a_structural_fixture_contract(self) -> None:
         case = next(case for case in self.cases["evals"] if case["id"] == 5)

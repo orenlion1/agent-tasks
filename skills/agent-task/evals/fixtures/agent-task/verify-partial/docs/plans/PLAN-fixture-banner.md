@@ -21,7 +21,20 @@ Parent Epic `FX-0100` is `In Progress`.
 - Merge revision: `aaaaaaa` read back from origin
 - Deployment revision: `aaaaaaa`
 - Live read-back: `GET /` returned the banner markup, build tag `aaaaaaa`
-- Feedback comment: Pending
+- Feedback comment: terminal event -> returned comment ID `80001`, verified; exact payload is recorded below.
+
+#### Confirmed terminal projection
+
+```text
+Schema: agent-task-ticket-comment/v1
+Mode: ship
+
+Model: unavailable
+Reasoning Effort: unavailable
+Runtime Metadata: codex-session; session_id=fixture-session; turn_id=fixture-turn; source_line=1; model_scope=turn
+
+Existing terminal feedback: the banner deployment and live read-back are verified.
+```
 
 ### Ticket Evidence: FXB-2
 

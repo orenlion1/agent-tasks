@@ -46,14 +46,36 @@ class TicketCommentContractTest(unittest.TestCase):
         self.assertIn("bounded recent comments", self.tickets)
         self.assertIn("returned comment ID only", self.tickets)
 
-    def test_comments_show_live_turn_status_and_resume_guidance(self) -> None:
-        self.assertIn("remains distinct from the Jira issue workflow status", self.tickets)
-        self.assertIn("refresh it with each user-visible status message", self.tickets)
-        self.assertIn("`Last activity`", self.tickets)
-        self.assertIn("exact resume invocation", self.tickets)
-        self.assertIn("absence of newer status messages", self.tickets)
-        self.assertIn("signal to inspect and resume", self.tickets)
-        self.assertIn("never proof of failure", self.tickets)
+    def test_comment_body_omits_the_repeated_metadata_block(self) -> None:
+        for phrase in (
+            "Omit the entire metadata block from `agent-task-feedback` through `Resume:`",
+            "including both endpoints",
+            "Keep the existing `Runtime Metadata` block and complete feedback message",
+            "Keep task path, turn ID, local Ticket ID, Jira key, event sequence, `Started`, `Last activity`, turn status, and exact resume invocation in the local turn record",
+            "never prepend them to a comment",
+            "only to the projection wrapper; preserve legitimate feedback content intact",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertTrue(phrase in self.tickets, phrase)
+        self.assertFalse("Put task path, turn ID" in self.tickets)
+        self.assertFalse("on every comment" in self.tickets)
+
+    def test_projection_retries_use_local_identity_and_exact_payload_recovery(self) -> None:
+        for phrase in (
+            "local event identity",
+            "never include it in a comment body",
+            "persist the exact outgoing payload and pending create",
+            "skip an event with a verified returned comment ID",
+            "only to recover a recorded pending create",
+            "exclude IDs already mapped to other events",
+            "exact full-payload match",
+            "attributable to that author, ticket, and submission",
+            "Identical text from a separate event is not proof of duplication",
+            "unavailable, incomplete, absent, or ambiguous",
+            "Never blindly retry an uncertain create",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertTrue(phrase in self.tickets, phrase)
 
     def test_projection_is_append_only_when_the_surface_cannot_update_comments(self) -> None:
         for phrase in (
@@ -61,7 +83,7 @@ class TicketCommentContractTest(unittest.TestCase):
             "every event is append-only",
             "event sequence",
             "create one comment per event",
-            "stable marker `agent-task-feedback:{slug}:{turn-id}:{jira-key}:{event-sequence}`",
+            "local event identity `agent-task-feedback:{slug}:{turn-id}:{jira-key}:{event-sequence}`",
             "never duplicate a confirmed event",
         ):
             with self.subTest(phrase=phrase):
