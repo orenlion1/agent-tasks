@@ -38,6 +38,17 @@ def newest_timestamp(timestamps: list[str]) -> str:
     )
 
 
+def turn_records(text: str, turn_id: str) -> str:
+    headings = list(re.finditer(r"(?m)^## Turn: (?P<turn_id>\S+)$", text))
+    records = []
+    for index, heading in enumerate(headings):
+        if heading.group("turn_id") != turn_id:
+            continue
+        end = headings[index + 1].start() if index + 1 < len(headings) else len(text)
+        records.append(text[heading.start():end])
+    return "".join(records)
+
+
 class ParallelTicketOrchestrationContractTest(unittest.TestCase):
     def test_admission_and_captured_base_rules_are_explicit(self) -> None:
         contract = normalized(REFERENCE)
@@ -174,7 +185,9 @@ class ParallelTicketOrchestrationContractTest(unittest.TestCase):
             self.assertEqual(0, datetime.fromisoformat(timestamp.replace("Z", "+00:00")).microsecond)
 
         self.assertIn(f"## Turn: {CURRENT_TURN_ID}", parent_log)
-        root_turn = parent_log.split(f"## Turn: {CURRENT_TURN_ID}", 1)[0]
+        root_heading = re.search(r"(?m)^## Turn: (?P<turn_id>\S+)$", parent_log)
+        self.assertIsNotNone(root_heading)
+        root_turn = turn_records(parent_log, root_heading.group("turn_id"))
         root_last_activity = re.search(
             rf"(?m)^Last activity: (?P<timestamp>{TIMESTAMP_SOURCE})$",
             root_turn,
@@ -186,7 +199,7 @@ class ParallelTicketOrchestrationContractTest(unittest.TestCase):
             root_last_activity.group("timestamp"),
             newest_timestamp(root_record_timestamps),
         )
-        current_turn = parent_log.rsplit(f"## Turn: {CURRENT_TURN_ID}", 1)[-1]
+        current_turn = turn_records(parent_log, CURRENT_TURN_ID)
         current_turn_last_activity = re.search(
             rf"(?m)^Last activity: (?P<timestamp>{TIMESTAMP_SOURCE})$",
             current_turn,
@@ -218,6 +231,33 @@ class ParallelTicketOrchestrationContractTest(unittest.TestCase):
             timestamps,
         )
         self.assertEqual("2026-09-21T09:10:00-04:00", newest_timestamp(timestamps))
+
+    def test_turn_timestamp_scope_combines_continuations_without_other_turns(self) -> None:
+        first = (
+            "## Turn: root\n"
+            "Last activity: 2026-09-21T09:10:00-04:00\n"
+            "Timestamp: 2026-09-21T09:00:00-04:00\n"
+        )
+        continuation = (
+            "## Turn: root\n"
+            "Timestamp: 2026-09-21T09:10:00-04:00\n"
+        )
+        historical = (
+            "## Turn: historical\n"
+            "Timestamp: 2026-09-22T09:32:46-04:00\n"
+        )
+        current = (
+            f"## Turn: {CURRENT_TURN_ID}\n"
+            "Timestamp: 2026-09-22T16:43:12-04:00\n"
+        )
+        text = first + historical + continuation + current
+
+        root_records = turn_records(text, "root")
+        self.assertEqual(first + continuation, root_records)
+        self.assertEqual("2026-09-21T09:10:00-04:00", newest_timestamp(record_timestamps(root_records)))
+        self.assertEqual(historical, turn_records(text, "historical"))
+        self.assertEqual(current, turn_records(text, CURRENT_TURN_ID))
+        self.assertEqual("", turn_records(text, "missing"))
 
     def test_parent_log_has_one_current_turn_heading(self) -> None:
         parent_log = PARENT_LOG.read_text(encoding="utf-8")

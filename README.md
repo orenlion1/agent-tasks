@@ -169,6 +169,14 @@ protection, and pull-request review rules for merge. It does not manage Copilot 
 require a submitted Copilot review. Existing `~/.config/agent-task/review-surfaces.md` files are
 ignored; repository policy controls any automatic or required review.
 
+## Repository log-only updates
+
+This source repository permits standalone task-log updates, including directly related requested
+log assets, through authorized commits, pull requests, and protected merges. They can be delivered
+without accompanying implementation changes, while preserving raw history, frozen analytics,
+required checks, and applicable review gates. See the repository policies in
+[AGENTS.md](AGENTS.md) and [CLAUDE.md](CLAUDE.md).
+
 ## Run the workflow
 
 Start with your requirements or copy the [task template](skills/agent-task/assets/TASK.md), then
