@@ -75,14 +75,11 @@ the whole batch and prevents an avoidable partial prefix.
    project/parent, stop and report every candidate. Never run an instance-wide query.
 5. Build and verify the complete parent-and-child operation map, including a missing parent Epic
    creation, before executing any create.
-6. Read the task's optional Sprint. When supplied, use only the recorded Ticket surface to discover
-   sprints on boards associated with the configured Jira project; paginate relevant boards and
-   sprints. Match the provided exact name or ID; require one unique sprint ID and verify the sprint
-   is active or future. Verify that the Sprint
-   field or provider operation is writable for the Epic and every child issue type on each planned
-   create or update before the first Jira write. Stop the whole batch when discovery, uniqueness,
-   state, or writability cannot be verified; never create a sprint or switch providers. When Sprint
-   is blank, do not infer a sprint or perform a sprint lookup.
+6. Blank Sprint: skip discovery. Otherwise paginate boards and sprints associated with the configured Jira project, including sprint-enabled `scrum`/`simple` boards. Match exact name or ID; deduplicate by sprint ID; require one unique active/future sprint ID. Never create a sprint or switch providers.
+7. Supplied Sprint: keep Epic Sprint; use independently schedulable children.
+   Do not require Epic Sprint writability. Resolve the field ID from live metadata or unique project issue Sprint ID/name/board matching live sprint reads; never hardcode. Check create/update separately:
+   metadata unavailable does not prove writability. Matching child: omit Sprint update; verify unchanged. For mismatches, require edit/assignment
+   support or stop the whole batch before the first Jira write (including parent).
 
 ## Synchronization
 
@@ -91,12 +88,8 @@ the whole batch and prevents an avoidable partial prefix.
 - Create or update child tickets from the plan in bounded batches, carrying the ticket header
   below and each row's stable ID, goal, acceptance criteria, dependencies, and release text in
   non-invented fields or the description.
-- When Sprint is supplied, set the resolved sprint ID on the parent Epic and every child during
-  create or update through the recorded Ticket surface. Set the Jira Sprint field or use a supported
-  sprint assignment operation; description text alone is not a sprint assignment. After each write,
-  read back each issue by returned ID and verify the selected sprint ID and name. Historical closed
-  sprint entries may remain, but the resolved sprint must be present. Treat an absent or different
-  selection as a failure and stop synchronization on a mismatch.
+- When Sprint is supplied, preserve the parent Epic's Sprint; write the numeric sprint ID to eligible children. Description alone cannot assign Sprint. Read back each issue
+  with explicit Sprint `--fields` (ACLI defaults omit it); require ID/name match or stop sync. Historical closed sprint entries may remain.
 - When Sprint is blank, omit the Sprint field on create and update, preserve an existing sprint
   assignment, and never clear it. Read back the sprint value: an existing issue must match its
   preflight value. For a new issue, record any Sprint assigned by Jira without changing it.
@@ -111,6 +104,18 @@ the whole batch and prevents an avoidable partial prefix.
 - Repair mismatches only within the authorized task scope. Stop on ambiguous duplicates,
   permission errors, missing credentials, or conflicting live state.
 - Persist only verified Jira keys and statuses into the plan. A partial batch is never complete.
+
+### Native ACLI Sprint
+
+Inspect `acli jira workitem create --generate-json`; compare edit's generated schema.
+Create uses `additionalAttributes`, not `fields` or `customFields`; do not invent custom-field edit
+support. Replace placeholders/ID; add header/parent key/Release. `SPRINT_CREATE_JSON` is the validated
+payload file for `acli jira workitem create --from-json "$SPRINT_CREATE_JSON" --json`.
+
+```json
+{"projectKey":"<project>","type":"<child type>","summary":"<summary>",
+ "additionalAttributes":{"<verified Sprint field ID>":123}}
+```
 
 ### Ticket Header Schema
 
