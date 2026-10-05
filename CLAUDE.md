@@ -3,6 +3,32 @@
 These policies apply to `orenlion1/agent-tasks` and supplement global instructions. Global safety
 rules and required quality gates continue to apply. Keep `AGENTS.md` and `CLAUDE.md` identical.
 
+## Documentation delivery
+
+Commit and push all repository documentation changes made for authorized work before reporting
+delivery complete. This includes policies, tasks, specifications, plans, reports, logs, completed-turn
+analytics, closure read-backs, and their directly related documentation assets. Use delivery
+authorization already given in the session; when merge is authorized, deliver through a pull
+request and all required reviews, checks, and branch protections.
+
+- Include post-merge documentation updates in a follow-up delivery. Do not leave an intentional
+  local audit tail or defer documentation to an unrelated future task.
+- Batch the documentation after required closure read-backs and completed-turn analytics are
+  captured. Set a documentation write cutoff for that delivery, then commit and push every
+  task-related documentation change through the cutoff. Verify that none remain uncommitted
+  or unpushed before reporting completion.
+- Report the final documentation delivery's own CI and merge receipt in the final response or
+  provider record without creating another repository documentation update solely to record
+  that administrative delivery. Any further substantive documentation changes must also be
+  committed and pushed.
+- Preserve unrelated user changes and respect explicit instructions to keep work local. If a
+  real blocker prevents delivery, report the exact files and commits still undelivered.
+
+For this repository, these rules supersede conflicting documentation deferral and administrative
+turn-logging requirements in the shared
+[turn-logging guidance](skills/agent-task/references/turn-logging.md). They do not permit rewriting
+historical evidence or frozen reports and do not change the distributed skill's defaults elsewhere.
+
 ## Log-only updates
 
 Standalone updates to task logs under `logs/`, including their directly related requested assets
