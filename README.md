@@ -162,6 +162,11 @@ existing persistent file with `Required: false` stays optional. To migrate, edit
 `pull-request-opened` block and set `Target` to `In Review` and `Required` to `true`. See
 [configuration contract](skills/agent-task/references/ticket-statuses.md).
 
+## Customize completion reports
+
+Reports default to enabled. Disable generation: set `Enabled` to `false` in
+`~/.config/agent-task/completion-report.md`. [Configuration contract](skills/agent-task/references/completion-report.md).
+
 ## Code review policy
 
 Agent Tasks performs its local quality review and follows the repository's CI checks, branch

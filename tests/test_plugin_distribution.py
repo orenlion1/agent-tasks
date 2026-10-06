@@ -22,10 +22,12 @@ RUNTIME_SKILL_FILES = (
     "assets/prerequisites.md",
     "assets/ticket-statuses.md",
     "assets/timing-analysis.md",
+    "assets/completion-report.md",
     "references/artifacts.md",
     "references/analysis-processing.md",
     "references/standalone-timing-analysis.md",
     "references/build-all.md",
+    "references/completion-report.md",
     "references/shipping.md",
     "references/initialization.md",
     "references/planning.md",
@@ -42,6 +44,8 @@ RUNTIME_SKILL_FILES = (
     "scripts/retrieve_agento11y_usage.py",
     "scripts/timing_presentation.py",
     "scripts/validate_timing_analysis.py",
+    "scripts/validate_completion_report.py",
+    "scripts/resolve_completion_report_config.py",
 )
 ALLOWED_FILES = {
     "LICENSE",

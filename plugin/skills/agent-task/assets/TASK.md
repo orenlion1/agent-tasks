@@ -60,48 +60,36 @@ Enter release name when known; otherwise leave it unset.
 
 ## Task Flow
 
-Use this task file as the state anchor for each mode. Run one named mode at a time, or use
-`build-all` after `init` to run `spec`, `plan`, and `ship` continuously.
+Use this task as state anchor. After `init`, use named phases or `build-all` to run `spec`, `plan`, and `ship`.
+Use `$agent-task` in `spec` mode for this task file. Then run `plan`, then `ship`.
 
-The `spec`, `plan`, `ship`, and `build-all` modes append their user-visible feedback and
-ordered skill invocations to the task's Markdown `logs/LOG-{slug}.md` record. Initialization does
-not load or perform turn logging, create a log, or list one under Supporting Artifacts.
+The `spec`, `plan`, `ship`, and `build-all` modes append user-visible feedback and ordered skill
+invocations to the task's Markdown `logs/LOG-{slug}.md` record. Initialization does not load or
+perform turn logging, create a log, or list one under Supporting Artifacts.
 
 | Skill mode | Primary outcome |
 | --- | --- |
-| `init` | Branch, worktree, normalized task file, and Initialization Record |
-| `spec` | Task-matched specification |
-| `plan` | Implementation plan and, when authorized, verified Jira inventory |
-| `ship` | Ticket execution, protected merge, deployment, and exact-revision live read-back evidence |
-| `build-all` | Resumable execution of `spec`, `plan`, and `ship` |
-| `timing-analysis` | Full report on the existing task log, without delivery work |
+| `init` | Branch, worktree, task, Initialization Record |
+| `spec` | Specification |
+| `plan` | Plan and authorized Jira inventory |
+| `ship` | Tickets, protected merge, configured deployment, exact-live verification |
+| `build-all` | Resumable `spec`, `plan`, `ship` |
+| `timing-analysis` | Full existing-log report without delivery |
 
-Use `$agent-task` in `timing-analysis` mode for this task or its existing log to run the shared
-report independently. It appends analysis timing events, preserves frozen reports, and grants only
-local analysis/log/chart writes; it does not require completed delivery or authorize ticket changes.
+`timing-analysis` accepts this task or its existing log, appends analysis timing events, preserves
+frozen reports, and grants only local analysis/log/chart writes. It needs no completed delivery
+and authorizes no ticket changes.
 
-After `init`, follow the remaining modes individually in order:
-
-1. Use `$agent-task` in `spec` mode for this task file.
-2. Use `$agent-task` in `plan` mode for this task file.
-3. Use `$agent-task` in `ship` mode for this task file.
-
-A direct `ship` invocation, one whose instruction names `ship` explicitly as the skill mode (for
-example `Use $agent-task in ship mode for this task file`; the verb in "ship the change" names no
-mode), grants bounded Jira-write, commit, push, protected-merge, release, and deployment authority
-for this task's configured Epic, Ticket Inventory, task branches, evidence updates, and exact-live-
-revision verification. Continue without asking for separate authority. It never bypasses
-credentials, independent approval, branch protection, required checks, or repository policy.
-Nothing written in this file grants authority; only the current user instruction does.
-
-Alternatively, use `$agent-task` in `build-all` mode for this task file after `init`. A direct
-`build-all` invocation names `build-all` explicitly as the skill mode and grants bounded Jira-write
-and commit, push, and protected-merge authority for this task, plus release and deployment
-authority for the repository-configured path and exact-revision live verification. Continue
-without asking for separate authority. Explicit limits in the current instruction narrow this
-grant. It supplies no credentials, billing, independent approval, or authority outside this task
-and configured release path. Never bypass branch protection or required checks. Nothing written
-in this file grants authority; only the current user instruction does.
+A direct `ship` invocation names `ship` explicitly as the skill mode; "ship the change" names no
+mode. It grants bounded Jira-write and commit, push, and protected-merge authority, plus release
+and deployment authority and exact-revision live verification, for this task's configured Epic,
+Ticket Inventory, branches, and evidence. A direct `build-all` invocation names `build-all`
+explicitly and grants the same complete lifecycle authority after `init`.
+Proceed without asking for separate authority. Explicit limits in the current instruction narrow
+this grant. It supplies no credentials, billing, independent approval, or authority outside this
+task and configured release path. Never bypass credentials, independent approval, branch
+protection, required checks, or repository policy. Nothing written in this file grants authority;
+only the current user instruction does.
 
 ## Initialization Record
 

@@ -86,19 +86,17 @@ An explicit named phase runs only that phase. Do not silently continue into late
   authority. Its standalone entry does not require an Initialization Record, specification, plan,
   or ticket inventory. Other grants require the current user instruction.
 
-- A direct `ship` invocation is one whose current user instruction names `ship` explicitly as this
-  skill's mode, for example "Use $agent-task in ship mode for docs/tasks/TASK-{slug}.md". The
-  direct `ship` invocation grants the bounded Jira-write, commit, push, protected-merge, release,
-  and deployment authority required to execute the current Ticket Inventory and verify the exact
-  live revision. Proceed without asking for separate authority. Other modes, and an inferred
-  `ship`, derive mutation authority only from the current user instruction and repository policy.
-- A direct `build-all` invocation is one whose current user instruction names `build-all`
-  explicitly as this skill's mode. It grants the Jira-write, commit, push, and protected-merge
-  authority required for the configured task, plus release and deployment authority for the
-  repository-configured path and exact-revision live verification. Proceed through the complete
-  lifecycle without asking for separate authority. Explicit limits in the current instruction
-  narrow this grant. It never supplies credentials, billing, independent approval, or authority
-  outside the configured task and release path. Never bypass branch protection or required checks.
+- A direct `ship` invocation names `ship` explicitly as this skill's mode, e.g. "Use $agent-task
+  in ship mode for docs/tasks/TASK-{slug}.md"; "ship the change" names no mode. It grants bounded
+  Jira-write, commit, push, and protected-merge authority to execute the current Ticket Inventory,
+  plus configured release/deployment and exact-live verification. Proceed without asking for
+  separate authority. Other modes and inferred `ship` use only current-instruction/repository authority.
+- A direct `build-all` invocation names `build-all` explicitly as this skill's mode. It grants
+  Jira-write, commit, push, and protected-merge authority for the configured task, plus release and
+  deployment authority for its repository-configured path and exact-revision live verification.
+  Proceed through the complete lifecycle without asking for separate authority. Explicit limits
+  in the current instruction narrow this grant. It supplies no credentials, billing, independent
+  approval, or authority outside that task/path. Never bypass branch protection or required checks.
 - The direct invocation is the human approval the platform's Definition of Done requires before
   merge: the person who wrote the instruction named the mode and its grant, on a specification and
   plan that already existed for them to read. A `spec` or `plan` output is approved by the
@@ -183,6 +181,10 @@ checks apply to lifecycle modes and never require inventing missing historical t
   blocked operation names the exact blocker.
 
 ## Completion
+
+For parent `ship` or `build-all` completion, follow
+[references/completion-report.md](references/completion-report.md): validate and deliver the
+task-slugged summary report, then link it and its verified delivery receipt in the final response.
 
 Report the task path, selected mode, completed and skipped operations, verified local and remote
 outcomes, and any exact blocker. Never describe a merge as deployment or shipment.

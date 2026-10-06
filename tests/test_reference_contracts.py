@@ -13,6 +13,7 @@ KNOWN_HEADINGS = {
     "standalone-timing-analysis.md": {"Select and Validate", "Run and Verify"},
     "artifacts.md": {"Scope", "Destination and Naming", "Durable Index", "Retirement"},
     "build-all.md": set(),
+    "completion-report.md": {"Scope", "Configuration", "Report", "Validation and Delivery"},
     "shipping.md": {"Mandatory Frontend Quality Gate", "Headless Child Shipping Boundary"},
     "initialization.md": {
         "Prerequisite Preflight", "Draft the Task",

@@ -22,10 +22,12 @@ const files = [
   "skills/agent-task/assets/prerequisites.md",
   "skills/agent-task/assets/ticket-statuses.md",
   "skills/agent-task/assets/timing-analysis.md",
+  "skills/agent-task/assets/completion-report.md",
   "skills/agent-task/references/artifacts.md",
   "skills/agent-task/references/analysis-processing.md",
   "skills/agent-task/references/standalone-timing-analysis.md",
   "skills/agent-task/references/build-all.md",
+  "skills/agent-task/references/completion-report.md",
   "skills/agent-task/references/shipping.md",
   "skills/agent-task/references/initialization.md",
   "skills/agent-task/references/planning.md",
@@ -42,6 +44,8 @@ const files = [
   "skills/agent-task/scripts/retrieve_agento11y_usage.py",
   "skills/agent-task/scripts/timing_presentation.py",
   "skills/agent-task/scripts/validate_timing_analysis.py",
+  "skills/agent-task/scripts/validate_completion_report.py",
+  "skills/agent-task/scripts/resolve_completion_report_config.py",
 ];
 
 function listFiles(directory, prefix = "") {

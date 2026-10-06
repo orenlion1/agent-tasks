@@ -52,39 +52,39 @@ class AgentSkillsStyleTest(unittest.TestCase):
     def test_runnable_helpers_follow_agent_skills_script_conventions(self) -> None:
         helpers = sorted(path for path in SCRIPTS.iterdir() if path.is_file())
         self.assertEqual([
-            "render_invocation_elapsed.py", "resolve_task_names.sh",
+            "render_invocation_elapsed.py", "resolve_completion_report_config.py", "resolve_task_names.sh",
             "resolve_turn_runtime.py", "retrieve_agento11y_usage.py",
             "timing_presentation.py",
-            "validate_timing_analysis.py",
+            "validate_completion_report.py", "validate_timing_analysis.py",
         ], [path.name for path in helpers])
-        chart_renderer = helpers[0]
+        chart_renderer = SCRIPTS / "render_invocation_elapsed.py"
         self.assertTrue(chart_renderer.read_text(encoding="utf-8").startswith("#!/usr/bin/env python3\n"))
         self.assertTrue(chart_renderer.stat().st_mode & 0o111)
         self.assertEqual(0, subprocess.run([str(chart_renderer), "--help"], capture_output=True).returncode)
-        helper = helpers[1]
+        helper = SCRIPTS / "resolve_task_names.sh"
         text = helper.read_text(encoding="utf-8")
         self.assertTrue(text.startswith("#!/bin/bash\nset -e\n"))
         self.assertTrue(helper.stat().st_mode & 0o111)
-        runtime = helpers[2]
+        runtime = SCRIPTS / "resolve_turn_runtime.py"
         self.assertTrue(runtime.read_text(encoding="utf-8").startswith("#!/usr/bin/env python3\n"))
         self.assertTrue(runtime.stat().st_mode & 0o111)
         result = subprocess.run([str(runtime), "--help"], capture_output=True, text=True)
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertIn("capture", result.stdout)
         self.assertIn("render", result.stdout)
-        presentation = helpers[4]
+        presentation = SCRIPTS / "timing_presentation.py"
         self.assertTrue(presentation.read_text(encoding="utf-8").startswith("#!/usr/bin/env python3\n"))
         self.assertTrue(presentation.stat().st_mode & 0o111)
         presentation_help = subprocess.run([str(presentation), "--help"], capture_output=True, text=True)
         self.assertEqual(0, presentation_help.returncode, presentation_help.stderr)
         self.assertIn("--input", presentation_help.stdout)
-        validator = helpers[5]
+        validator = SCRIPTS / "validate_timing_analysis.py"
         self.assertTrue(validator.read_text(encoding="utf-8").startswith("#!/usr/bin/env python3\n"))
         self.assertTrue(validator.stat().st_mode & 0o111)
         validation_help = subprocess.run([str(validator), "--help"], capture_output=True, text=True)
         self.assertEqual(0, validation_help.returncode, validation_help.stderr)
         self.assertIn("--observed-mode", validation_help.stdout)
-        telemetry = helpers[3]
+        telemetry = SCRIPTS / "retrieve_agento11y_usage.py"
         self.assertTrue(telemetry.read_text(encoding="utf-8").startswith("#!/usr/bin/env python3\n"))
         self.assertTrue(telemetry.stat().st_mode & 0o111)
         self.assertEqual(0, subprocess.run([str(telemetry), "--help"], capture_output=True).returncode)
