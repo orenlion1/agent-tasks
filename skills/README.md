@@ -17,14 +17,13 @@ unqualified commands follow each host's current/default source rather than pinni
 package shapes follow the official [Codex plugin](https://developers.openai.com/plugins/build/plugins),
 [Claude Code marketplace](https://code.claude.com/docs/en/plugin-marketplaces), and
 [OpenCode V2 plugin](https://opencode.ai/v2/docs/build/plugins) contracts.
-The native `plugin/` distribution has 39 allowed runtime files and both skill folders; tests,
+The native `plugin/` distribution has 42 allowed runtime files and both skill folders; tests,
 evaluations, maintenance skills and user-owned `workflow-artifact-naming.json` are excluded.
 Generated local reference/helper snapshots let `agent-task` work without its sibling skill.
 
-Metadata remains `0.2.30`; the earlier published `0.2.30` tag lacks the naming skill. Select the
-default branch or a verified revision containing it until a later release packages it. After
-refreshing a cached install, verify both actual entries and runtime contents; version equality
-alone cannot establish adoption.
+Release `0.2.31` packages `agent-task` and `workflow-artifact-naming`. Historical published tag
+`0.2.30` contains only `agent-task`. After refreshing a cached install, verify both actual entries
+and runtime contents; version equality alone cannot establish adoption.
 
 ### Codex
 
@@ -34,7 +33,7 @@ codex plugin add agent-tasks@agent-tasks
 codex plugin list --json
 ```
 
-Check the JSON list for `version: "0.2.30"`, `installed: true`, and `enabled: true`. In a new
+Check the JSON list for `version: "0.2.31"`, `installed: true`, and `enabled: true`. In a new
 session, confirm `$agent-tasks:agent-task` and `$agent-tasks:workflow-artifact-naming` in the actual
 catalog. Refresh the Git marketplace, or remove the installed copy, with:
 
@@ -277,15 +276,16 @@ Append a Git tag to the repository source when you need a deterministic release 
 current default branch:
 
 ```bash
-npx skills add orenlion1/agent-tasks@0.2.30 --skill agent-task --global --agent claude-code --yes
+npx skills add orenlion1/agent-tasks@0.2.31 --skill agent-task --global --agent claude-code --yes
+npx skills add orenlion1/agent-tasks@0.2.31 --skill workflow-artifact-naming --global --agent claude-code --yes --copy
 ```
 
-The installed `skills/agent-task/SKILL.md` frontmatter carries `version: "0.2.30"`. Confirm the
+The installed `skills/agent-task/SKILL.md` frontmatter carries `version: "0.2.31"`. Confirm the
 version by reading that file at the installed path reported by `npx skills list`. The repository's
 [`VERSIONING.md`](../VERSIONING.md) explains tag validation, the release gate, and which other host
 installers can or cannot pin a ref.
-That earlier tag does not contain `workflow-artifact-naming`; its default-branch implementation
-shares metadata `0.2.30` until a subsequent release. Do not infer a new tag from matching metadata.
+Both skills are included in `0.2.31`; the earlier `0.2.30` tag lacks `workflow-artifact-naming`.
+Confirm the selected tag and installed contents rather than inferring release identity from metadata.
 
 ### Install from a local clone
 

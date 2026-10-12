@@ -65,8 +65,7 @@ OpenCode (requires V2):
 opencode plugin add github:orenlion1/agent-tasks
 ```
 
-Metadata remains `0.2.30`; its earlier tag contains `agent-task` alone. The default branch
-packages both skills. Native Codex uses `$agent-tasks:agent-task` or
+Release `0.2.31` packages both skills; historical tag `0.2.30` contains `agent-task` alone. Native Codex uses `$agent-tasks:agent-task` or
 `$agent-tasks:workflow-artifact-naming`; Claude uses `/agent-tasks:agent-task` or
 `/agent-tasks:workflow-artifact-naming`. See the [skills guide](skills/README.md) and current
 [validation report](docs/reports/VALIDATION-workflow-artifact-naming.md).
@@ -92,7 +91,7 @@ does not establish adoption.
 
 ## How the native plugin is packaged
 
-Codex and Claude install a dedicated 39-file runtime distribution under `plugin/` from both
+Codex and Claude install a dedicated 42-file runtime distribution under `plugin/` from both
 skills. Checked naming snapshots keep `agent-task` self-contained. CI excludes
 repository-only maintenance files and verifies a pristine reinstall. OpenCode 1.18 uses the per-skill fallback.
 
@@ -133,15 +132,15 @@ npx skills add orenlion1/agent-tasks --skill workflow-artifact-naming --global -
 npx skills list --global --agent opencode
 ```
 
-The existing `agent-task` release can be pinned:
+Pin either skill to release `0.2.31`:
 
 ```sh
-npx skills add orenlion1/agent-tasks@0.2.30 --skill agent-task --global --agent codex --yes
+npx skills add orenlion1/agent-tasks@0.2.31 --skill agent-task --global --agent codex --yes
+npx skills add orenlion1/agent-tasks@0.2.31 --skill workflow-artifact-naming --global --agent codex --yes --copy
 ```
 
 Start a new session. `agent-task init` verifies its Agent Skills prerequisites. Naming runs
-independently as standalone Codex `$workflow-artifact-naming`; install it from the default branch
-or a verified containing revision, since tag `0.2.30` lacks it.
+independently as standalone Codex `$workflow-artifact-naming`.
 
 ## Workflow artifact names and locations
 
