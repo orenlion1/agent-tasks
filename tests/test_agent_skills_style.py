@@ -52,12 +52,16 @@ class AgentSkillsStyleTest(unittest.TestCase):
     def test_runnable_helpers_follow_agent_skills_script_conventions(self) -> None:
         helpers = sorted(path for path in SCRIPTS.iterdir() if path.is_file())
         self.assertEqual([
-            "collect_local_usage.py",
+            "collect_local_usage.py", "prepare_local_timing_analysis.py",
             "render_invocation_elapsed.py", "resolve_artifact_names.py", "resolve_completion_report_config.py", "resolve_task_names.sh",
             "resolve_timing_analysis_config.py", "resolve_turn_runtime.py", "retrieve_agento11y_usage.py",
             "timing_presentation.py",
             "validate_completion_report.py", "validate_timing_analysis.py",
         ], [path.name for path in helpers])
+        local_preparation = SCRIPTS / "prepare_local_timing_analysis.py"
+        self.assertTrue(local_preparation.read_text(encoding="utf-8").startswith("#!/usr/bin/env python3\n"))
+        self.assertTrue(local_preparation.stat().st_mode & 0o111)
+        self.assertEqual(0, subprocess.run([str(local_preparation), "--help"], capture_output=True).returncode)
         timing_config = SCRIPTS / "resolve_timing_analysis_config.py"
         self.assertTrue(timing_config.read_text(encoding="utf-8").startswith("#!/usr/bin/env python3\n"))
         self.assertTrue(timing_config.stat().st_mode & 0o111)

@@ -164,166 +164,78 @@ event does not rebake the frozen report.
 ## Analytics Prelude
 
 Only when turn logging is enabled, add an analytics prelude to each completed turn. In a single-turn
-log, place it after the log title and schema and immediately before the raw turn record. In a
-multi-turn log, place each prelude immediately before its own completed `## Turn:` block without
-moving or rewriting any prior raw turn. The prelude is a derived view: never use it to reconstruct
-resume state, ticket status, authority, or event order. Its ordinary presentation operation is
-insertion ahead of its raw record after that turn is closed; the raw event content and relative
-chronological order remain byte-for-byte unchanged. Initialization never enables turn logging. On
-an incomplete turn, keep appending raw events and do not synthesize completion analytics.
-An explicitly requested presentation repair may change the selected completed-turn prelude and
-its affected assets under the shared [rehydration rules](analysis-processing.md#timing-analysis),
-preserving its original evidence scope, cutoff, completion endpoint, and every raw byte.
+log, place it after title/schema and immediately before the raw turn record. In a multi-turn log,
+place each prelude immediately before its own completed `## Turn:` block without moving or
+rewriting any prior raw turn. Preserve raw event content and relative chronological order
+byte-for-byte. The derived prelude never determines resume state, authority, status or event order.
+Initialization never enables turn logging. On an incomplete turn, keep appending raw events and do
+not synthesize completion analytics. An explicitly requested presentation repair preserves its
+original scope, cutoff, completion endpoint and all raw bytes under the
+[shared rules](analysis-processing.md#timing-analysis).
 
-First resolve the dependency configuration read-only through
-[timing-analysis.md](timing-analysis.md). Apply its two-toggle enrichment gate before any telemetry
-discovery or query; the per-turn prelude still renders supported local views. AgentO11y disablement
-or unavailability never suppresses supported local views. When both settings and historical
-retrieval readiness permit enrichment, invoke the `agento11y` and `gcx` skills to discover the active host's
-configured AgentO11y context and, when usable, make a read-only live query. Do not assume a context
-is absent because a task, prompt, or previous log did not name it.
+Resolve [configuration](timing-analysis.md) read-only and apply `effective_views` before any source
+read or usage collection. Disabled views produce no charts or enrichment; master-disabled/all-view-
+disabled analysis keeps raw logging/completion metadata with an explicit skip. Stock selects the
+Gantt and detailed sequence only. Use `prepare_local_timing_analysis.py` and `collect_local_usage.py`
+under [analysis-processing.md](analysis-processing.md); no mandatory AgentO11y setup, query or
+credential diagnostics. Missing local usage leaves supported local timing views available with
+specific field gaps. Never generate default R1–R10 or invocation charts merely because data exists.
 
-Verify the query context and exact `user` tag from the active coding host's effective AgentO11y
-configuration using only safe metadata, including environment override precedence. Verify its
-stack ID matches `AGENTO11Y_AUTH_TENANT_ID`; if the active gcx context differs, pass the verified
-context via `--context`, without changing global configuration. The identity
-must belong to that verified context; never guess from OS identity, task examples, or cached values.
-Apply the exact tag as a server-side filter before any turn/conversation discovery request. Check
-the supported query interface first; never invent a filter key. For `gcx agento11y conversations
-search`, the exact tag field is `span.agento11y.tag.user`. Once the effective tag is verified, set
-`--filters` to `span.agento11y.tag.user = "<verified-user-tag>"`, replacing the placeholder with
-that tag, never a fixed example value. The `gcx` help's filter-key list is not exhaustive for
-custom span attributes. Check that `--filters` is available, then make a bounded, read-only scoped
-query with this field, `--from`, `--to`, and `--page-size 1` to verify acceptance. Capture the
-response privately and verify the returned user scope before using any record. An empty result
-does not mean the filter is unsupported; report no matched conversation for that interval. An
-actual rejection of the scoped filter or a returned record outside the verified user scope blocks
-enrichment. If the verified tag cannot be represented safely in the filter expression, skip
-enrichment. Missing or ambiguous user identity,
-unsupported server-side filtering, unavailable dependencies/context, or failed queries skip only
-telemetry enrichment with the precise reason; never fall back to an unfiltered request.
+Use permanent historical traceability IDs and never renumber them; each optional view is disabled
+by default and appears only when its effective flag is true:
 
-For a validated Codex session ID, use `scripts/retrieve_agento11y_usage.py` from this skill
-directory for the bounded search and selected conversation detail. It derives the effective tag
-at runtime, projects only generation metadata and usage, and gives its doctor lookup and each gcx
-data request one initial attempt plus five retries for transient HTTP 429/5xx, timeout, or
-connection errors. A
-temporarily empty scoped search gets the same retries for that known session ID. Authentication,
-filter, identity, and pagination failures stop without unfiltered fallback; after retry exhaustion,
-record the sanitized unavailable reason and continue supported local views. Apply the same bounded
-retry and exact-user behavior when another host requires its own verified identity source.
+- `R1`: Turn-log and generation-span overlay, with separate source lanes and boundary markers.
+- `R2`: Recorded active spans versus unobserved gaps; neither is task elapsed time or gap ownership.
+- `R3`: Observed token composition, with cached input inside input and no fabricated partitions.
+- `R4`: Cumulative context-growth observations; never sum cumulative metadata again.
+- `R5`: Tool-call composition/Pareto; call count does not establish tool duration or child coverage.
+- `R6`: Work concentration with explicit denominators, without efficiency or quality claims.
+- `R7`: Branch-phase swimlane with exact observed tags; tags alone do not prove checkout state.
+- `R8`: Cross-source coverage matrix, separating missing joins from missing activity.
+- `R9`: Separate telemetry/evaluation coverage, tool/test outcomes, and deployment validation.
+- `R10`: Optional lifecycle-mode/model usage under the local attribution rules.
+- `G1`: Source-boundary guardrails across selected views; `G1` is cross-cutting, with no separate view.
 
-Unverified active-session hook trust limits new capture claims, not authorized historical reads.
-Verify the supported exact-user server-side query interface before any conversation discovery; an
-interface that cannot apply the exact `user` tag is a dependency blocker, and there is no unfiltered
-conversation discovery fallback. Keep capture readiness, retrieval readiness, and the later
-conversation match separate; doctor success alone cannot establish any matched usage.
-When configuration is incomplete, require the user to repair the configuration or explicitly set
-`AgentO11y Enabled` to `false`; do not make that choice on the user's behalf.
+For each selected view, write exactly one `**Key takeaway:**` paragraph immediately followed by
+exactly one `**Key suggestion:**` paragraph. State evidence and limits; suggest a supported action
+or next measurement. Historical disabled views stay frozen on ordinary reruns. Retain each selected
+view's local portion when supported, with unavailable source fields clearly labeled.
 
-Bound the filtered search to the turn and its boundary-crossing candidates, then require a unique
-conversation match from observed cwd, branch tags, timestamps, and conversation identifier. Apply
-the same user scope to every follow-up telemetry request, using already verified user-scoped
-identifiers when a detail API accepts only an ID; reject data outside that scope. Retrieve only
-fields needed for analysis and never reproduce captured prompts, tool payloads, credentials,
-customer data, regulated data, or personal data. When a trustworthy match or required field is
-unavailable, retain the stable view and mark only that data unavailable instead of inventing values.
+Task usage counts admitted whole responses observed through the cutoff even if response start is
+absent. Mode/phase/step attribution instead requires complete response boundaries and a verified
+canonical leaf join. Never prorate usage across events or infer execution duration from response
+completion, tool calls, or an unobserved gap; unsupported execution is unavailable, never zero.
 
-Historical records without canonical invocation and parent IDs remain local timing evidence only.
-Exclude them from per-mode telemetry attribution. For future records, require one verified task and
-conversation identity, one canonical leaf invocation, and one explicit analysis interval before
-attribution. The interval is either the real mode end or the verified pre-bake `Mode analysis
-cutoff` described above. Deduplicate by source/context, conversation ID, and generation ID; conflicting
-duplicates, parent-only records, overlapping sibling intervals, and boundary-crossing or
-ambiguous records remain excluded rather than being prorated or counted under a parent.
+Child admission requires positive parent/root ancestry and exact contributing turn; inherited parent
+prefixes and reused child turns are excluded. Context capacity/counts/percentages are same-record
+observations separate from additive request usage and root/child populations. Retain compaction
+context with its semantics, rather than summing observations or dropping supported capacity fields.
+Keep token usage as usage units, not cost. Do not infer causal quality, productivity or gap ownership.
 
-Use these permanent traceability IDs and never renumber them. Each view uses explicit source
-timestamps or retrieved fields and states its measurement boundary:
-
-- `R1`: Turn-log and AgentO11y generation-span overlay with separate lanes, turn boundary markers,
-  an endpoint table for precise alignment, and gaps labeled `Unobserved by AgentO11y`. Retain a
-  complete generation record (including Gen A) without assigning all of its usage to this turn.
-- `R2`: Recorded generation-span versus unobserved-gap decomposition of the matched telemetry
-  envelope; neither component substitutes for task elapsed time. Do not attribute a gap to a
-  person, provider, or tool.
-- `R3`: Per-generation cached input, fresh input, non-reasoning output, and reasoning output, plus
-  cache share of input. Compare explicit partitions only; do not fabricate an exact-turn total or
-  dollar estimate, and retain Gen B separately when it is post-completion evidence.
-- `R4`: Cumulative input, cached input, output, and reasoning usage at generation completion, with
-  observed branch tags annotated without causal claims. Use completion-aligned values and the B1
-  mapping in R7; never interpolate usage inside a generation or sum cumulative metadata again.
-- `R5`: Tool-call Pareto plus per-generation tool mix. Counts describe composition only; per-call
-  timestamps and durations may be absent, and exported records do not establish complete child-agent coverage.
-- `R6`: Per-generation shares of recorded span time, token usage, and tool calls. Keep each
-  denominator visible and treat the result as concentration, never as efficiency, productivity,
-  or quality.
-- `R7`: Branch-phase swimlane with compact labels and an adjacent mapping table containing every
-  exact observed `git.branch` field/value pair. A revision-shaped tag is not proof of detached Git
-  state; use independently timestamped Git evidence for checkout-history analysis.
-- `R8`: Cross-source coverage matrix for turn-log timestamps, AgentO11y spans, GitHub/Actions,
-  Copilot, and Jira, with linked evidence anchors. This is provenance coverage, not a performance
-  score; distinguish missing joins from missing activity.
-- `R9`: Separate panels for telemetry completeness, evaluation coverage, tool/test outcomes, and
-  deployment validation, covering conversation match, completions, errors, annotations/evaluations,
-  boundary alignment, branch tags, and unavailable tool-call duration.
-- `R10`: Agent-task lifecycle-mode correlation and model-usage profile. Prefer direct task/turn/mode
-  tags; otherwise use the confidence order tagged, time-contained, boundary-crossing, then outside
-  or ambiguous. `SYNC` and `STREAM` are generation modes, never agent-task lifecycle modes, and
-  exact-turn totals remain unavailable when evidence is insufficient. Apply the attribution,
-  deduplication, metric, and coverage rules in [Per-Mode Model Usage](analysis-processing.md#per-mode-model-usage).
-- `G1`: Apply the source-boundary and calculation guardrails in this section across `R1`-`R10`;
-  it has no standalone chart or takeaway/suggestion pair.
-
-Render every view supported by local evidence whether telemetry is enabled, disabled, or
-unavailable. R1 must render the recorded local phase/interval timeline even without its telemetry
-lane; R8 must map local phases against actual source coverage, not merely list source names.
-For other views, render any supported local portions and identify the unavailable telemetry fields
-and their reason. Placeholder-only output is invalid when usable local evidence exists. Keep all
-stable R1-R10 sections and their takeaway/suggestion pairs; unavailable telemetry never makes
-unrelated local evidence unavailable.
-
-For each `R1`-`R10` view, write exactly one `**Key takeaway:**` paragraph immediately followed by
-exactly one `**Key suggestion:**` paragraph. `G1` is cross-cutting and does not receive a separate
-pair. Keep elapsed turn-log intervals separate from generation spans. Label a generation interval
-as an end-to-end agent span, not model or tool runtime; label every inter-generation interval as an
-unobserved gap; report tool data as call counts without duration; and report token usage as usage
-units, not cost. Never prorate generation-level tokens, calls, or spans across a turn boundary.
-Never infer gap ownership, runtime, cost, causality, productivity, or quality from absent fields.
-
-Render-test every Mermaid diagram and correct syntax or material layout failures before completion.
-Use compact diagram labels with exact values in adjacent tables when long values would overlap.
-For the end-to-end Gantt, use compact Gantt labels with descriptive lifecycle and ticket-delivery labels;
-never use generic phase-number bars. Put exact timestamp sources and endpoints for each lane and
-elapsed wall-clock values in an adjacent phase table. Display every chart clock time in the
-operating system's configured local timezone and explicitly label that zone, following the shared
-conversion rules below; preserve original source timestamps in the evidence table. Duration-only
-charts and sequence intervals remain timezone-neutral. Show overlapping parent and child modes without
-summing their elapsed time. Use a wide Gantt layout and angled time-axis labels so date stamps do not overlap
-or truncate. Use the shared [presentation helper and verification gate](analysis-processing.md#shared-presentation)
-for the Mermaid Gantt init directive, full recorded issue labels, wrapping, paired box colors and
-light/dark export inspection. Verify theme fidelity separately from contrast: retain native broad
-surfaces and unboxed colors, inherited host theme behavior, matching export backgrounds, and
-intentional small paired boxes. Apply only the shared targeted correction for outside Gantt labels;
-never recolor all text or flatten every fill. Its angled-axis defaults preserve `transform: rotate(-45deg)`,
-`transform-origin: 0 0` and `text-anchor: end !important`; enlarge the layout for full titles.
-Never put unescaped comma-rich prose in a Gantt bar label. The shared rules apply to new output
-and requested repairs; ordinary frozen reruns preserve their existing report and assets.
-The analytics prelude may summarize raw evidence but must not remove, reorder, or silently correct
-the underlying record.
+Render-test every Mermaid diagram generated for selected views. Use compact Gantt labels with full
+lifecycle/ticket identity, a Gantt init directive, exact source endpoints in an adjacent phase table,
+a wide Gantt layout and angled time-axis labels so timestamps do not overlap or truncate. Apply the
+[shared presentation helper and gate](analysis-processing.md#shared-presentation) for OS timezone,
+preceding-checkpoint intervals, full labels, escaping/wrapping, paired colors and light/dark inspection.
+Verify theme fidelity separately from contrast, inherited host theme behavior, matching export
+backgrounds and intentional small paired boxes. The detailed sequence preserves every material
+pre-cutoff event/skill, observed participant and
+source anchor; simplification never removes raw evidence. Preserve frozen cutoffs and existing assets
+on ordinary reruns; original raw bytes never change.
 
 ## Timing Analysis Configuration
 
-At the `ship`/`build-all` Batch Closure boundary, after every planned ticket has verified completion
-evidence and all children and scope-wide gates are verified, call the
-[shared analysis processing](analysis-processing.md) before parent closure. It validates both
-settings before existing-report or disabled decisions. Standalone `timing-analysis` calls the same
-processor after log validation, without requiring delivery completion.
+At the `ship`/`build-all` Batch Closure boundary, after all planned tickets, children and scope-wide gates are
+verified, call [shared analysis processing](analysis-processing.md) before parent closure. It
+resolves master/effective-view settings before existing-report or disabled decisions. Standalone
+calls it after selected-log validation without a delivery prerequisite. Configuration materialization
+is exclusive absent-stock copy only at these eligible boundaries, never automatic init/spec/plan.
 
 ## Timing Analysis
 
-The complete task-wide bake, configuration, frozen-report handling, five local timing views,
-invocation charts, per-mode usage, render verification, and byte-integrity procedure live only in
-[analysis-processing.md](analysis-processing.md). Follow that procedure for either entry point.
+The task-wide report, local source attribution, selected-view validation, frozen/versioned handling,
+rendering and byte-integrity transaction live in [analysis-processing.md](analysis-processing.md).
+Both routes use that procedure; no independent telemetry/all-view dependency is introduced here.
 
 ## Jira Projection
 

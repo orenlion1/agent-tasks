@@ -19,6 +19,14 @@ class StandaloneTimingAnalysisTest(unittest.TestCase):
         self.assertEqual([], [phrase for phrase in phrases if phrase not in text])
         return text
 
+    def require_paragraph(self, name, *terms):
+        path = REFERENCES / name
+        paragraphs = [" ".join(part.split()).lower()
+                      for part in path.read_text(encoding="utf-8").split("\n\n")]
+        self.assertTrue(any(all(term.lower() in paragraph for term in terms)
+                            for paragraph in paragraphs),
+                        f"missing related contract terms in {name}: {terms}")
+
     def test_named_mode_routes_to_local_standalone_entry(self):
         skill = flat(ROOT / "SKILL.md")
         self.assertIn("- `timing-analysis`:", skill)
@@ -31,8 +39,14 @@ class StandaloneTimingAnalysisTest(unittest.TestCase):
     def test_automatic_and_standalone_call_one_complete_processor(self):
         self.require("turn-logging.md", "analysis-processing.md")
         self.require("standalone-timing-analysis.md", "analysis-processing.md")
-        self.require("analysis-processing.md", "agent-executed", "both entry points", "five local timing views",
-                     "Per-Mode Model Usage", "render_invocation_elapsed.py", "Copilot request-to-review latency")
+        processing = self.require("analysis-processing.md", "agent-executed", "both entry points",
+                                  "prepare_local_timing_analysis.py", "resolve_timing_analysis_config.py",
+                                  "collect_local_usage.py", "effective_views",
+                                  "End-to-end Gantt timeline", "Evidence-driven sequence")
+        self.assertFalse("five local timing views" in processing,
+                         "both entry points must use the effective selected views")
+        self.assertNotRegex((REFERENCES / "analysis-processing.md").read_text(encoding="utf-8"),
+                            r"python3\s+[^\n]*retrieve_agento11y_usage\.py")
         self.assertNotIn("A Copilot request-to-review latency chart", flat(REFERENCES / "turn-logging.md"))
 
     def test_identity_checks_precede_mutation_and_do_not_invent_a_task(self):
@@ -42,19 +56,43 @@ class StandaloneTimingAnalysisTest(unittest.TestCase):
                      "unrelated dirty work", "untrusted audit data")
 
     def test_configuration_and_existing_report_guards_are_shared(self):
-        self.require("analysis-processing.md", "validate both settings before checking for an existing bake",
+        self.require("analysis-processing.md", "before checking for an existing bake",
                      "With `Enabled: false`, record an explicit disabled skip", "without falling back to stock",
                      "never duplicates or regenerates an existing report", "do not regenerate or overwrite its chart assets",
                      "raw bytes and their order are identical", "concurrent changes abort the write",
                      "render failure leaves the repository unchanged")
+        self.require_paragraph("analysis-processing.md", "effective_views", "before", "source")
+
+    def test_explicit_historical_validation_writes_a_separate_versioned_report(self):
+        self.require_paragraph("analysis-processing.md", "historical", "versioned", "report", "assets")
+        self.require_paragraph("analysis-processing.md", "original", "raw", "cutoff", "byte")
+        self.require_paragraph("analysis-processing.md", "append", "link", "receipt")
+        self.require("analysis-processing.md", "--raw-log")
+
+    def test_missing_task_keeps_timing_only_and_configured_paths(self):
+        self.require_paragraph("standalone-timing-analysis.md", "no task artifact", "timing", "usage")
+        self.require_paragraph("standalone-timing-analysis.md", "effective", "paths")
+
+    def test_private_roots_and_source_failure_boundaries_are_explicit(self):
+        self.require_paragraph("analysis-processing.md", "absolute", "authorized", "roots")
+        self.require_paragraph("analysis-processing.md", "omit", "host", "implicit")
+        self.require_paragraph("analysis-processing.md", "source", "unavailable", "timing-only")
+        self.require_paragraph("analysis-processing.md", "malformed", "conflict", "fail closed")
+        self.assertNotIn("to use native defaults", flat(REFERENCES / "analysis-processing.md"))
+
+    def test_missing_true_analysis_entry_does_not_become_publication_duration(self):
+        self.require_paragraph("analysis-processing.md", "entry", "before", "work")
+        self.require_paragraph("analysis-processing.md", "entry", "unavailable", "publication window")
+        self.require_paragraph("analysis-processing.md", "never infer", "full analysis duration")
 
     def test_analysis_records_own_leaf_and_frozen_partial_usage(self):
         self.require("analysis-processing.md", "`timing-analysis` leaf invocation", "`Mode started`",
                      "parent invocation ID", "`Mode analysis cutoff`", "partial interval", "observed subtotal",
                      "true end", "rendering and publication", "never trigger a recursive bake",
                      "exclude child intervals from parent attribution", "existing frozen report")
-        self.require("analysis-processing.md", "include `timing-analysis` when observed",
-                     "unavailable, never zero", "Historical records without canonical invocation and parent IDs")
+        self.require("analysis-processing.md", "unavailable, never zero")
+        self.require_paragraph("analysis-processing.md", "usage", "cutoff", "response start")
+        self.require_paragraph("analysis-processing.md", "historical", "invocation", "unavailable")
 
     def test_automatic_handoff_preserves_the_preceding_ship_leaf_usage(self):
         self.require("analysis-processing.md",
@@ -64,8 +102,8 @@ class StandaloneTimingAnalysisTest(unittest.TestCase):
                      "current-execution handoff cutoff",
                      "ship start-to-handoff window is an eligible prior leaf interval",
                      "parent's true mode end remains unavailable",
-                     "never add historical or retrospective handoff cutoffs",
-                     "Boundary-crossing generations remain excluded from both intervals")
+                     "never add historical or retrospective handoff cutoffs")
+        self.require_paragraph("analysis-processing.md", "boundary-crossing", "excluded", "interval")
 
     def test_user_documentation_and_distribution_include_both_routes(self):
         repo = ROOT.parents[1]

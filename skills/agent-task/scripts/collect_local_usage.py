@@ -21,6 +21,7 @@ No source paths, prompts, tool arguments or credentials are returned.
 import argparse
 from datetime import datetime, timezone
 import hashlib
+import importlib.util
 import json
 import math
 from pathlib import Path
@@ -44,6 +45,30 @@ IDENTIFIER = re.compile(r"[A-Za-z0-9_.-]{1,128}\Z")
 def require(condition, reason):
     if not condition:
         raise ValueError(reason)
+
+
+def _helper(name):
+    spec = importlib.util.spec_from_file_location("local_usage_" + name,
+                                                Path(__file__).with_name(name + ".py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _task_artifact(artifact, task_identity):
+    if task_identity is None:
+        require(isinstance(artifact, str) and re.fullmatch(r"docs/tasks/TASK-[A-Za-z0-9_-]+\.md", artifact),
+                "invalid_task_artifact")
+        return artifact
+    require(isinstance(task_identity, dict) and set(task_identity) == {"repository_root", "slug", "artifact"},
+            "invalid_task_identity")
+    try:
+        resolved = _helper("resolve_artifact_names").resolve_artifact(
+            task_identity["repository_root"], "TASK", slug=task_identity["slug"])
+    except (OSError, ValueError, TypeError, AttributeError):
+        raise ValueError("invalid_task_identity") from None
+    require(artifact == task_identity["artifact"] == resolved["path"], "task_artifact_identity_mismatch")
+    return artifact
 
 
 def identifier(value):
@@ -564,17 +589,18 @@ def _raw_snapshot(request, data, metadata):
 
 
 def _raw_log_lines(text):
-    visible, fence, derived = {}, False, False
-    for number, line in enumerate(text.splitlines(), 1):
-        if line.startswith(("```", "~~~")):
-            fence = not fence
-            continue
+    validator = _helper("validate_timing_analysis")
+    visible, derived, in_turn = {}, False, False
+    for number, line in enumerate(validator.visible_lines(text), 1):
         if line.strip() == "<!-- agent-task-timing-analysis:start -->":
             derived = True
         elif line.strip() == "<!-- agent-task-timing-analysis:end -->":
             derived = False
-        elif not fence and not derived and not line.startswith(("    ", "\t", ">")) and "<!--" not in line:
-            visible[number] = line
+        elif not derived and line != validator.HIDDEN:
+            if re.match(r"^#{1,2} ", line):
+                in_turn = line.startswith("## Turn:")
+            if in_turn and not line.startswith(">"):
+                visible[number] = line
     return visible
 
 
@@ -592,24 +618,31 @@ def _phases(windows, task_evidence, task_artifact):
     slug = Path(task_artifact).stem[5:]
     result = []
     for window in windows:
+        require(isinstance(window, dict), "invalid_phase_window")
         identifier(window.get("id"))
         identifier(window.get("turn_id"))
         proof = window.get("proof", {})
+        require(isinstance(proof, dict), "invalid_phase_proof")
         blocks = []
         for field, allowed, timestamp in (("start_line", "started", window["from"]),
                                           ("end_line", "(?:ended|analysis cutoff)", window["to"])):
             number = proof.get(field)
             require(type(number) is int and number in visible, "invalid_phase_proof")
-            match = re.fullmatch(r"### Mode " + allowed + r": (.+)", visible[number])
+            match = re.fullmatch(r"### Mode " + allowed + r"\s*(?::|—)\s*(.+)", visible[number])
             require(match is not None and instant(match[1]) == instant(timestamp), "phase_boundary_mismatch")
             block = []
-            for position in range(number + 1, number + 20):
+            for position in range(number + 1, max(visible, default=number) + 1):
                 if position not in visible:
                     continue
-                if visible[position].startswith("### "):
+                if visible[position].startswith(("### ", "## ")):
                     break
                 block.append(visible[position])
-            fields = dict(re.findall(r"^(Task slug|Turn ID|Invocation ID|Mode): (.+)$", "\n".join(block), re.M))
+            fields = {}
+            for key, value in re.findall(r"^(?:-[ \t]+)?(Task slug|Turn ID|Invocation ID|Mode|Lifecycle mode): (.+)$",
+                                         "\n".join(block), re.M):
+                key = "Mode" if key == "Lifecycle mode" else key
+                require(key not in fields, "duplicate_phase_identity")
+                fields[key] = value
             require(fields.get("Task slug") == slug and fields.get("Turn ID") == window["turn_id"],
                     "phase_task_identity_mismatch")
             require(fields.get("Mode") == window["id"] and fields.get("Invocation ID"), "phase_mode_mismatch")
@@ -624,11 +657,9 @@ def _phases(windows, task_evidence, task_artifact):
 
 
 def collect(manifest, codex_roots=(), claude_roots=(), task_evidence=None,
-            max_files=MAX_FILES, max_rows=MAX_ROWS):
+            max_files=MAX_FILES, max_rows=MAX_ROWS, task_identity=None):
     require(isinstance(manifest, dict) and manifest.get("schema") == BINDING_SCHEMA, "invalid_manifest_schema")
-    artifact = manifest.get("task_artifact")
-    require(isinstance(artifact, str) and re.fullmatch(r"docs/tasks/TASK-[A-Za-z0-9_-]+\.md", artifact),
-            "invalid_task_artifact")
+    artifact = _task_artifact(manifest.get("task_artifact"), task_identity)
     window = manifest.get("window", {})
     start, end = instant(window.get("from")), instant(window.get("to"))
     require(start < end, "invalid_workflow_window")

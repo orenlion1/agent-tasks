@@ -43,6 +43,34 @@ def normalized(path: Path) -> str:
 
 
 class TurnLogAnalyticsContractTest(unittest.TestCase):
+    def test_shared_processor_uses_local_entry_and_explicit_selected_views(self) -> None:
+        processing = PROCESSING.read_text(encoding="utf-8")
+        for helper in ("prepare_local_timing_analysis.py", "resolve_timing_analysis_config.py"):
+            self.assertTrue(helper in processing, f"shared processor must use {helper}")
+        for flag in ("--repository-root", "--slug", "--log", "--manifest", "--config", "--materialize",
+                     "--codex-root", "--claude-root", "--raw-log"):
+            with self.subTest(flag=flag):
+                self.assertTrue(flag in processing, f"shared processor must document {flag}")
+        for view in ("End-to-end Gantt timeline", "Evidence-driven sequence"):
+            with self.subTest(view=view):
+                self.assertRegex(processing, rf"--view\s+['\"]{re.escape(view)}['\"]")
+
+    def test_selected_view_validation_keeps_historical_default_distinct(self) -> None:
+        processing = normalized(PROCESSING)
+        for term in ("effective_views", "--sequence-coverage", "--raw-log", "--view"):
+            with self.subTest(term=term):
+                self.assertTrue(term in processing, f"selected-view validation must document {term}")
+        paragraphs = [" ".join(part.split()).lower()
+                      for part in PROCESSING.read_text(encoding="utf-8").split("\n\n")]
+        for terms in (("--view", "six", "legacy"),
+                      ("--sequence-coverage", "selected"),
+                      ("disabled", "view", "generate")):
+            with self.subTest(terms=terms):
+                self.assertTrue(any(all(term in paragraph for term in terms)
+                                    for paragraph in paragraphs), terms)
+        self.assertFalse("five local timing views" in processing.lower(),
+                         "new report processing must follow the effective selected views")
+
     def test_shared_presentation_guidance_uses_executable_evidence_formatting(self):
         processing = PROCESSING.read_text(encoding="utf-8")
         self.assertTrue('python3 "$AGENT_TASK_SKILL_ROOT/scripts/timing_presentation.py"' in processing,
@@ -180,57 +208,32 @@ class TurnLogAnalyticsContractTest(unittest.TestCase):
                 )
         self.assertNotRegex(analytics, r"(?m)^### G1\b")
 
-    def test_source_boundaries_and_live_retrieval_are_explicit(self) -> None:
+    def test_source_boundaries_use_local_observations_and_retained_views(self) -> None:
         contract = normalized(CONTRACT)
 
         for phrase in (
             "read-only",
-            "`agento11y`",
-            "`gcx`",
-            "unique",
-            "tagged",
-            "time-contained",
-            "boundary-crossing",
-            "outside or ambiguous",
-            "end-to-end agent span",
+            "collect_local_usage.py",
+            "effective_views",
             "unobserved gap",
-            "call counts without duration",
             "token usage as usage units, not cost",
             "never prorate",
             "render-test every mermaid diagram",
         ):
             with self.subTest(phrase=phrase):
-                self.assertIn(phrase, contract.lower())
+                self.assertTrue(phrase in contract.lower(), f"missing local source boundary: {phrase}")
 
-    def test_timing_analysis_guardrails_preserve_explicit_boundaries(self) -> None:
-        contract = normalized(CONTRACT)
-        for phrase in (
-            "endpoint table",
-            "complete generation record",
-            "gen a",
-            "task elapsed time",
-            "person, provider, or tool",
-            "exact-turn total",
-            "dollar estimate",
-            "gen b",
-            "completion-aligned",
-            "b1 mapping",
-            "interpolate usage",
-            "sum cumulative metadata again",
-            "per-call timestamps and durations may be absent",
-            "complete child-agent coverage",
-            "each denominator visible",
-            "field/value pair",
-            "independently timestamped git evidence",
-            "missing joins from missing activity",
-            "evaluation coverage",
-            "tool/test outcomes",
-            "deployment validation",
-            "direct task/turn/mode tags",
-            "exact-turn totals remain unavailable",
-        ):
-            with self.subTest(phrase=phrase):
-                self.assertIn(phrase, contract.lower())
+    def test_local_guardrails_keep_usage_and_execution_evidence_separate(self) -> None:
+        paragraphs = [" ".join(part.split()).lower()
+                      for part in CONTRACT.read_text(encoding="utf-8").split("\n\n")]
+        for terms in (("usage", "cutoff", "response start"),
+                      ("context", "observation", "separate"),
+                      ("child", "ancestry", "inherited"),
+                      ("execution", "unavailable"),
+                      ("tool/test outcomes", "deployment validation")):
+            with self.subTest(terms=terms):
+                self.assertTrue(any(all(term in paragraph for term in terms)
+                                    for paragraph in paragraphs), terms)
 
     def test_example_contains_each_required_analytics_view(self) -> None:
         example = EXAMPLE.read_text(encoding="utf-8")

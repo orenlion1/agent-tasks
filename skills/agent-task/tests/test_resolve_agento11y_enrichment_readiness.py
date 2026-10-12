@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression contract for AgentO11y readiness and future mode identity."""
+"""Local timing admission contracts and preserved historical telemetry regressions."""
 
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -20,6 +20,13 @@ class ResolveAgentO11yReadinessTest(unittest.TestCase):
         self.assertFalse(missing, f"{path}: missing required phrases: {missing}")
         return text
 
+    def require_paragraph(self, path: Path, *terms: str) -> None:
+        paragraphs = [" ".join(part.split()).lower()
+                      for part in path.read_text(encoding="utf-8").split("\n\n")]
+        self.assertTrue(any(all(term.lower() in paragraph for term in terms)
+                            for paragraph in paragraphs),
+                        f"missing related contract terms in {path.name}: {terms}")
+
     def test_timing_local_sources_require_no_export_setup_or_login(self) -> None:
         self.require(
             POLICY,
@@ -28,21 +35,15 @@ class ResolveAgentO11yReadinessTest(unittest.TestCase):
             "Never emit prompts, tool arguments, credentials, or private source paths",
         )
 
-    def test_readiness_and_exact_filter_precede_discovery(self) -> None:
-        text = self.require(
-            LOGGING,
-            "active-session hook trust",
-            "Verify the supported exact-user server-side query interface before any conversation discovery",
-            "no unfiltered conversation discovery",
-            "exact `user` tag",
-            "configuration or explicitly set `AgentO11y Enabled` to `false`",
-            "Bound the filtered search to the turn and its boundary-crossing candidates",
-        )
-        readiness = text.index("Verify the supported exact-user server-side query interface before any conversation discovery")
-        discovery = text.index("Bound the filtered search to the turn and its boundary-crossing candidates")
-        self.assertLess(readiness, discovery)
+    def test_effective_view_resolution_precedes_private_source_discovery(self) -> None:
+        text = self.require(PROCESSING, "prepare_local_timing_analysis.py",
+                            "resolve_timing_analysis_config.py", "effective_views",
+                            "before opening the manifest or any private source")
+        self.assertLess(text.index("Resolve `effective_views` before opening"),
+                        text.index("Set `AGENT_TASK_SKILL_ROOT`"))
+        self.require_paragraph(LOGGING, "effective_views", "before any source", "usage collection")
 
-    def test_historical_retrieval_is_independent_of_active_capture_trust(self) -> None:
+    def test_historical_local_validation_preserves_original_evidence_and_cutoff(self) -> None:
         policy = self.require(
             POLICY,
             "Local sources are private read-only inputs",
@@ -50,50 +51,36 @@ class ResolveAgentO11yReadinessTest(unittest.TestCase):
             "cwd, branch, timestamps, or injected policy alone cannot admit activity",
         )
         self.assertNotIn("if either is unavailable", policy)
-        logging = self.require(
-            LOGGING,
-            "historical retrieval readiness",
-            "Unverified active-session hook trust limits new capture claims, not authorized historical reads",
-            "Keep capture readiness, retrieval readiness, and the later conversation match separate",
-        )
-        self.assertNotIn("Verify active-session hook trust independently", logging)
-        self.require(
-            PROCESSING,
-            "historical retrieval readiness",
-            "Unknown active-session hook trust is not a reason to skip an authorized historical refresh",
-            "later retrieval does not move the original analysis cutoff",
-            "reconcile input, cached input, output, reasoning output, and total tokens exactly",
-            "If any field, identity, scope, or equality check fails, do not make response-level mode or sequence claims",
-        )
+        self.require_paragraph(PROCESSING, "historical", "separate versioned report", "assets",
+                               "original report", "raw records", "cutoff", "byte-for-byte")
+        self.require_paragraph(PROCESSING, "--raw-log", "original", "validation timestamp",
+                               "append only a link", "receipt")
+        self.require_paragraph(PROCESSING, "historical", "canonical ids", "task response totals")
+        self.require_paragraph(PROCESSING, "identity/cutoff mismatch", "fail comparison")
 
-    def test_gcx_custom_span_user_filter_is_checked_with_a_scoped_query(self) -> None:
-        text = self.require(
-            LOGGING,
-            "`span.agento11y.tag.user`",
-            '`span.agento11y.tag.user = "<verified-user-tag>"`',
-            "never a fixed example value",
-            "help's filter-key list is not exhaustive",
-            "bounded, read-only scoped query",
-            "An empty result does not mean the filter is unsupported",
-            "actual rejection of the scoped filter or a returned record outside the verified user scope",
-            "never fall back to an unfiltered request",
-        )
-        self.assertLess(text.index("exact `user` tag"), text.index("`span.agento11y.tag.user`"))
-        self.assertNotIn("example-user", text)
+    def test_exact_native_task_binding_and_ancestry_replace_timing_telemetry_queries(self) -> None:
+        self.require_paragraph(PROCESSING, "private manifest", "task/native ids", "cutoff proof",
+                               "exact host", "conversation", "turn", "ancestry")
+        self.require_paragraph(PROCESSING, "child", "parent/root ancestry", "contributing root turn",
+                               "inherited", "reused", "another turn")
+        self.require_paragraph(PROCESSING, "unrelated turns", "excluded", "metadata only",
+                               "never prompts", "secrets")
         self.require(
             POLICY,
             "Timing analysis performs no AgentO11y discovery, diagnostics, login, or telemetry queries",
         )
 
-    def test_query_context_must_match_export_tenant_without_global_mutation(self) -> None:
+    def test_local_metadata_privacy_does_not_relax_unrelated_telemetry_security(self) -> None:
         self.require(POLICY, "local usage requires no telemetry tenant, context, or credentials")
         self.require(
-            LOGGING,
-            "stack ID matches `AGENTO11Y_AUTH_TENANT_ID`",
-            "if the active gcx context differs, pass the verified context via `--context`",
-            "without changing global configuration",
+            POLICY,
+            "metadata-only",
+            "Never emit prompts, tool arguments, credentials, or private source paths",
+            "does not affect unrelated uses of these tools or their standalone utilities' security requirements",
+            "required unrelated prerequisites retain their gates",
         )
-        self.require(PROCESSING, "verified `--context` (active gcx context by default)")
+        self.require_paragraph(PROCESSING, "private sources", "read-only", "metadata only",
+                               "tool payloads", "source-store paths", "secrets")
 
     def test_disabled_policy_suppresses_diagnostics_but_keeps_local_views(self) -> None:
         self.require(
@@ -139,11 +126,13 @@ class ResolveAgentO11yReadinessTest(unittest.TestCase):
             "canonical parent invocation ID",
             "Historical records without canonical invocation and parent IDs",
             "remain local timing evidence",
-            "Exclude them from per-mode telemetry attribution",
-            "Deduplicate by source/context, conversation ID, and generation ID",
             "never invent missing IDs",
         )
-        self.require(PROCESSING, "Without tags, require the unique cwd/branch/conversation match")
+        self.require_paragraph(PROCESSING, "deduplicate", "codex response id/thread/turn",
+                               "token_usage_record", "legacy counters")
+        self.require_paragraph(PROCESSING, "per-mode/phase", "complete source response start/end",
+                               "canonical", "insufficient", "unavailable")
+        self.require_paragraph(PROCESSING, "cwd", "branch", "timestamps", "alone cannot bind")
 
     def test_recorded_mode_fixture_preserves_canonical_parent_identity(self) -> None:
         log = Path(__file__).parents[3] / "logs" / "LOG-resolve-agento11y-enrichment-readiness-and-mode-attribution.md"

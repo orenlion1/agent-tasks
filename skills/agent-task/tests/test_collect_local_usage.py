@@ -310,6 +310,105 @@ class CollectLocalUsageTest(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 self.collect(manifest)
 
+    def test_configured_task_identity_allows_only_the_exact_resolved_artifact(self):
+        repository = self.directory / "repository"
+        repository.mkdir()
+        artifact = "workflow/tasks/TASK-example.md"
+        (repository / "workflow-artifact-naming.json").write_text(json.dumps({
+            "schema": "workflow-artifact-naming/v1", "locations": {"TASK": "workflow/tasks"}}))
+        proof = user(f"@Agent-Tasks {artifact} build-all; push and merge")
+        self.export([meta(), started(), proof, context(), native()])
+        manifest = self.manifest(proof)
+        manifest["task_artifact"] = artifact
+        identity = {"repository_root": str(repository), "slug": "example", "artifact": artifact}
+        result = self.collector.collect(manifest, (self.codex,), task_identity=identity)
+        self.assertEqual(result["task_usage"]["totals"]["total_tokens"], 110)
+        for candidate in ({**identity, "artifact": "../../TASK-example.md"},
+                          {**identity, "slug": "other"}):
+            with self.subTest(candidate=candidate["slug"]), self.assertRaises(ValueError):
+                self.collector.collect(manifest, (self.codex,), task_identity=candidate)
+        with self.assertRaises(ValueError):
+            self.collector.collect(manifest, (self.codex,))
+
+    def test_sibling_task_location_is_not_arbitrary_path_admission(self):
+        repository = self.directory / "repository"
+        repository.mkdir()
+        (repository / "workflow-artifact-naming.json").write_text(json.dumps({
+            "schema": "workflow-artifact-naming/v1", "locations": {"TASK": "../tasks"}}))
+        artifact = "../tasks/TASK-example.md"
+        proof = user(f"{artifact} build-all")
+        self.export([meta(), started(), proof, context(), native()])
+        manifest = self.manifest(proof)
+        manifest["task_artifact"] = artifact
+        identity = {"repository_root": str(repository), "slug": "example", "artifact": artifact}
+        result = self.collector.collect(manifest, (self.codex,), task_identity=identity)
+        self.assertEqual(result["task_usage"]["totals"]["total_tokens"], 110)
+        manifest["task_artifact"] = "../unapproved/TASK-example.md"
+        with self.assertRaises(ValueError):
+            self.collector.collect(manifest, (self.codex,), task_identity=identity)
+
+    def phase_fixture(self, separator=":", mode_field="Mode", extra=""):
+        content = f"""## Turn: {TURN}
+### Mode started{separator} {at(3)}
+Task slug: example
+Turn ID: {TURN}
+Invocation ID: ship-1
+{mode_field}: ship
+{extra}### Mode ended{separator} {at(10)}
+Task slug: example
+Turn ID: {TURN}
+Invocation ID: ship-1
+{mode_field}: ship
+"""
+        path = self.directory / "phase-log.md"
+        path.write_text(content)
+        start = next(number for number, line in enumerate(content.splitlines(), 1)
+                     if line.startswith("### Mode started"))
+        end = next(number for number, line in enumerate(content.splitlines(), 1)
+                   if line.startswith("### Mode ended"))
+        window = {"id": "ship", "turn_id": TURN, "from": at(3), "to": at(10),
+                  "proof": {"start_line": start, "end_line": end}}
+        return path, window
+
+    def test_phase_heading_and_mode_aliases_keep_observed_start_requirement(self):
+        records = self.root_records()
+        records[-1]["payload"]["started_at"] = at(3)
+        self.export(records)
+        for separator in (":", " —"):
+            for mode_field in ("Mode", "Lifecycle mode"):
+                path, window = self.phase_fixture(separator, mode_field)
+                manifest = self.manifest()
+                manifest["phase_windows"] = [window]
+                result = self.collector.collect(manifest, (self.codex,), task_evidence=path)
+                self.assertEqual(result["task_usage"]["responses"][0]["phase_id"], "ship")
+                self.assertIsNone(result["task_usage"]["responses"][0]["step_id"])
+        records[-1]["payload"].pop("started_at")
+        self.export(records)
+        result = self.collector.collect(manifest, (self.codex,), task_evidence=path)
+        self.assertIsNone(result["task_usage"]["responses"][0]["phase_id"])
+        self.assertIsNone(result["task_usage"]["by_phase"]["ship"]["total_tokens"])
+
+    def test_duplicate_and_conflicting_phase_identity_fields_fail_closed(self):
+        self.export(self.root_records())
+        for extra in ("Mode: ship\n", "Lifecycle mode: ship\n", "Lifecycle mode: plan\n",
+                      f"Turn ID: {TURN}\n", "Invocation ID: other\n", "Task slug: other\n"):
+            path, window = self.phase_fixture(extra=extra)
+            manifest = self.manifest()
+            manifest["phase_windows"] = [window]
+            with self.subTest(extra=extra), self.assertRaises(ValueError):
+                self.collector.collect(manifest, (self.codex,), task_evidence=path)
+
+    def test_hidden_phase_proof_cannot_establish_observed_boundaries(self):
+        self.export(self.root_records())
+        path, window = self.phase_fixture()
+        content = path.read_text()
+        path.write_text("<!--\n" + content + "-->\n")
+        manifest = self.manifest()
+        window["proof"] = {key: value + 1 for key, value in window["proof"].items()}
+        manifest["phase_windows"] = [window]
+        with self.assertRaises(ValueError):
+            self.collector.collect(manifest, (self.codex,), task_evidence=path)
+
     def test_raw_snapshot_is_separate_from_task_attribution_and_same_record_context(self):
         self.export(self.root_records())
         self.export([

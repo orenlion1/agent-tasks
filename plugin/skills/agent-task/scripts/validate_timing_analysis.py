@@ -82,7 +82,18 @@ def visible_lines(source):
     return lines
 
 
-def report_sections(source):
+def selected_view_names(selection):
+    if selection is None:
+        return VIEWS
+    if (not isinstance(selection, (list, tuple)) or not selection
+            or any(not isinstance(view, str) or view not in VIEWS for view in selection)
+            or len(set(selection)) != len(selection)):
+        raise ValueError("Selected views must be nonempty, unique supported view names")
+    return tuple(selection)
+
+
+def report_sections(source, selected_views=None):
+    required = selected_view_names(selected_views)
     lines = visible_lines(source)
     if lines.count(START) != 1 or lines.count(END) != 1:
         raise ValueError("Expected exactly one visible task-wide report marker pair")
@@ -101,7 +112,7 @@ def report_sections(source):
         if not heading:
             continue
         if len(heading[1]) <= 2:
-            if other_views == set(VIEWS):
+            if set(required).issubset(other_views):
                 raise ValueError("Ambiguous second unmarked task-wide Timing Analysis report")
             other_report = len(heading[1]) == 2 and heading[2] == "Timing Analysis"
             other_views = set()
@@ -113,8 +124,8 @@ def report_sections(source):
     if not report or report.pop(0) != "## Timing Analysis":
         raise ValueError("Marked region must begin with ## Timing Analysis")
 
-    sections = {view: [] for view in VIEWS}
-    scoped = {view: [] for view in VIEWS}
+    sections = {view: [] for view in required}
+    scoped = {view: [] for view in required}
     all_paragraphs = []
     seen = set()
     owner = None
@@ -142,6 +153,8 @@ def report_sections(source):
             level, title = len(heading.group(1)), heading.group(2)
             if level <= 2:
                 raise ValueError("Raw turn, prelude, or another report heading inside task-wide region")
+            if title in VIEWS and title not in sections:
+                raise ValueError(f"Unselected view is present: {title}")
             owner = title if level == 3 and title in sections else None
             if level == 3:
                 view_owner = owner
@@ -155,8 +168,8 @@ def report_sections(source):
                 sections[owner].append(HIDDEN)
         else:
             paragraph.append(line)
-    if seen != set(VIEWS):
-        raise ValueError("Missing required views: " + ", ".join(sorted(set(VIEWS) - seen)))
+    if seen != set(required):
+        raise ValueError("Missing required views: " + ", ".join(sorted(set(required) - seen)))
     return sections, scoped, all_paragraphs
 
 
@@ -294,13 +307,21 @@ def _sequence_arrows(block):
     return participants, arrows
 
 
-def _raw_turn_lines(source):
+def _raw_turn_lines(source, allow_unmarked=False):
     """Select visible raw-turn content, excluding report and prelude examples."""
     lines = visible_lines(source)
-    if lines.count(END) != 1:
-        raise ValueError("Raw invocation coverage requires one visible report end marker")
+    if lines.count(START) == lines.count(END) == 0 and allow_unmarked:
+        titles = [line for line in lines if line.startswith("# Agent Task Turn Log: ")]
+        schemas = [line for line in lines if line.startswith("Schema:")]
+        if len(titles) != 1 or schemas != ["Schema: agent-task-turn-log/v1"]:
+            raise ValueError("Unmarked raw source requires the canonical turn-log title and schema")
+        raw_lines = lines
+    else:
+        if lines.count(START) != 1 or lines.count(END) != 1 or lines.index(START) >= lines.index(END):
+            raise ValueError("Raw invocation coverage requires one ordered visible report marker pair")
+        raw_lines = lines[lines.index(END) + 1:]
     in_turn = False
-    for line in lines[lines.index(END) + 1:]:
+    for line in raw_lines:
         heading = HEADING.match(line)
         if heading and len(heading[1]) <= 2:
             in_turn = len(heading[1]) == 2 and heading[2].startswith("Turn:")
@@ -308,8 +329,8 @@ def _raw_turn_lines(source):
             yield line
 
 
-def _raw_skill_records(source, cutoff):
-    raw = "\n".join(_raw_turn_lines(source))
+def _raw_skill_records(source, cutoff, *, allow_unmarked=False):
+    raw = "\n".join(_raw_turn_lines(source, allow_unmarked=allow_unmarked))
     skills = []
     pattern = r"(?ms)^### (Skill invocations? [^\n]+)(?:\n|\Z)(.*?)(?=^### |^## |\Z)"
     for turn in re.split(r"(?m)^## Turn:.*$", raw)[1:]:
@@ -327,8 +348,11 @@ def _raw_skill_records(source, cutoff):
             for line in body.splitlines():
                 invocation = re.match(r"^- Invocation:[ \t]*`(\$[\w:-]+)`(?:[ \t]|$)", line)
                 direct = re.match(r"^(\$[\w:-]+)(?:[ \t]*;|[ \t]*$)", line)
+                field = re.fullmatch(r"(?:-[ \t]+)?Skill:[ \t]*(?:`(\$[\w:-]+)`|(\$[\w:-]+))[ \t]*", line)
                 if invocation or direct:
                     names.append((invocation or direct)[1])
+                elif field:
+                    names.append(field[1] or field[2])
             if plural or last:
                 if not plural or last is None or int(last) < int(first) or len(names) != int(last) - int(first) + 1:
                     raise ValueError("Invalid grouped skill invocation range or count")
@@ -350,7 +374,7 @@ def _raw_skill_invocations(source, cutoff):
     return [(instant, name) for instant, name, _ in _raw_skill_records(source, cutoff)]
 
 
-def validate_sequence_coverage(source):
+def validate_sequence_coverage(source, raw_source=None):
     """Compare pre-cutoff raw skill events with the sequence and its event inventory."""
     cutoff, view, block, after_block = _sequence_view(source)
     rows = _sequence_inventory(view, after_block)
@@ -358,7 +382,8 @@ def validate_sequence_coverage(source):
     if len(rows) != len(arrows):
         raise ValueError("Sequence arrows and event inventory have different counts")
     skill_arrows = []
-    recorded_skills = _raw_skill_records(source, cutoff)
+    recorded_skills = _raw_skill_records(source if raw_source is None else raw_source, cutoff,
+                                        allow_unmarked=raw_source is not None)
     local_targets = set()
     actions_targets = set()
     previous = None
@@ -418,12 +443,15 @@ def validate_sequence_coverage(source):
         raise ValueError("Sequence omits, reorders, or mislabels a pre-cutoff skill invocation")
 
 
-def validate_report(source, observed_modes=(), sequence_coverage=False):
+def validate_report(source, observed_modes=(), sequence_coverage=False, *, selected_views=None,
+                    raw_source=None):
     """Return independently observed modes, or raise ValueError on invalid content."""
-    sections, scoped, all_paragraphs = report_sections(source)
+    sections, scoped, all_paragraphs = report_sections(source, selected_views=selected_views)
     check_pairs(sections)
     if sequence_coverage:
-        validate_sequence_coverage(source)
+        if "Evidence-driven sequence" not in sections:
+            raise ValueError("Sequence coverage requires the sequence view to be selected")
+        validate_sequence_coverage(source, raw_source=raw_source)
     observed = set(observed_modes)
     if observed - MODES:
         raise ValueError("Unknown explicit observed modes: " + ", ".join(sorted(observed - MODES)))
@@ -443,6 +471,10 @@ def validate_report(source, observed_modes=(), sequence_coverage=False):
                 if view != "Per-Mode Model Usage":
                     raise ValueError("Recommendations must be inside Per-Mode Model Usage")
                 recommendations.append(rows)
+    if "Per-Mode Model Usage" not in sections:
+        if recommendation_count:
+            raise ValueError("Unselected Per-Mode Model Usage cannot contain recommendations")
+        return observed
     unavailable = [paragraph for paragraph in sections["Per-Mode Model Usage"]
                    if re.fullmatch(r"Observed modes: unavailable;\s*\S.+", paragraph)]
     if not observed:
@@ -473,10 +505,15 @@ def main(argv=None):
                         help="Add a mode verified from independent local evidence; never narrows table evidence")
     parser.add_argument("--sequence-coverage", action="store_true",
                         help="Check the pre-cutoff event inventory and raw skill invocation coverage")
+    parser.add_argument("--view", action="append", choices=VIEWS,
+                        help="Select each enabled view explicitly; omitted preserves historical six-view validation")
+    parser.add_argument("--raw-log", type=Path,
+                        help="Read raw invocation evidence from the original marked or canonical unmarked log")
     args = parser.parse_args(argv)
     try:
         modes = validate_report(args.log.read_text(encoding="utf-8"), args.observed_mode,
-                                sequence_coverage=args.sequence_coverage)
+                                sequence_coverage=args.sequence_coverage, selected_views=args.view,
+                                raw_source=args.raw_log.read_text(encoding="utf-8") if args.raw_log else None)
     except (OSError, UnicodeError, ValueError) as error:
         print(f"Timing Analysis content invalid: {error}", file=sys.stderr)
         return 1

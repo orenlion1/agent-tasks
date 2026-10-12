@@ -395,38 +395,36 @@ class TurnLoggingContractTest(unittest.TestCase):
         self.assertIn("If no report exists and the enabled bake is eligible", contract)
         self.assertIn("Clearly identify unavailable data in each affected view", contract)
 
-    def test_timing_analysis_requires_the_five_views(self) -> None:
+    def test_timing_analysis_requires_only_effective_selected_views(self) -> None:
         contract = self.processing_contract()
-
         for phrase in (
-            "end-to-end Gantt timeline",
-            "evidence-driven end-to-end sequence diagram",
-            "Copilot request-to-review latency chart",
-            "review feedback-loop diagram",
-            "compact table of totals, medians, and ranges",
+            "effective_views",
+            "Stock selects `End-to-end Gantt timeline` and `Evidence-driven sequence`",
+            "disabled views generate no charts",
+            "not a fixed six-view requirement",
         ):
             with self.subTest(phrase=phrase):
-                self.assertIn(phrase, contract)
+                self.assertTrue(phrase in contract, f"missing selection contract: {phrase}")
+        source = PROCESSING.read_text(encoding="utf-8")
+        for view in ("End-to-end Gantt timeline", "Evidence-driven sequence"):
+            with self.subTest(view=view):
+                self.assertRegex(source, rf"--view\s+['\"]{re.escape(view)}['\"]")
 
-    def test_enabled_bake_renders_per_turn_invocation_charts_and_indexes_assets(self) -> None:
+    def test_local_preparation_keeps_invocation_charts_optional_and_indexes_verified_assets(self) -> None:
         contract = self.processing_contract()
-
         for phrase in (
-            "`scripts/render_invocation_elapsed.py`",
-            "`logs/assets/LOG-{slug}-log-*`",
-            "each eligible `## Turn:` independently",
-            "one mode chart and one skill chart pair for the log",
-            "inter-turn gaps",
-            "dark PNG embeds and light-theme links",
-            "exact-duration key",
-            "key widths are not to scale",
-            "`## Supporting Artifacts`",
-            "raw turn bytes",
-            "existing frozen task-wide report",
-            "example-only `--exclude-skill release-plugin`",
+            "prepare_local_timing_analysis.py",
+            "collect_local_usage.py",
+            "Skill invocation charts are disabled by default",
+            "only when explicitly effective",
+            "Index only successfully written/read-back assets",
+            "Supporting Artifacts",
+            "Never invent a task or change delivery state",
+            "Never prorate tokens across an arrow",
         ):
             with self.subTest(phrase=phrase):
-                self.assertIn(phrase, contract)
+                self.assertTrue(phrase in contract, f"missing local preparation contract: {phrase}")
+        self.assertFalse("one mode chart and one skill chart pair for the log" in contract)
 
     def test_diagrams_name_evidence_and_preserve_temporal_boundaries(self) -> None:
         contract = self.logging_contract() + " " + self.processing_contract()

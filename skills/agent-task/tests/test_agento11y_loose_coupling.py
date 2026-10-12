@@ -22,6 +22,13 @@ class AgentO11yLooseCouplingTest(unittest.TestCase):
         text = self.contract(path)
         self.assertEqual([], [phrase for phrase in phrases if phrase not in text])
 
+    def require_paragraph(self, path: Path, *terms: str) -> None:
+        paragraphs = [" ".join(part.split()).lower()
+                      for part in path.read_text(encoding="utf-8").split("\n\n")]
+        self.assertTrue(any(all(term.lower() in paragraph for term in terms)
+                            for paragraph in paragraphs),
+                        f"missing related contract terms in {path.name}: {terms}")
+
     def test_stock_selects_local_retained_views_without_a_telemetry_dependency(self) -> None:
         text = STOCK.read_text(encoding="utf-8")
         for field in ("Enabled", "End-to-end Gantt timeline Enabled", "Evidence-driven sequence Enabled"):
@@ -68,10 +75,8 @@ class AgentO11yLooseCouplingTest(unittest.TestCase):
             "Timing analysis performs no AgentO11y discovery, diagnostics, login, or telemetry queries",
             "does not affect unrelated uses of these tools",
         )
-        self.require(
-            LOGGING,
-            "AgentO11y disablement or unavailability never suppresses supported local views",
-        )
+        self.require_paragraph(LOGGING, "missing local usage", "timing views", "field gaps")
+        self.require_paragraph(LOGGING, "no mandatory agento11y", "credential diagnostics")
 
     def test_init_validates_configuration_after_editor_without_loading_logging_or_telemetry(self) -> None:
         initialization = self.contract(INITIALIZATION)
@@ -114,38 +119,25 @@ class AgentO11yLooseCouplingTest(unittest.TestCase):
             "never silently repair an invalid configuration",
         )
 
-    def test_user_filter_uses_active_host_effective_metadata_before_discovery(self) -> None:
-        self.require(
-            LOGGING,
-            "active coding host's effective AgentO11y configuration",
-            "environment override precedence",
-            "exact `user` tag",
-            "server-side filter before any turn/conversation discovery request",
-            "Apply the same user scope to every follow-up telemetry request",
-            "never guess from OS identity, task examples, or cached values",
-            "never fall back to an unfiltered request",
-        )
+    def test_effective_views_gate_local_preparation_before_private_sources(self) -> None:
+        self.require(LOGGING, "effective_views", "prepare_local_timing_analysis.py",
+                     "collect_local_usage.py")
+        self.require_paragraph(LOGGING, "effective_views", "before any source", "disabled views")
+        self.require_paragraph(PROCESSING, "effective_views", "before opening", "private", "source")
+        self.require_paragraph(PROCESSING, "collect_local_usage.py", "task bindings")
 
-    def test_missing_identity_or_unsupported_filtering_preserves_local_views(self) -> None:
-        self.require(
-            LOGGING,
-            "Missing or ambiguous user identity",
-            "unsupported server-side filtering",
-            "skip only telemetry enrichment",
-            "R1 must render the recorded local phase/interval timeline",
-            "R8 must map local phases against actual source coverage",
-            "Placeholder-only output is invalid when usable local evidence exists",
-        )
+    def test_missing_fields_preserve_supported_timing_without_default_optional_views(self) -> None:
+        self.require_paragraph(LOGGING, "missing local usage", "supported local timing", "field gaps")
+        self.require_paragraph(LOGGING, "never generate default r1", "invocation charts")
+        self.require_paragraph(LOGGING, "each optional view", "disabled", "effective flag")
+        self.require_paragraph(PROCESSING, "absent fields", "unavailable", "explicit zero")
 
-    def test_task_wide_bake_is_independent_of_the_dependency_toggle(self) -> None:
-        self.require(
-            PROCESSING,
-            "Neither `AgentO11y Enabled: false` nor unavailable telemetry disables the task-wide bake",
-            "explicit timestamps already recorded in the log, GitHub, and Jira",
-            "never from telemetry",
-            "never move the cutoff",
-            "never trigger a recursive bake",
-        )
+    def test_task_wide_bake_preserves_timestamps_and_frozen_versioned_boundaries(self) -> None:
+        self.require(PROCESSING, "never move the cutoff", "never trigger a recursive bake")
+        self.require_paragraph(PROCESSING, "timing", "explicit timestamps", "read-back")
+        self.require_paragraph(PROCESSING, "historical", "separate versioned report", "assets",
+                               "original", "cutoff", "byte-for-byte", "link", "receipt")
+        self.require_paragraph(PROCESSING, "legacy agento11y", "inert", "no telemetry setup")
 
 
 if __name__ == "__main__":
