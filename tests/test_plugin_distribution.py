@@ -42,6 +42,7 @@ RUNTIME_SKILL_FILES = (
     "scripts/resolve_task_names.sh",
     "scripts/resolve_artifact_names.py",
     "scripts/resolve_turn_runtime.py",
+    "scripts/collect_local_usage.py",
     "scripts/render_invocation_elapsed.py",
     "scripts/retrieve_agento11y_usage.py",
     "scripts/timing_presentation.py",

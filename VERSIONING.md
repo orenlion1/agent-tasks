@@ -149,7 +149,7 @@ prove the agent-discovered installed artifact. The model workflow does not insta
 2. **Marketplace metadata or cache** records where a host can obtain a plugin. Presence there proves
    registration or retrieval, not installation.
 3. The **packaged plugin** for Codex and Claude is the dedicated `plugin/` distribution selected by
-   both marketplaces: the MIT license, two host manifests, and the canonical skill's 25 runtime files.
+   both marketplaces: the MIT license, two host manifests, and both canonical skills' allowlisted runtime files.
 4. The **actual installed copy** is the directory or session catalog the agent discovers. Only a
    path read-back, host listing, and where practical a source-to-install comparison prove it.
 
@@ -245,8 +245,8 @@ branch content or use `owner/repo@version` for a deterministic release.
 | Mechanism | Installed unit | Scope | Ref pinning | Verification status |
 | --- | --- | --- | --- | --- |
 | `npx skills add` | Individual skill copy | Project or user | Tag, branch, or commit | Exact-tag CI plus local project-copy proof |
-| Claude Code | Scoped 39-file plugin | Host-selected | Not established | Exact clean and pristine reinstall trees exercised |
-| Codex | Scoped 39-file plugin | Host-managed | `--ref` on marketplace add | Exact clean and pristine reinstall trees exercised |
+| Claude Code | Scoped 40-file plugin | Host-selected | Not established | Exact clean and pristine reinstall trees exercised |
+| Codex | Scoped 40-file plugin | Host-managed | `--ref` on marketplace add | Exact clean and pristine reinstall trees exercised |
 | OpenCode V2 | Declared package plugin | Host-managed | Git tag, branch, or hash documented | Package/host contract exercised; V2 CLI pending |
 | GitHub Copilot CLI | Declared plugin | Persistent or session | Not established | Modeled, not exercised here |
 | Gemini CLI | Skills directory | Workspace or user | Pin a local checkout | Modeled, not exercised here |
