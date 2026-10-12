@@ -15,7 +15,7 @@ Evidence labels used below are literal:
 ## Version source of truth
 
 **Enforced by code or CI.** `VERSION:1` contains the stable, unprefixed semantic version. For release
-`0.2.31`, the same value appears in `plugin.json:3`, `package.json:3`, `.codex-plugin/plugin.json:3`,
+`0.2.32`, the same value appears in `plugin.json:3`, `package.json:3`, `.codex-plugin/plugin.json:3`,
 `.claude-plugin/plugin.json:3`, `.claude-plugin/marketplace.json:12`,
 `.agents/plugins/marketplace.json:9`, and the installed skill metadata in
 `skills/agent-task/SKILL.md:5` and `skills/workflow-artifact-naming/SKILL.md:5`, with matching
@@ -129,6 +129,13 @@ the read-only release job a token-backed Git credential helper that stores no to
 configuration. Release `0.2.1` additionally rewrites the marketplace's SSH clone URL to HTTPS so
 the existing read-only credential helper is actually used by Claude Code in GitHub Actions.
 
+**Observed failed release.** Tag `0.2.31` remains immutable at `retired-revision`.
+[Verify Release 38317462470](https://github.com/orenlion1/agent-tasks/actions/runs/38317462470)
+passed tagged-skill and native Codex/Claude checks, then failed the packed OpenCode smoke because
+its obsolete scalar captured the second registered skill while asserting only `agent-task`.
+No GitHub Release was published for that tag. The `0.2.32` preparation fixes forward with a shared
+packed-package verifier that requires both skills and runs before merge as an executable regression.
+
 ## What the model workflow validates
 
 **Observed from Git history.** The model's `.github/workflows/test-plugin-install.yml` currently:
@@ -177,7 +184,7 @@ being promoted to supported release evidence.
 
 | Mechanism | Input and artifact | Scope and location | Pin, update, verify | Evidence |
 | --- | --- | --- | --- | --- |
-| `npx skills add` | Selects `skills/<name>/SKILL.md`; `--skill agent-task` or `--skill workflow-artifact-naming --copy` installs that complete independent skill | `--global --agent <host>` selects that host's user scope; omit `--global` for project scope; use the path printed by the CLI | Unqualified `orenlion1/agent-tasks` follows the current default branch; `@0.2.31`, a branch, or a commit pins a ref; `0.2.31` includes both skills, while historical tag `0.2.30` predates `workflow-artifact-naming`. Re-run `add` to replace the copy; use `skills list`, read `metadata.version`, and compare files | **Enforced by code or CI** for the tag workflow; local Codex project copy observed with `skills@1.5.25`; other targets not exercised |
+| `npx skills add` | Selects `skills/<name>/SKILL.md`; `--skill agent-task` or `--skill workflow-artifact-naming --copy` installs that complete independent skill | `--global --agent <host>` selects that host's user scope; omit `--global` for project scope; use the path printed by the CLI | Unqualified `orenlion1/agent-tasks` follows the current default branch; `@0.2.32`, a branch, or a commit pins a ref; `0.2.32` includes both skills, while historical tag `0.2.30` predates `workflow-artifact-naming`. Re-run `add` to replace the copy; use `skills list`, read `metadata.version`, and compare files | **Enforced by code or CI** for the tag workflow; local Codex project copy observed with `skills@1.5.25`; other targets not exercised |
 | Claude Code marketplace/plugin | `.claude-plugin/marketplace.json` selects `./plugin`; its manifest exposes `./skills` inside that scoped distribution | Persistent marketplace plus user/project/local plugin scope selected by Claude Code; exact cache/install path is host-managed | `claude plugin marketplace add orenlion1/agent-tasks`, then `claude plugin install agent-tasks@agent-tasks`; use `plugin list --json`, `plugin update`, and `plugin uninstall`; Git ref pin behavior is **Not established** | Exact clean and stale-seeded reinstall trees observed with Claude Code 2.1.263; pull-request and release CI repeat the isolated smoke |
 | Codex marketplace/plugin | `.agents/plugins/marketplace.json` selects `./plugin`; its manifest exposes `./skills/` inside that scoped distribution | Persistent Codex marketplace/plugin state; start a new session for discovery | `codex plugin marketplace add orenlion1/agent-tasks`, then `codex plugin add agent-tasks@agent-tasks`; use `plugin list --json`, marketplace `upgrade`, and plugin `remove`; `--ref` is available when adding a Git marketplace | Exact clean and stale-seeded reinstall trees observed with Codex CLI 0.153.4; pull-request and release CI repeat the isolated smoke |
 | OpenCode V2 plugin | `package.json` exports `opencode-plugin.mjs`, which registers both packaged skills through `ctx.skill.transform` and the current `Skill.Info.path` API | V2 package plugins support npm-compatible Git sources; stable OpenCode 1.18 uses the `npx skills` route instead | `opencode plugin add github:orenlion1/agent-tasks` (OpenCode V2); use `plugin list`, `update`, and `remove`; Git tags, branches, and hashes are supported | V2 host contract and isolated packed-package load are enforced; current native V2 discovery evidence is recorded separately in [the validation report](docs/reports/VALIDATION-workflow-artifact-naming.md) |
@@ -191,7 +198,7 @@ being promoted to supported release evidence.
 
 For a normal refresh, run the same unqualified `npx skills add orenlion1/agent-tasks ...` command.
 In observed `skills` CLI behavior this resolves repository default-branch content; it is not proof of
-the highest semantic-version tag. Use a verified tag or containing commit when reproducibility matters; release `0.2.31` includes both skills; historical tag `0.2.30` contains only the earlier `agent-task`. `npx skills update`
+the highest semantic-version tag. Use a verified tag or containing commit when reproducibility matters; release `0.2.32` includes both skills; historical tag `0.2.30` contains only the earlier `agent-task`. `npx skills update`
 compares recorded source state with its remote and may report up to date even if installed files
 were edited, so reinstall to repair drift.
 
@@ -199,7 +206,7 @@ The installed skill version is readable in its frontmatter:
 
 ```yaml
 metadata:
-  version: "0.2.31"
+  version: "0.2.32"
 ```
 
 Verification should include all applicable layers: list the host entry, read that installed file,

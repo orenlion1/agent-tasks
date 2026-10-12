@@ -65,7 +65,7 @@ OpenCode (requires V2):
 opencode plugin add github:orenlion1/agent-tasks
 ```
 
-Release `0.2.31` packages both skills; historical tag `0.2.30` contains `agent-task` alone. Native Codex uses `$agent-tasks:agent-task` or
+Release `0.2.32` packages both skills; historical tag `0.2.30` contains `agent-task` alone. Native Codex uses `$agent-tasks:agent-task` or
 `$agent-tasks:workflow-artifact-naming`; Claude uses `/agent-tasks:agent-task` or
 `/agent-tasks:workflow-artifact-naming`. See the [skills guide](skills/README.md) and current
 [validation report](docs/reports/VALIDATION-workflow-artifact-naming.md).
@@ -132,11 +132,11 @@ npx skills add orenlion1/agent-tasks --skill workflow-artifact-naming --global -
 npx skills list --global --agent opencode
 ```
 
-Pin either skill to release `0.2.31`:
+Pin either skill to release `0.2.32`:
 
 ```sh
-npx skills add orenlion1/agent-tasks@0.2.31 --skill agent-task --global --agent codex --yes
-npx skills add orenlion1/agent-tasks@0.2.31 --skill workflow-artifact-naming --global --agent codex --yes --copy
+npx skills add orenlion1/agent-tasks@0.2.32 --skill agent-task --global --agent codex --yes
+npx skills add orenlion1/agent-tasks@0.2.32 --skill workflow-artifact-naming --global --agent codex --yes --copy
 ```
 
 Start a new session. `agent-task init` verifies its Agent Skills prerequisites. Naming runs

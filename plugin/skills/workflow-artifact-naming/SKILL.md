@@ -2,7 +2,7 @@
 name: workflow-artifact-naming
 description: Name and place TASK, SPEC, PLAN, REPORT, LOG and supporting workflow artifacts. Use for resolving artifact paths, creating or updating workflow documents, and scoped artifact renames; exclude production source and test filenames.
 metadata:
-  version: "0.2.31"
+  version: "0.2.32"
 ---
 
 # Workflow Artifact Naming

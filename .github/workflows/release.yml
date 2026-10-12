@@ -79,5 +79,5 @@ jobs:
           npm pack --pack-destination "$RUNNER_TEMP/opencode-pack"
           npm install --prefix "$RUNNER_TEMP/opencode-smoke" --ignore-scripts --no-audit --no-fund \
             "$RUNNER_TEMP/opencode-pack/agent-tasks-${GITHUB_REF_NAME}.tgz"
-          cd "$RUNNER_TEMP/opencode-smoke"
-          node --input-type=module -e 'import plugin from "agent-tasks"; let skill; await plugin.setup({skill:{async transform(callback){callback({add(value){skill=value}})}}}); if(plugin.id!=="agent-tasks"||skill?.id!=="agent-task"||!skill?.content.includes("# Agent Task")) process.exit(1)'
+          node "$GITHUB_WORKSPACE/scripts/verify-packed-opencode-plugin.mjs" \
+            "$RUNNER_TEMP/opencode-smoke/node_modules/agent-tasks"
