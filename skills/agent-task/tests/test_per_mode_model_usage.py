@@ -18,14 +18,15 @@ class PerModeModelUsageTest(unittest.TestCase):
         self.assertEqual([], [phrase for phrase in phrases if phrase not in text])
         return text
 
-    def test_both_toggles_gate_enrichment_including_the_prelude(self) -> None:
+    def test_master_and_effective_views_gate_local_enrichment_including_the_prelude(self) -> None:
         policy = self.require(
             POLICY,
-            "| `false` | Either | No enrichment queries, enriched graphs, or enrichment-based suggestions |",
-            "| `true` | `false` | Local timing only; record AgentO11y disabled |",
-            "| `true` | `true` | Enrich only after the readiness checks below |",
-            "including per-turn prelude enrichment",
-            "Init diagnostics remain independent of `Enabled`",
+            "`Enabled` is the master gate",
+            "`effective_views` is false for every view when it is false",
+            "no usage collection when every effective view is false",
+            "disabled views trigger no chart, token, or telemetry processing",
+            "`## Analytics Prelude`",
+            "records do not enable disabled graphs or enrichment",
         )
         self.assertNotIn("enrichment independently, including when", policy)
         self.require(
@@ -34,14 +35,13 @@ class PerModeModelUsageTest(unittest.TestCase):
             "the per-turn prelude still renders supported local views",
         )
 
-    def test_missing_or_wrong_host_readiness_skips_only_enrichment(self) -> None:
+    def test_local_sources_do_not_require_telemetry_readiness(self) -> None:
         self.require(
             POLICY,
-            "both `agento11y` and `gcx` must be installed",
-            "configured for the active coding host",
-            "Missing tools, wrong-host configuration, unavailable context, or retrieval failure",
-            "do not install tools, initiate authentication, or change configuration to render a report",
-            "leave enabled local timing analysis available",
+            "collect_local_usage.py",
+            "local usage requires no telemetry tenant, context, or credentials",
+            "does not install telemetry tools, initiate authentication, or change credentials",
+            "Missing local usage does not disable retained local timing views",
         )
 
     def test_mode_boundaries_are_observed_append_only_events(self) -> None:

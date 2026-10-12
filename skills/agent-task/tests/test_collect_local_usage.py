@@ -222,6 +222,81 @@ class CollectLocalUsageTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.collect(self.manifest(policy))
 
+    def task_command_records(self, text, host):
+        if host == "codex":
+            records = self.root_records()
+            records[2] = user(text)
+            return records, records[2], 3
+        records = self.claude_records()
+        records[0]["message"]["content"] = text
+        return records, records[0], 1
+
+    def test_task_command_requires_a_whole_affirmative_instruction_for_both_hosts(self):
+        mentions = (
+            f"Do not run {TASK} build-all",
+            f"Never execute {TASK} build-all",
+            f"Explain what {TASK} build-all would do",
+            f"Should I run {TASK} build-all?",
+            f"{TASK} build-all?",
+            f"Example: {TASK} build-all",
+            f"The old command was {TASK} build-all",
+            f'"{TASK} build-all"',
+            f"'{TASK} build-all'",
+            f"`{TASK} build-all`",
+            f"> {TASK} build-all",
+            f"- {TASK} build-all",
+            f"```text\n{TASK} build-all\n```",
+            f"```\n{TASK} build-all\n```",
+            f"{TASK} build-all\nDo not execute it",
+            f"Some unrelated work first\n{TASK} build-all",
+            f"{TASK} build-all; do not push and merge",
+            f"{TASK} build-all; push and merge unrelated work",
+            f"{TASK} build-all; push and merge; delete everything",
+            f"{TASK} build-all; run release it skill; push and merge",
+            f"{TASK} build-all; push and merge; push and merge",
+            f"{TASK} build-all PRIVATE_PROMPT_FIXTURE",
+            f"@Other-Plugin {TASK} build-all",
+            f"@Agent-Tasks {TASK} build-all or plan",
+            f"@Agent-Tasks {TASK} build-all; push and merge?",
+        )
+        for host in ("codex", "claude-code"):
+            for text in mentions:
+                records, proof, line = self.task_command_records(text, host)
+                self.export(records, "command.jsonl", host)
+                with self.subTest(host=host, mention=mentions.index(text)), self.assertRaises(ValueError):
+                    self.collect(self.manifest(proof, source_line=line, host=host))
+
+    def test_direct_task_commands_and_known_delivery_suffixes_keep_exact_attribution(self):
+        for host in ("codex", "claude-code"):
+            for prefix in ("", "@Agent-Tasks ", "$agent-tasks:agent-task ", "$agent-task "):
+                for mode in ("init", "spec", "plan", "ship", "build-all", "timing-analysis"):
+                    for suffix in ("", "; push and merge", "; run release it skill",
+                                   "; push and merge; run release it skill"):
+                        text = f"{prefix}{TASK} {mode}{suffix}"
+                        records, proof, line = self.task_command_records(text, host)
+                        self.export(records, "command.jsonl", host)
+                        with self.subTest(host=host, prefix=prefix, mode=mode, suffix=suffix):
+                            result = self.collect(self.manifest(proof, source_line=line, host=host))
+                            self.assertEqual(result["task_usage"]["totals"]["total_tokens"], 110)
+                            response = result["task_usage"]["responses"][0]
+                            self.assertEqual(response["attribution"], {
+                                "kind": "task_command", "source_line": line,
+                                "record_sha256": digest(proof),
+                            })
+                            self.assertEqual(response["turn_id"], TURN)
+                            self.assertEqual(response["thread_id"], ROOT)
+
+    def test_separate_human_text_blocks_do_not_hide_additional_instructions(self):
+        for host in ("codex", "claude-code"):
+            records, proof, line = self.task_command_records(f"{TASK} build-all", host)
+            payload = proof["payload"] if host == "codex" else proof["message"]
+            block_type = "input_text" if host == "codex" else "text"
+            payload["content"] = [{"type": block_type, "text": f"{TASK} build-all"},
+                                  {"type": block_type, "text": "This is only an example; do not execute"}]
+            self.export(records, "command.jsonl", host)
+            with self.subTest(host=host), self.assertRaises(ValueError):
+                self.collect(self.manifest(proof, source_line=line, host=host))
+
     def test_task_proof_requires_exact_line_hash_and_artifact_identity(self):
         self.export(self.root_records())
         for change in ("source_line", "sha256", "task_artifact"):
@@ -490,7 +565,11 @@ class CollectLocalUsageTest(unittest.TestCase):
 
     def test_cli_emits_metadata_without_private_source_paths_or_prompt_text(self):
         records = self.root_records()
-        records[2] = user(f"{TASK} build-all PRIVATE_PROMPT_FIXTURE")
+        records.insert(4, {
+            "timestamp": at(3), "type": "response_item",
+            "payload": {"type": "message", "role": "assistant", "content": [
+                {"type": "output_text", "text": "PRIVATE_PROMPT_FIXTURE"}]},
+        })
         source = self.export(records, "PRIVATE_SOURCE_FILENAME.jsonl")
         manifest_path = self.directory / "bindings.json"
         manifest_path.write_text(json.dumps(self.manifest(records[2])), encoding="utf-8")

@@ -20,22 +20,12 @@ class ResolveAgentO11yReadinessTest(unittest.TestCase):
         self.assertFalse(missing, f"{path}: missing required phrases: {missing}")
         return text
 
-    def test_enabled_export_gaps_are_sanitized_and_actionable(self) -> None:
+    def test_timing_local_sources_require_no_export_setup_or_login(self) -> None:
         self.require(
             POLICY,
-            "AGENTO11Y_ENDPOINT",
-            "AGENTO11Y_AUTH_TENANT_ID",
-            "AGENTO11Y_AUTH_TOKEN",
-            "AGENTO11Y_OTEL_EXPORTER_OTLP_ENDPOINT",
-            "generation export is unavailable",
-            "analytics export is disabled",
-            "run `agento11y login` in their own terminal",
-            "destination question appears only on macOS and Linux",
-            "saved Cloud connection starts at step 2",
-            "Never request a token",
-            "wait for the user's completion confirmation",
-            "credential-bearing login output",
-            "Never expose values",
+            "collect_local_usage.py",
+            "does not install telemetry tools, initiate authentication, or change credentials",
+            "Never emit prompts, tool arguments, credentials, or private source paths",
         )
 
     def test_readiness_and_exact_filter_precede_discovery(self) -> None:
@@ -55,12 +45,9 @@ class ResolveAgentO11yReadinessTest(unittest.TestCase):
     def test_historical_retrieval_is_independent_of_active_capture_trust(self) -> None:
         policy = self.require(
             POLICY,
-            "Separate active capture readiness from historical retrieval readiness",
-            "active-session hook trust is required to claim new capture is ready",
-            "Unknown hook trust does not block authorized read-only retrieval of stored conversations",
-            "does not prove historical data is absent",
-            "verified context, effective `user` tag, and exact-user server-side filtering",
-            "Do not enable or execute hooks to retrieve historical data",
+            "Local sources are private read-only inputs",
+            "exact task, conversation, turn, and parent-child evidence",
+            "cwd, branch, timestamps, or injected policy alone cannot admit activity",
         )
         self.assertNotIn("if either is unavailable", policy)
         logging = self.require(
@@ -95,12 +82,11 @@ class ResolveAgentO11yReadinessTest(unittest.TestCase):
         self.assertNotIn("example-user", text)
         self.require(
             POLICY,
-            "`span.agento11y.tag.user`",
-            "do not infer unsupported filtering from `gcx` help alone",
+            "Timing analysis performs no AgentO11y discovery, diagnostics, login, or telemetry queries",
         )
 
     def test_query_context_must_match_export_tenant_without_global_mutation(self) -> None:
-        self.require(POLICY, "Match the export tenant before `gcx` search")
+        self.require(POLICY, "local usage requires no telemetry tenant, context, or credentials")
         self.require(
             LOGGING,
             "stack ID matches `AGENTO11Y_AUTH_TENANT_ID`",
@@ -112,15 +98,15 @@ class ResolveAgentO11yReadinessTest(unittest.TestCase):
     def test_disabled_policy_suppresses_diagnostics_but_keeps_local_views(self) -> None:
         self.require(
             POLICY,
-            "effective `AgentO11y Enabled: false`",
-            "suppresses AgentO11y diagnostics",
-            "Preserve available local timing analysis when enrichment is disabled",
+            "Either value of the legacy AgentO11y field is inert",
+            "Missing local usage does not disable retained local timing views",
             "persistent configuration takes precedence",
         )
 
     def test_stock_and_persistent_policy_fixtures_document_precedence(self) -> None:
         stock = STOCK_POLICY.read_text(encoding="utf-8")
-        self.assertIn("- **AgentO11y Enabled:** `true`", stock)
+        self.assertNotIn("AgentO11y Enabled", stock)
+        self.assertIn("- **End-to-end Gantt timeline Enabled:** `true`", stock)
         with TemporaryDirectory() as temporary:
             persistent = Path(temporary) / "timing-analysis.md"
             persistent.write_text(
@@ -140,7 +126,7 @@ class ResolveAgentO11yReadinessTest(unittest.TestCase):
             self.assertIn("When any filesystem entry already exists, read only that persistent configuration", reference)
             self.assertIn("never layer stock defaults over an existing file", reference)
             self.assertIn("persistent configuration takes precedence", reference)
-            self.assertIn("effective `AgentO11y Enabled: false`", reference)
+            self.assertIn("Either value of the legacy AgentO11y field is inert", reference)
             self.assertLess(
                 reference.index("When no filesystem entry exists at the persistent path"),
                 reference.index("When any filesystem entry already exists"),

@@ -2,6 +2,7 @@
 """Contract for the user-owned task-wide Timing Analysis toggle."""
 
 from pathlib import Path
+import re
 import unittest
 
 
@@ -23,13 +24,25 @@ class TimingAnalysisConfigurationTest(unittest.TestCase):
         missing = [phrase for phrase in phrases if phrase not in text]
         self.assertEqual([], missing, f"missing contract in {path.relative_to(REPO)}")
 
-    def test_stock_configuration_has_independent_booleans_defaulting_to_true(self) -> None:
+    def test_stock_configuration_explicitly_selects_two_views_without_telemetry(self) -> None:
         self.assertTrue(STOCK.is_file(), "missing packaged Timing Analysis configuration")
-        self.assertRegex(
-            STOCK.read_text(encoding="utf-8"),
-            r"\A# Timing Analysis\n\nSchema: `agent-task-timing-analysis/v1`\n\n"
-            r"- \*\*Enabled:\*\* `true`\n- \*\*AgentO11y Enabled:\*\* `true`\n\Z",
-        )
+        text = STOCK.read_text(encoding="utf-8")
+        self.assertTrue(text.startswith("# Timing Analysis\n\nSchema: `agent-task-timing-analysis/v1`\n"))
+        fields = re.findall(r"^- \*\*([^*]+):\*\* `(true|false)`$", text, re.M)
+        expected = {"Enabled": "true", "End-to-end Gantt timeline Enabled": "true",
+                    "Evidence-driven sequence Enabled": "true"}
+        for title in ("Copilot Request-to-Review Latency", "Review Feedback Loop", "Timing Totals",
+                      "Per-Mode Model Usage", "Skill Invocation Charts", *["R" + str(n) for n in range(1, 11)]):
+            expected[title + " Enabled"] = "false"
+        self.assertEqual(len(expected), len(fields))
+        self.assertEqual(expected, dict(fields))
+        self.assertNotIn("AgentO11y Enabled", text)
+
+    def test_shared_resolver_gates_views_and_local_usage_before_discovery(self) -> None:
+        self.require_phrases(POLICY, "resolve_timing_analysis_config.py", "effective_views",
+                             "collect_local_usage.py", "Both retained views default enabled",
+                             "Every other graph/analytic defaults disabled", "telemetry_required: false",
+                             "no usage collection when every effective view is false")
 
     def test_seeding_is_no_clobber_and_preserves_user_configuration(self) -> None:
         self.require_phrases(

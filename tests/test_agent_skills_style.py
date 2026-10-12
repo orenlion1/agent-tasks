@@ -54,10 +54,14 @@ class AgentSkillsStyleTest(unittest.TestCase):
         self.assertEqual([
             "collect_local_usage.py",
             "render_invocation_elapsed.py", "resolve_artifact_names.py", "resolve_completion_report_config.py", "resolve_task_names.sh",
-            "resolve_turn_runtime.py", "retrieve_agento11y_usage.py",
+            "resolve_timing_analysis_config.py", "resolve_turn_runtime.py", "retrieve_agento11y_usage.py",
             "timing_presentation.py",
             "validate_completion_report.py", "validate_timing_analysis.py",
         ], [path.name for path in helpers])
+        timing_config = SCRIPTS / "resolve_timing_analysis_config.py"
+        self.assertTrue(timing_config.read_text(encoding="utf-8").startswith("#!/usr/bin/env python3\n"))
+        self.assertTrue(timing_config.stat().st_mode & 0o111)
+        self.assertEqual(0, subprocess.run([str(timing_config), "--help"], capture_output=True).returncode)
         collector = SCRIPTS / "collect_local_usage.py"
         self.assertTrue(collector.read_text(encoding="utf-8").startswith("#!/usr/bin/env python3\n"))
         self.assertTrue(collector.stat().st_mode & 0o111)

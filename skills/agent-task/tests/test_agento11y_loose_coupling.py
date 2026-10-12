@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""AgentO11y enriches timing evidence without gating its local sources."""
+"""Timing selection uses local sources; legacy telemetry settings are inert."""
 
 from pathlib import Path
 import unittest
@@ -22,19 +22,18 @@ class AgentO11yLooseCouplingTest(unittest.TestCase):
         text = self.contract(path)
         self.assertEqual([], [phrase for phrase in phrases if phrase not in text])
 
-    def test_stock_defaults_both_independent_booleans_to_true(self) -> None:
-        self.assertEqual(
-            "# Timing Analysis\n\nSchema: `agent-task-timing-analysis/v1`\n\n"
-            "- **Enabled:** `true`\n- **AgentO11y Enabled:** `true`\n",
-            STOCK.read_text(encoding="utf-8"),
-        )
+    def test_stock_selects_local_retained_views_without_a_telemetry_dependency(self) -> None:
+        text = STOCK.read_text(encoding="utf-8")
+        for field in ("Enabled", "End-to-end Gantt timeline Enabled", "Evidence-driven sequence Enabled"):
+            self.assertIn(f"- **{field}:** `true`", text)
+        self.assertNotIn("AgentO11y Enabled", text)
 
     def test_legacy_v1_is_valid_without_rewriting_user_configuration(self) -> None:
         self.require(
             POLICY,
             "at most one `- **AgentO11y Enabled:**` field after `Enabled`",
             "A legacy v1 file containing only `Enabled` remains valid",
-            "schema-defined default of `true`",
+            "absent legacy field resolves to null",
             "never layer stock defaults over an existing file",
             "never overwrite, merge, reset, refresh, or implicitly migrate",
         )
@@ -42,7 +41,7 @@ class AgentO11yLooseCouplingTest(unittest.TestCase):
     def test_both_booleans_and_the_whole_document_are_validated(self) -> None:
         self.require(
             POLICY,
-            "Validate both booleans independently",
+            "Validate every present boolean independently",
             "lowercase `true` or `false`",
             "unknown or duplicate fields",
             "hidden fields",
@@ -62,12 +61,11 @@ class AgentO11yLooseCouplingTest(unittest.TestCase):
             "read the newly created persistent file back",
         )
 
-    def test_disabled_dependency_does_not_discover_or_query_agento11y(self) -> None:
+    def test_timing_never_discovers_or_queries_agento11y_for_either_legacy_value(self) -> None:
         self.require(
             POLICY,
-            "With `AgentO11y Enabled: false`",
-            "no AgentO11y enrichment discovery through `agento11y` or `gcx`",
-            "no diagnostics, installation/configuration prompts, or telemetry queries",
+            "Either value of the legacy AgentO11y field is inert",
+            "Timing analysis performs no AgentO11y discovery, diagnostics, login, or telemetry queries",
             "does not affect unrelated uses of these tools",
         )
         self.require(
@@ -75,7 +73,7 @@ class AgentO11yLooseCouplingTest(unittest.TestCase):
             "AgentO11y disablement or unavailability never suppresses supported local views",
         )
 
-    def test_init_starts_optional_diagnostics_after_editor_without_loading_logging(self) -> None:
+    def test_init_validates_configuration_after_editor_without_loading_logging_or_telemetry(self) -> None:
         initialization = self.contract(INITIALIZATION)
         self.assertNotIn("turn-logging.md", initialization)
         self.require(
@@ -83,36 +81,34 @@ class AgentO11yLooseCouplingTest(unittest.TestCase):
             "After the waiting editor opener starts",
             "[timing-analysis.md](timing-analysis.md)",
             "concurrently with the configured prerequisite preflight",
-            "optional AgentO11y diagnostic is exempt from the stop-on-preflight-failure rule",
+            "init runs no timing telemetry diagnostics",
             "existing persistent prerequisite configurations",
             "does not load or perform turn logging",
         )
 
-    def test_doctor_checks_actual_active_host_and_has_a_bounded_lifetime(self) -> None:
+    def test_local_discovery_is_bounded_and_metadata_only(self) -> None:
         self.require(
             POLICY,
-            "run `agento11y doctor` with a 30-second timeout",
-            "active coding host",
-            "another host's installation does not satisfy this check",
-            "A successful doctor exit alone does not prove the active host is configured",
-            "Join or terminate every diagnostic job before init returns",
-            "sanitized problems",
-            "never reproduce doctor output or configuration verbatim",
+            "10,000 candidate files",
+            "64 MiB per selected source",
+            "2 MiB per usage/identity line",
+            "50,000 output records",
+            "metadata-only",
+            "Never emit prompts, tool arguments, credentials, or private source paths",
         )
 
-    def test_optional_failures_offer_setup_or_disable_without_blocking_local_work(self) -> None:
+    def test_usage_gaps_preserve_timing_and_required_prerequisite_gates(self) -> None:
         self.require(
             POLICY,
-            "Offer installation/configuration and explicit dependency disablement",
-            "degraded telemetry capability",
-            "do not block valid local initialization or timing work",
+            "Missing local usage does not disable retained local timing views",
+            "unavailable rather than zero or an estimate",
             "required unrelated prerequisites retain their gates",
         )
 
     def test_authorized_toggle_is_targeted_and_read_back(self) -> None:
         self.require(
             POLICY,
-            "Only an explicit user choice authorizes persisting a dependency toggle",
+            "Only an explicit user choice authorizes persisting settings changes",
             "preserve `Enabled` and every unrelated byte",
             "read back and validate the complete file",
             "never silently repair an invalid configuration",

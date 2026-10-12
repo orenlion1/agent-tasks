@@ -702,12 +702,13 @@ starts delivery or grants ticket, commit, push, merge, release, or deployment au
 can be analyzed without a task artifact; the report lists its verified assets. The
 [standalone entry](agent-task/references/standalone-timing-analysis.md) and automatic closure call
 one [full agent-executed processor](agent-task/references/analysis-processing.md), including the
-five local views, invocation charts, conditional usage, and render/byte verification. The Python
+selected Gantt/sequence views, local usage, and render/byte verification. The Python
 chart renderer alone does not produce that full report. Ordinary reruns preserve frozen reports
 and assets; an explicit user request can refresh derived presentation or enrichment while preserving
 the original cutoff and raw bytes. New raw analysis invocation events still append.
 
-Task-wide Timing Analysis is enabled by default. Only once every planned ticket completes,
+Task-wide Timing Analysis is enabled by default. End-to-end Gantt timeline and Evidence-driven
+sequence are the two default views; every other graph/analytic defaults disabled. Only once every planned ticket completes,
 `ship` and `build-all` save one `## Timing Analysis` before the first raw `## Turn:` and its
 analytics prelude. Existing reports move intact without duplication or recalculation; raw records
 remain byte-for-byte unchanged. The Mermaid views use explicit timestamps, with elapsed time kept
@@ -739,70 +740,57 @@ if you want to opt out. To re-enable, change only the field to:
 ```
 
 `Enabled` does not disable raw turn logging or the per-turn `## Analytics Prelude`. A valid false
-records an explicit bake skip; changing the setting never removes an existing bake, duplicates it,
-or reopens a completed task.
+records an explicit bake skip; the prelude retains required metadata while all effective views
+and usage collection are disabled. Changing the setting never removes an existing bake,
+duplicates it, or reopens a completed task.
 
-AgentO11y is optional enrichment with a default-on dependency setting. Enrichment requires both
-`Enabled: true` and `AgentO11y Enabled: true`; `Enabled: false` suppresses all enrichment queries,
-enriched graphs, and telemetry-based suggestions, including in the prelude. Init diagnostics remain
-controlled by the dependency setting independently. To keep the
-local timing bake enabled while skipping AgentO11y diagnostics and telemetry, use:
+Use the shared [configuration resolver](agent-task/scripts/resolve_timing_analysis_config.py) for
+task-wide, per-turn, automatic, and standalone selection. The two retained fields are:
 
 ```markdown
-# Timing Analysis
-
-Schema: `agent-task-timing-analysis/v1`
-
-- **Enabled:** `true`
-- **AgentO11y Enabled:** `false`
+- **End-to-end Gantt timeline Enabled:** `true`
+- **Evidence-driven sequence Enabled:** `true`
 ```
 
-Existing v1 files with only `Enabled` remain valid: their schema-defined AgentO11y default is true,
-and automatic reads/upgrades leave the file unchanged. Init and analytics resolve this dependency
-policy read-only; an absent file uses validated stock for that read. Automatic file creation stays
-at Batch Closure. An explicit user choice to change the dependency is applied as a targeted,
-validated edit and read back; it never silently changes `Enabled`.
+Stock explicitly disables Copilot Request-to-Review Latency, Review Feedback Loop, Timing Totals,
+Per-Mode Model Usage, Skill Invocation Charts, and all R1–R10 prelude views. An existing explicit
+view choice overrides its schema default; `Enabled: false` overrides every view. Disabled views
+trigger no generation or enrichment. If every effective view is false, the resolver also disables
+usage collection. The complete flag/default map lives in the
+[timing policy](agent-task/references/timing-analysis.md).
 
-After the task editor opens, enabled init diagnostics run concurrently with required prerequisites:
-check `agento11y doctor` and installation for the current coding agent. Report sanitized problems
-and offer setup or disabling the dependency. Unavailable optional telemetry does not block valid
-local initialization or timing work; unrelated required checks retain their gates. Disabled
-AgentO11y means no enrichment discovery, doctor, installation prompts or telemetry requests.
+Existing v1 files with only `Enabled`, or with an optional `AgentO11y Enabled` boolean, remain
+valid byte-for-byte. Omitted view fields use schema defaults without layering stock over the file.
+The legacy AgentO11y field is validated compatibility metadata; either boolean value has no timing
+effect, and its absence resolves to null. Init and per-turn reads validate configuration without
+creating it. Init performs no timing telemetry diagnostics, transcript discovery, or enrichment;
+the editor and required configured prerequisites retain their existing gates.
 
-Enabled queries also require installed `agento11y` and `gcx`, configured integration for the active
-coding host, and that host's verified effective `user` tag and matching context. Apply that filter
-as `span.agento11y.tag.user` through `gcx agento11y conversations search --filters` before bounded
-conversation matching; the CLI help's filter-key list omits this working custom span field.
-Missing or ambiguous identity skips only telemetry; it never permits an unfiltered query.
-For a known Codex session ID, the scoped [retrieval helper](agent-task/scripts/retrieve_agento11y_usage.py)
-returns usage metadata without prompts, tool content, or a hard-coded user tag. Each gcx search or
-detail request makes one initial attempt plus five retries for transient 429/5xx, timeout, or
-connection errors; a briefly empty scoped search for the known session also retries. Other
-failures stop without broadening the query.
-Local R1 intervals, R8 coverage, and other supported views continue from their evidence.
-Invalid/unreadable policy blocks init before identity resolution
-and analytics/closure without falling back to defaults; raw logging still continues. See the shared
-[timing policy](agent-task/references/timing-analysis.md) and
-[Timing Analysis Configuration](agent-task/references/turn-logging.md#timing-analysis-configuration).
+An explicit user choice to apply the two-view selection uses the resolver's
+`--apply-two-view-selection` operation. It preserves `Enabled`, the legacy field, unrelated bytes,
+and an explicit false for either retained view; it adds missing retained flags as true and adds or
+sets every other view false. It checks for concurrent changes, writes atomically, validates an
+exact read-back, and is idempotent. Automatic reads, installations, and upgrades never apply this
+edit. Invalid/unreadable policy blocks init before identity resolution and analytics/closure
+without falling back to stock; raw logging continues.
 
-When both settings and host readiness permit it, task-wide Timing Analysis adds per-mode model
-usage graphs and a coverage table for observed `spec`, `plan`, `ship`, and `timing-analysis` modes. Explicit child
-boundaries inside `build-all` support attribution without counting the same generation again under
-its parent. Analysis records its own leaf start and pre-bake cutoff, without claiming its true
-end. A generation crossing boundaries can support finer response-level usage only when host-native
-response records reconcile exactly to its AgentO11y metrics. The
-[ticket-headers example](../logs/LOG-simplify-ticket-headers.md#timing-analysis) shows an
-evidence-driven sequence with elapsed `T+` arrows, phase usage notes, exact-value tables, and
-dark/light token volume and composition charts. Its metrics are observed partial subtotals through
-the cutoff; later rendering, publication,
-and completion events never rebake the report. Ship remains a non-additive parent interval. Boundary-crossing, conflicting, and unmatched
-generations stay separate; missing
-metrics are unavailable, never zero. Input/output usage, explicit model execution duration, and
-source-reported cost/currency appear only when supported. Every observed mode gets a measured,
-qualified next step, or an explicit insufficient-evidence statement and a next measurement.
-The report identifies its source, query time, analyzed interval, frozen cutoff, and exclusions.
-Dependency/retrieval gaps preserve the five local timing views; existing reports remain frozen on
-ordinary reruns.
+Enabled usage comes from the metadata-only [local collector](agent-task/scripts/collect_local_usage.py)
+for Codex and Claude Code. Private transcripts are read-only and need no AgentO11y/Grafana
+authentication, network access, export tenant, or telemetry context. The collector admits exact
+task/turn identities and positively proven parent-child activity; cwd, branch, time overlap, and
+injected policy alone never admit a conversation. It deduplicates native responses and records
+supported cache fields, counts, context utilization, source timestamps, and exclusions without
+copying prompts, tool payloads, or private source paths.
+
+Keep task-window aggregates, child totals, raw root-snapshot accuracy comparisons, and last-request
+utilization distinct. Cached tokens remain a subset of input, and total reconciles input plus
+output. Context percentages use their own same-record last counts and positive window, rather
+than aggregate tokens. Phase/step usage needs proof that the full response belongs to that
+observed workflow interval; a completion timestamp alone cannot supply its start. Preserve all
+available supported fields and label exact missing or unattributable fields unavailable, never
+zero or an estimate. Local timing still uses observed log/provider timestamps and does not infer
+elapsed time or success from tokens. The report retains source population, analyzed interval,
+frozen cutoff, and exclusions; ordinary reruns preserve historical reports and assets.
 
 ## Resume a Task
 

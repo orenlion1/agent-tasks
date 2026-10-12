@@ -49,6 +49,7 @@ RUNTIME_SKILL_FILES = (
     "scripts/validate_timing_analysis.py",
     "scripts/validate_completion_report.py",
     "scripts/resolve_completion_report_config.py",
+    "scripts/resolve_timing_analysis_config.py",
 )
 ARTIFACT_RUNTIME_FILES = (
     "SKILL.md",

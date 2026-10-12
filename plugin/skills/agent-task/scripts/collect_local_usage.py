@@ -412,6 +412,20 @@ def _text(record, host):
     return text
 
 
+def _direct_task_command(text, task_artifact):
+    """Recognize one direct instruction, never an artifact/mode mention in prose."""
+    # Freeform requests need independent verified contribution evidence. Restrict this
+    # proof kind to a whole single-line command and known affirmative delivery suffixes.
+    command = (
+        r"(?:(?:@Agent-Tasks|\$agent-tasks:agent-task|\$agent-task)[ \t]+)?"
+        + re.escape(task_artifact)
+        + r"[ \t]+(?:build-all|timing-analysis|init|spec|plan|ship)[ \t]*"
+        + r"(?:;[ \t]*push and merge[ \t]*)?"
+        + r"(?:;[ \t]*run release it skill[ \t]*)?"
+    )
+    return re.fullmatch(command, text) is not None
+
+
 def _verify_binding(binding, data, task_artifact):
     proof = binding.get("proof", {})
     require(isinstance(proof, dict) and proof.get("kind") == "task_command", "unsupported_task_proof")
@@ -424,9 +438,7 @@ def _verify_binding(binding, data, task_artifact):
         if proof.get("sha256") is not None and record_digest(record) != proof["sha256"]:
             continue
         text = _text(record, binding["host"])
-        if any(re.search(r"(?<![\w/.-])" + re.escape(task_artifact) + r"(?![\w/.-])", item)
-               and re.search(r"\b(?:build-all|timing-analysis|init|spec|plan|ship)\b", item)
-               for item in text.splitlines()):
+        if _direct_task_command(text, task_artifact):
             matches.append(record_digest(record))
     require(len(set(matches)) == 1, "task_binding_not_proven")
     return {"kind": "task_command", "source_line": line, "record_sha256": matches[0]}

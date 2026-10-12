@@ -55,6 +55,7 @@ const files = [
   "skills/agent-task/scripts/validate_timing_analysis.py",
   "skills/agent-task/scripts/validate_completion_report.py",
   "skills/agent-task/scripts/resolve_completion_report_config.py",
+  "skills/agent-task/scripts/resolve_timing_analysis_config.py",
   "skills/workflow-artifact-naming/SKILL.md",
   "skills/workflow-artifact-naming/agents/openai.yaml",
   "skills/workflow-artifact-naming/references/workflow-artifact-naming.md",

@@ -33,7 +33,6 @@ Use this reference only for `init`.
   first, await the editor. If the opener cannot report completion, pause until the user confirms
   the file is saved. If a required configured preflight fails or timing policy is invalid, preserve
   the saved draft and stop before identity resolution, checkout changes, or placeholder replacement.
-  The optional AgentO11y diagnostic is exempt from the stop-on-preflight-failure rule.
   Join or terminate every task-owned
   job before returning. No task-owned background process may survive `init`.
 
@@ -53,14 +52,15 @@ prerequisites verify its discovery only. Retain each preflight handle so the edi
 configured checks can be joined before Resolve Identity. A configuration error is a failed
 preflight.
 
-After the waiting editor opener starts, also resolve policy and run the optional Init Diagnostics
-in [timing-analysis.md](timing-analysis.md), concurrently with the configured prerequisite preflight.
-This phase-specific diagnostic applies to existing persistent prerequisite configurations without
-adding or executing hidden stock blocks; `Configuration` remains the only source of configured
-prerequisite blocks. It does not load or perform turn logging. Join its job with the editor and
-preflights before Resolve Identity. An invalid timing policy blocks identity resolution; an
-unresolved optional telemetry problem only records degraded capability. Preserve every required
-configured prerequisite gate.
+After the waiting editor opener starts, also resolve the timing configuration read-only using
+[timing-analysis.md](timing-analysis.md), concurrently with the configured prerequisite preflight.
+This validates settings only: init runs no timing telemetry diagnostics, local transcript discovery,
+token collection, or graph generation. Required checks continue using existing persistent prerequisite
+configurations; no hidden stock blocks are added or executed. `Configuration` remains the only
+source of configured prerequisite blocks. This validation does not load or perform turn logging
+and does not create or change settings. Join its job with the editor and preflights before Resolve
+Identity. An invalid timing policy blocks identity resolution. Preserve every required configured
+prerequisite gate.
 
 ## Inputs
 

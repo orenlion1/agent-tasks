@@ -261,16 +261,14 @@ configured targets use effective locations.
 ## Turn logging
 
 `spec`, `plan`, `ship`, and `build-all` log feedback/skills to `logs/LOG-{slug}.md`;
-shipping updates bug-tracking tickets.
+shipping updates bug-tracking tickets. [Logging contract](skills/agent-task/references/turn-logging.md).
 
-`## Timing Analysis` is enabled by default after every planned ticket completes. It precedes raw
-turns and preserves them byte-for-byte. Its render-tested Gantt uses explicit timestamps;
-elapsed intervals are distinct from runtime, and unobserved gaps remain labeled. See
-[Gantt](logs/LOG-discoverable-turn-log-and-ticket-schemas.md#end-to-end-gantt-timeline) and
-[sequence](logs/LOG-simplify-ticket-headers.md#evidence-driven-sequence) examples.
+`## Timing Analysis` is enabled by default after every planned ticket completes. Render-tested
+End-to-end Gantt timeline and Evidence-driven sequence use explicit timestamps; elapsed intervals
+are distinct from runtime, with unobserved gaps labeled. Other views default disabled.
 
-Closure or standalone analysis creates `~/.config/agent-task/timing-analysis.md` if absent;
-updates never overwrite it. To disable the bake:
+`~/.config/agent-task/timing-analysis.md` is created exclusively at closure/standalone entry, then
+read back; existing settings are never overwritten. Disable:
 
 ```markdown
 # Timing Analysis
@@ -280,21 +278,15 @@ Schema: `agent-task-timing-analysis/v1`
 - **Enabled:** `false`
 ```
 
-Re-enable with:
+Re-enable by changing only:
 
 ```markdown
 - **Enabled:** `true`
 ```
-Raw logging and the per-turn `## Analytics Prelude` continue with local views. Enrichment requires both
-settings enabled and installed, configured agento11y/gcx; it adds per-mode model metrics and suggestions.
-In that file, set or add this field to skip telemetry:
-
-```markdown
-- **AgentO11y Enabled:** `false`
-```
-
-Invalid configuration blocks closure.
-[Configuration contract](skills/agent-task/references/turn-logging.md#timing-analysis-configuration).
+Raw logging and the per-turn `## Analytics Prelude` continue. [Local usage](skills/agent-task/scripts/collect_local_usage.py)
+requires task/turn proof and no telemetry authentication. [Configuration policy](skills/agent-task/references/timing-analysis.md)
+defines effective flags, legacy compatibility, invalid-setting gates, and authorized edits.
+Historical reports/cutoffs remain frozen.
 
 ## License
 
