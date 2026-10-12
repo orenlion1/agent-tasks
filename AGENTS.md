@@ -56,3 +56,12 @@ distributed skill's default for other repositories.
   review and checks for the new head. Read back the merged head and merge revision afterward.
 - A log-only merge records evidence; it does not by itself establish implementation, deployment,
   live verification, or task completion.
+
+## Workflow artifact naming
+
+Before creating or materially updating workflow documents or supporting artifacts, apply the
+maintained [Workflow Artifact Naming skill](skills/workflow-artifact-naming/SKILL.md) and its
+[canonical contract](skills/workflow-artifact-naming/references/workflow-artifact-naming.md). Resolve
+the target repository's effective locations with its packaged read-only helper before a dependent
+write. Keep shared rules in that canonical source; generate and check lifecycle snapshots through
+`scripts/sync-plugin-dist.js`. Preserve user settings, historical evidence and unrelated files.

@@ -1,20 +1,30 @@
-# agent-tasks Skill
+# agent-tasks Skills
 
-This skill runs the agent-tasks lifecycle. The installed skill owns orchestration; each hydrated
-`docs/tasks/TASK-{slug}.md` remains the durable task record.
+`agent-task` runs the lifecycle; each hydrated TASK remains its durable state anchor.
+`workflow-artifact-naming` independently resolves workflow names and locations.
 
 The current set contains:
 
 - [`agent-task`](agent-task/SKILL.md): initialize, specify, plan, ticket, and ship a task through
   the agent-tasks lifecycle, or run those phases continuously.
+- [`workflow-artifact-naming`](workflow-artifact-naming/SKILL.md): name and place TASK, SPEC, PLAN,
+  REPORT, LOG and supporting artifacts without initializing a task or accessing external services.
 
 ## Native plugin installations
 
 The repository is a native Codex and Claude Code marketplace and an OpenCode V2 package. These
 unqualified commands follow each host's current/default source rather than pinning a release. The
-package shapes follow the official [Codex plugin](https://learn.chatgpt.com/docs/build-plugins),
+package shapes follow the official [Codex plugin](https://developers.openai.com/plugins/build/plugins),
 [Claude Code marketplace](https://code.claude.com/docs/en/plugin-marketplaces), and
 [OpenCode V2 plugin](https://opencode.ai/v2/docs/build/plugins) contracts.
+The native `plugin/` distribution has 39 allowed runtime files and both skill folders; tests,
+evaluations, maintenance skills and user-owned `workflow-artifact-naming.json` are excluded.
+Generated local reference/helper snapshots let `agent-task` work without its sibling skill.
+
+Metadata remains `0.2.30`; the earlier published `0.2.30` tag lacks the naming skill. Select the
+default branch or a verified revision containing it until a later release packages it. After
+refreshing a cached install, verify both actual entries and runtime contents; version equality
+alone cannot establish adoption.
 
 ### Codex
 
@@ -24,17 +34,21 @@ codex plugin add agent-tasks@agent-tasks
 codex plugin list --json
 ```
 
-The JSON list reports `version: "0.2.30"`, `installed: true`, and `enabled: true`. Refresh the Git
-marketplace, or remove the installed copy, with:
+Check the JSON list for `version: "0.2.30"`, `installed: true`, and `enabled: true`. In a new
+session, confirm `$agent-tasks:agent-task` and `$agent-tasks:workflow-artifact-naming` in the actual
+catalog. Refresh the Git marketplace, or remove the installed copy, with:
 
 ```bash
 codex plugin marketplace upgrade agent-tasks
 codex plugin remove agent-tasks@agent-tasks
 ```
 
-Codex CLI 0.153.4 was exercised with an isolated `CODEX_HOME`: it added the repository as a local
+**Historical evidence:** Codex CLI 0.153.4 was exercised with an isolated `CODEX_HOME`: it added the repository as a local
 marketplace, installed `agent-tasks@agent-tasks`, reported version `0.2.0`, and exposed the packaged
 `skills/agent-task/SKILL.md`. Start a new session before checking `/skills`.
+Current validation uses Codex CLI 0.162.1; installed contents, qualified catalog entries and
+concrete naming behavior are recorded separately in the
+[validation report](../docs/reports/VALIDATION-workflow-artifact-naming.md).
 
 Codex catalog file locations may use a short skill-root alias. Form the path by concatenating the
 expanded alias root with the entire listed suffix verbatim. Because both the marketplace and plugin
@@ -56,26 +70,33 @@ claude plugin update agent-tasks@agent-tasks
 claude plugin uninstall agent-tasks@agent-tasks
 ```
 
-Claude Code 2.1.263 was exercised with an isolated `CLAUDE_CONFIG_DIR`: marketplace add, user-scope
-install, and JSON read-back all succeeded at version `0.2.0`; tagged CI verifies the current release. Start a new session before invoking
-`/agent-task`.
+**Historical evidence:** Claude Code 2.1.263 was exercised with an isolated `CLAUDE_CONFIG_DIR`:
+marketplace add, user-scope install and JSON read-back succeeded at version `0.2.0`.
+Current validation uses Claude Code 2.1.296; see the
+[validation report](../docs/reports/VALIDATION-workflow-artifact-naming.md) for component inventory,
+runtime parity and any observed gaps. In a new native-plugin session, use
+`/agent-tasks:agent-task` or `/agent-tasks:workflow-artifact-naming`.
 
 ### OpenCode
 
-OpenCode V2 beta can install the repository directly with its npm-compatible Git source syntax:
+OpenCode V2 can install the repository directly with its npm-compatible Git source syntax:
 
 ```bash
-opencode2 plugin add github:orenlion1/agent-tasks
-opencode2 plugin list
-opencode2 plugin update agent-tasks
-opencode2 plugin remove agent-tasks
+opencode plugin add github:orenlion1/agent-tasks
+opencode plugin list
+opencode plugin update agent-tasks
+opencode plugin remove agent-tasks
 ```
 
-`opencode-plugin.mjs` registers the canonical skill with the V2 `ctx.skill.transform` API. The
-installed OpenCode 1.18.27 stable CLI and its [plugin contract](https://opencode.ai/docs/plugins/)
-do not expose that V2 skill-registration API; its supported stable fallback is the per-skill `npx skills` route in
-[Install in OpenCode](#install-in-opencode). The V2 package was verified with a mocked host contract
-and an isolated packed-package load because `opencode2` was not installed locally.
+`opencode-plugin.mjs` registers both exact skill IDs with the V2 `ctx.skill.transform` API and
+current `Skill.Info.path` field. V2 uses `@agent-task` and `@workflow-artifact-naming` mentions.
+These [plugin commands](https://opencode.ai/v2/docs/plugins#manage) require V2's `opencode` binary.
+**Historical evidence:** OpenCode 1.18.27 stable and its [plugin contract](https://opencode.ai/docs/plugins/)
+did not expose that V2 skill-registration API; the supported stable fallback is the per-skill `npx skills` route in
+[Install in OpenCode](#install-in-opencode). V2 package checks used a mocked host contract
+and an isolated packed-package load. Treat package checks and actual host discovery as separate
+evidence; current CLI validation is reported in the
+[validation report](../docs/reports/VALIDATION-workflow-artifact-naming.md).
 
 ## Install in Codex
 
@@ -83,6 +104,7 @@ Install the skill globally for Codex with the open `skills` CLI:
 
 ```bash
 npx skills add orenlion1/agent-tasks --skill agent-task --global --agent codex --yes
+npx skills add orenlion1/agent-tasks --skill workflow-artifact-naming --global --agent codex --yes --copy
 ```
 
 To inspect the available skills before installing:
@@ -91,11 +113,11 @@ To inspect the available skills before installing:
 npx skills add orenlion1/agent-tasks --list
 ```
 
-The installer discovers `skills/agent-task/SKILL.md` from the GitHub repository and installs it in
+The installer discovers each selected `skills/<name>/SKILL.md` from the GitHub repository and installs it in
 Codex's global skill scope. It does not depend on keeping a local clone at a fixed path.
 
 Start a new Codex session after installation so its skill catalog is refreshed. Use `/skills` to
-confirm discovery, then explicitly invoke the task skill as `$agent-task`.
+confirm selected entries, then invoke standalone `$agent-task` or `$workflow-artifact-naming`.
 
 ### Verify the installation
 
@@ -105,7 +127,7 @@ Confirm that the CLI lists the skill in Codex's global scope:
 npx skills list --global --agent codex
 ```
 
-The output should show `agent-task`. Confirm actual skill discovery in a new session with `/skills`.
+The output should show each selected skill. Confirm actual skill discovery in a new session with `/skills`.
 
 ## Install in Claude Code
 
@@ -113,11 +135,11 @@ Install the skill globally for Claude Code with the same `skills` CLI:
 
 ```bash
 npx skills add orenlion1/agent-tasks --skill agent-task --global --agent claude-code --yes
+npx skills add orenlion1/agent-tasks --skill workflow-artifact-naming --global --agent claude-code --yes --copy
 ```
 
-The installer discovers the same `skills/agent-task/SKILL.md` source and places it in Claude Code's
-global skill scope. Start a new Claude Code session after installation, then invoke the skill as
-`/agent-task`.
+The installer discovers each selected folder under `skills/` and places it in Claude Code's global
+scope. Start a new session, then use standalone `/agent-task` or `/workflow-artifact-naming`.
 
 ### Verify the installation
 
@@ -125,7 +147,7 @@ global skill scope. Start a new Claude Code session after installation, then inv
 npx skills list --global --agent claude-code
 ```
 
-The output should show `agent-task` for Claude Code.
+The output should show each selected skill for Claude Code.
 
 ## Install in GitHub Copilot
 
@@ -133,6 +155,7 @@ Install the skill globally for GitHub Copilot with the same `skills` CLI:
 
 ```bash
 npx skills add orenlion1/agent-tasks --skill agent-task --global --agent github-copilot --yes
+npx skills add orenlion1/agent-tasks --skill workflow-artifact-naming --global --agent github-copilot --yes --copy
 ```
 
 The installer places the skill in GitHub Copilot's global skill scope. Start a new Copilot agent
@@ -144,7 +167,7 @@ session after installation so it discovers the skill.
 npx skills list --global --agent github-copilot
 ```
 
-The output should show `agent-task` for GitHub Copilot.
+The output should show each selected skill for GitHub Copilot.
 
 ## Install in OpenCode
 
@@ -152,6 +175,7 @@ Install the skill globally for OpenCode with the same `skills` CLI:
 
 ```bash
 npx skills add orenlion1/agent-tasks --skill agent-task --global --agent opencode --yes
+npx skills add orenlion1/agent-tasks --skill workflow-artifact-naming --global --agent opencode --yes --copy
 ```
 
 The installer places the skill in OpenCode's global skill scope. Start a new OpenCode session after
@@ -163,7 +187,67 @@ installation so it discovers the skill.
 npx skills list --global --agent opencode
 ```
 
-The output should show `agent-task` for OpenCode.
+The output should show each selected skill for OpenCode.
+
+## Copy or configure workflow artifact naming
+
+The [portable contract](workflow-artifact-naming/references/workflow-artifact-naming.md) and
+read-only resolver require Python 3.8+ and its standard library only. No TASK, `agent-task`, Epic,
+Jira, OAuth, telemetry, plugin cache or fixed workspace is needed. A standalone report can use
+a supplied title without creating a TASK.
+
+Copy the complete `skills/workflow-artifact-naming/` folder to the target repository's supported
+discovery directory, for example `.agents/skills/workflow-artifact-naming/`. Its runtime consists of
+`SKILL.md`, `agents/openai.yaml`, `references/workflow-artifact-naming.md` and
+`scripts/resolve_artifact_names.py`; preserve executable modes. Inspect destination ownership,
+collisions and target policies first. For an owned update, compare the existing runtime manifest
+before replacing only that copied skill. Record upstream revision/version with the adoption and
+re-read the copied files, internal references, host discovery and concrete helper results.
+The named a separate repository adoption and repeatability evidence is in the
+[validation report](../docs/reports/VALIDATION-workflow-artifact-naming.md).
+
+Optional `workflow-artifact-naming.json` belongs at the target repository root, outside every
+installed/copied skill. Create/edit it only when configuration changes are requested:
+
+```json
+{
+  "schema": "workflow-artifact-naming/v1",
+  "locations": {
+    "TASK": "docs/tasks",
+    "SPEC": "../specs",
+    "PLAN": "docs/plans",
+    "REPORT": "docs/reports",
+    "LOG": "../logs"
+  }
+}
+```
+
+Resolution uses **explicit destination > configured type directory > built-in default**. Absent
+configuration/keys keep TASK `docs/tasks`, SPEC `docs/specs`, PLAN `docs/plans`, REPORT `docs/reports`
+and LOG `logs`. For target `/workspace/service`, the example puts SPEC in `/workspace/specs` and
+LOG in `/workspace/logs`; caller cwd and skill location do not affect resolution. Approved sibling
+roots retain ownership, case-collision, symlink and write-authority checks. Child logs and LOG
+assets use the same effective LOG root; indexes use verified repository-relative `../` paths,
+and Markdown links are relative to their containing document.
+
+Copy, install, update, reinstall and reinit preserve configuration bytes/effective choices, target
+instructions, historical artifacts and unrelated work. Missing keys inherit without backfill;
+malformed settings are preserved and block dependent work even with an explicit destination.
+Do not install default configuration, migrate names or silently change an approved root.
+
+From the copied skill folder, set `TARGET_REPOSITORY_ROOT` to the existing target's absolute path:
+
+```bash
+python3 scripts/resolve_artifact_names.py \
+  --repository-root "$TARGET_REPOSITORY_ROOT" \
+  --title 'Scheduled Maintenance' --type REPORT
+python3 scripts/resolve_artifact_names.py \
+  --repository-root "$TARGET_REPOSITORY_ROOT" --locations
+```
+
+The commands emit JSON paths/provenance and create no files or directories. Read-only resolution
+is distinct from authorized artifact creation. Naming advice does not authorize writes or renames;
+explicit renames require scoped ownership/collision/reference checks and preserve frozen evidence.
 
 ## Install or Refresh the Latest Skill
 
@@ -183,6 +267,9 @@ The prerequisite configuration lives at `~/.config/agent-task/prerequisites.md`,
 installed copy. The first `init` seeds a missing file from the packaged stock configuration.
 Afterward it survives a reinstall: installing never overwrites, merges, or resets the persistent
 configuration; it only refreshes the packaged stock file.
+Likewise, neither skill installs or resets target-owned `workflow-artifact-naming.json`. Select
+`--skill workflow-artifact-naming --copy` to refresh that independent runtime, while preserving the
+target configuration; installation of one skill does not require the other.
 
 ### Pin and identify a release
 
@@ -197,6 +284,8 @@ The installed `skills/agent-task/SKILL.md` frontmatter carries `version: "0.2.30
 version by reading that file at the installed path reported by `npx skills list`. The repository's
 [`VERSIONING.md`](../VERSIONING.md) explains tag validation, the release gate, and which other host
 installers can or cannot pin a ref.
+That earlier tag does not contain `workflow-artifact-naming`; its default-branch implementation
+shares metadata `0.2.30` until a subsequent release. Do not infer a new tag from matching metadata.
 
 ### Install from a local clone
 
@@ -205,6 +294,7 @@ path instead of the repository slug:
 
 ```bash
 npx skills add /absolute/path/to/agent-tasks --skill agent-task --global --agent claude-code --yes
+npx skills add /absolute/path/to/agent-tasks --skill workflow-artifact-naming --global --agent claude-code --yes --copy
 ```
 
 `npx skills list --global --agent claude-code` then reports `Source: local` for `agent-task`. A
@@ -251,9 +341,12 @@ them. Comparing against a clone that is behind `main` proves only that the two a
 first when the published source is what you mean to match. Start a new session afterwards: a
 reinstalled skill is not in a running session's catalog until the agent refreshes it.
 
-The local-copy path and content comparison were exercised with `skills` CLI 1.5.25 against the
+**Historical evidence:** the local-copy path and content comparison were exercised with `skills` CLI 1.5.25 against the
 `codex` target on macOS. The same commands are documented for the other agents but were not
 separately exercised.
+Current CLI/host and portable-copy validation is recorded in the
+[validation report](../docs/reports/VALIDATION-workflow-artifact-naming.md); historical receipts do
+not establish the current two-skill install.
 
 ## Uninstall
 
@@ -758,7 +851,13 @@ final SHA-256 manifests of the exact repository inputs staged or executed by the
 ## Sources
 
 - [Vercel Labs' skills CLI](https://github.com/vercel-labs/skills) documents repository discovery,
-  agent targeting, global installation, removal, and installed-skill listing.
+  selective `--skill` installation, `--copy`, agent targeting and listing.
+- [Codex CLI commands](https://learn.chatgpt.com/docs/developer-commands?surface=cli#codex-plugin)
+  document local/Git marketplace registration and native install/list operations.
+- [Claude Code plugin commands](https://code.claude.com/docs/en/plugins/cli-reference)
+  document local marketplace, scoped install and component inventory commands.
+- [OpenCode V2 skill discovery](https://opencode.ai/v2/docs/skills/)
+  documents exact skill IDs and `@skill-id` mentions.
 - [Addy Osmani's Agent Skills](https://github.com/addyosmani/agent-skills#quick-start) demonstrates
   the repository-based installation flow used here.
 - [Atlassian's Rovo MCP overview](https://support.atlassian.com/security-and-access-policies/docs/understand-atlassian-rovo-mcp-server/)

@@ -150,7 +150,7 @@ class SkillInstallersTest(unittest.TestCase):
             "codex plugin add agent-tasks@agent-tasks",
             "claude plugin marketplace add orenlion1/agent-tasks",
             "claude plugin install agent-tasks@agent-tasks",
-            "opencode2 plugin add github:orenlion1/agent-tasks",
+            "opencode plugin add github:orenlion1/agent-tasks",
         ):
             with self.subTest(command=command):
                 self.assertIn(command, text)
@@ -160,7 +160,7 @@ class SkillInstallersTest(unittest.TestCase):
         versioning = VERSIONING.read_text(encoding="utf-8")
 
         for phrase in (
-            "dedicated 28-file runtime distribution",
+            "dedicated 39-file runtime distribution",
             "repository-only maintenance files",
             "pristine reinstall",
         ):
@@ -183,9 +183,9 @@ class SkillInstallersTest(unittest.TestCase):
             "claude plugin list --json",
             "claude plugin update agent-tasks@agent-tasks",
             "claude plugin uninstall agent-tasks@agent-tasks",
-            "opencode2 plugin list",
-            "opencode2 plugin update agent-tasks",
-            "opencode2 plugin remove agent-tasks",
+            "opencode plugin list",
+            "opencode plugin update agent-tasks",
+            "opencode plugin remove agent-tasks",
         ):
             with self.subTest(command=command):
                 self.assertIn(command, text)
@@ -254,7 +254,7 @@ class SkillInstallersTest(unittest.TestCase):
         for command in (
             "codex plugin list",
             "claude plugin list",
-            "opencode2 plugin list",
+            "opencode plugin list",
         ):
             self.assertNotIn(command, readme)
         self.assertIn("#361", text)

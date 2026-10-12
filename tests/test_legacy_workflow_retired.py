@@ -98,7 +98,31 @@ class LegacyWorkflowRetiredTest(unittest.TestCase):
             capture_output=True,
             text=True,
         )
-        self.assertEqual(1, result.returncode, result.stdout or result.stderr)
+        self.assertIn(result.returncode, (0, 1), result.stderr)
+        # This exact audited external-target convention is an explicit override;
+        # the canonical portable default remains plural and every other use is guarded.
+        external_evidence = (
+            "docs/reports/VALIDATION-workflow-artifact-naming.md",
+            "also preserved the target's existing singular `docs/task` convention for TASK,",
+        )
+        violations = []
+        for match in result.stdout.splitlines():
+            name, _, text = match.split(":", 2)
+            if (name, text) != external_evidence:
+                violations.append(match)
+        self.assertEqual([], violations, "\n".join(violations))
+
+    def test_singular_target_evidence_does_not_allow_product_default_drift(self) -> None:
+        evidence = "also preserved the target's existing singular `docs/task` convention for TASK,"
+        cases = (
+            f"README.md:1:{evidence}\n",
+            "docs/reports/VALIDATION-workflow-artifact-naming.md:1:Default TASK directory: docs/task\n",
+        )
+        for output in cases:
+            with self.subTest(output=output), patch("subprocess.run", return_value=
+                    subprocess.CompletedProcess([], 0, output, "")):
+                with self.assertRaises(AssertionError):
+                    self.test_tracked_text_uses_plural_task_directory()
 
 
 if __name__ == "__main__":
