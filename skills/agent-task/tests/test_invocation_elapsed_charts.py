@@ -5,6 +5,9 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -20,6 +23,205 @@ SPEC.loader.exec_module(module)
 
 
 class InvocationElapsedChartsTest(unittest.TestCase):
+    def explicit_plan_identity_log(self):
+        return """## Turn: explicit-plan
+Last activity: 2026-10-12T12:00:00-04:00
+### Mode started: 2026-10-12T11:52:13-04:00
+Invocation ID: workflow-naming-plan-1
+Parent invocation ID: workflow-naming-build-all-1
+Mode: plan
+### Skill invocation 1: 2026-10-12T11:52:13-04:00
+$agent-skills:planning-and-task-breakdown
+### Mode ended: 2026-10-12T11:54:09-04:00
+Invocation ID: workflow-naming-plan-1
+Parent invocation ID: workflow-naming-build-all-1
+Mode: plan
+Outcome: plan and complete Jira inventory read back; parent SAMPLE-0807, children SAMPLE-0808/SAMPLE-0809/SAMPLE-0810
+"""
+
+    def test_explicit_boundary_identity_fields_ignore_descriptive_parent_prose(self):
+        turn, = module.analyze_log(self.explicit_plan_identity_log())
+        self.assertIn("Plan", turn.spans)
+        self.assertEqual(116, turn.spans["Plan"].seconds)
+        self.assertFalse(any("identity" in issue for issue in turn.issues))
+
+    def test_duplicate_explicit_boundary_identity_fields_remain_ambiguous(self):
+        text = self.explicit_plan_identity_log().split("Outcome:", 1)[0]
+        for field in ("Invocation ID: workflow-naming-plan-1", "Invocation ID: another-plan",
+                      "Parent invocation ID: workflow-naming-build-all-1", "Parent invocation ID: another-parent"):
+            with self.subTest(field=field):
+                turn, = module.analyze_log(text + field + "\n")
+                self.assertNotIn("Plan", turn.spans)
+                self.assertTrue(any("identity" in issue for issue in turn.issues))
+
+    def test_malformed_explicit_boundary_values_cannot_create_identity(self):
+        for value in ("", "``", "`unterminated", "''", "'unterminated"):
+            text = self.explicit_plan_identity_log().replace("Invocation ID: workflow-naming-plan-1",
+                                                            "Invocation ID: " + value)
+            turn, = module.analyze_log(text)
+            self.assertNotIn("Plan", turn.spans)
+            self.assertTrue(any("identity" in issue for issue in turn.issues))
+
+    def original_heading_log(self):
+        return """## Turn: original
+Last activity: 2026-10-12T11:48:56-04:00
+### Skill invocation 1: 2026-10-12T11:48:56-04:00
+
+$agent-skills:spec-driven-development; invoking parent: $agent-tasks:agent-task
+### Skill invocations 7-10: 2026-10-12T11:54:09-04:00
+
+$agent-skills:incremental-implementation; invoking parent: $agent-skills:using-agent-skills
+$agent-skills:test-driven-development; invoking parent: $agent-skills:using-agent-skills
+$agent-skills:git-workflow-and-versioning; invoking parent: $agent-skills:using-agent-skills
+$skill-creator; invoking parent: $agent-skills:using-agent-skills
+"""
+
+    def test_grouped_original_headings_preserve_each_call_and_header_timestamp(self):
+        turn, = module.analyze_log(self.original_heading_log())
+        self.assertEqual(["spec-driven-development", "incremental-implementation",
+                          "test-driven-development", "git-workflow-and-versioning", "skill-creator"],
+                         [call.name for call in turn.invocations])
+        self.assertEqual([datetime.fromisoformat("2026-10-12T11:54:09-04:00")] * 4,
+                         [call.at for call in turn.invocations[1:]])
+        self.assertEqual(sorted(call.position for call in turn.invocations),
+                         [call.position for call in turn.invocations])
+
+    def test_append_only_final_activity_metadata_closes_the_same_turn(self):
+        text = self.original_heading_log() + """### Turn completion: 2026-10-12T12:00:00-04:00
+
+Turn ID: original
+Turn status: Completed
+Last activity: 2026-10-12T12:00:00-04:00
+"""
+        turn, = module.analyze_log(text)
+        self.assertEqual(datetime.fromisoformat("2026-10-12T12:00:00-04:00"), turn.last_activity)
+        self.assertEqual(5, len(turn.invocations))
+        self.assertGreater(module.combine_turns([turn]).spans["Ship"].seconds, 0)
+
+    def test_final_activity_metadata_rejects_ambiguous_or_other_turn_values(self):
+        metadata = """### Turn completion: 2026-10-12T12:00:00-04:00
+Turn ID: original
+Turn status: Completed
+Last activity: 2026-10-12T12:00:00-04:00
+"""
+        for suffix in (metadata.replace("Turn ID: original", "Turn ID: another"),
+                       metadata + "Last activity: 2026-10-12T12:01:00-04:00\n",
+                       metadata.replace("Last activity: 2026-10-12T12:00:00", "Last activity: 2026-10-12T11:40:00"),
+                       metadata.replace("Turn status: Completed", "Turn status: Unknown"),
+                       metadata.replace("Turn completion: 2026-10-12T12:00:00", "Turn completion: 2026-10-12T11:59:59"),
+                       metadata.replace("Turn completion: 2026-10-12T12:00:00-04:00", "Turn completion: unavailable")):
+            with self.subTest(suffix=suffix):
+                turn, = module.analyze_log(self.original_heading_log() + suffix)
+                self.assertIsNone(turn.last_activity)
+                self.assertTrue(any("Last activity" in issue for issue in turn.issues))
+
+    def test_examples_and_derived_preludes_cannot_supply_final_activity(self):
+        original = """## Turn: original
+Last activity: 2026-10-12T00:00:10-04:00
+### Skill invocation 1: 2026-10-12T00:00:00-04:00
+$agent-skills:spec-driven-development
+"""
+        example = """### Turn completion: 2026-10-12T00:00:20-04:00
+Turn ID: original
+Turn status: Completed
+Last activity: 2026-10-12T00:00:20-04:00
+"""
+        for suffix in ("### Evidence\nLast activity: 2026-10-12T00:00:20-04:00\n",
+                       "~~~markdown\n" + example + "~~~\n",
+                       "<pre>\n" + example + "</pre>\n",
+                       "<!-- closed --> <!--\n" + example + "-->\n",
+                       "## Analytics Prelude\n" + example):
+            with self.subTest(suffix=suffix):
+                turn, = module.analyze_log(original + suffix)
+                self.assertEqual(datetime.fromisoformat("2026-10-12T00:00:10-04:00"), turn.last_activity)
+
+    def test_grouped_heading_cardinality_mismatch_refuses_timing(self):
+        text = self.original_heading_log().replace("$skill-creator; invoking parent: $agent-skills:using-agent-skills\n", "")
+        turn, = module.analyze_log(text)
+        self.assertIsNone(turn.last_activity)
+        self.assertTrue(any("grouped" in issue for issue in turn.issues))
+
+    def test_grouped_heading_unsupported_range_or_extra_timestamp_refuses_timing(self):
+        for title in ("7-ten: 2026-10-12T11:54:09-04:00", "7-10: 2026-10-12T11:54:09-04:00 and 2026-10-12T12:00:00-04:00"):
+            text = self.original_heading_log().replace("7-10: 2026-10-12T11:54:09-04:00", title)
+            turn, = module.analyze_log(text)
+            self.assertIsNone(turn.last_activity)
+            self.assertTrue(any("grouped" in issue for issue in turn.issues))
+
+    def test_singular_range_heading_cannot_drop_the_rest_of_the_group(self):
+        text = self.original_heading_log().replace("Skill invocations 7-10", "Skill invocation 7-10")
+        turn, = module.analyze_log(text)
+        self.assertIsNone(turn.last_activity)
+        self.assertTrue(any("grouped" in issue for issue in turn.issues))
+
+    def test_hidden_header_activity_does_not_supply_a_turn_endpoint(self):
+        text = """## Turn: hidden
+```markdown
+Last activity: 2026-10-12T00:00:10-04:00
+```
+### Skill invocation 1: 2026-10-12T00:00:00-04:00
+$agent-skills:spec-driven-development
+"""
+        turn, = module.analyze_log(text)
+        self.assertIsNone(turn.last_activity)
+        self.assertFalse(turn.spans)
+
+    def test_indented_event_examples_are_not_skill_invocations(self):
+        for indent in ("    ", "\t"):
+            text = ("## Turn: example\nLast activity: 2026-10-12T10:02:00-04:00\n"
+                    "### Events\n" + indent +
+                    "2026-10-12T10:00:00-04:00 Skill invocation: $spec-driven-development\n")
+            turn, = module.analyze_log(text)
+            self.assertEqual([], turn.invocations)
+            self.assertFalse(turn.spans)
+
+    def test_renderer_reference_resolves_from_sibling_log_to_copied_skill(self):
+        text = """## Turn: configured
+- Last activity: 2026-09-14T00:00:10+00:00
+### Skill invocations
+1. `2026-09-14T00:00:00+00:00` — invoked `$agent-skills:spec-driven-development`.
+"""
+        with tempfile.TemporaryDirectory() as temporary:
+            base = Path(temporary).resolve()
+            repo = base / "repo"
+            repo.mkdir()
+            config = repo / "workflow-artifact-naming.json"
+            config.write_text(json.dumps({"schema": "workflow-artifact-naming/v1", "locations": {"LOG": "../logs"}}))
+            before = config.read_bytes()
+            copied = repo / ".agents/skills/agent-task"
+            shutil.copytree(SCRIPT.parent.parent, copied)
+            copied_script = copied / "scripts/render_invocation_elapsed.py"
+            spec = importlib.util.spec_from_file_location("copied_elapsed_renderer", copied_script)
+            renderer = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(renderer)
+            log = base / "logs/LOG-configured.md"
+            log.parent.mkdir()
+            log.write_text(text)
+            turns = renderer.analyze_log(text)
+            markdown = renderer.markdown_for_log(turns, renderer.combine_turns(turns), log.stem,
+                                                 log_document=log, repository_root=repo)
+            self.assertIn("[Renderer and duration key](../repo/.agents/skills/agent-task/scripts/render_invocation_elapsed.py)", markdown)
+            self.assertIn("(assets/LOG-configured-log-buckets-dark.png)", markdown)
+            self.assertEqual(before, config.read_bytes())
+
+    def test_malformed_location_configuration_refuses_before_chart_output(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            repo = Path(temporary).resolve()
+            log = repo / "logs/LOG-fixture.md"
+            log.parent.mkdir()
+            log.write_text("## Turn: unavailable\n")
+            config = repo / "workflow-artifact-naming.json"
+            config.write_bytes(b"{bad settings\n")
+            before = config.read_bytes()
+            output = log.parent / "assets"
+            result = subprocess.run([sys.executable, "-B", str(SCRIPT), "--log", str(log),
+                                     "--output-dir", str(output)], capture_output=True, text=True)
+            self.assertEqual(1, result.returncode, result.stdout)
+            self.assertIn("workflow-artifact-naming.json", result.stderr)
+            self.assertNotIn("Traceback", result.stderr)
+            self.assertFalse(output.exists())
+            self.assertEqual(before, config.read_bytes())
+
     def test_local_chart_conversion_preserves_recorded_evidence_offsets(self):
         text = """## Turn: source-offset
 - Last activity: 2026-01-01T00:00:20.123456-05:00

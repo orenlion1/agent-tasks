@@ -294,18 +294,60 @@ def _sequence_arrows(block):
     return participants, arrows
 
 
-def _raw_skill_invocations(source, cutoff):
-    raw = source.split(END, 1)[1]
+def _raw_turn_lines(source):
+    """Select visible raw-turn content, excluding report and prelude examples."""
+    lines = visible_lines(source)
+    if lines.count(END) != 1:
+        raise ValueError("Raw invocation coverage requires one visible report end marker")
+    in_turn = False
+    for line in lines[lines.index(END) + 1:]:
+        heading = HEADING.match(line)
+        if heading and len(heading[1]) <= 2:
+            in_turn = len(heading[1]) == 2 and heading[2].startswith("Turn:")
+        if in_turn:
+            yield line
+
+
+def _raw_skill_records(source, cutoff):
+    raw = "\n".join(_raw_turn_lines(source))
     skills = []
-    for match in re.finditer(r"(?ms)^### Skill invocation \d+ — ([^\n]+)\n\n(.*?)(?=^### |\Z)", raw):
-        instant = _aware_instant(match.group(1))
-        if instant > cutoff:
+    pattern = r"(?ms)^### (Skill invocations? [^\n]+)(?:\n|\Z)(.*?)(?=^### |^## |\Z)"
+    for turn in re.split(r"(?m)^## Turn:.*$", raw)[1:]:
+        contributed = []
+        for match in re.finditer(pattern, turn):
+            title, body = match.groups()
+            parsed = re.fullmatch(r"Skill invocation(s?) (\d+)(?:-(\d+))?\s*(?:—|:)\s*(.+)", title)
+            if not parsed:
+                raise ValueError("Unsupported grouped or singular skill invocation heading")
+            plural, first, last, timestamp = parsed.groups()
+            instant = _aware_instant(timestamp)
+            if instant > cutoff:
+                continue
+            names = []
+            for line in body.splitlines():
+                invocation = re.match(r"^- Invocation:[ \t]*`(\$[\w:-]+)`(?:[ \t]|$)", line)
+                direct = re.match(r"^(\$[\w:-]+)(?:[ \t]*;|[ \t]*$)", line)
+                if invocation or direct:
+                    names.append((invocation or direct)[1])
+            if plural or last:
+                if not plural or last is None or int(last) < int(first) or len(names) != int(last) - int(first) + 1:
+                    raise ValueError("Invalid grouped skill invocation range or count")
+            elif len(names) != 1:
+                raise ValueError("Pre-cutoff skill invocation lacks its recorded name")
+            contributed.extend((instant, name) for name in names)
+        if not contributed:
             continue
-        invocation = re.search(r"(?m)^- Invocation:\s*`(\$[^`]+)`", match.group(2))
-        if not invocation:
-            raise ValueError("Pre-cutoff skill invocation lacks its recorded name")
-        skills.append((instant, invocation.group(1)))
+        header = turn.split("\n### ", 1)[0]
+        agents = re.findall(r"(?m)^(?:-[ \t]+)?Coding agent:[ \t]*(.*)$", header)
+        if len(agents) > 1 or (agents and agents[0].strip() not in {"codex", "claude-code", "unavailable"}):
+            raise ValueError("Ambiguous or unsupported coding agent metadata in contributing turn")
+        host = agents[0].strip() if agents else None
+        skills.extend((instant, name, host) for instant, name in contributed)
     return skills
+
+
+def _raw_skill_invocations(source, cutoff):
+    return [(instant, name) for instant, name, _ in _raw_skill_records(source, cutoff)]
 
 
 def validate_sequence_coverage(source):
@@ -316,13 +358,7 @@ def validate_sequence_coverage(source):
     if len(rows) != len(arrows):
         raise ValueError("Sequence arrows and event inventory have different counts")
     skill_arrows = []
-    raw = source.split(END, 1)[1]
-    coding_agents = set(re.findall(r"(?m)^- Coding agent:\s*(\S+)", raw))
-    expected_agent = {"codex": "codex", "claude-code": "claude"}.get(
-        next(iter(coding_agents)) if len(coding_agents) == 1 else None
-    )
-    agent_actors = {alias for alias, display in participants.items()
-                    if expected_agent and expected_agent in display.casefold()}
+    recorded_skills = _raw_skill_records(source, cutoff)
     local_targets = set()
     actions_targets = set()
     previous = None
@@ -360,7 +396,11 @@ def validate_sequence_coverage(source):
                 raise ValueError("Skill arrow lacks an exact invocation name")
             skill_name = name.group(1)
             target_name = participants[target].casefold()
-            if expected_agent and actor not in agent_actors:
+            if len(skill_arrows) >= len(recorded_skills):
+                raise ValueError("Sequence has an extra skill invocation")
+            host = recorded_skills[len(skill_arrows)][2]
+            expected_agent = {"codex": "codex", "claude-code": "claude"}.get(host)
+            if expected_agent and expected_agent not in participants[actor].casefold():
                 raise ValueError("Skill invocation does not originate with the recorded coding agent")
             if skill_name.startswith("$agent-skills:"):
                 valid_target = "agent skills" in target_name
@@ -374,7 +414,7 @@ def validate_sequence_coverage(source):
         previous = instant
     if local_targets and actions_targets and local_targets & actions_targets:
         raise ValueError("Local checks and GitHub Actions share a sequence participant")
-    if skill_arrows != _raw_skill_invocations(source, cutoff):
+    if skill_arrows != [(instant, name) for instant, name, _ in recorded_skills]:
         raise ValueError("Sequence omits, reorders, or mislabels a pre-cutoff skill invocation")
 
 

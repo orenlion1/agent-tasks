@@ -1,5 +1,7 @@
 # Shipping
 
+Paths: apply [effective locations](workflow-artifact-naming.md); literals below show defaults.
+
 Use this reference only for `ship` or when `build-all` reaches shipping.
 
 - Require the hydrated task with a completed `Initialization Record`, including its `Ticket

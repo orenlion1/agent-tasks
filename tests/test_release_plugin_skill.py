@@ -3,6 +3,7 @@
 
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -63,8 +64,12 @@ class ReleasePluginSkillTest(unittest.TestCase):
         for relative in (
             "skills/agent-task/SKILL.md",
             "plugin/skills/agent-task/SKILL.md",
+            "skills/workflow-artifact-naming/SKILL.md",
+            "plugin/skills/workflow-artifact-naming/SKILL.md",
         ):
-            (root / relative).write_text(skill_text, encoding="utf-8")
+            destination = root / relative
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_text(skill_text.replace("name: agent-task", f"name: {destination.parent.name}"), encoding="utf-8")
 
     def run_bumper(self, root: Path, *arguments: str) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
@@ -197,8 +202,55 @@ class ReleasePluginSkillTest(unittest.TestCase):
             for relative in (
                 "skills/agent-task/SKILL.md",
                 "plugin/skills/agent-task/SKILL.md",
+                "skills/workflow-artifact-naming/SKILL.md",
+                "plugin/skills/workflow-artifact-naming/SKILL.md",
             ):
                 self.assertIn('version: "1.2.4"', (root / relative).read_text())
+
+    def test_bumper_refuses_new_skill_version_drift_without_writes(self) -> None:
+        for relative in ("skills/workflow-artifact-naming/SKILL.md",
+                         "plugin/skills/workflow-artifact-naming/SKILL.md"):
+            with self.subTest(path=relative), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                self.make_release_fixture(root)
+                skill = root / relative
+                skill.write_text(skill.read_text().replace('version: "1.2.3"', 'version: "9.9.9"'))
+                before = {path.relative_to(root): path.read_bytes()
+                          for path in root.rglob("*") if path.is_file()}
+                result = self.run_bumper(root, "--bump", "patch")
+                self.assertNotEqual(0, result.returncode)
+                self.assertIn(relative, result.stderr)
+                self.assertEqual(before, {path.relative_to(root): path.read_bytes()
+                                          for path in root.rglob("*") if path.is_file()})
+
+    def test_release_bump_keeps_complete_runtime_distribution_synchronized(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for relative in (
+                "VERSION", "LICENSE", "plugin.json", "package.json",
+                ".codex-plugin/plugin.json", ".claude-plugin/plugin.json",
+                ".claude-plugin/marketplace.json", ".agents/plugins/marketplace.json",
+                "scripts/sync-plugin-dist.js", "scripts/validate-versions.js",
+            ):
+                destination = root / relative
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(ROOT / relative, destination)
+            shutil.copytree(ROOT / "skills", root / "skills",
+                            ignore=shutil.ignore_patterns("__pycache__", "tests", "evals"))
+            config = root / "workflow-artifact-naming.json"
+            original = b'{"schema":"workflow-artifact-naming/v1","locations":{"LOG":"../logs","SPEC":"../specs"}}\n'
+            config.write_bytes(original)
+            synced = subprocess.run(["node", "scripts/sync-plugin-dist.js"], cwd=root,
+                                    capture_output=True, text=True)
+            self.assertEqual(0, synced.returncode, synced.stderr)
+            result = self.run_bumper(root, "--bump", "patch")
+            self.assertEqual(0, result.returncode, result.stderr)
+            for script in ("scripts/validate-versions.js", "scripts/sync-plugin-dist.js"):
+                arguments = ["--check"] if "sync-plugin" in script else []
+                checked = subprocess.run(["node", script, *arguments], cwd=root,
+                                         capture_output=True, text=True)
+                self.assertEqual(0, checked.returncode, checked.stderr)
+            self.assertEqual(original, config.read_bytes())
 
     def test_bumper_check_defaults_to_next_patch_without_writing(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

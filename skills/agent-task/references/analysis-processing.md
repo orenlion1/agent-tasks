@@ -1,5 +1,7 @@
 # Shared Timing Analysis Processing
 
+Paths: apply [effective locations](workflow-artifact-naming.md); literals below show defaults.
+
 This is the complete agent-executed report workflow for both entry points: standalone
 `timing-analysis` and automatic `ship`/`build-all` Batch Closure. The Python invocation renderer
 and scoped AgentO11y retrieval helper supply evidence; neither replaces this full report procedure.
@@ -322,8 +324,8 @@ For a new enabled bake, calculate each eligible `## Turn:` independently, then c
 durations into one mode chart and one skill chart pair for the log. Exclude inter-turn gaps from
 all sums.
 Use `scripts/render_invocation_elapsed.py` from this skill directory with the selected
-`logs/LOG-{slug}.md` as `--log`. Stage its output outside the repository first; the published names
-are `logs/assets/LOG-{slug}-log-*`. Use the renderer's explicit `Mode started`/`Mode ended` or verified current `Mode analysis cutoff`,
+`logs/LOG-{slug}.md` as the default `--log`; pass the actual selected log and `--repository-root "$TARGET_REPOSITORY_ROOT"` so links and configuration use the same target context. Stage its output outside the repository first; the published names
+are `LOG-{slug}-log-*` under the effective LOG asset root (`logs/assets/LOG-{slug}-log-*` illustrates default placement). Use the renderer's explicit `Mode started`/`Mode ended` or verified current `Mode analysis cutoff`,
 routing-comment, then ordered anchor precedence and its reconciliation table. A turn with no
 resolvable interval gets an unavailable-data note with the reported reason, not a borrowed interval
 from another turn. Do not pass the example-only `--exclude-skill release-plugin` option for normal
@@ -379,7 +381,7 @@ changes abort the write and require rebuilding from a fresh snapshot. Read the s
 repeat the byte, count, and order checks; report the updated file path and verification evidence.
 A successful bake may rewrite or relocate the selected task log itself: the task's own
 `logs/LOG-{slug}.md`, or the existing task log selected by standalone mode or named in an explicit presentation request. It must
-mutate only the selected log and its task-stem chart assets under `logs/assets/` for a new enabled
+mutate only the selected log and its task-stem chart assets under the effective LOG asset root (`logs/assets/` by default) for a new enabled
 bake, plus verified asset indexing in an existing matching task as described above.
 Preserve all other files. On relocation of an existing report, mutate only the selected log.
 

@@ -1,5 +1,7 @@
 # Turn Logging
 
+Paths: apply [effective locations](workflow-artifact-naming.md); literals below show defaults.
+
 Raw turn logging remains required for `spec`, `plan`, `ship`, and `build-all`. Jira projection,
 when explicitly loaded, never replaces this local record. The task-wide Timing Analysis setting
 does not disable raw turn logging or the per-turn `## Analytics Prelude`. Standalone
@@ -16,7 +18,7 @@ when no task artifact exists.
   `Schema: agent-task-turn-log/v1`. On resume, verify both values before appending and stop on an
   unknown schema or mismatched slug.
 - Inspect the resolved path before writing. Resume a matching task log and stop on conflicting
-  ownership, a case-folded collision, traversal outside the repository, or unrelated dirty work at
+  ownership, a case-folded collision, traversal outside the approved effective output root, or unrelated dirty work at
   that path.
 - After the first successful append, record the exact path under `## Supporting Artifacts` in the
   task and replace the template's `- None.` entry. Never index a planned or failed write.

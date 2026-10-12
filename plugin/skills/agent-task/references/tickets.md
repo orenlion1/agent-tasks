@@ -1,5 +1,7 @@
 # Ticket Synchronization
 
+Paths: apply [effective locations](workflow-artifact-naming.md); literals below show defaults.
+
 Use this reference when `plan` reaches Jira inventory work and when `ship` or `build-all` tracks,
 projects, closes, or transitions a ticket.
 

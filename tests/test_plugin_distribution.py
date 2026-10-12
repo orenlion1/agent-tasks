@@ -24,6 +24,7 @@ RUNTIME_SKILL_FILES = (
     "assets/timing-analysis.md",
     "assets/completion-report.md",
     "references/artifacts.md",
+    "references/workflow-artifact-naming.md",
     "references/analysis-processing.md",
     "references/standalone-timing-analysis.md",
     "references/build-all.md",
@@ -39,6 +40,7 @@ RUNTIME_SKILL_FILES = (
     "references/timing-analysis.md",
     "references/turn-logging.md",
     "scripts/resolve_task_names.sh",
+    "scripts/resolve_artifact_names.py",
     "scripts/resolve_turn_runtime.py",
     "scripts/render_invocation_elapsed.py",
     "scripts/retrieve_agento11y_usage.py",
@@ -47,15 +49,135 @@ RUNTIME_SKILL_FILES = (
     "scripts/validate_completion_report.py",
     "scripts/resolve_completion_report_config.py",
 )
+ARTIFACT_RUNTIME_FILES = (
+    "SKILL.md",
+    "agents/openai.yaml",
+    "references/workflow-artifact-naming.md",
+    "scripts/resolve_artifact_names.py",
+)
+SNAPSHOTS = {
+    f"skills/agent-task/{relative}": f"skills/workflow-artifact-naming/{relative}"
+    for relative in (
+        "references/workflow-artifact-naming.md",
+        "scripts/resolve_artifact_names.py",
+    )
+}
 ALLOWED_FILES = {
     "LICENSE",
     ".claude-plugin/plugin.json",
     ".codex-plugin/plugin.json",
     *(f"skills/agent-task/{path}" for path in RUNTIME_SKILL_FILES),
+    *(f"skills/workflow-artifact-naming/{path}" for path in ARTIFACT_RUNTIME_FILES),
 }
 
 
 class PluginDistributionTest(unittest.TestCase):
+    def make_sync_fixture(self, root: Path) -> Path:
+        for relative in ALLOWED_FILES:
+            source = ROOT / SNAPSHOTS.get(relative, relative)
+            destination = root / relative
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, destination)
+        script = root / "scripts/sync-plugin-dist.js"
+        script.parent.mkdir()
+        shutil.copy2(SYNC, script)
+        return script
+
+    def run_sync(self, script: Path, *arguments: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            ["node", str(script), *arguments], cwd=script.parent.parent,
+            capture_output=True, text=True,
+        )
+
+    def test_shared_snapshots_match_canonical_bytes_and_modes(self) -> None:
+        for destination, source in SNAPSHOTS.items():
+            with self.subTest(path=destination):
+                self.assertTrue((ROOT / destination).is_file(), destination)
+                self.assertEqual((ROOT / source).read_bytes(), (ROOT / destination).read_bytes())
+                self.assertEqual((ROOT / source).stat().st_mode & 0o111,
+                                 (ROOT / destination).stat().st_mode & 0o111)
+
+    def test_sync_generates_snapshots_repeatably_without_changing_user_configuration(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            script = self.make_sync_fixture(root)
+            config = root / "workflow-artifact-naming.json"
+            config.write_bytes(b'{"schema":"workflow-artifact-naming/v1","locations":{"LOG":"../logs","SPEC":"../specs"}}\n')
+            unrelated = root / "user-notes.txt"
+            unrelated.write_bytes(b"preserve user work\n")
+            for relative in SNAPSHOTS:
+                (root / relative).unlink()
+            for _ in range(2):
+                result = self.run_sync(script)
+                self.assertEqual(0, result.returncode, result.stderr)
+                for destination, source in SNAPSHOTS.items():
+                    self.assertTrue((root / destination).is_file(), destination)
+                    self.assertEqual((root / source).read_bytes(), (root / destination).read_bytes())
+                    self.assertEqual((root / source).stat().st_mode & 0o111,
+                                     (root / destination).stat().st_mode & 0o111)
+                self.assertEqual(b'{"schema":"workflow-artifact-naming/v1","locations":{"LOG":"../logs","SPEC":"../specs"}}\n', config.read_bytes())
+                self.assertEqual(b"preserve user work\n", unrelated.read_bytes())
+                checked = self.run_sync(script, "--check")
+                self.assertEqual(0, checked.returncode, checked.stderr)
+
+    def test_snapshot_drift_check_rejects_missing_changed_and_mode_drift_without_repair(self) -> None:
+        for relative in SNAPSHOTS:
+            for mutation in ("missing", "changed", "mode"):
+                with self.subTest(path=relative, mutation=mutation), tempfile.TemporaryDirectory() as temporary:
+                    root = Path(temporary)
+                    script = self.make_sync_fixture(root)
+                    synced = self.run_sync(script)
+                    self.assertEqual(0, synced.returncode, synced.stderr)
+                    snapshot = root / relative
+                    if mutation == "missing":
+                        snapshot.unlink()
+                    elif mutation == "changed":
+                        snapshot.write_bytes(snapshot.read_bytes() + b"\nstale snapshot\n")
+                    else:
+                        snapshot.chmod(snapshot.stat().st_mode ^ stat.S_IXUSR)
+                    before = {path.relative_to(root): (path.read_bytes(), path.stat().st_mode & 0o111)
+                              for path in root.rglob("*") if path.is_file()}
+                    result = self.run_sync(script, "--check")
+                    self.assertNotEqual(0, result.returncode, result.stdout)
+                    self.assertIn(relative, result.stderr)
+                    after = {path.relative_to(root): (path.read_bytes(), path.stat().st_mode & 0o111)
+                             for path in root.rglob("*") if path.is_file()}
+                    self.assertEqual(before, after)
+
+    def test_agent_task_only_copy_executes_configured_naming_without_sibling_skill(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "repository"
+            root.mkdir()
+            installed = Path(temporary) / "installed/agent-task"
+            shutil.copytree(ROOT / "skills/agent-task", installed,
+                            ignore=shutil.ignore_patterns("__pycache__", "tests", "evals"))
+            helper = installed / "scripts/resolve_artifact_names.py"
+            self.assertTrue(helper.is_file(), "independent agent-task lacks naming helper")
+            config = root / "workflow-artifact-naming.json"
+            original = b'{"schema":"workflow-artifact-naming/v1","locations":{"LOG":"../logs","SPEC":"../specs"}}\n'
+            config.write_bytes(original)
+            for artifact_type, expected in (("LOG", "../logs/LOG-scheduled-maintenance.md"),
+                                            ("SPEC", "../specs/SPEC-scheduled-maintenance.md")):
+                result = subprocess.run([
+                    "python3", str(helper), "--title", "Scheduled Maintenance", "--type", artifact_type,
+                    "--repository-root", str(root),
+                ], cwd=Path(temporary), capture_output=True, text=True)
+                self.assertEqual(0, result.returncode, result.stderr)
+                self.assertEqual(expected, json.loads(result.stdout)["path"])
+                self.assertEqual(original, config.read_bytes())
+            self.assertEqual(["workflow-artifact-naming.json"], sorted(path.name for path in root.iterdir()))
+
+    def test_npm_package_contains_both_complete_runtimes_and_excludes_local_settings(self) -> None:
+        result = subprocess.run(["npm", "pack", "--dry-run", "--json"], cwd=ROOT,
+                                capture_output=True, text=True)
+        self.assertEqual(0, result.returncode, result.stderr)
+        files = {entry["path"] for entry in json.loads(result.stdout)[0]["files"]}
+        for relative in ALLOWED_FILES:
+            if relative.startswith("skills/"):
+                self.assertIn(relative, files)
+        self.assertFalse(any("/tests/" in path or "/evals/" in path for path in files))
+        self.assertFalse(any(path.endswith("workflow-artifact-naming.json") for path in files))
+
     def test_distributed_runtime_helper_captures_originating_metadata(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             source = Path(temporary) / "session.jsonl"
@@ -92,6 +214,10 @@ class PluginDistributionTest(unittest.TestCase):
             **{
                 f"skills/agent-task/{path}": f"skills/agent-task/{path}"
                 for path in RUNTIME_SKILL_FILES
+            },
+            **{
+                f"skills/workflow-artifact-naming/{path}": f"skills/workflow-artifact-naming/{path}"
+                for path in ARTIFACT_RUNTIME_FILES
             },
         }
 
@@ -141,7 +267,7 @@ class PluginDistributionTest(unittest.TestCase):
             source_root = Path(temporary) / "source"
             installed = Path(temporary) / "installed"
             for relative in ALLOWED_FILES:
-                source = ROOT / relative
+                source = ROOT / SNAPSHOTS.get(relative, relative)
                 source_copy = source_root / relative
                 installed_copy = installed / relative
                 source_copy.parent.mkdir(parents=True, exist_ok=True)

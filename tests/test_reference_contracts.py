@@ -12,6 +12,10 @@ KNOWN_HEADINGS = {
     "analysis-processing.md": {"Analysis Invocation", "Timing Analysis Configuration", "Timing Analysis"},
     "standalone-timing-analysis.md": {"Select and Validate", "Run and Verify"},
     "artifacts.md": {"Scope", "Destination and Naming", "Durable Index", "Retirement"},
+    "workflow-artifact-naming.md": {
+        "Identity and Names", "Repository Location Configuration", "Resolution Helper",
+        "Authorized Handling and Verification",
+    },
     "build-all.md": set(),
     "completion-report.md": {"Scope", "Configuration", "Report", "Validation and Delivery"},
     "shipping.md": {"Mandatory Frontend Quality Gate", "Headless Child Shipping Boundary"},

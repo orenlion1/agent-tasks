@@ -15,15 +15,17 @@ require_value() {
   esac
 }
 
+script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+helper="$script_dir/resolve_artifact_names.py"
+
 normalize() {
-  LC_ALL=C printf '%s' "$1" \
-    | tr '[:upper:]' '[:lower:]' \
-    | sed -E 's/[^a-z0-9]+/-/g; s/^-+//; s/-+$//'
+  python3 "$helper" "--normalize-title=$1"
 }
 
 title=""
 epic=""
 repository=""
+target_repository_root="$PWD"
 title_set=false
 epic_set=false
 repository_set=false
@@ -40,6 +42,11 @@ while [ "$#" -gt 0 ]; do
       require_value "$@"
       epic=$2
       epic_set=true
+      shift 2
+      ;;
+    --repository-root)
+      require_value "$@"
+      target_repository_root=$2
       shift 2
       ;;
     --repository)
@@ -59,7 +66,7 @@ $epic_set || fail "the following argument is required: --epic"
 $repository_set || fail "the following argument is required: --repository"
 
 slug=$(normalize "$title")
-epic_or_ticket_id=$(normalize "$epic")
+epic_or_ticket_id=$(normalize "$epic") || fail "epic normalizes to an empty value"
 repository=$(printf '%s' "$repository" | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//')
 
 [ -n "$slug" ] || fail "title normalizes to an empty value"
@@ -74,10 +81,10 @@ case "$repository" in
     ;;
 esac
 
-printf '{"branch":"feature/%s","epic_or_ticket_id":"%s","slug":"%s","task":"docs/tasks/TASK-%s.md","worktree":"../%s-%s"}\n' \
-  "$epic_or_ticket_id" \
-  "$epic_or_ticket_id" \
-  "$slug" \
-  "$slug" \
-  "$repository" \
-  "$epic_or_ticket_id"
+artifact=$(python3 "$helper" "--title=$title" --type TASK --repository-root "$target_repository_root")
+task_path=$(printf '%s' "$artifact" | python3 -c 'import json,sys; print(json.load(sys.stdin)["path"])')
+
+python3 -c 'import json,sys
+identity,slug,task,repository=sys.argv[1:]
+print(json.dumps({"branch":"feature/"+identity,"epic_or_ticket_id":identity,"slug":slug,"task":task,"worktree":"../"+repository+"-"+identity},separators=(",",":")))' \
+  "$epic_or_ticket_id" "$slug" "$task_path" "$repository"

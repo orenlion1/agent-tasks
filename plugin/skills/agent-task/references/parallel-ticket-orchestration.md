@@ -1,5 +1,7 @@
 # Parallel Ticket Orchestration
 
+Paths: apply [effective locations](workflow-artifact-naming.md); literals below show defaults.
+
 This reference is the canonical contract for a parent Agent Tasks orchestrator that ships
 headless child tickets. It defines admission, isolation, child scope, result handling, and parent
 reconciliation. The existing ticket lifecycle in [tickets.md](tickets.md) remains authoritative for

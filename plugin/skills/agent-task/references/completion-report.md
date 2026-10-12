@@ -1,5 +1,7 @@
 # Task Completion Report
 
+Paths: apply [effective locations](workflow-artifact-naming.md); literals below show defaults.
+
 ## Scope
 
 Resolve configuration before parent `ship`/`build-all` completion; enabled generation requires
@@ -48,7 +50,7 @@ losing evidence/limitations or silently truncating.
 Index the existing report under Supporting Artifacts; validate after every edit and before completion:
 
 ```sh
-python3 "$AGENT_TASK_SKILL_ROOT/scripts/validate_completion_report.py" --task "$TASK_PATH"
+python3 "$AGENT_TASK_SKILL_ROOT/scripts/validate_completion_report.py" --task "$TASK_PATH" --repository-root "$TARGET_REPOSITORY_ROOT"
 ```
 
 Check in, push, and merge through a protected pull request with existing authority/required gates;

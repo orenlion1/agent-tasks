@@ -9,6 +9,7 @@ SKILL_ROOT = Path(__file__).resolve().parents[1]
 SKILL = SKILL_ROOT / "SKILL.md"
 ARTIFACTS = SKILL_ROOT / "references" / "artifacts.md"
 SHIPPING = SKILL_ROOT / "references" / "shipping.md"
+NAMING = SKILL_ROOT.parent / "workflow-artifact-naming" / "references" / "workflow-artifact-naming.md"
 TASK_TEMPLATE = SKILL_ROOT / "assets" / "TASK.md"
 
 
@@ -24,11 +25,13 @@ class SluggedSupportingArtifactsTest(unittest.TestCase):
 
     def test_each_supporting_artifact_contains_the_task_slug(self) -> None:
         artifacts = normalized(ARTIFACTS)
+        self.assertIn("[workflow-artifact-naming.md](workflow-artifact-naming.md)", artifacts)
+        artifacts += " " + normalized(NAMING)
         self.assertIn("every routed supporting artifact", artifacts)
-        self.assertIn("`{TYPE}-{slug}.{ext}`", artifacts)
-        self.assertIn("`docs/decisions/ADR-{slug}.md`", artifacts)
-        self.assertIn("`{TYPE}-{slug}-{artifact-slug}.{ext}`", artifacts)
-        self.assertIn("create the parent directory", artifacts)
+        self.assertIn("{TYPE}-{slug}.{ext}", artifacts)
+        self.assertIn("`docs/decisions/ADR-scheduled-maintenance.md`", artifacts)
+        self.assertIn("{TYPE}-{slug}-{suffix}.{ext}", artifacts)
+        self.assertIn("Create only missing parents", artifacts)
         self.assertIn("source files and test files", artifacts)
 
     def test_outputs_are_recorded_before_publication(self) -> None:

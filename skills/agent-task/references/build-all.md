@@ -1,5 +1,7 @@
 # Build All
 
+Paths: apply [effective locations](workflow-artifact-naming.md); literals below show defaults.
+
 Use this reference only for `build-all`.
 
 - Require initialized `docs/tasks/TASK-{slug}.md` with complete `Initialization Record`/`Ticket

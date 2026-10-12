@@ -52,7 +52,7 @@ class AgentSkillsStyleTest(unittest.TestCase):
     def test_runnable_helpers_follow_agent_skills_script_conventions(self) -> None:
         helpers = sorted(path for path in SCRIPTS.iterdir() if path.is_file())
         self.assertEqual([
-            "render_invocation_elapsed.py", "resolve_completion_report_config.py", "resolve_task_names.sh",
+            "render_invocation_elapsed.py", "resolve_artifact_names.py", "resolve_completion_report_config.py", "resolve_task_names.sh",
             "resolve_turn_runtime.py", "retrieve_agento11y_usage.py",
             "timing_presentation.py",
             "validate_completion_report.py", "validate_timing_analysis.py",

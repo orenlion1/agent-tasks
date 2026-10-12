@@ -3,6 +3,7 @@
 "use strict";
 
 const { readFileSync } = require("node:fs");
+const path = require("node:path");
 
 const manifestPaths = [
   "plugin.json",
@@ -15,7 +16,10 @@ const manifestPaths = [
   "plugin/.claude-plugin/plugin.json",
 ];
 const stableSemver = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
-const skillPaths = ["skills/agent-task/SKILL.md", "plugin/skills/agent-task/SKILL.md"];
+const skillPaths = [
+  "skills/agent-task/SKILL.md", "plugin/skills/agent-task/SKILL.md",
+  "skills/workflow-artifact-naming/SKILL.md", "plugin/skills/workflow-artifact-naming/SKILL.md",
+];
 
 function readText(filePath) {
   try {
@@ -77,6 +81,11 @@ function validateHostContracts() {
 function readSkillVersion(skillPath) {
   const text = readText(skillPath);
   const frontmatter = text.match(/^---\n([\s\S]*?)\n---(?:\n|$)/);
+  const expectedName = path.basename(path.dirname(skillPath));
+  const name = frontmatter?.[1].match(/^name:\s*["']?([^"'#\s]+)["']?\s*$/m)?.[1];
+  if (name !== expectedName) {
+    throw new Error(`${skillPath} must have name ${expectedName}; found ${name ?? "<missing>"}`);
+  }
   const metadata = frontmatter?.[1].match(/^metadata:\s*\n((?:^[ \t]+.*(?:\n|$))*)/m);
   return metadata?.[1].match(/^[ \t]+version:\s*["']?([^"'#\s]+)["']?\s*$/m)?.[1];
 }

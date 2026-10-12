@@ -8,11 +8,17 @@ from html import escape
 import importlib.util
 from pathlib import Path
 import re
+import sys
 
 _PRESENTATION_SPEC = importlib.util.spec_from_file_location(
     "timing_presentation", Path(__file__).with_name("timing_presentation.py"))
 presentation = importlib.util.module_from_spec(_PRESENTATION_SPEC)
 _PRESENTATION_SPEC.loader.exec_module(presentation)
+
+_NAMING_SPEC = importlib.util.spec_from_file_location(
+    "invocation_elapsed_artifact_names", Path(__file__).with_name("resolve_artifact_names.py"))
+naming = importlib.util.module_from_spec(_NAMING_SPEC)
+_NAMING_SPEC.loader.exec_module(naming)
 
 STAMP = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})")
 TURN = re.compile(r"(?m)^## Turn: (.+)$")
@@ -99,11 +105,69 @@ def parse_timestamp(value):
     return datetime.fromisoformat(value.replace("Z", "+00:00"))
 
 
+def _raw_lines(text):
+    """Preserve source positions while excluding examples and derived regions."""
+    fence, comment, derived, marked, raw_html, html = None, False, False, False, None, False
+    for position, line in enumerate(text.splitlines()):
+        if raw_html:
+            if re.search(r"</" + raw_html + r"\s*>", line, re.I):
+                raw_html = None
+            continue
+        if html:
+            if line.strip():
+                continue
+            html = False
+        if fence:
+            if re.fullmatch(r" {0,3}" + re.escape(fence[0]) + r"{" + str(fence[1]) + r",}[ \t]*", line):
+                fence = None
+            continue
+        opening = re.match(r"^ {0,3}(`{3,}|~{3,})", line)
+        if opening:
+            fence = (opening[1][0], len(opening[1]))
+            continue
+        if not comment and line.strip() == "<!-- agent-task-timing-analysis:start -->":
+            marked = True
+            continue
+        if not comment and line.strip() == "<!-- agent-task-timing-analysis:end -->":
+            marked, derived = False, False
+            continue
+        if comment or "<!--" in line:
+            rest = line
+            while rest:
+                token = "-->" if comment else "<!--"
+                if token not in rest:
+                    break
+                rest = rest.split(token, 1)[1]
+                comment = not comment
+            continue
+        raw_tag = re.match(r"^ {0,3}<(script|pre|style)(?=\s|>|$)", line, re.I)
+        if raw_tag:
+            if not re.search(r"</" + raw_tag[1] + r"\s*>", line, re.I):
+                raw_html = raw_tag[1]
+            continue
+        if re.match(r"^ {0,3}</?[A-Za-z][\w:-]*(?=\s|/?>|$)", line):
+            html = True
+            continue
+        if marked:
+            continue
+        if line.startswith("## Turn: "):
+            derived = False
+        elif line.strip() in ("## Analytics Prelude", "## Timing Analysis"):
+            derived = True
+        if not derived and not line.startswith(("    ", "\t")) and not line.lstrip().startswith(">"):
+            yield position, line
+
+
 def _turn_blocks(text):
-    matches = list(TURN.finditer(text))
-    for number, match in enumerate(matches):
-        end = matches[number + 1].start() if number + 1 < len(matches) else len(text)
-        yield match.group(1).strip(), text[match.end():end]
+    offsets, offset = [], 0
+    for line in text.splitlines(keepends=True):
+        offsets.append(offset)
+        offset += len(line)
+    matches = [(offsets[position], offsets[position] + len(line), TURN.fullmatch(line)[1].strip())
+               for position, line in _raw_lines(text) if TURN.fullmatch(line)]
+    for number, (start, body_start, turn_id) in enumerate(matches):
+        end = matches[number + 1][0] if number + 1 < len(matches) else len(text)
+        yield turn_id, text[body_start:end]
 
 
 def _route_mode(invocation):
@@ -115,6 +179,17 @@ def _route_mode(invocation):
 
 def _boundary_identity(description):
     """Read opaque IDs without truncating punctuation or confusing parent and child."""
+    explicit = list(re.finditer(
+        r"^(?:-[ \t]+)?(parent invocation ID|invocation ID):[ \t]*(.*)$", description, re.I | re.M))
+    if explicit:
+        fields = {}
+        for match in explicit:
+            key = "parent" if match[1].lower().startswith("parent") else "invocation"
+            value = re.fullmatch(r"`([^`]+)`|'([^']+)'|([^\s`']+)", match[2].strip())
+            if value is None or key in fields:
+                return None, None, "invalid or duplicate explicit identity fields"
+            fields[key] = value[1] or value[2] or value[3]
+        return fields.get("invocation"), fields.get("parent"), None
     pattern = re.compile(
         r"(?<![\w-])(?P<field>parent(?:\s+invocation(?:\s+ID)?)?|invocation(?:\s+ID)?)"
         r"\s*(?::\s*|\s+)(?:`(?P<code>[^`\n]+)`|'(?P<quoted>[^'\n]+)'|(?P<plain>[^\s;]+))",
@@ -142,15 +217,25 @@ def _identity_conflict(start, end):
 
 
 def _events(turn_id, block, analysis):
-    header = block.split("\n### ", 1)[0]
-    last = re.search(r"(?m)^-?\s*Last activity: [`]?([^\s`]+)", header)
-    if not last or not STAMP.fullmatch(last.group(1)):
+    raw_lines = list(_raw_lines(block))
+    header = []
+    for _, line in raw_lines:
+        if line.startswith("### "):
+            break
+        header.append(line)
+    values = [match[1].strip().strip("`") for line in header
+              if (match := re.fullmatch(r"(?:-[ \t]+)?Last activity:[ \t]*(.*)", line))]
+    if len(values) != 1 or not STAMP.fullmatch(values[0]):
         analysis.issues.append("Missing or invalid Last activity")
     else:
-        analysis.last_activity = parse_timestamp(last.group(1))
+        try:
+            analysis.last_activity = parse_timestamp(values[0])
+        except ValueError:
+            analysis.issues.append("Missing or invalid Last activity")
     explicit_starts = {mode: [] for mode in MODES}
     explicit_ends = {mode: [] for mode in MODES}
     cutoffs = []
+    invalid_metadata = False
 
     def add_skill(stamp, position, description):
         match = SKILL.search(description)
@@ -171,16 +256,9 @@ def _events(turn_id, block, analysis):
         else:
             (explicit_starts if action == "start" else explicit_ends)[mode].append(boundary)
 
-    lines = block.splitlines()
     sections = []
     section = None
-    in_fence = False
-    for position, line in enumerate(lines):
-        if line.strip().startswith("```"):
-            in_fence = not in_fence
-            continue
-        if in_fence:
-            continue
+    for position, line in raw_lines:
         if line.startswith("### "):
             section = (line[4:].strip(), position, [])
             sections.append(section)
@@ -189,6 +267,54 @@ def _events(turn_id, block, analysis):
 
     for title, position, body in sections:
         label = title.casefold()
+        metadata = re.fullmatch(r"turn (?:completion|status(?: changed)?|metadata)(?:\s*(?::|—)\s*.+)?", label)
+        if metadata:
+            fields = {}
+            for _, line in body:
+                found = re.fullmatch(r"(?:-[ \t]+)?(Last activity|Turn ID|Turn status):[ \t]*(.*)", line)
+                if found:
+                    fields.setdefault(found[1], []).append(found[2].strip().strip("`"))
+            values = fields.get("Last activity", [])
+            identities, statuses = fields.get("Turn ID", []), fields.get("Turn status", [])
+            try:
+                title_parts = re.split(r"\s*(?::|—)\s*", title, maxsplit=1)
+                title_stamp = None
+                if len(title_parts) == 2:
+                    title_timestamp = title_parts[1].strip("`")
+                    if not STAMP.fullmatch(title_timestamp):
+                        raise ValueError()
+                    title_stamp = parse_timestamp(title_timestamp)
+                if (len(values) != 1 or not STAMP.fullmatch(values[0])
+                        or len(identities) > 1 or (identities and identities != [turn_id])
+                        or len(statuses) > 1 or (statuses and statuses[0] not in {"In Progress", "Completed", "Blocked", "Degraded"})):
+                    raise ValueError()
+                latest = parse_timestamp(values[0])
+                if analysis.last_activity is None or latest < analysis.last_activity or (title_stamp and latest > title_stamp):
+                    raise ValueError()
+                analysis.last_activity = latest
+            except ValueError:
+                analysis.issues.append("Invalid or ambiguous appended Last activity metadata")
+                invalid_metadata = True
+            continue
+        grouped = re.fullmatch(r"skill invocations (\d+)-(\d+)\s*(?::|—)\s*(.+)", title, re.I)
+        if grouped:
+            calls = [(line_position, line) for line_position, line in body
+                     if re.match(r"^\$[\w:-]+(?:\s*;|\s*$)", line)]
+            try:
+                timestamp = grouped[3].strip("`")
+                if not STAMP.fullmatch(timestamp) or int(grouped[2]) < int(grouped[1]) or len(calls) != int(grouped[2]) - int(grouped[1]) + 1:
+                    raise ValueError()
+                stamp = parse_timestamp(timestamp)
+                for line_position, line in calls:
+                    add_skill(stamp, line_position, line)
+            except ValueError:
+                analysis.issues.append("Invalid grouped skill invocation count or timestamp")
+                invalid_metadata = True
+            continue
+        if label.startswith("skill invocations ") or re.match(r"skill invocation \d+-", label):
+            analysis.issues.append("Invalid grouped skill invocation heading")
+            invalid_metadata = True
+            continue
         if label in ("events", "event stream") or label.startswith("skill invocations"):
             for line_position, line in body:
                 found = STAMP.search(line)
@@ -234,6 +360,8 @@ def _events(turn_id, block, analysis):
                 add_boundary(stamp, position, description, action)
             else:
                 analysis.issues.append(f"{title} has no start/end action")
+    if invalid_metadata:
+        analysis.last_activity = None
     return explicit_starts, explicit_ends, cutoffs
 
 
@@ -753,14 +881,25 @@ def render_turn(turn, stem, output_dir):
     return paths
 
 
-def markdown_for_turn(turn, stem):
+def renderer_link(stem, log_document=None, repository_root=None):
+    """Link to this copied renderer from the actual containing log document."""
+    inferred_root = (Path(log_document).absolute().parent.parent if log_document is not None
+                     else Path(__file__).resolve().parents[3])
+    root = naming.repository_root(repository_root if repository_root is not None else inferred_root)
+    directory, _, _ = naming.resolve_location(root, "LOG")
+    document = Path(log_document).absolute() if log_document is not None else directory / (stem + ".md")
+    return naming.document_link(document, Path(__file__).resolve())
+
+
+def markdown_for_turn(turn, stem, log_document=None, repository_root=None):
     """Return links and exact values for inclusion above a raw turn."""
     base = f"{stem}-{turn.turn_id}"
+    reference = renderer_link(stem, log_document, repository_root)
     lines = [f"### Invocation Elapsed Time: {turn.turn_id}", "",
              "These intervals are elapsed wall-clock time between recorded markers, not measured skill execution time.", "",
              "#### Elapsed time by mode", "",
              f"![Elapsed time by mode, dark theme](assets/{base}-buckets-dark.png)", "",
-             f"[Light mode chart](assets/{base}-buckets-light.png) · [Dark SVG](assets/{base}-buckets-dark.svg) · [Light SVG](assets/{base}-buckets-light.svg) · [Dark Mermaid timeline source](assets/{base}-buckets-dark.mmd) · [Light Mermaid timeline source](assets/{base}-buckets-light.mmd) · [Renderer and duration key](../skills/agent-task/scripts/render_invocation_elapsed.py)", "",
+             f"[Light mode chart](assets/{base}-buckets-light.png) · [Dark SVG](assets/{base}-buckets-dark.svg) · [Light SVG](assets/{base}-buckets-light.svg) · [Dark Mermaid timeline source](assets/{base}-buckets-dark.mmd) · [Light Mermaid timeline source](assets/{base}-buckets-light.mmd) · [Renderer and duration key]({reference})", "",
              "| Mode | Boundary source | Elapsed |", "| --- | --- | ---: |"]
     for mode, span in turn.spans.items():
         lines.append(f"| {mode} | {span.source} | {_duration(span.seconds)} |")
@@ -784,9 +923,9 @@ def markdown_for_turn(turn, stem):
     return "\n".join(lines) + "\n"
 
 
-def markdown_for_log(turns, combined, stem):
+def markdown_for_log(turns, combined, stem, log_document=None, repository_root=None):
     """Describe the one log-level chart pair and retain each turn's source totals."""
-    fragment = markdown_for_turn(combined, stem)
+    fragment = markdown_for_turn(combined, stem, log_document, repository_root)
     intro = ("### Invocation Elapsed Time: all turns\n\n"
              "Chart totals sum independently calculated turn intervals; inter-turn gaps are excluded. "
              "T1, T2, and later prefixes identify eligible turns in source order.\n\n")
@@ -823,17 +962,26 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--log", required=True, type=Path)
     parser.add_argument("--output-dir", required=True, type=Path)
+    parser.add_argument("--repository-root", type=Path,
+                        help="target repository for configured LOG locations, including sibling roots")
     parser.add_argument("--exclude-skill", action="append", default=[], help="Example-specific visible-row exclusion; interval remains in the mode total")
     args = parser.parse_args()
+    try:
+        # Validate location configuration before producing any chart assets.
+        renderer_link(args.log.stem, args.log, args.repository_root)
+    except (OSError, ValueError, RuntimeError) as error:
+        print(f"Invocation charts unavailable: {error}", file=sys.stderr)
+        return 1
     turns = analyze_log(args.log.read_text(encoding="utf-8"), exclude_skills=set(args.exclude_skill))
     try:
         combined = combine_turns(turns)
     except ValueError as error:
         print(f"Invocation charts unavailable: {error}")
         return
+    markdown = markdown_for_log(turns, combined, args.log.stem, args.log, args.repository_root)
     render_turn(combined, args.log.stem, args.output_dir)
-    print(markdown_for_log(turns, combined, args.log.stem))
+    print(markdown)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

@@ -1,5 +1,7 @@
 # Specification
 
+Paths: apply [effective locations](workflow-artifact-naming.md); literals below show defaults.
+
 Use this reference only for `spec` or when `build-all` reaches specification creation.
 
 - Require an invoking `docs/tasks/TASK-{slug}.md` whose `Initialization Record` is complete,

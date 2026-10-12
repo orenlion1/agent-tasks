@@ -1,12 +1,14 @@
 # Initialization
 
+Paths: apply [effective locations](workflow-artifact-naming.md); literals below show defaults.
+
 Use this reference only for `init`.
 
 ## Draft the Task
 
 - Begin with only the minimal local safety inspection needed to find the repository root, inspect
   dirty state, and detect an existing draft or hydrated task.
-- For a new task, create `docs/tasks/TASK.md` from `assets/TASK.md` before resolving task identity.
+- Before title resolution, run the local helper with `--repository-root "$TARGET_REPOSITORY_ROOT" --locations` and select its TASK directory. For a new task, create `docs/tasks/TASK.md` (the default draft path) from `assets/TASK.md` before resolving task identity.
   Populate every structured requirement already supplied by the user. Never overwrite an existing
   draft or hydrated task; resume the compatible artifact instead, or re-initialize it when only its
   `Initialization Record` has drifted (see Re-initialize on Drift below).
@@ -99,7 +101,7 @@ have finished successfully. Re-initialization never enters this section.
 
 ## Resolve Identity
 
-Run `scripts/resolve_task_names.sh` from this skill with `--title`, `--epic`, and `--repository`.
+Run `scripts/resolve_task_names.sh` from this skill with `--title`, `--epic`, `--repository`, and `--repository-root` set to the verified target root. Python 3.8+ is required by its packaged local helper. Existing callers may omit the new optional root argument, which defaults to the caller working directory; the required arguments, JSON schema and branch/worktree identities remain unchanged.
 The script only validates and prints; it never writes. Read its JSON output:
 
 - Branch: `feature/{epic-or-ticket-id}`
@@ -121,6 +123,7 @@ The title and Epic may normalize to the same value; that is valid. Stop if valid
 
 - Write the completed draft to the resolved task path in the task checkout. Remove a task-owned
   unslugged draft only after the resolved file has been reread and verified.
+- Render all artifact references in the task template from the effective TASK/SPEC/PLAN/REPORT/LOG locations, including Task Flow commands, headers, logs and links; do not leave default literals when configuration overrides them.
 - Replace every remaining template placeholder in the task checkout, including `{slug}` and
   `{epic-or-ticket-id}`, with the values produced by Resolve Identity. Perform these replacements
   only after the checkout is on the resolved feature branch.

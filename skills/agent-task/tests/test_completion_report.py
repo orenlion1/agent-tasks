@@ -2,6 +2,9 @@
 """Exercise the completion gate against real task/report files and its CLI."""
 
 from pathlib import Path
+import importlib.util
+import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -24,7 +27,8 @@ class CompletionReportTest(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
-        self.root = Path(self.temporary.name)
+        self.root = Path(self.temporary.name) / "repo"
+        self.root.mkdir()
         self.task = self.root / "docs/tasks/TASK-task-summary-report.md"
         self.report = self.root / RELATIVE_REPORT
         self.task.parent.mkdir(parents=True)
@@ -111,9 +115,97 @@ class CompletionReportTest(unittest.TestCase):
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertIn("REPORT-caf-api-e2e.md", result.stdout)
 
-    def test_unicode_case_mapping_cannot_substitute_for_ascii_slug_rules(self):
-        self.task.write_text(self.task.read_text().replace("Task summary report", "K"), encoding="utf-8")
+    def test_title_uses_the_shared_legacy_compatible_normalization(self):
+        self.task = self.task.rename(self.task.with_name("TASK-file.md"))
+        self.report = self.report.rename(self.report.with_name("REPORT-file.md"))
+        self.task.write_text(
+            "# Task Title: FİLE\n\n## Supporting Artifacts\n\n"
+            "- `docs/reports/REPORT-file.md`\n", encoding="utf-8",
+        )
+        result = self.run_validator()
+        self.assertEqual(0, result.returncode, result.stderr)
+
+    def test_title_that_has_no_slug_is_rejected(self):
+        self.task.write_text(self.task.read_text().replace("Task summary report", "!!!"), encoding="utf-8")
         self.assert_invalid("empty slug")
+
+    def configure_locations(self, locations):
+        path = self.root / "workflow-artifact-naming.json"
+        path.write_text(json.dumps({"schema": "workflow-artifact-naming/v1", "locations": locations}) + "\n")
+        return path
+
+    def relocate_report(self, relative):
+        destination = self.root / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        self.report = self.report.rename(destination)
+        self.task.write_text(self.task.read_text().replace(RELATIVE_REPORT, relative), encoding="utf-8")
+
+    def test_configured_sibling_report_with_default_task_root_inference(self):
+        config = self.configure_locations({"REPORT": "../reports"})
+        before = config.read_bytes()
+        self.relocate_report("../reports/REPORT-task-summary-report.md")
+        result = self.run_validator()
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertIn("../reports/REPORT-task-summary-report.md", result.stdout)
+        self.assertEqual(before, config.read_bytes())
+
+    def test_configured_sibling_task_and_report_cli_and_api(self):
+        config = self.configure_locations({"TASK": "../tasks", "REPORT": "../reports"})
+        self.relocate_report("../reports/REPORT-task-summary-report.md")
+        destination = self.root.parent / "tasks" / self.task.name
+        destination.parent.mkdir()
+        self.task = self.task.rename(destination)
+        before = config.read_bytes()
+        result = self.run_validator(None, "--repository-root", str(self.root))
+        self.assertEqual(0, result.returncode, result.stderr)
+        spec = importlib.util.spec_from_file_location("configured_completion_validator", SCRIPT)
+        validator = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(validator)
+        relative, count = validator.validate(self.task, repository_root=self.root)
+        self.assertEqual("../reports/REPORT-task-summary-report.md", relative.as_posix())
+        self.assertEqual(len(REPORT), count)
+        self.assertEqual(before, config.read_bytes())
+
+    def test_configured_report_still_requires_exact_repository_relative_index(self):
+        self.configure_locations({"REPORT": "../reports"})
+        self.relocate_report("../reports/REPORT-task-summary-report.md")
+        self.task.write_text(self.task.read_text().replace("../reports/", "../../reports/"), encoding="utf-8")
+        self.assert_invalid("Supporting Artifacts")
+
+    def test_malformed_location_configuration_is_preserved_and_blocks_validation(self):
+        config = self.root / "workflow-artifact-naming.json"
+        config.write_bytes(b"{bad settings\n")
+        before = config.read_bytes()
+        self.assert_invalid("workflow-artifact-naming.json")
+        self.assertEqual(before, config.read_bytes())
+
+    def test_recursively_malformed_location_configuration_has_no_traceback(self):
+        config = self.root / "workflow-artifact-naming.json"
+        before = ("[" * 1100 + "]" * 1100).encode("utf-8")
+        config.write_bytes(before)
+        result = self.run_validator()
+        self.assertEqual(1, result.returncode)
+        self.assertIn("Completion report invalid", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertEqual(before, config.read_bytes())
+
+    def test_configured_sibling_report_symlink_is_rejected(self):
+        self.configure_locations({"REPORT": "../reports"})
+        self.relocate_report("../reports/REPORT-task-summary-report.md")
+        external = self.root / "unrelated.md"
+        self.report.rename(external)
+        self.report.symlink_to(external)
+        self.assert_invalid("symlink")
+
+    def test_copied_agent_task_validator_works_without_sibling_skill(self):
+        copied = self.root.parent / "copied-agent-task"
+        shutil.copytree(SCRIPT.parent.parent, copied)
+        result = subprocess.run(
+            [sys.executable, "-B", str(copied / "scripts/validate_completion_report.py"), "--task", str(self.task)],
+            cwd=self.root.parent, capture_output=True, text=True,
+        )
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertIn(RELATIVE_REPORT, result.stdout)
 
     def test_requires_exact_task_filename_for_title(self):
         self.task.write_text(self.task.read_text().replace("Task summary report", "Another task"), encoding="utf-8")

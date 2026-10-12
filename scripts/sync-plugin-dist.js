@@ -12,6 +12,12 @@ const diagnosticLabels = {
   changed: "changed",
   modeChanged: "mode-drifted",
 };
+const snapshots = [
+  ["skills/workflow-artifact-naming/references/workflow-artifact-naming.md",
+    "skills/agent-task/references/workflow-artifact-naming.md"],
+  ["skills/workflow-artifact-naming/scripts/resolve_artifact_names.py",
+    "skills/agent-task/scripts/resolve_artifact_names.py"],
+];
 const files = [
   "LICENSE",
   ".claude-plugin/plugin.json",
@@ -24,6 +30,7 @@ const files = [
   "skills/agent-task/assets/timing-analysis.md",
   "skills/agent-task/assets/completion-report.md",
   "skills/agent-task/references/artifacts.md",
+  "skills/agent-task/references/workflow-artifact-naming.md",
   "skills/agent-task/references/analysis-processing.md",
   "skills/agent-task/references/standalone-timing-analysis.md",
   "skills/agent-task/references/build-all.md",
@@ -39,6 +46,7 @@ const files = [
   "skills/agent-task/references/timing-analysis.md",
   "skills/agent-task/references/turn-logging.md",
   "skills/agent-task/scripts/resolve_task_names.sh",
+  "skills/agent-task/scripts/resolve_artifact_names.py",
   "skills/agent-task/scripts/resolve_turn_runtime.py",
   "skills/agent-task/scripts/render_invocation_elapsed.py",
   "skills/agent-task/scripts/retrieve_agento11y_usage.py",
@@ -46,7 +54,62 @@ const files = [
   "skills/agent-task/scripts/validate_timing_analysis.py",
   "skills/agent-task/scripts/validate_completion_report.py",
   "skills/agent-task/scripts/resolve_completion_report_config.py",
+  "skills/workflow-artifact-naming/SKILL.md",
+  "skills/workflow-artifact-naming/agents/openai.yaml",
+  "skills/workflow-artifact-naming/references/workflow-artifact-naming.md",
+  "skills/workflow-artifact-naming/scripts/resolve_artifact_names.py",
 ];
+
+function snapshotDifferences(sourceRoot) {
+  const drift = { missing: [], changed: [], modeChanged: [], notRegular: [] };
+  for (const [source, destination] of snapshots) {
+    const canonical = path.join(sourceRoot, source);
+    const generated = path.join(sourceRoot, destination);
+    if (!fs.lstatSync(canonical).isFile()) {
+      drift.notRegular.push(source);
+      continue;
+    }
+    let generatedInfo;
+    try {
+      generatedInfo = fs.lstatSync(generated);
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+      drift.missing.push(destination);
+      continue;
+    }
+    if (!generatedInfo.isFile()) {
+      drift.notRegular.push(destination);
+      continue;
+    }
+    if (!fs.readFileSync(canonical).equals(fs.readFileSync(generated))) {
+      drift.changed.push(destination);
+    }
+    if ((fs.statSync(canonical).mode & 0o111) !== (generatedInfo.mode & 0o111)) {
+      drift.modeChanged.push(destination);
+    }
+  }
+  return drift;
+}
+
+function syncSnapshots() {
+  for (const [source, destination] of snapshots) {
+    const canonical = path.join(root, source);
+    const generated = path.join(root, destination);
+    if (!fs.lstatSync(canonical).isFile()) {
+      throw new Error(`Canonical snapshot source must be a regular file: ${source}`);
+    }
+    try {
+      if (!fs.lstatSync(generated).isFile()) {
+        throw new Error(`Generated snapshot must be a regular file: ${destination}`);
+      }
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+    }
+    fs.mkdirSync(path.dirname(generated), { recursive: true });
+    fs.copyFileSync(canonical, generated);
+    fs.chmodSync(generated, fs.statSync(canonical).mode);
+  }
+}
 
 function listFiles(directory, prefix = "") {
   if (!fs.existsSync(directory)) return [];
@@ -79,6 +142,15 @@ function differences(sourceRoot = root, distributionRoot = distribution) {
 }
 
 function check({ sourceRoot = root, distributionRoot = distribution } = {}) {
+  const snapshotDrift = snapshotDifferences(sourceRoot);
+  if (Object.values(snapshotDrift).some((entries) => entries.length > 0)) {
+    for (const [kind, entries] of Object.entries(snapshotDrift)) {
+      if (entries.length > 0) {
+        console.error(`snapshot ${diagnosticLabels[kind] ?? kind}: ${entries.join(", ")}`);
+      }
+    }
+    return 1;
+  }
   const drift = differences(sourceRoot, distributionRoot);
   if (Object.values(drift).some((entries) => entries.length > 0)) {
     for (const [kind, entries] of Object.entries(drift)) {
@@ -96,6 +168,7 @@ function check({ sourceRoot = root, distributionRoot = distribution } = {}) {
 }
 
 function sync() {
+  syncSnapshots();
   fs.rmSync(distribution, { recursive: true, force: true });
   for (const file of files) {
     const source = path.join(root, file);

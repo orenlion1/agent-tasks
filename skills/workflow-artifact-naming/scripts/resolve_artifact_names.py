@@ -193,6 +193,7 @@ def main():
     identity.add_argument('--title')
     identity.add_argument('--slug')
     parser.add_argument('--repository-root')
+    parser.add_argument('--locations', action='store_true', help='resolve all effective directories without a work identity')
     parser.add_argument('--type', dest='artifact_type')
     parser.add_argument('--destination', help='explicit approved output directory, relative to repository or absolute')
     parser.add_argument('--suffix')
@@ -202,7 +203,17 @@ def main():
     parser.add_argument('--asset', action='store_true')
     args = parser.parse_args()
     try:
-        if args.normalize_title is not None:
+        if args.locations:
+            if not args.repository_root or any((args.normalize_title is not None, args.title is not None, args.slug is not None, args.artifact_type is not None, args.destination is not None, args.suffix is not None, args.ticket is not None, args.draft, args.asset, args.extension != 'md')):
+                raise NamingError('--locations requires only --repository-root')
+            root = repository_root(args.repository_root)
+            configuration = load_configuration(root)
+            locations = {}
+            for kind in DEFAULT_LOCATIONS:
+                selected, boundary, source = resolve_location(root, kind, configuration=configuration)
+                locations[kind] = {'path': Path(os.path.relpath(selected, root)).as_posix(), 'absolute_path': str(selected), 'output_root': str(boundary), 'location_source': source}
+            print(json.dumps(locations, sort_keys=True))
+        elif args.normalize_title is not None:
             if any((args.title is not None, args.slug is not None, args.repository_root is not None,
                     args.artifact_type is not None, args.destination is not None,
                     args.suffix is not None, args.ticket is not None,

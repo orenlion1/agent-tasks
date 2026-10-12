@@ -30,6 +30,18 @@ class WorkflowArtifactNamingTest(unittest.TestCase):
         path.write_text(json.dumps({'schema': 'workflow-artifact-naming/v1', 'locations': locations}, indent=2)+'\n')
         return path
 
+    def test_location_summary_without_task_identity_is_read_only(self):
+        config=self.config({'TASK':'approved/tasks','LOG':'../logs','SPEC':'../specs'})
+        before=config.read_bytes()
+        result=subprocess.run([sys.executable,'-B',str(SCRIPT),'--repository-root',str(self.repo),'--locations'],text=True,capture_output=True)
+        self.assertEqual(result.returncode,0,result.stderr)
+        value=json.loads(result.stdout)
+        self.assertEqual(value['TASK']['path'],'approved/tasks')
+        self.assertEqual(value['LOG']['path'],'../logs')
+        self.assertEqual(value['SPEC']['path'],'../specs')
+        self.assertEqual(value['PLAN']['path'],'docs/plans')
+        self.assertEqual(config.read_bytes(),before);self.assertFalse((self.repo/'docs').exists())
+
     def test_default_destinations_without_task_or_epic(self):
         for kind, directory in {'TASK':'docs/tasks', 'SPEC':'docs/specs', 'PLAN':'docs/plans', 'REPORT':'docs/reports', 'LOG':'logs'}.items():
             with self.subTest(kind=kind):

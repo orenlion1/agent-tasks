@@ -94,6 +94,89 @@ class TimingSequenceCoverageTest(unittest.TestCase):
     def test_complete_inventory_accepts_repeated_and_same_time_invocations(self):
         self.check(sample())
 
+    def test_original_colon_heads_and_direct_call_lines_are_fully_checked(self):
+        text = sample().replace(" — 2026-", ": 2026-")
+        for _, _, name in SKILLS:
+            text = text.replace(f"- Invocation: `{name}`\n- Parent: `$agent-task`",
+                                f"{name}; invoking parent: $agent-task")
+        text = text.replace("- Coding agent: codex", "Coding agent: codex")
+        self.check(text)
+        wrong_actor = text.replace("Codex->>AgentSkills", "User->>AgentSkills")
+        self.assert_invalid(wrong_actor)
+
+    def test_ambiguous_or_unsupported_coding_agent_cannot_disable_actor_checks(self):
+        for replacement in ("- Coding agent: codex\n- Coding agent: claude-code",
+                            "- Coding agent: unknown"):
+            text = sample().replace("- Coding agent: codex", replacement)
+            self.assert_invalid(text.replace("Codex->>AgentSkills", "User->>AgentSkills"))
+
+    def test_future_turn_host_does_not_change_frozen_report_validation(self):
+        future = """## Turn: future
+Coding agent: claude-code
+### Skill invocation 4 — 2026-10-03T09:01:00-04:00
+
+- Invocation: `$agent-skills:test-driven-development`
+"""
+        self.check(sample() + future)
+        self.check(sample() + future.replace("Coding agent: claude-code", "Coding agent: claude-code\nCoding agent: unknown"))
+
+    def test_duplicate_coding_agent_fields_in_contributing_turn_are_ambiguous(self):
+        self.assert_invalid(sample().replace("- Coding agent: codex", "- Coding agent: codex\n- Coding agent: codex"))
+
+    def mixed_host_sample(self):
+        arrows = [*ARROWS]
+        arrows[3] = arrows[3].replace("Codex->>", "ClaudeCode->>")
+        rows = [*ROWS]
+        rows[3] = (*rows[3][:3], "ClaudeCode->>AgentSkills", rows[3][4])
+        text = sample(participants=[*PARTICIPANTS, "participant ClaudeCode as Claude Code"], arrows=arrows, rows=rows)
+        return text.replace("### Skill invocation 3 —", "## Turn: synthetic-2\nCoding agent: claude-code\n\n### Skill invocation 3 —")
+
+    def test_legitimate_mixed_host_history_uses_per_turn_actor_provenance(self):
+        self.check(self.mixed_host_sample())
+
+    def test_mixed_host_invocation_cannot_use_another_turns_actor(self):
+        self.assert_invalid(self.mixed_host_sample().replace("ClaudeCode->>AgentSkills", "Codex->>AgentSkills"))
+
+    def test_hidden_report_end_marker_does_not_reclassify_examples_as_raw(self):
+        example = f"```markdown\n{validator.END}\n## Turn: fake\n\n### Skill invocation 4 — 2026-10-02T09:03:00-04:00\n\n- Invocation: `$gcx`\n```\n\n"
+        self.check(sample().replace("### Evidence-driven sequence", example + "### Evidence-driven sequence", 1))
+
+    def grouped_sample(self):
+        names = ["$agent-skills:incremental-implementation", "$agent-skills:test-driven-development",
+                 "$agent-skills:git-workflow-and-versioning", "$skill-creator"]
+        arrows = [ARROWS[0]] + [
+            f"Codex->>AgentSkills: {'1m 00s' if index == 0 else 'Same recorded time'} - invoke {name}"
+            for index, name in enumerate(names)] + [ARROWS[4].replace("1m 00s", "2m 00s"), ARROWS[5]]
+        rows = [ROWS[0]] + [
+            (name, "09:01:00", "raw skill invocation", "Codex->>AgentSkills",
+             "1m 00s" if index == 0 else "Same recorded time")
+            for index, name in enumerate(names)] + [(*ROWS[4][:4], "2m 00s"), ROWS[5]]
+        return sample(arrows=arrows, rows=rows, skills=[]) + (
+            "### Skill invocations 7-10: 2026-10-02T09:01:00-04:00\n\n" +
+            "\n".join(f"{name}; invoking parent: $agent-skills:using-agent-skills" for name in names) + "\n")
+
+    def test_grouped_original_heads_require_all_ordered_calls(self):
+        text = self.grouped_sample()
+        self.check(text)
+        self.assert_invalid(text.replace("Same recorded time - invoke $skill-creator",
+                                         "Same recorded time - invoke $gcx"))
+
+    def test_grouped_cardinality_mismatch_is_invalid_raw_evidence(self):
+        text = self.grouped_sample().replace("$skill-creator; invoking parent: $agent-skills:using-agent-skills\n", "")
+        with self.assertRaisesRegex(ValueError, "grouped"):
+            validator._raw_skill_invocations(text, validator._aware_instant(CUTOFF))
+
+    def test_unsupported_grouped_range_does_not_silently_omit_calls(self):
+        with self.assertRaisesRegex(ValueError, "grouped"):
+            validator._raw_skill_invocations(self.grouped_sample().replace("7-10:", "7-ten:"),
+                                            validator._aware_instant(CUTOFF))
+
+    def test_fenced_examples_and_derived_preludes_are_not_raw_calls(self):
+        example = "### Skill invocation 4 — 2026-10-02T09:03:00-04:00\n\n- Invocation: `$gcx`\n"
+        for suffix in ("```markdown\n" + example + "```\n", "## Analytics Prelude\n" + example):
+            with self.subTest(suffix=suffix):
+                self.check(sample() + suffix)
+
     def test_no_skill_invocations_needs_no_skill_participant(self):
         local_arrow = ARROWS[4].replace("1m 00s", "3m 00s")
         local_row = (*ROWS[4][:4], "3m 00s")

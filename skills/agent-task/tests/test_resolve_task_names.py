@@ -4,6 +4,8 @@
 import json
 from pathlib import Path
 import subprocess
+import tempfile
+import shutil
 import unittest
 
 
@@ -36,6 +38,27 @@ class ResolveTaskNamesTest(unittest.TestCase):
             capture_output=True,
             text=True,
         )
+
+    def test_configured_task_location_and_independent_copy_preserve_identity(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory).resolve(); repo=root/'service';repo.mkdir()
+            config=repo/'workflow-artifact-naming.json'
+            config.write_text('{"schema":"workflow-artifact-naming/v1","locations":{"TASK":"../tasks","SPEC":"../specs","LOG":"../logs"}}')
+            before=config.read_bytes()
+            copied=root/'independent-agent-task';shutil.copytree(SKILL_ROOT,copied)
+            args=[str(copied/'scripts/resolve_task_names.sh'),'--title','İFoo','--epic','FİLE','--repository','service','--repository-root',str(repo)]
+            first=subprocess.run(args,text=True,capture_output=True,cwd=root)
+            self.assertEqual(first.returncode,0,first.stderr)
+            expected={'branch':'feature/file','epic_or_ticket_id':'file','slug':'ifoo','task':'../tasks/TASK-ifoo.md','worktree':'../service-file'}
+            self.assertEqual(json.loads(first.stdout),expected)
+            self.assertEqual(subprocess.run(args,text=True,capture_output=True,cwd=repo).stdout,first.stdout)
+            self.assertEqual(config.read_bytes(),before);self.assertFalse((root/'tasks').exists())
+
+    def test_malformed_location_config_is_preserved_and_refused(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory); config=root/'workflow-artifact-naming.json';config.write_text('{invalid')
+            result=self.run_resolver(extra=('--repository-root',str(root)))
+            self.assertEqual(result.returncode,2);self.assertEqual(result.stdout,'');self.assertEqual(config.read_text(),'{invalid')
 
     def test_resolves_title_and_epic_independently(self) -> None:
         result = self.run_resolver()

@@ -11,6 +11,10 @@
     "skills/agent-task/assets",
     "skills/agent-task/references",
     "skills/agent-task/scripts/*.sh",
-    "skills/agent-task/scripts/*.py"
+    "skills/agent-task/scripts/*.py",
+    "skills/workflow-artifact-naming/SKILL.md",
+    "skills/workflow-artifact-naming/agents/openai.yaml",
+    "skills/workflow-artifact-naming/references/workflow-artifact-naming.md",
+    "skills/workflow-artifact-naming/scripts/resolve_artifact_names.py"
   ]
 }

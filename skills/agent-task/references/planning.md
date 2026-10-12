@@ -1,5 +1,7 @@
 # Planning
 
+Paths: apply [effective locations](workflow-artifact-naming.md); literals below show defaults.
+
 Use this reference only for `plan` or when `build-all` reaches planning.
 
 - Require `docs/tasks/TASK-{slug}.md` and its matching `docs/specs/SPEC-{slug}.md`.

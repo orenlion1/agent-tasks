@@ -26,6 +26,8 @@ MARKETPLACE_MANIFESTS = (
 SKILL_PATHS = (
     "skills/agent-task/SKILL.md",
     "plugin/skills/agent-task/SKILL.md",
+    "skills/workflow-artifact-naming/SKILL.md",
+    "plugin/skills/workflow-artifact-naming/SKILL.md",
 )
 
 

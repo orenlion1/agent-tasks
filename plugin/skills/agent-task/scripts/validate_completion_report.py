@@ -5,10 +5,17 @@ Checks structure and raw Unicode length; evidence truthfulness requires separate
 """
 
 import argparse
+import importlib.util
+import os
 from pathlib import Path
 import re
-import string
 import sys
+
+
+_NAMING_SPEC = importlib.util.spec_from_file_location(
+    "completion_report_artifact_names", Path(__file__).with_name("resolve_artifact_names.py"))
+naming = importlib.util.module_from_spec(_NAMING_SPEC)
+_NAMING_SPEC.loader.exec_module(naming)
 
 
 MAX_CHARACTERS = 8000
@@ -122,6 +129,8 @@ def visible_lines(source):
 
 def safe_path(root, relative):
     """Require exact spelling and ordinary descendants instead of following symlinks."""
+    if root.is_symlink():
+        raise ValueError(f"Path must not traverse a symlink: {root}")
     current = root
     for component in relative.parts:
         matches = [item.name for item in current.iterdir() if item.name.casefold() == component.casefold()]
@@ -153,11 +162,10 @@ def task_slug(lines):
             titles.append(heading[2].removeprefix("Task Title:").strip())
     if len(titles) != 1 or not titles[0]:
         raise ValueError("Expected one nonempty visible # Task Title: heading")
-    lowered = titles[0].translate(str.maketrans(string.ascii_uppercase, string.ascii_lowercase))
-    slug = re.sub(r"[^a-z0-9]+", "-", lowered).strip("-")
-    if not slug:
-        raise ValueError("Task Title produces an empty slug")
-    return slug
+    try:
+        return naming.normalize_slug(titles[0])
+    except naming.NamingError as error:
+        raise ValueError("Task Title produces an empty slug") from error
 
 
 def check_index(lines, relative):
@@ -206,19 +214,36 @@ def check_sections(source):
             raise ValueError(f"Section needs substantive visible content: {title}")
 
 
-def validate(task):
-    task = task.absolute()
-    if task.parent.name != "tasks" or task.parent.parent.name != "docs":
-        raise ValueError("Task must be at docs/tasks/TASK-{slug}.md")
-    root = task.parent.parent.parent.resolve()
-    task_path = safe_path(root, Path("docs/tasks") / task.name)
+def validate(task, repository_root=None):
+    task = Path(task).absolute()
+    if repository_root is None:
+        if task.parent.name != "tasks" or task.parent.parent.name != "docs":
+            raise ValueError("Task must be at docs/tasks/TASK-{slug}.md; supply --repository-root for configured locations")
+        repository_root = task.parent.parent.parent
+    root = naming.repository_root(repository_root)
+    directory, boundary, _ = naming.resolve_location(root, "TASK")
+    # Permit system aliases above the approved root, while refusing symlinks in
+    # the supplied task path rather than silently validating their targets.
+    for component in (task, *task.parents):
+        if component.is_symlink():
+            raise ValueError(f"Path must not traverse a symlink: {task}")
+        if component.resolve() == boundary:
+            break
+    else:
+        raise ValueError("Task is outside its approved output root")
+    if task.parent.resolve() != directory:
+        relative_directory = Path(os.path.relpath(directory, root)).as_posix()
+        raise ValueError(f"Task must be at {relative_directory}/TASK-{{slug}}.md")
+    task_path = safe_path(boundary, (directory / task.name).relative_to(boundary))
     lines = visible_lines(read_utf8(task_path))
     slug = task_slug(lines)
     expected_task = f"TASK-{slug}.md"
     if task.name != expected_task:
         raise ValueError(f"Task filename must match its title: {expected_task}")
-    relative = Path(f"docs/reports/REPORT-{slug}.md")
-    report = safe_path(root, relative)
+    resolved = naming.resolve_artifact(root, "REPORT", slug=slug)
+    relative = Path(resolved["path"])
+    report_boundary = Path(resolved["output_root"])
+    report = safe_path(report_boundary, Path(resolved["absolute_path"]).relative_to(report_boundary))
     source = read_utf8(report)
     count = len(source)
     if count > MAX_CHARACTERS:
@@ -231,10 +256,12 @@ def validate(task):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--task", type=Path, required=True)
+    parser.add_argument("--repository-root", type=Path,
+                        help="target repository for configured TASK locations, including sibling roots")
     args = parser.parse_args()
     try:
-        relative, count = validate(args.task)
-    except (OSError, ValueError) as error:
+        relative, count = validate(args.task, repository_root=args.repository_root)
+    except (OSError, ValueError, RuntimeError) as error:
         print(f"Completion report invalid: {error}", file=sys.stderr)
         return 1
     print(f"Valid completion report: {relative.as_posix()} ({count}/{MAX_CHARACTERS} Unicode characters).")
