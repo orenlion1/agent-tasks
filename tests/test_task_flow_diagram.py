@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Contract for task-flow identity and link targets."""
+"""Contract for task-flow diagram references and link targets."""
 
 from pathlib import Path
 import re
@@ -11,9 +11,13 @@ SOURCE = ROOT / "docs" / "diagrams" / "TASK-FLOW-DIAGRAM.md"
 
 
 class TaskFlowDiagramTest(unittest.TestCase):
-    def test_identity_label_and_click_targets(self) -> None:
+    def test_image_and_click_targets(self) -> None:
         text = SOURCE.read_text(encoding="utf-8")
-        self.assertIn("docs/tasks/TASK-{slug}.md", text)
+        images = re.findall(r'(?:srcset|src)="([^"]+)"', text)
+        self.assertTrue(images, "page embeds no rendered diagram images")
+        for image in images:
+            with self.subTest(image=image):
+                self.assertTrue((SOURCE.parent / image).resolve().exists(), image)
         for target in re.findall(r'^\s*click\s+\w+\s+"([^"]+)"', text, re.MULTILINE):
             with self.subTest(target=target):
                 self.assertTrue((SOURCE.parent / target).resolve().exists(), target)
