@@ -203,10 +203,10 @@ test("rejects marketplace sources that install the repository root", () => {
   assert.match(result.stderr, /marketplace sources must resolve \.\/plugin/);
 });
 
-test("repository release metadata uses the 0.2.32 plugin version", () => {
+test("repository release metadata uses the 0.2.33 plugin version", () => {
   const root = path.resolve(__dirname, "..");
 
-  assert.equal(fs.readFileSync(path.join(root, "VERSION"), "utf8").trim(), "0.2.32");
+  assert.equal(fs.readFileSync(path.join(root, "VERSION"), "utf8").trim(), "0.2.33");
 });
 
 test("repository host manifests expose the directory for both packaged skills", () => {
