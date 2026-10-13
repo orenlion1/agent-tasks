@@ -10,6 +10,8 @@ metadata:
 ## Overview
 
 TASK anchors the lifecycle; phase contracts govern execution and `agent-skills` practice.
+Timing Analysis uses compact Gantt and milestone sequence views with local token enrichment;
+the shared [processor](references/analysis-processing.md) owns evidence and rendering checks.
 
 ## When to Use
 

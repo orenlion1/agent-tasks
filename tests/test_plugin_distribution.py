@@ -44,6 +44,7 @@ RUNTIME_SKILL_FILES = (
     "scripts/resolve_turn_runtime.py",
     "scripts/collect_local_usage.py",
     "scripts/prepare_local_timing_analysis.py",
+    "scripts/enrich_timing_sequence.py",
     "scripts/render_invocation_elapsed.py",
     "scripts/retrieve_agento11y_usage.py",
     "scripts/timing_presentation.py",

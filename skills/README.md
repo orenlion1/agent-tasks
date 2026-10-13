@@ -792,6 +792,14 @@ zero or an estimate. Local timing still uses observed log/provider timestamps an
 elapsed time or success from tokens. The report retains source population, analyzed interval,
 frozen cutoff, and exclusions; ordinary reruns preserve historical reports and assets.
 
+The sequence shows key milestones with elapsed gaps, mode durations and token enrichment from
+[the packaged helper](agent-task/scripts/enrich_timing_sequence.py). Clearly labeled observed-window
+totals use task-admitted response report times; strict attribution still requires complete joins.
+Unrecorded init remains unavailable, residual usage remains unallocated, and context stays
+non-additive. Full checkpoints and exhaustive sequence coverage remain linked evidence. The shared
+presentation helper supplies compact responsive Gantt/sequence spacing; both themes are checked
+for readable labels, note containment, title-to-bar gaps and bottom padding.
+
 ## Resume a Task
 
 Each mode inspects its expected local and remote outcome once per run before mutation. Reissuing

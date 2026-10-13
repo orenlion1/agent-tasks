@@ -38,6 +38,7 @@ gantt
     title Synthetic layout fixture - {display_zone.key}
     dateFormat x
     axisFormat %H:%M %Z
+    tickInterval 5minute
     section Epic / Reporting readability (DEMO-1)
     In Progress to cutoff :active, epic, 2026-01-01 12:00:00, 2026-01-01 12:20:00
     Short active outside on first band :active, active0, 2026-01-01 12:19:00, 2026-01-01 12:19:10
@@ -63,15 +64,25 @@ sequenceDiagram
     autonumber
     participant A as Agent
     participant R as Repository<br/>and tests
+    participant C as Review checks
+    participant P as Publication
+    participant I as Installation
     participant J as Jira
+    Note over A,J: Init duration and tokens unavailable<br/>Token totals = reports within observed windows, direct mode attribution unavailable<br/>+durations = gaps since preceding displayed milestone
 """
-    for number in range(1, 13):
-        interval = "Start" if number == 1 else "Same recorded time" if number == 3 else "1m 05s"
-        sequence += f"    A->>R: {interval} - recorded checkpoint {number}\n"
-        if number == 4:
-            sequence += "    Note over A,J: Phase at read-back, 27 responses<br/>"
-            sequence += presentation.phase_usage(3684966, 25448, 3570048) + "\n"
-    sequence += "    Note over A,J: Later events excluded from frozen phase and usage totals\n"
+    mode_notes = {3: ("Spec", 509, False), 5: ("Plan", 474, False),
+                  10: ("Ship", 8400.384, True), 12: ("Timing", 73.645, True),
+                  13: ("Task observed total", None, True)}
+    targets = ("R", "C", "P", "I", "J")
+    for number in range(1, 14):
+        interval = "Start" if number == 1 else "+" + presentation.elapsed_duration(number * 61)
+        sequence += f"    A->>{targets[(number - 1) % len(targets)]}: {interval} - recorded milestone {number}\n"
+        if number in mode_notes:
+            mode, duration, partial = mode_notes[number]
+            note = presentation.observed_mode_note(mode, duration, {
+                "input_tokens": 3684966, "output_tokens": 25448,
+                "cached_input_tokens": 3570048, "total_tokens": 3710414}, partial=partial)
+            sequence += "    Note over R,J: " + note + "\n"
     flow = """
 flowchart LR
     start["Request accepted<br/>Action endpoint"] -->|Observed interval| scan["Review scan<br/>Read-back endpoint"]
@@ -147,6 +158,8 @@ def main():
                         help="Render regression clocks in UTC; actual axis checks must fail")
     parser.add_argument("--negative-theme-control", action="store_true",
                         help="Restore pale dark Gantt bands; theme fidelity must fail after text contrast passes")
+    parser.add_argument("--negative-layout-control", choices=("note-overflow", "gantt-padding", "responsive-overflow", "small-text"),
+                        help="Inject a rendered geometry regression; the browser gate must fail")
     args = parser.parse_args()
     if not args.stem or Path(args.stem).name != args.stem or args.stem in (".", ".."):
         parser.error("stem must be a basename")
@@ -192,7 +205,8 @@ def main():
     manifest_path = args.output_dir / f"{args.stem}-render-manifest.json"
     manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
     subprocess.run(["node", str(Path(__file__).with_name("verify_timing_presentation.mjs")),
-                    str(Path(command).resolve()), str(manifest_path.resolve())], check=True,
+                    str(Path(command).resolve()), str(manifest_path.resolve()),
+                    *([args.negative_layout_control] if args.negative_layout_control else [])], check=True,
                    env={**os.environ, "TZ": display_zone.key})
 
 

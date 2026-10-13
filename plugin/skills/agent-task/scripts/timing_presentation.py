@@ -10,6 +10,7 @@ import argparse
 from datetime import datetime, timezone
 from io import BytesIO
 import json
+import math
 from pathlib import Path
 import re
 import sys
@@ -101,6 +102,20 @@ def compact_count(value):
     return str(value)
 
 
+def elapsed_duration(seconds):
+    """Display an observed duration, truncating fractions without inventing zero."""
+    if seconds is None:
+        return "unavailable"
+    if type(seconds) not in (int, float) or (type(seconds) is float and not math.isfinite(seconds)) or seconds < 0:
+        raise ValueError("duration must be finite nonnegative seconds or null")
+    if 0 < seconds < 1:
+        return "<1s"
+    hours, remainder = divmod(int(seconds), 3600)
+    minutes, whole_seconds = divmod(remainder, 60)
+    return " ".join(f"{value}{unit}" for value, unit in
+                    ((hours, "h"), (minutes, "m"), (whole_seconds, "s")) if value) or "0s"
+
+
 def phase_usage(input_tokens=None, output_tokens=None, cached_input_tokens=None):
     counts = (input_tokens, output_tokens, cached_input_tokens)
     formatted = [compact_count(count) for count in counts]
@@ -132,6 +147,39 @@ def mermaid_text(value, wrap=48):
                                for char in line) for line in lines)
 
 
+def observed_mode_note(mode, duration_seconds, usage, *, partial=False):
+    """Format supplied window observations; never imply direct mode attribution.
+
+    Missing fields remain unavailable. Callers must document the window boundaries
+    and attribution limits alongside the diagram; this formatter cannot prove them.
+    """
+    if not isinstance(mode, str) or not mode.strip() or any(ord(char) < 32 for char in mode):
+        raise ValueError("mode must be nonempty single-line text")
+    if type(partial) is not bool:
+        raise ValueError("partial must be a boolean")
+    fields = {"input_tokens", "output_tokens", "cached_input_tokens", "total_tokens",
+              "cache_write_input_tokens", "reasoning_output_tokens"}
+    if usage is None:
+        usage = {}
+    if not isinstance(usage, dict) or set(usage) - fields:
+        raise ValueError("usage must contain canonical token counts or be null")
+    for value in usage.values():
+        compact_count(value)
+    total = usage.get("total_tokens")
+    total_label = compact_count(total)
+    parts = phase_usage(**{field: usage.get(field) for field in
+                           ("input_tokens", "output_tokens", "cached_input_tokens")})
+    input_tokens, output_tokens = usage.get("input_tokens"), usage.get("output_tokens")
+    if total is not None and input_tokens is not None and output_tokens is not None and total != input_tokens + output_tokens:
+        raise ValueError("total tokens must equal input plus output when all are available")
+    duration = elapsed_duration(duration_seconds)
+    duration = "duration unavailable" if duration_seconds is None else duration
+    observation = " observed (partial)" if partial else ""
+    total_text = "total unavailable" if total is None else f"{total_label} total reported within observed window"
+    return "<br/>".join(mermaid_text(line, wrap=0) for line in
+                        (f"{mode} — {duration}{observation} | {total_text}", parts))
+
+
 def mermaid_config(kind, theme="inherit", layout=None):
     """Pair box colors with text; keep broad surfaces and unboxed ink themed."""
     if kind not in ("gantt", "sequence", "flowchart") or theme not in ("inherit", "light", "dark"):
@@ -143,15 +191,16 @@ def mermaid_config(kind, theme="inherit", layout=None):
                      "activeTaskBkgColor": "#dbeafe", "activeTaskBorderColor": "#334155",
                      "doneTaskBkgColor": surface, "doneTaskBorderColor": border}
         # [class] outranks Mermaid's compound state selectors only for outside labels.
-        css = (".grid .tick text { transform: rotate(-45deg); transform-origin: 0 0; "
+        css = (".grid .tick text { font-size: 16px; transform: rotate(0deg); transform-origin: 0 0; "
                "text-anchor: end !important; } .taskText { font-weight: 600; } "
                "text.taskTextOutsideLeft[class], text.taskTextOutsideRight[class] "
                "{ fill: inherit !important; }")
-        settings = dict(useWidth=1400, leftPadding=360, rightPadding=90, barHeight=30,
-                        barGap=14, topPadding=80, fontSize=16, sectionFontSize=16, useMaxWidth=False)
+        settings = dict(useWidth=1400, leftPadding=300, rightPadding=40, barHeight=24,
+                        barGap=12, topPadding=56, fontSize=16, sectionFontSize=16,
+                        bottomMarginAdj=0, useMaxWidth=True)
         bounds = dict(useWidth=(800, 6000), leftPadding=(160, 2000), rightPadding=(40, 400),
                       barHeight=(24, 100), barGap=(8, 100), topPadding=(40, 200),
-                      fontSize=(14, 32), sectionFontSize=(14, 32))
+                      fontSize=(12, 32), sectionFontSize=(12, 32), bottomMarginAdj=(0, 200))
     elif kind == "sequence":
         variables = {"actorBkg": surface, "actorBorder": border, "actorTextColor": ink,
                      "noteBkgColor": "#fef3c7", "noteBorderColor": "#92400e", "noteTextColor": ink,
@@ -162,10 +211,11 @@ def mermaid_config(kind, theme="inherit", layout=None):
                "marker[id$=-sequencenumber] circle { fill: #1d4ed8 !important; stroke: none !important; r: 10px; } "
                ".sequenceNumber { fill: #ffffff !important; font-size: 18px !important; "
                "font-weight: 700 !important; stroke: none !important; }")
-        settings = dict(actorFontWeight=600, noteFontWeight=600, boxMargin=24,
-                        actorMargin=75, messageMargin=45, wrap=True, useMaxWidth=False)
-        bounds = dict(width=(150, 600), height=(65, 200), boxMargin=(24, 100),
-                      noteMargin=(10, 100), messageMargin=(35, 100), actorMargin=(50, 200))
+        settings = dict(actorFontWeight=600, noteFontWeight=600, boxMargin=8,
+                        actorMargin=28, messageMargin=28, width=125, noteMargin=16,
+                        mirrorActors=False, wrap=True, useMaxWidth=True)
+        bounds = dict(width=(125, 600), height=(65, 200), boxMargin=(8, 100),
+                      noteMargin=(10, 100), messageMargin=(28, 100), actorMargin=(28, 200))
     else:
         variables = {"primaryColor": surface, "primaryBorderColor": border, "primaryTextColor": ink}
         css = (".node rect, .node polygon, .node path { fill: #f1f5f9 !important; stroke: #475569 !important; } "
@@ -175,8 +225,12 @@ def mermaid_config(kind, theme="inherit", layout=None):
         bounds = dict(wrappingWidth=(180, 600), nodeSpacing=(30, 200), rankSpacing=(40, 200))
     if layout is not None:
         if not isinstance(layout, dict):
-            raise ValueError("layout must be an object of bounded numeric overrides")
+            raise ValueError("layout must be an object of bounded numeric or supported boolean overrides")
         for name, value in layout.items():
+            boolean_names = {"useMaxWidth", "mirrorActors"} if kind == "sequence" else {"useMaxWidth"}
+            if name in boolean_names and type(value) is bool:
+                settings[name] = value
+                continue
             if name not in bounds or type(value) is not int or not bounds[name][0] <= value <= bounds[name][1]:
                 raise ValueError("unknown or out-of-range diagram layout override")
             settings[name] = value

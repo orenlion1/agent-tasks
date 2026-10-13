@@ -34,8 +34,8 @@ statuses or project Jira.
 Invoke [analysis-processing.md](analysis-processing.md) once. It resolves configuration before
 private sources via `prepare_local_timing_analysis.py`, uses exact local bindings for usage, and
 controls start/cutoff/end, disabled/no-view outcomes, frozen reports, effective selected views,
-detailed sequence coverage, staged rendering and raw-byte/read-back checks. Stock selects Gantt
-and sequence. Missing usage or unsupported phase/step joins get precise reasons while supported
+summary mapping plus exhaustive detailed sequence coverage, staged rendering and raw-byte/read-back
+checks. Stock selects compact Gantt and a milestone sequence with local mode token observations. Missing usage or unsupported phase/step joins get precise reasons while supported
 timing still renders; no mandatory telemetry discovery or setup runs.
 
 Ordinary reruns reuse the frozen report and assets. An explicit historical validation writes a

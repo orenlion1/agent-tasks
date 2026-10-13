@@ -160,7 +160,7 @@ class SkillInstallersTest(unittest.TestCase):
         versioning = VERSIONING.read_text(encoding="utf-8")
 
         for phrase in (
-            "dedicated 42-file runtime distribution",
+            "dedicated 43-file runtime distribution",
             "repository-only maintenance files",
             "pristine reinstall",
         ):

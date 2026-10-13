@@ -4,7 +4,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 
-const [renderer, manifestPath] = process.argv.slice(2);
+const [renderer, manifestPath, negativeLayout] = process.argv.slice(2);
+assert.ok(!negativeLayout || ["note-overflow", "gantt-padding", "responsive-overflow", "small-text"].includes(negativeLayout));
 const require = createRequire(renderer);
 const { default: puppeteer } = await import(require.resolve("puppeteer"));
 const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
@@ -80,6 +81,16 @@ try {
       await document.fonts.ready;
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     });
+    await page.evaluate(({ kind, negativeLayout }) => {
+      if (kind === "sequence" && negativeLayout === "note-overflow") {
+        document.querySelector("rect.note").setAttribute("width", "50");
+      }
+      if (kind === "gantt" && negativeLayout === "gantt-padding") {
+        const svg = document.querySelector("svg");
+        const box = svg.viewBox.baseVal;
+        svg.setAttribute("viewBox", `${box.x} ${box.y} ${box.width} ${box.height + 300}`);
+      }
+    }, { kind: item.kind, negativeLayout });
     const evidence = await page.evaluate(axis => {
       const rect = element => element.getBoundingClientRect();
       const contains = (outer, inner) => inner.left >= outer.left - 1 && inner.right <= outer.right + 1 && inner.top >= outer.top - 1 && inner.bottom <= outer.bottom + 1;
@@ -101,6 +112,24 @@ try {
           if (!boxes.some(box => contains(box, rect(text)))) boxOverflow.push(text.textContent.trim());
         }
       }
+      const intersects = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
+        Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+      const messageNoteOverlap = [...svg.querySelectorAll(".messageText, .sequenceNumber")].filter(text =>
+        [...svg.querySelectorAll("rect.note")].some(note => intersects(rect(text), rect(note))))
+        .map(text => text.textContent.trim());
+      const messages = [...svg.querySelectorAll(".messageText")];
+      const messageOverlap = messages.filter((text, index) => messages.slice(index + 1).some(other =>
+        intersects(rect(text), rect(other)))).map(text => text.textContent.trim());
+      const numberMessageOverlap = [...svg.querySelectorAll(".sequenceNumber")].filter(number =>
+        messages.some(text => intersects(rect(number), rect(text)))).map(text => text.textContent.trim());
+      const ticks = [...svg.querySelectorAll(".grid .tick text")];
+      const tickOverlap = ticks.filter((text, index) => ticks.slice(index + 1).some(other =>
+        intersects(rect(text), rect(other)))).map(text => text.textContent.trim());
+      const visibleText = [...svg.querySelectorAll("text")].filter(text => rect(text).height > 0);
+      const bottomPadding = bounds.bottom - Math.max(...visibleText.map(text => rect(text).bottom));
+      const title = svg.querySelector(".titleText");
+      const firstTask = svg.querySelector("rect.task");
+      const titleTaskGap = title && firstTask ? rect(firstTask).top - rect(title).bottom : null;
       const rgb = value => value.match(/[\d.]+/g).map(Number);
       const blend = (foreground, background, opacity = 1) => foreground.slice(0, 3).map((value, index) => {
         const alpha = (foreground[3] ?? 1) * opacity;
@@ -141,6 +170,7 @@ try {
             x: tick.getScreenCTM().e, text: tick.querySelector("text").textContent.trim() })) };
       }
       return { width: bounds.width, height: bounds.height, outside, boxOverflow,
+        messageNoteOverlap, messageOverlap, numberMessageOverlap, tickOverlap, bottomPadding, titleTaskGap,
         numbers: styles(".sequenceNumber"), circles: styles("marker[id$='-sequencenumber'] circle"),
         actors: styles("text.actor, text.actor tspan"), notes: styles(".noteText, .noteText tspan"),
         actorBoxes: styles("rect.actor"), noteBoxes: styles("rect.note"),
@@ -167,7 +197,17 @@ try {
       `${item.name}/${item.theme}: exported canvas does not match the selected theme`);
     const ink = "rgb(17, 24, 39)";
     if (item.kind === "sequence") {
-      assert.deepEqual(evidence.numbers.map(value => Number(value.text)), Array.from({ length: 12 }, (_, i) => i + 1));
+      assert.deepEqual(evidence.numbers.map(value => Number(value.text)), Array.from({ length: 13 }, (_, i) => i + 1));
+      assert.equal(evidence.noteBoxes.length, 6);
+      assert.equal(evidence.actorBoxes.length, 6, "Compact diagram must not repeat actors at its foot");
+      assert.ok(evidence.width <= 1800 && evidence.height <= 1600, "Compact sequence grew beyond its fixture budget");
+      assert.deepEqual(evidence.messageNoteOverlap, [], "Sequence messages/numbers overlap notes");
+      assert.deepEqual(evidence.messageOverlap, [], "Sequence messages overlap each other");
+      assert.deepEqual(evidence.numberMessageOverlap, [], "Sequence numbers overlap messages");
+      const noteText = evidence.notes.map(note => note.text).join(" ");
+      for (const phrase of ["direct mode attribution unavailable", "observed (partial)",
+        "duration unavailable", "3.71M total reported within observed window", "3.68M input / 25.4k output / 3.57M cached"])
+        assert.ok(noteText.includes(phrase), `Missing usage note semantics: ${phrase}`);
       for (const number of evidence.numbers) {
         assert.equal(number.fill, "rgb(255, 255, 255)");
         assert.equal(number.size, "18px"); assert.equal(number.weight, "700"); assert.equal(number.stroke, "none");
@@ -182,6 +222,11 @@ try {
         item.theme === "dark" ? "rgb(211, 211, 211)" : "rgb(51, 51, 51)");
     } else if (item.kind === "gantt") {
       assert.equal(evidence.width, 1400);
+      assert.deepEqual(evidence.tickOverlap, [], "Horizontal Gantt clock labels overlap; adjust tick interval or width");
+      assert.ok(evidence.bottomPadding >= 0 && evidence.bottomPadding <= 55,
+        `Gantt bottom padding ${evidence.bottomPadding} exceeds compact budget`);
+      assert.ok(evidence.titleTaskGap >= 0 && evidence.titleTaskGap <= 35,
+        `Gantt title-to-bar gap ${evidence.titleTaskGap} exceeds compact budget`);
       assert.ok(evidence.sections.some(value => value.text.includes("DEMO-012")));
       assert.ok(evidence.sections.some(value => value.text.includes("DEMO-013")));
       assert.ok(evidence.sections.some(value => value.text.includes("DEMO-014")));
@@ -250,6 +295,33 @@ try {
         item.theme === "dark" ? "rgb(204, 204, 204)" : "rgb(51, 51, 51)");
     }
     await (await page.$("svg")).screenshot({ path: item.path.replace(/\.svg$/, ".png") });
+    if (["sequence", "gantt"].includes(item.kind)) {
+      await page.setViewport({ width: 900, height: 1200, deviceScaleFactor: 1 });
+      if (negativeLayout === "responsive-overflow") await page.evaluate(() => {
+        document.querySelector("svg").style.minWidth = "1400px";
+      });
+      if (negativeLayout === "small-text" && item.kind === "gantt") await page.evaluate(() => {
+        document.querySelectorAll("svg text").forEach(text => text.style.setProperty("font-size", "10px", "important"));
+      });
+      evidence.responsive = await page.evaluate(() => {
+        const svg = document.querySelector("svg").getBoundingClientRect();
+        return { width: svg.width, height: svg.height, viewport: innerWidth,
+          documentWidth: document.documentElement.scrollWidth,
+          textSizes: [...document.querySelectorAll("svg text")].filter(text => text.getBoundingClientRect().height > 0)
+            .map(text => { const matrix = text.getScreenCTM(); return {
+              text: text.textContent.trim(), effectiveFontPx: parseFloat(getComputedStyle(text).fontSize) * Math.hypot(matrix.a, matrix.b)
+            }; }) };
+      });
+      assert.ok(evidence.responsive.width <= 900 && evidence.responsive.documentWidth <= 900,
+        `${item.kind}/${item.theme}: responsive diagram overflows 900px viewport`);
+      assert.ok(Math.abs(evidence.responsive.width / evidence.responsive.height - evidence.width / evidence.height) < 0.01,
+        "Responsive diagram must preserve its aspect ratio");
+      if (item.kind === "gantt") for (const text of evidence.responsive.textSizes) {
+        assert.ok(text.effectiveFontPx >= 10,
+          `${item.kind}/${item.theme}: ${text.text} effective font ${text.effectiveFontPx.toFixed(2)}px is below 10px at 900px`);
+      }
+      await (await page.$("svg")).screenshot({ path: item.path.replace(/\.svg$/, "-900px.png") });
+    }
     results.push({ kind: item.kind, name: item.name, theme: item.theme, timezone: item.timezone,
       sourceTheme: item.sourceTheme, hostTheme: item.hostTheme, renderContext: item.renderContext ?? "export",
       browserPreference: item.browserPreference, diagramOrder: item.diagramOrder, ...evidence });

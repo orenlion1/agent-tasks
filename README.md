@@ -91,7 +91,7 @@ does not establish adoption.
 
 ## How the native plugin is packaged
 
-Codex and Claude install a dedicated 42-file runtime distribution under `plugin/` from both
+Codex and Claude install a dedicated 43-file runtime distribution under `plugin/` from both
 skills. Checked naming snapshots keep `agent-task` self-contained. CI excludes
 repository-only maintenance files and verifies a pristine reinstall. OpenCode 1.18 uses the per-skill fallback.
 
@@ -233,8 +233,9 @@ Analyze a log:
 Use $agent-task in timing-analysis mode for logs/LOG-simplify-modes.md
 ```
 
-The [processor](skills/agent-task/references/analysis-processing.md) preserves frozen reports/assets
-and its cutoff. Standalone analysis permits local writes only.
+The [processor](skills/agent-task/references/analysis-processing.md) renders compact Gantt and milestone
+sequence views with durations and local mode token observations. It preserves frozen reports/assets
+and cutoffs. Standalone analysis permits local writes only.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/TASK-FLOW-DIAGRAM-dark.png">

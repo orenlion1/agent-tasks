@@ -110,6 +110,11 @@ local timing views: retain observed timestamps and label exact field/population 
 unavailable rather than zero or an estimate. Usable attributable records preclude claiming wholly
 unavailable enrichment.
 
+Sequence enrichment uses [enrich_timing_sequence.py](../scripts/enrich_timing_sequence.py) after
+preparation. Its labeled observed-window totals group already-admitted task responses; they never
+relax admission or assert strict phase attribution. Mode notes do not enable the optional per-mode
+view. The [processor](analysis-processing.md) owns mapping, reconciliation and compact rendering.
+
 Timing analysis performs no AgentO11y discovery, diagnostics, login, or telemetry queries;
 local usage requires no telemetry tenant, context, or credentials. This path does not install
 telemetry tools, initiate authentication, or change credentials. This does not affect unrelated

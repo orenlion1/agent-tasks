@@ -122,6 +122,70 @@ class TimingPresentationTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             presentation.phase_usage(10, 1, 11)
 
+    def test_elapsed_durations_keep_partial_seconds_unavailable_and_hours_distinct(self):
+        for seconds, expected in ((None, "unavailable"), (0, "0s"), (0.4, "<1s"),
+                                  (73.645, "1m 13s"), (509, "8m 29s"),
+                                  (60, "1m"), (3600, "1h"), (8400.384, "2h 20m")):
+            with self.subTest(seconds=seconds):
+                self.assertEqual(expected, presentation.elapsed_duration(seconds))
+        for value in (True, -1, "60", float("nan"), float("inf")):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                presentation.elapsed_duration(value)
+
+    def test_observed_mode_note_preserves_meaning_and_escapes_each_generated_line(self):
+        usage = {"input_tokens": 3811382, "output_tokens": 18551,
+                 "cached_input_tokens": 3722624, "total_tokens": 3829933}
+        note = presentation.observed_mode_note("Spec", 509, usage)
+        self.assertIn("Spec — 8m 29s", note)
+        self.assertIn("3.83M total reported within observed window", note)
+        self.assertIn("3.81M input / 18.6k output / 3.72M cached", note)
+        six_fields = usage | {"cache_write_input_tokens": None, "reasoning_output_tokens": 12}
+        self.assertEqual(note, presentation.observed_mode_note("Spec", 509, six_fields))
+        for field in ("cache_write_input_tokens", "reasoning_output_tokens"):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                presentation.observed_mode_note("Spec", 509, six_fields | {field: True})
+        partial = presentation.observed_mode_note("Ship", 8400.384, usage, partial=True)
+        self.assertIn("2h 20m observed (partial)", partial)
+        missing = presentation.observed_mode_note("Init", None, None)
+        self.assertIn("duration unavailable", missing)
+        self.assertIn("total unavailable", missing)
+        self.assertNotIn("0", missing)
+        zero = presentation.observed_mode_note("Plan", 0, dict.fromkeys(usage, 0))
+        self.assertIn("0 total reported within observed window", zero)
+        hostile = presentation.observed_mode_note("Bad <script>; Note over A,B: injected", 1, usage)
+        self.assertNotIn("<script>", hostile)
+        self.assertNotIn("A,B:", hostile)
+        for patch in ({"total_tokens": 1}, {"cached_input_tokens": 4000000},
+                      {"input_tokens": True}):
+            with self.subTest(patch=patch), self.assertRaises(ValueError):
+                presentation.observed_mode_note("Spec", 509, {**usage, **patch})
+        for kwargs in ({"mode": ""}, {"mode": "Spec\nNote over A,B"}, {"partial": "yes"}):
+            with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
+                presentation.observed_mode_note(**{"mode": "Spec", "duration_seconds": 509,
+                                                   "usage": usage, **kwargs})
+
+    def test_compact_profiles_and_bounded_adjustments_keep_responsive_layouts(self):
+        gantt = presentation.mermaid_config("gantt")
+        expected = {"useWidth": 1400, "leftPadding": 300, "rightPadding": 40,
+                    "barHeight": 24, "barGap": 12, "topPadding": 56, "fontSize": 16,
+                    "sectionFontSize": 16, "bottomMarginAdj": 0, "useMaxWidth": True}
+        self.assertEqual(expected, gantt["gantt"])
+        self.assertIn("rotate(0deg)", gantt["themeCSS"])
+        self.assertIn("font-size: 16px", gantt["themeCSS"])
+        self.assertEqual(12, presentation.mermaid_config("gantt", layout={"fontSize": 12})["gantt"]["fontSize"])
+        sequence = presentation.mermaid_config("sequence")["sequence"]
+        for key, value in {"boxMargin": 8, "actorMargin": 28, "messageMargin": 28,
+                           "width": 125, "noteMargin": 16, "mirrorActors": False,
+                           "useMaxWidth": True}.items():
+            self.assertEqual(value, sequence[key])
+        self.assertEqual(18, presentation.mermaid_config("gantt", layout={"fontSize": 18})["gantt"]["fontSize"])
+        self.assertTrue(presentation.mermaid_config("sequence", layout={"mirrorActors": True})["sequence"]["mirrorActors"])
+        for kind, layout in (("gantt", {"fontSize": 11}), ("gantt", {"bottomMarginAdj": -1}),
+                             ("sequence", {"width": 124}), ("sequence", {"boxMargin": 7}),
+                             ("sequence", {"useMaxWidth": 1}), ("sequence", {"mirrorActors": "false"})):
+            with self.subTest(kind=kind, layout=layout), self.assertRaises(ValueError):
+                presentation.mermaid_config(kind, layout=layout)
+
     def test_issue_labels_preserve_recorded_title_key_and_missing_title(self):
         title = "Preserve Capitalization and the complete recorded issue title"
         label = presentation.issue_label("Task", title, "ABC-0902")
@@ -164,7 +228,7 @@ class TimingPresentationTest(unittest.TestCase):
         gantt = presentation.mermaid_config("gantt")
         self.assertEqual("#111827", gantt["themeVariables"]["taskTextColor"])
         self.assertEqual("#dbeafe", gantt["themeVariables"]["taskBkgColor"])
-        self.assertEqual(360, gantt["gantt"]["leftPadding"])
+        self.assertEqual(300, gantt["gantt"]["leftPadding"])
         flow = presentation.mermaid_config("flowchart")
         self.assertIn(".node .label span", flow["themeCSS"])
         self.assertIn(".node .label text", flow["themeCSS"])
@@ -179,7 +243,7 @@ class TimingPresentationTest(unittest.TestCase):
         self.assertEqual("#ffffff", config["themeVariables"]["sequenceNumberColor"])
         self.assertEqual(600, config["sequence"]["actorFontWeight"])
         self.assertEqual(600, config["sequence"]["noteFontWeight"])
-        self.assertGreaterEqual(config["sequence"]["boxMargin"], 24)
+        self.assertEqual(config["sequence"]["boxMargin"], 8)
 
     def test_gantt_keeps_broad_surfaces_and_outside_text_with_selected_theme(self):
         for theme in ("inherit", "light", "dark"):

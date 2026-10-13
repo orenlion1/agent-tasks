@@ -8,9 +8,11 @@ this gate; enabled new reports and explicitly authorized repairs do.
 
 import argparse
 from datetime import datetime
+import json
 from pathlib import Path
 import re
 import sys
+from urllib.parse import unquote, urlsplit
 
 
 START = "<!-- agent-task-timing-analysis:start -->"
@@ -443,11 +445,131 @@ def validate_sequence_coverage(source, raw_source=None):
         raise ValueError("Sequence omits, reorders, or mislabels a pre-cutoff skill invocation")
 
 
+def _summary_duration_matches(label, previous, instant):
+    """Compare whole-second display durations, including compact +8m29s labels."""
+    parts = re.split(r" [-—] ", label, maxsplit=1)
+    if len(parts) != 2 or not parts[1].strip():
+        return False
+    gap = parts[0]
+    if previous is None:
+        return gap == "Start"
+    seconds = (instant - previous).total_seconds()
+    if seconds <= 0:
+        return seconds == 0 and gap == "Same recorded time"
+    if seconds < 1:
+        return gap.removeprefix("+") == "<1s"
+    match = re.fullmatch(r"\+?(?:(\d+)h\s*)?(?:(\d+)m\s*)?(?:(\d+)s)?", gap)
+    return bool(match and any(match.groups()) and
+                sum(int(value or 0) * scale for value, scale in
+                    zip(match.groups(), (3600, 60, 1))) == int(seconds))
+
+
+def _inventory_with_resolved_links(rows, report_path):
+    """Rebasing a report may change source hrefs, but never evidence identity."""
+    if report_path is None:
+        return rows
+    def resolve_link(match):
+        target = urlsplit(match.group(2).strip("<>"))
+        if target.scheme or target.netloc:
+            return match.group(0)
+        path = (Path(report_path).parent / unquote(target.path)).resolve().as_uri()
+        suffix = ("?" + target.query if target.query else "") + ("#" + target.fragment if target.fragment else "")
+        return f"[{match.group(1)}]({path}{suffix})"
+    return [{**row, "Source": re.sub(r"\[([^\]\n]+)\]\(([^)\n]+)\)", resolve_link, row["Source"])}
+            for row in rows]
+
+
+def validate_sequence_summary(source, detailed_source, mapping, raw_source=None, *,
+                              source_path=None, detailed_path=None):
+    """Validate displayed milestones against an independently exhaustive detail.
+
+    Mapping indices are one-based occurrences in the full inventory, never IDs
+    inferred from labels. This does not judge which milestones matter or whether
+    a prose label accurately summarizes its mapped evidence.
+    """
+    if (not isinstance(mapping, dict) or set(mapping) != {"schema", "milestones"}
+            or mapping["schema"] != "agent-task-sequence-summary/v1"
+            or not isinstance(mapping["milestones"], list) or not mapping["milestones"]):
+        raise ValueError("Invalid sequence summary mapping schema or milestones")
+    cutoff, view, block, after_block = _sequence_view(source)
+    detail_cutoff, detail_view, _, detail_after = _sequence_view(detailed_source)
+    if cutoff != detail_cutoff:
+        raise ValueError("Summary and exhaustive sequence frozen cutoffs differ")
+    validate_sequence_coverage(detailed_source, raw_source=source if raw_source is None else raw_source)
+    rows = _sequence_inventory(view, after_block)
+    if (source_path is None) != (detailed_path is None):
+        raise ValueError("Summary inventory comparison requires both report paths or neither")
+    if _inventory_with_resolved_links(rows, source_path) != _inventory_with_resolved_links(
+            _sequence_inventory(detail_view, detail_after), detailed_path):
+        raise ValueError("Summary must retain the exhaustive sequence's full event inventory")
+    participants, arrows = _sequence_arrows(block)
+    if len(arrows) != len(mapping["milestones"]):
+        raise ValueError("Summary arrows and mapped milestones have different counts")
+    # Metadata may contain IDs; only visible diagram content is restricted.
+    display = "\n".join(line for line in block.splitlines()
+                        if not line.lstrip().startswith("%%"))
+    if re.search(r"\b\d{1,2}:\d{2}(?::\d{2})?\b|\b\d{4}-\d{2}-\d{2}T", display):
+        raise ValueError("Summary diagram must display durations, not clock timestamps")
+    if re.search(r"\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b|"
+                 r"\b(?:(?:parent|child)[ _-]+)?invocation[ _-]+ids?\b", display, re.I):
+        raise ValueError("Summary diagram must omit invocation IDs")
+    used = set()
+    previous_index, previous_instant = 0, None
+    for milestone, (actor, target, label) in zip(mapping["milestones"], arrows):
+        if (not isinstance(milestone, dict)
+                or set(milestone) != {"source_checkpoints", "observed_checkpoint"}):
+            raise ValueError("Each summary milestone requires source and observed checkpoints")
+        indices = milestone["source_checkpoints"]
+        anchor = milestone["observed_checkpoint"]
+        if (not isinstance(indices, list) or not indices
+                or any(type(index) is not int or not 1 <= index <= len(rows) for index in indices)
+                or indices != sorted(set(indices)) or used.intersection(indices)
+                or type(anchor) is not int or anchor not in indices
+                or anchor <= previous_index):
+            raise ValueError("Invalid, duplicate, or unordered summary source checkpoints")
+        # Grouped observations cannot claim evidence recorded after their anchor.
+        if indices[-1] > anchor:
+            raise ValueError("Summary milestone includes a source checkpoint after its observation")
+        row = rows[anchor - 1]
+        if (actor not in participants or target not in participants
+                or row["Participants"].strip("`") != f"{actor}->>{target}"):
+            raise ValueError("Summary arrow participants differ from its observed checkpoint")
+        instant = _aware_instant(row["Exact instant"])
+        if not _summary_duration_matches(label, previous_instant, instant):
+            raise ValueError("Summary duration does not match preceding displayed milestone")
+        used.update(indices)
+        previous_index, previous_instant = anchor, instant
+
+
+def _require_detail_link(source, log_path, detailed_path):
+    """Require the verified local detail to be reachable from the summary view."""
+    _, view, _, _ = _sequence_view(source)
+    prose = "\n".join(visible_lines(view))
+    prose = re.sub(r"(`+).*?\1", "", prose, flags=re.S)
+    for target in re.findall(r"(?<!!)\[[^\]\n]+\]\(([^)\n]+)\)", prose):
+        parsed = urlsplit(target.strip("<>"))
+        if not parsed.scheme and not parsed.netloc and not parsed.query:
+            candidate = log_path.parent / unquote(parsed.path)
+            if candidate.resolve() == detailed_path.resolve():
+                return
+    raise ValueError("Summary requires a visible Markdown link to its verified local exhaustive sequence")
+
+
 def validate_report(source, observed_modes=(), sequence_coverage=False, *, selected_views=None,
-                    raw_source=None):
+                    raw_source=None, sequence_summary=None, detailed_source=None,
+                    source_path=None, detailed_path=None):
     """Return independently observed modes, or raise ValueError on invalid content."""
     sections, scoped, all_paragraphs = report_sections(source, selected_views=selected_views)
     check_pairs(sections)
+    if (sequence_summary is None) != (detailed_source is None):
+        raise ValueError("Sequence summary requires both a mapping and exhaustive detail")
+    if sequence_summary is not None:
+        if sequence_coverage:
+            raise ValueError("Sequence summary and exhaustive sequence coverage are separate gates")
+        if "Evidence-driven sequence" not in sections:
+            raise ValueError("Sequence summary requires the sequence view to be selected")
+        validate_sequence_summary(source, detailed_source, sequence_summary, raw_source=raw_source,
+                                  source_path=source_path, detailed_path=detailed_path)
     if sequence_coverage:
         if "Evidence-driven sequence" not in sections:
             raise ValueError("Sequence coverage requires the sequence view to be selected")
@@ -505,15 +627,30 @@ def main(argv=None):
                         help="Add a mode verified from independent local evidence; never narrows table evidence")
     parser.add_argument("--sequence-coverage", action="store_true",
                         help="Check the pre-cutoff event inventory and raw skill invocation coverage")
+    parser.add_argument("--sequence-summary", type=Path,
+                        help="Validate compact milestone mapping JSON and its exhaustive linked detail")
+    parser.add_argument("--detailed-sequence", type=Path,
+                        help="Full sequence report for --sequence-summary; raw coverage remains mandatory")
     parser.add_argument("--view", action="append", choices=VIEWS,
                         help="Select each enabled view explicitly; omitted preserves historical six-view validation")
     parser.add_argument("--raw-log", type=Path,
                         help="Read raw invocation evidence from the original marked or canonical unmarked log")
     args = parser.parse_args(argv)
     try:
-        modes = validate_report(args.log.read_text(encoding="utf-8"), args.observed_mode,
+        if bool(args.sequence_summary) != bool(args.detailed_sequence):
+            raise ValueError("--sequence-summary and --detailed-sequence must be supplied together")
+        source = args.log.read_text(encoding="utf-8")
+        if args.detailed_sequence:
+            _require_detail_link(source, args.log, args.detailed_sequence)
+        modes = validate_report(source, args.observed_mode,
                                 sequence_coverage=args.sequence_coverage, selected_views=args.view,
-                                raw_source=args.raw_log.read_text(encoding="utf-8") if args.raw_log else None)
+                                raw_source=args.raw_log.read_text(encoding="utf-8") if args.raw_log else None,
+                                sequence_summary=json.loads(args.sequence_summary.read_text(encoding="utf-8"))
+                                if args.sequence_summary else None,
+                                detailed_source=args.detailed_sequence.read_text(encoding="utf-8")
+                                if args.detailed_sequence else None,
+                                source_path=args.log if args.detailed_sequence else None,
+                                detailed_path=args.detailed_sequence)
     except (OSError, UnicodeError, ValueError) as error:
         print(f"Timing Analysis content invalid: {error}", file=sys.stderr)
         return 1

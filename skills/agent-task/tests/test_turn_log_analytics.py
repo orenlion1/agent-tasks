@@ -254,15 +254,15 @@ class TurnLogAnalyticsContractTest(unittest.TestCase):
             with self.subTest(marker=marker):
                 self.assertEqual(1, timing.count(marker))
 
-    def test_gantt_view_uses_compact_labels_spacious_layout_and_angled_time_axis(self) -> None:
+    def test_gantt_view_uses_compact_layout_and_preserves_historical_axis_evidence(self) -> None:
         contract = normalized(CONTRACT).lower()
         for phrase in (
             "compact gantt labels",
             "gantt init directive",
             "adjacent phase table",
-            "wide gantt layout",
-            "angled time-axis labels",
-            "do not overlap or truncate",
+            "compact responsive layout",
+            "measured label gutters and bottom padding",
+            "without overlap or truncation",
         ):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, contract)

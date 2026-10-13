@@ -176,7 +176,7 @@ original scope, cutoff, completion endpoint and all raw bytes under the
 Resolve [configuration](timing-analysis.md) read-only and apply `effective_views` before any source
 read or usage collection. Disabled views produce no charts or enrichment; master-disabled/all-view-
 disabled analysis keeps raw logging/completion metadata with an explicit skip. Stock selects the
-Gantt and detailed sequence only. Use `prepare_local_timing_analysis.py` and `collect_local_usage.py`
+compact Gantt and milestone sequence with linked exhaustive detail only. Use `prepare_local_timing_analysis.py` and `collect_local_usage.py`
 under [analysis-processing.md](analysis-processing.md); no mandatory AgentO11y setup, query or
 credential diagnostics. Missing local usage leaves supported local timing views available with
 specific field gaps. Never generate default R1–R10 or invocation charts merely because data exists.
@@ -202,7 +202,8 @@ or next measurement. Historical disabled views stay frozen on ordinary reruns. R
 view's local portion when supported, with unavailable source fields clearly labeled.
 
 Task usage counts admitted whole responses observed through the cutoff even if response start is
-absent. Mode/phase/step attribution instead requires complete response boundaries and a verified
+absent. Sequence notes may separately show clearly labeled observed-window totals under the shared
+processor; they never establish phase attribution. Mode/phase/step attribution instead requires complete response boundaries and a verified
 canonical leaf join. Never prorate usage across events or infer execution duration from response
 completion, tool calls, or an unobserved gap; unsupported execution is unavailable, never zero.
 
@@ -214,13 +215,14 @@ Keep token usage as usage units, not cost. Do not infer causal quality, producti
 
 Render-test every Mermaid diagram generated for selected views. Use compact Gantt labels with full
 lifecycle/ticket identity, a Gantt init directive, exact source endpoints in an adjacent phase table,
-a wide Gantt layout and angled time-axis labels so timestamps do not overlap or truncate. Apply the
+compact responsive layout with measured label gutters and bottom padding. Fit ticks without
+overlap or truncation; rotate them only when the rendered axis needs it. Apply the
 [shared presentation helper and gate](analysis-processing.md#shared-presentation) for OS timezone,
 preceding-checkpoint intervals, full labels, escaping/wrapping, paired colors and light/dark inspection.
 Verify theme fidelity separately from contrast, inherited host theme behavior, matching export
-backgrounds and intentional small paired boxes. The detailed sequence preserves every material
-pre-cutoff event/skill, observed participant and
-source anchor; simplification never removes raw evidence. Preserve frozen cutoffs and existing assets
+backgrounds and intentional small paired boxes. The main sequence shows key milestones, elapsed
+gaps and mode token observations. Its linked detailed sequence preserves every material pre-cutoff
+event/skill, observed participant and source anchor; simplification never removes raw evidence. Preserve frozen cutoffs and existing assets
 on ordinary reruns; original raw bytes never change.
 
 ## Timing Analysis Configuration

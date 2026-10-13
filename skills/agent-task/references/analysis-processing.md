@@ -5,9 +5,8 @@ Paths: apply [effective locations](workflow-artifact-naming.md); literals below 
 This agent-executed workflow serves both entry points: standalone `timing-analysis` and automatic
 `ship`/`build-all` Batch Closure. The local preparation and presentation helpers supply evidence and
 formatting; the agent stages, reviews, renders, validates, and publishes the selected report.
-Use `logs/LOG-simplify-ticket-headers.md` as a historical example of sequence detail, full ticket
-labels and bounded render evidence. Reuse its presentation decisions, never its IDs, values,
-participants, or historical six-view selection.
+Use `logs/LOG-simplify-timing-analysis.md` as a historical example of compact charts and local
+usage enrichment. Reuse its presentation principles, never its IDs, values, participants or cutoff.
 
 ## Analysis Invocation
 
@@ -144,21 +143,29 @@ stock two-view profile, set `CANDIDATE_LOG` to the staged candidate outside the 
 `SELECTED_LOG` to the published report; `RAW_LOG` names its unchanged original raw source. For an
 in-place new report, `--raw-log` may be omitted when that candidate contains its own raw evidence.
 
+For a concise sequence, set `SEQUENCE_MAPPING` to its source mapping and `DETAILED_SEQUENCE`
+to the linked exhaustive report. Both are staged with the candidate. Run the same check again
+against saved paths after publication:
+
 ```sh
 python3 "$AGENT_TASK_SKILL_ROOT/scripts/validate_timing_analysis.py" --log "$CANDIDATE_LOG" \
   --view 'End-to-end Gantt timeline' --view 'Evidence-driven sequence' \
-  --sequence-coverage --raw-log "$RAW_LOG"
-python3 "$AGENT_TASK_SKILL_ROOT/scripts/validate_timing_analysis.py" --log "$SELECTED_LOG" \
-  --view 'End-to-end Gantt timeline' --view 'Evidence-driven sequence' \
-  --sequence-coverage --raw-log "$RAW_LOG"
+  --sequence-summary "$SEQUENCE_MAPPING" --detailed-sequence "$DETAILED_SEQUENCE" --raw-log "$RAW_LOG"
 ```
 
-Repeat `--view` only for effective selected task-wide headings. Add `--sequence-coverage` only when
-sequence is selected; its event inventory, timed arrows, declared participants and pre-cutoff skill
-coverage must pass. Legacy calls without `--view` retain the six historical required views; they do
-not change new selection defaults or retrofit ordinary frozen reports. Disabled analysis and frozen
-reuse skip new-content generation. Structural success does not prove semantic truth: review exact
-sources and interpretations too. A failed validation blocks publication and leaves assets unchanged.
+Repeat `--view` only for effective selected task-wide headings. An exhaustive selected sequence
+uses `--sequence-coverage --raw-log "$RAW_LOG"` directly instead of the summary flags. Summary
+validation requires full coverage on its detailed dependency; it never waives that gate. The
+mapping is `agent-task-sequence-summary/v1` with `milestones`, each containing ordered
+`source_checkpoints` (original inventory row numbers) and an `observed_checkpoint` selected from
+them. Map every displayed arrow once; compute its gap from the preceding displayed anchor.
+Preserve the full inventory and cutoff in both reports. Review the meaning of each summary label
+against its sources as well as the mechanical mapping.
+
+Legacy calls without `--view` retain the six historical required views; they do not change new
+selection defaults or retrofit frozen reports. Disabled analysis and frozen reuse skip new-content
+generation. Structural success does not prove semantic truth: review exact sources and
+interpretations too. A failed validation blocks publication and leaves assets unchanged.
 
 ### Shared Presentation
 
@@ -191,9 +198,14 @@ to place before `gantt`, `sequenceDiagram`, or `flowchart`. Repeat with the appr
 For explicit exports, select the requested Mermaid theme and a matching explicit canvas background;
 for example, Mermaid CLI uses `-t default -b '#ffffff'` for light and
 `-t dark -b '#0b1220'` for dark. A transparent SVG does not set the surrounding page's background.
-Numeric `layout` overrides are bounded per diagram. Start Gantt at width 1400 and left padding 360;
-increase space and adjust wrapping for the actual longest label. Never clip or abbreviate a title
-to fit a fixed width. A missing recorded title is `null` and displays `title unavailable`.
+Numeric `layout` overrides are bounded per diagram; supported boolean overrides are explicit.
+Start with the helper's compact defaults: Gantt width 1400, left padding 300, right padding 40,
+24px bars, 12px gaps and no extra bottom margin. Reduce unused title-to-bar and bottom-frame space;
+fit horizontal ticks first and rotate or thin ticks only when real labels collide. Size padding from
+rendered label extents and axis text, not a fixed large gutter. Keep responsive scaling and inspect
+at a 900px viewport, including a 10px minimum rendered text size for the shared Gantt fixture;
+increase width or padding only for demonstrated clipping/overlap. Never clip,
+shrink illegibly or abbreviate a title to fit a fixed width. A missing recorded title is `null` and displays `title unavailable`.
 
 Resolve the operating system's configured local timezone once per render using the helper's
 `resolve_os_timezone()`; use `local_timestamp()` for clock labels. Its optional CLI `timestamps`
@@ -219,23 +231,25 @@ sections and supporting tables. Resolve exact capitalization, titles and keys fr
 evidence. Remove the redundant E/T legend. Preserve original labels in tables; use escaped labels
 for Mermaid, including punctuation, rather than inserting arbitrary recorded text as diagram syntax.
 
-Compute each sequence label from the preceding timed checkpoint. The first is `Start`; exact
+Compute each sequence label from the preceding timed checkpoint in that displayed diagram;
+a summary uses its preceding displayed milestone, not an omitted detail event. The first is `Start`; exact
 coincidences say `Same recorded time`, never zero operation runtime. Untimed arrows and notes do not reset
 the reference. Reject decreasing or timezone-naive checkpoints; separate compound timestamped messages
-into individual arrows. Display positive intervals at whole-second precision (truncate fractions,
+into individual detailed arrows. Display positive intervals at whole-second precision (truncate fractions,
 with `<1s` for a positive subsecond gap), while preserving fractional exact endpoints in the evidence
 table. Do not sum rounded display labels as exact totals or use cumulative task-start offsets.
-Keep provider actions distinct from read-backs, and explain in prose that elapsed intervals include
+Keep provider actions distinct from read-backs in the evidence, and explain in prose that elapsed intervals include
 unobserved gaps and do not establish service, tool or model runtime.
 
-When complete response-to-phase joins are proved, phase notes show counted responses followed by a second
-line of input, output and cached-input counts. Use millions with two decimals, thousands with one decimal and smaller counts exactly
+Mode notes distinguish strictly attributed usage from observed-window reports under
+[sequence enrichment](#local-sequence-enrichment). Show duration and total tokens, followed by a
+second line of input, output and cached-input counts; retain response counts in the adjacent table. Use millions with two decimals, thousands with one decimal and smaller counts exactly
 (for example, `3.68M input / 25.4k output / 3.57M cached`). Keep exact counts and coverage in the
 adjacent table. Missing source fields are `null`/unavailable, never fabricated zero; explicit zero remains
 zero, and cached input is a subset of input. Preserve phase boundaries and frozen subtotals.
-Remove redundant duration-definition and no-review-summary bars while retaining the duration
-explanation, timed polling/final-scan arrows, review-availability statements, phase usage notes and
-after-cutoff separator. Do not drop evidence to simplify presentation.
+Remove redundant duration-definition and no-review-summary bars; keep their necessary explanations
+in prose. The summary retains mode notes and key outcomes; detailed polling, final scans, review
+availability and after-cutoff boundaries remain in linked evidence.
 
 The shared directives pair boxed text `#111827` with explicit gray, blue or yellow fills and visible
 borders. Keep unboxed labels, arrows, and axes theme-appropriate; no blanket text-color override.
@@ -245,7 +259,9 @@ active/done bar styles would otherwise override it. Keep intentional small paire
 do not recolor all text, remove every fill, or force light panels across a dark chart.
 Exercise all four alternating section styles and short active/done bars when checking contrast.
 Sequence numbers use white 18px bold digits on blue radius-10 circles with no stroke; keep the
-quote-free marker selector, actor/note semibold layout settings and at least 24px box margin.
+quote-free marker selector and actor/note semibold text. Compact sequence defaults use 8px box
+margin, 28px actor/message margins, 125px actors and 16px note margin, with no repeated footer actors.
+Increase spacing only when rendered text or numbers collide.
 Number size and spacing must preserve message order without obscuring labels. Flowchart styling
 covers SVG text and HTML labels. The invocation renderer reuses the shared Gantt config while
 preserving its separate mode palette, width and exact-duration key.
@@ -282,31 +298,80 @@ they do not replace them or claim provider execution duration.
 
 ### Evidence-driven sequence
 
-The participant count follows the observed record, without a fixed count. Preserve every material pre-cutoff mode
-handoff, user decision, ticket transition, test, review request/submission, PR/CI/merge/closure action
-and its observed read-back. Separate local tests from GitHub Actions and agent-to-skill invocation
-from agent-to-provider actions. Include an inventory in raw chronological order:
+Use a concise main diagram of key workflow milestones: observed mode outcomes, major delivery
+transitions, meaningful failures/recovery and the frozen cutoff. Choose milestones from the evidence;
+the participant count follows the observed record, with no fixed arrow or participant count. Omit parent/child invocation IDs from visible labels,
+retaining them in raw evidence and machine-readable provenance. Use duration labels rather than clock
+timestamps. Notes report mode duration and token usage or the exact unavailable reason, including
+init when requested but unobserved. Render total usage and latest root context once, separately.
+
+Preserve the full checkpoint table and a linked detailed sequence/report with every material
+pre-cutoff mode handoff, user decision, ticket transition, test, review request/submission,
+PR/CI/merge/closure action and read-back. The table remains in raw chronological order:
 
 `Checkpoint | Exact instant | Source | Participants | Gap from preceding timed checkpoint`
 
-Record each event's source anchor, actor, target, interaction and disposition. Every timed arrow
-has its own inventory row and preceding-timed-checkpoint gap. Same-time events remain separate;
-untimed observations do not reset the clock. Each pre-cutoff skill event gets its own agent-to-skill
-`invoke $exact-skill-name` arrow, including repeats, and distinct AgentSkills/AgentTasks routing.
-Do not invent skill execution/response arrows or elapsed runtime from invocation alone. Keep polling,
-final scans, and review availability. REST `201` proves request acceptance only, not a completed review. Preserve compound timestamps as separate observations. First timed
-observation and missing outcomes are named in adjacent prose. For totals/coverage, exclude events after the frozen cutoff. Later closure may appear only
-below a clearly labeled separator and never changes frozen totals or skill coverage.
+Record source anchor, actor, target, interaction and disposition. Every detailed timed arrow has
+its own inventory row and preceding-checkpoint gap. Same-time events stay separate; untimed
+observations do not reset the clock. Each pre-cutoff skill event has an agent-to-skill
+`invoke $exact-skill-name` arrow, including repeats and distinct AgentSkills/AgentTasks routing.
+Keep local tests separate from GitHub Actions and skill invocations from provider actions. Never
+invent skill response/runtime; REST `201` proves request acceptance only. Preserve polling, final scans,
+review availability and compound timestamps in detail. For totals/coverage, exclude events after
+the frozen cutoff; later events appear only below a labeled separator and never change frozen totals. Validate the summary mapping and
+exhaustive dependency before and after publication.
 
-Use exact supported usage notes only when a complete response-to-step/phase join is proved. A
-Jira, GitHub, Copilot, tool or user arrow does not itself prove model usage. Never prorate tokens
-across an arrow or distribute a response by elapsed overlap. Unsupported phase/step usage is
-unavailable with its reason while admitted task aggregate remains available. Validate coverage
-against the original raw log before and after publication; do not collapse detail into summary bars.
+### Local sequence enrichment
+
+Use the packaged `scripts/enrich_timing_sequence.py` with the existing metadata-only preparation
+receipt and a source-backed checkpoint inventory. It reads neither private stores nor AgentO11y;
+it validates task identity, cutoff, deduplication and root/child admission before projecting usage.
+Set `PREPARED_USAGE` to the saved preparation JSON, `SEQUENCE_INVENTORY` to explicit events and
+mode windows, and `SEQUENCE_ENRICHMENT` to a resolved absolute output path in an existing
+staging directory without symlink ancestors:
+
+```sh
+python3 -B "$AGENT_TASK_SKILL_ROOT/scripts/enrich_timing_sequence.py" \
+  --prepared "$PREPARED_USAGE" --inventory "$SEQUENCE_INVENTORY" \
+  --output "$SEQUENCE_ENRICHMENT"
+```
+
+The inventory schema is `agent-task-timing-sequence-inventory/v1`: `task_artifact`, `cutoff`,
+`events` with `checkpoint`, `id`, `at`, `kind`, `mode`, `invocation_id`, and `mode_windows` with
+`id`, `mode`, `start_checkpoint`, `end_checkpoint`, `partial`. Optional `requested_modes` lists
+modes that must appear even when unavailable, such as init. Start events use `mode_started`; complete
+ends use `mode_ended`, while observed partial ends use `mode_handoff` or `analysis_cutoff`.
+Endpoints must share mode and invocation identity. Resolve these from explicit source boundaries; IDs are evidence, not chart labels. Select non-overlapping leaf windows, never parent
+envelopes that double-count children. A missing init window stays unavailable; pre-mode activity
+is not init. Repeated mode invocations aggregate only disjoint observed windows; preserve each leaf
+and partial status in metadata. Use `--checkpoint` repeatedly to select cumulative observations
+for displayed milestones; these observations are non-additive across checkpoints. The output
+`agent-task-timing-sequence-enrichment/v1` separates cumulative `notes`, `observed_mode_windows`,
+canonical `strict_phase_usage`, population `reconciliation`, field coverage and source hashes.
+`--baseline-summary` optionally checks a saved source-hash-bound task subtotal before publication.
+
+Keep two measures distinct. Strict phase/step attribution requires complete response boundaries
+and a proved canonical join; provider arrows, elapsed overlap and report timestamps cannot prove
+it. Never prorate tokens across an arrow. Observed-window totals instead count whole task-admitted responses by canonical `observed_at`
+within explicit mode windows. Label these notes "reported within observed window" and name the
+missing strict join. Never prorate or interpolate. Interior windows use `[start,end)`; a final
+window ending at the inclusive frozen cutoff includes exact-cutoff observations once. Preserve
+pre-mode, between-mode and post-mode residuals as unallocated, separate from recorded modes.
+
+Report exact input/output/cached/total, root/child counts, all supported token fields and available
+field denominators in the adjacent table/metadata. Missing fields and empty populations remain
+unavailable, while observed zero remains zero. Sum mode windows plus residuals once and reconcile
+to the admitted task population; raw cumulative snapshot comparisons remain separate. Keep
+same-record root context counts, capacity and percentages together with their observation age or
+source timestamp; they are never additive usage. Use `elapsed_duration` and `observed_mode_note`
+from the presentation helper for compact safe labels, retaining exact durations/endpoints/counts
+in evidence. Summary gaps are between displayed milestones; mode durations are their explicit
+observed spans, with partial intervals marked. Neither establishes action or model runtime.
 
 ### Optional views
 
-Per-mode usage is disabled by default; generate its view only when explicitly effective. Skill
+The separate Per-Mode Model Usage view is disabled by default; generate it only when explicitly
+effective. Mode notes belong to the selected sequence and do not enable that optional view. Skill
 invocation charts are disabled by default too; merely recorded skill events do not invoke
 `render_invocation_elapsed.py`. The legacy latency/review/totals views and R1–R10 are optional
 selections, not two-view pipeline dependencies. If enabled, preserve their source boundaries and
@@ -337,10 +402,11 @@ are non-additive when the parent already includes those children. Keep source ho
 observed metadata; do not infer host from a model name or infer an unknown model from examples.
 
 Task usage counts whole admitted responses observed through the cutoff even when response start
-is missing. Per-mode/phase and step joins require complete source response start/end plus canonical
+is missing. Strict per-mode/phase and step joins require complete source response start/end plus canonical
 leaf/window/step evidence; completion timestamp alone is insufficient. Boundary-crossing records
 are excluded from interval attribution, not prorated or guessed. Local native records without that
-join retain task aggregate and make only mode/phase/step fields unavailable. Historical missing
+join retain task aggregate and make strict mode/phase/step fields unavailable; the separately labeled
+observed-window measure does not supply that join. Historical missing
 canonical IDs likewise do not invalidate supported task response totals.
 
 Keep root and child context snapshots separate from request usage and separate from independent
