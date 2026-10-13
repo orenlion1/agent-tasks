@@ -18,22 +18,10 @@ It supports Codex, Claude Code, GitHub Copilot, and OpenCode.
 
 ## How a task flows
 
-```mermaid
-flowchart LR
-    subgraph lifecycle["agent-task lifecycle (this repo)"]
-        init --> spec --> plan --> ship
-    end
-    subgraph library["agent-skills (addyosmani)"]
-        s1[spec-driven-development]
-        s2[planning-and-task-breakdown]
-        s3[test-driven-development]
-        s4[code-review-and-quality]
-    end
-    spec -.->|routes| s1
-    plan -.->|routes| s2
-    ship -.->|routes| s3
-    ship -.->|routes| s4
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/HOW-A-TASK-FLOWS-dark.png">
+  <img alt="agent-task lifecycle (init, spec, plan, ship) routing to agent-skills engineering workflows" src="docs/diagrams/HOW-A-TASK-FLOWS-light.png">
+</picture>
 
 Each stage leaves durable evidence. See the [delivery routing diagram](docs/diagrams/TASK-FLOW-DIAGRAM.md).
 
