@@ -15,45 +15,32 @@ Use this reference only for `init`.
 - When the starting checkout contains unrelated work, create a task-owned temporary file named
   `TASK.md`, open that file, and later write its completed content into the resolved task worktree;
   leave the starting checkout unchanged.
-- Always open the draft or resumed task in the host's configured default text editor, including
-  when the request already supplies every mandatory input. Prefer `VISUAL`, then `EDITOR`. When
-  the selected command's executable is VS Code's `code`, normalize its window and wait flags and
-  launch it as `code --reuse-window --wait "<file>"`; preserve other configured flags while ensuring
-  exactly one `--reuse-window` and one `--wait`. For every other configured editor, use the selected
-  command as the waiting editor. When neither variable is configured, use the platform's waiting
-  text-file opener (`open -W -t` on macOS or the equivalent). Quote the path and do not place task
-  content in process arguments.
-- Launch the waiting editor in a tracked asynchronous job or tool session. As soon as the opener
-  starts, resolve the configured prerequisite blocks and run eligible prerequisite blocks
-  concurrently with the editor session; do not synchronously wait for the editor before starting
-  them. Retain handles for every task-owned job. Preflight output must not modify the open draft or
-  expose credentials.
-- Wait for both the editor and every concurrent preflight to finish before Resolve Identity. If the
-  editor finishes first, reread the saved file and await the preflights. If the preflights finish
-  first, await the editor. If the opener cannot report completion, pause until the user confirms
-  the file is saved. If a required configured preflight fails or timing policy is invalid, preserve
-  the saved draft and stop before identity resolution, checkout changes, or placeholder replacement.
-  Join or terminate every task-owned
-  job before returning. No task-owned background process may survive `init`.
+- Delegate opening the draft or resumed task to the [TASK editor contract](task-open-edit-close.md),
+  supplying that existing file as `TASK` and the inputs under Prerequisite Preflight below.
+  Its maintained local snapshot owns editor selection, concurrent checks, saved-file reread,
+  completion evidence and job cleanup; no sibling skill installation is needed.
+- Require successful barrier readiness before Inputs, Optional Intent Interview or Resolve Identity.
+  On failure, preserve the saved draft and stop before identity resolution, checkout changes, or
+  placeholder replacement. Init retains ownership of draft creation, interview, identity, checkout,
+  hydration and the later optional IDE launch; a barrier result supplies no later-phase authority.
 
 ## Prerequisite Preflight
 
-As soon as the editor opener is running, call the generic procedure in
-[prerequisites.md](prerequisites.md) with these inputs:
+Supply this complete prerequisite tuple to the TASK editor contract; its generic
+[prerequisites.md](prerequisites.md) procedure owns configuration validation and execution:
 
 - **Configuration:** `~/.config/agent-task/prerequisites.md`
 - **Stock:** [../assets/prerequisites.md](../assets/prerequisites.md)
 - **Ready anchor:** `editor-open`
 - **Required outputs:** `platform-source`, `platform-version`, `ticket-surface`
 
-`Configuration` is the only prerequisite source to execute. `Stock` may only create it when no
-filesystem entry exists at that path. Do not invoke the router during prerequisite execution;
-prerequisites verify its discovery only. Retain each preflight handle so the editor and all
-configured checks can be joined before Resolve Identity. A configuration error is a failed
-preflight.
+Do not invoke the router during prerequisite execution; prerequisites verify its discovery only.
+Require the declared outputs from a successful barrier before resolving task identity.
 
 After the waiting editor opener starts, also resolve the timing configuration read-only using
 [timing-analysis.md](timing-analysis.md), concurrently with the configured prerequisite preflight.
+Supply this as an additional caller-owned check: it applies to every init, depends only on
+`editor-open`, and must return a verified valid timing-policy result to the barrier.
 This validates settings only: init runs no timing telemetry diagnostics, local transcript discovery,
 token collection, or graph generation. Required checks continue using existing persistent prerequisite
 configurations; no hidden stock blocks are added or executed. `Configuration` remains the only

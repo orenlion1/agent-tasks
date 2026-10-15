@@ -28,6 +28,9 @@ KNOWN_HEADINGS = {
         "Inputs", "Materialize Configuration", "Validate Configuration",
         "Execute Configuration", "Authority and Remediation",
     },
+    "task-open-edit-close.md": {
+        "Inputs", "Open and Start Checks", "Wait for the Barrier", "Return and Failure",
+    },
     "planning.md": set(),
     "specification.md": set(),
     "ticket-statuses.md": {

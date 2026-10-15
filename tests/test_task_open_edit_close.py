@@ -89,6 +89,33 @@ class TaskOpenEditCloseTest(unittest.TestCase):
         for path in (SKILL / "SKILL.md", SKILL / "references/task-open-edit-close.md"):
             self.assertNotIn("~/.config/agent-task/", path.read_text(encoding="utf-8"))
 
+    def test_init_delegates_before_identity_without_owning_editor_selection(self) -> None:
+        initialization = (ROOT / "skills/agent-task/references/initialization.md").read_text()
+        delegation = initialization.index("[TASK editor contract](task-open-edit-close.md)")
+        self.assertLess(delegation, initialization.index("## Optional Intent Interview"))
+        self.assertLess(delegation, initialization.index("## Resolve Identity"))
+        draft = initialization.split("## Prerequisite Preflight", 1)[0]
+        for editor_detail in ("`VISUAL`", "`EDITOR`", "`open -W -t`", "exactly one `--wait`"):
+            self.assertNotIn(editor_detail, draft)
+        for caller_value in (
+            "`~/.config/agent-task/prerequisites.md`",
+            "[../assets/prerequisites.md](../assets/prerequisites.md)",
+            "**Ready anchor:** `editor-open`",
+            "**Required outputs:** `platform-source`, `platform-version`, `ticket-surface`",
+            "[timing-analysis.md](timing-analysis.md)",
+        ):
+            self.assertIn(caller_value, initialization)
+
+    def test_copied_lifecycle_resolves_both_canonical_contract_snapshots(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            copied = Path(temporary) / "agent-task"
+            shutil.copytree(ROOT / "skills/agent-task", copied)
+            self.assertFalse((copied.parent / "task-open-edit-close").exists())
+            for name in ("task-open-edit-close.md", "prerequisites.md"):
+                snapshot = copied / "references" / name
+                self.assertTrue(snapshot.is_file(), name)
+                self.assertEqual((SKILL / "references" / name).read_bytes(), snapshot.read_bytes())
+
 
 if __name__ == "__main__":
     unittest.main()

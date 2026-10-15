@@ -9,6 +9,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 INITIALIZATION = ROOT / "references" / "initialization.md"
+EDITOR_CONTRACT = ROOT / "references" / "task-open-edit-close.md"
 PREREQUISITES = ROOT / "references" / "prerequisites.md"
 STOCK_PREREQUISITES = ROOT / "assets" / "prerequisites.md"
 README = ROOT.parent / "README.md"
@@ -34,7 +35,7 @@ class InitializationPrerequisitesTest(unittest.TestCase):
         self.assertIn("invoke `using-agent-skills`", flat)
         self.assertIn("route to `interview-me`", flat)
         self.assertLess(
-            text.index("Wait for both the editor and every concurrent preflight to finish"),
+            text.index("Require successful barrier readiness"),
             text.index("## Optional Intent Interview"),
         )
         self.assertLess(
@@ -85,7 +86,7 @@ class InitializationPrerequisitesTest(unittest.TestCase):
             "**Required outputs:** `platform-source`, `platform-version`, `jira-surface`",
             flat,
         )
-        self.assertIn("the only prerequisite source to execute", flat)
+        self.assertIn("Existing configuration is the only source executed", normalized(EDITOR_CONTRACT))
         self.assertNotIn("## Agent Skills Prerequisites", initialization)
         self.assertNotIn("## Atlassian Prerequisites", initialization)
         for embedded_detail in (
@@ -389,14 +390,16 @@ class InitializationPrerequisitesTest(unittest.TestCase):
 
         self.assertLess(drafting, inputs)
         self.assertLess(inputs, identity)
-        self.assertIn("Always open the draft or resumed task", flat)
-        self.assertIn("If the editor finishes first, reread the saved file", flat)
+        self.assertIn("[TASK editor contract](task-open-edit-close.md)", flat)
+        contract = normalized(EDITOR_CONTRACT)
+        self.assertIn("Always open the supplied TASK", contract)
+        self.assertIn("If the editor finishes first, reread the saved file", contract)
         self.assertNotIn("do not open an editor", flat)
         self.assertNotIn("In a non-interactive session", flat)
 
     def test_init_reuses_the_current_vscode_window_and_retains_generic_fallback(self) -> None:
         initialization = INITIALIZATION.read_text(encoding="utf-8")
-        flat = normalized(INITIALIZATION)
+        flat = normalized(EDITOR_CONTRACT)
         draft = " ".join(initialization.split("## Prerequisite Preflight", 1)[0].split())
 
         self.assertIn('`code --reuse-window --wait "<file>"`', flat)
@@ -458,7 +461,7 @@ class InitializationPrerequisitesTest(unittest.TestCase):
         )[0]
 
         self.assertLess(
-            initialization.index("Wait for both the editor and every concurrent preflight to finish"),
+            initialization.index("Require successful barrier readiness"),
             initialization.index("## Resolve Identity"),
         )
         self.assertLess(
@@ -538,18 +541,18 @@ class InitializationPrerequisitesTest(unittest.TestCase):
     def test_editor_work_overlaps_preflight_and_all_work_is_joined(self) -> None:
         initialization = INITIALIZATION.read_text(encoding="utf-8")
         flat = normalized(INITIALIZATION)
-        editor = initialization.index("Always open the draft or resumed task")
+        editor = initialization.index("[TASK editor contract](task-open-edit-close.md)")
         prerequisite_preflight = initialization.index("## Prerequisite Preflight")
         identity = initialization.index("## Resolve Identity")
 
         self.assertLess(editor, prerequisite_preflight)
         self.assertLess(prerequisite_preflight, identity)
-        self.assertIn("run eligible prerequisite blocks concurrently", flat)
-        self.assertIn("do not synchronously wait for the editor before starting them", flat)
-        self.assertIn("Wait for both the editor and every concurrent preflight to finish", flat)
-        self.assertIn("before Resolve Identity", flat)
+        contract = normalized(EDITOR_CONTRACT)
+        self.assertIn("checks eligible together run concurrently", contract)
+        self.assertIn("not synchronously await editor closure before starting checks", contract)
+        self.assertIn("Require successful barrier readiness before Inputs, Optional Intent Interview or Resolve Identity", flat)
         self.assertIn("preserve the saved draft and stop before identity resolution", flat)
-        self.assertIn("No task-owned background process may survive `init`", flat)
+        self.assertIn("no task-owned job survives return", contract)
 
         if README.exists():
             readme = normalized(README)
