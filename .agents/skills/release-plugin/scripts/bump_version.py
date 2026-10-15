@@ -28,6 +28,8 @@ SKILL_PATHS = (
     "plugin/skills/agent-task/SKILL.md",
     "skills/workflow-artifact-naming/SKILL.md",
     "plugin/skills/workflow-artifact-naming/SKILL.md",
+    "skills/task-open-edit-close/SKILL.md",
+    "plugin/skills/task-open-edit-close/SKILL.md",
 )
 
 

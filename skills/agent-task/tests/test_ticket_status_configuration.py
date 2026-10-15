@@ -106,12 +106,12 @@ class TicketStatusConfigurationTest(unittest.TestCase):
         self.assertNotIn("Every `Done` row", flat)
         self.assertGreaterEqual(flat.count("`ticket-completed` configured target"), 3)
 
-    def test_versioning_uses_current_plugin_distribution_count(self) -> None:
+    def test_versioning_uses_maintained_plugin_allowlist(self) -> None:
         text = VERSIONING.read_text(encoding="utf-8")
-        self.assertNotIn("Scoped 18-file plugin", text)
-        plugin = ROOT.parents[1] / "plugin"
-        count = sum(path.is_file() for path in plugin.rglob("*"))
-        self.assertEqual(2, text.count(f"Scoped {count}-file plugin"))
+        self.assertNotRegex(text, r"Scoped \d+-file plugin")
+        self.assertEqual(2, text.count("Scoped allowlisted plugin runtime"))
+        self.assertIn("scripts/sync-plugin-dist.js", text)
+        self.assertIn("all canonical skills' allowlisted runtime files", text)
 
     def test_planning_and_shipping_load_configuration_before_ticket_work(self) -> None:
         for path in (PLANNING, SHIPPING):

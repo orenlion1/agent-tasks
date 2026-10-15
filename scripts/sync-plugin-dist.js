@@ -62,6 +62,10 @@ const files = [
   "skills/workflow-artifact-naming/agents/openai.yaml",
   "skills/workflow-artifact-naming/references/workflow-artifact-naming.md",
   "skills/workflow-artifact-naming/scripts/resolve_artifact_names.py",
+  "skills/task-open-edit-close/SKILL.md",
+  "skills/task-open-edit-close/agents/openai.yaml",
+  "skills/task-open-edit-close/references/task-open-edit-close.md",
+  "skills/task-open-edit-close/references/prerequisites.md",
 ];
 
 function snapshotDifferences(sourceRoot) {

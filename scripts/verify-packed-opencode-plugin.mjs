@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-const expectedIds = ["agent-task", "workflow-artifact-naming"];
+const expectedIds = ["agent-task", "workflow-artifact-naming", "task-open-edit-close"];
 const checkout = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 async function verify(packageDirectory) {
@@ -29,7 +29,7 @@ async function verify(packageDirectory) {
       },
     },
   });
-  assert.equal(registrations.length, expectedIds.length, "register both skills exactly once");
+  assert.equal(registrations.length, expectedIds.length, "register every skill exactly once");
   const ids = registrations.map((skill) => skill?.id);
   assert.equal(new Set(ids).size, ids.length, "duplicate skill registration");
   assert.deepEqual([...ids].sort(), [...expectedIds].sort(), "wrong registered skill IDs");

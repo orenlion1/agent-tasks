@@ -1,0 +1,6 @@
+interface:
+  display_name: "TASK Open/Edit/Close"
+  short_description: "Edit a TASK and await configured checks"
+  default_prompt: "Use $task-open-edit-close to open the supplied TASK for edits and return readiness after its editor and configured checks finish."
+policy:
+  allow_implicit_invocation: true
