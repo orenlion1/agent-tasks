@@ -24,13 +24,10 @@ The native `plugin/` distribution contains the allowlisted runtime files and ski
 evaluations, maintenance skills and user-owned `workflow-artifact-naming.json` are excluded.
 Generated local reference/helper snapshots let `agent-task` work without its sibling skill.
 
-Release `0.2.34` packages `agent-task` and `workflow-artifact-naming`. Historical published tag
-`0.2.30` contains only `agent-task`. After refreshing a cached install, verify both actual entries
-and runtime contents; version equality alone cannot establish adoption.
-
-The source addition `task-open-edit-close` is available only from a containing revision or current
-`main` after merge. Published tag `0.2.34` does not include this new skill. Verify the actual runtime
-and catalog entry even when its metadata shares the repository version.
+Release `0.2.35` packages all three skills. Historical tag `0.2.34` packages `agent-task` and
+`workflow-artifact-naming`; `0.2.30` contains only `agent-task`. After refreshing a cached install,
+verify all selected catalog entries and runtime contents; version equality alone cannot establish
+adoption.
 
 ### Codex
 
@@ -40,17 +37,15 @@ codex plugin add agent-tasks@agent-tasks
 codex plugin list --json
 ```
 
-Check the JSON list for `version: "0.2.34"`, `installed: true`, and `enabled: true`. In a new
-session, confirm `$agent-tasks:agent-task` and `$agent-tasks:workflow-artifact-naming` in the actual
-catalog. Refresh the Git marketplace, or remove the installed copy, with:
+Check the JSON list for `version: "0.2.35"`, `installed: true`, and `enabled: true`. In a new
+session, confirm `$agent-tasks:agent-task`, `$agent-tasks:workflow-artifact-naming`, and
+`$agent-tasks:task-open-edit-close` in the actual catalog. Refresh the Git marketplace, or remove
+the installed copy, with:
 
 ```bash
 codex plugin marketplace upgrade agent-tasks
 codex plugin remove agent-tasks@agent-tasks
 ```
-
-For an install from a revision containing the TASK editor skill, also confirm and use
-`$agent-tasks:task-open-edit-close` in the new session's catalog.
 
 **Historical evidence:** Codex CLI 0.153.4 was exercised with an isolated `CODEX_HOME`: it added the repository as a local
 marketplace, installed `agent-tasks@agent-tasks`, reported version `0.2.0`, and exposed the packaged
@@ -84,8 +79,7 @@ marketplace add, user-scope install and JSON read-back succeeded at version `0.2
 Current validation uses Claude Code 2.1.296; see the
 [validation report](../docs/reports/VALIDATION-workflow-artifact-naming.md) for component inventory,
 runtime parity and any observed gaps. In a new native-plugin session, use
-`/agent-tasks:agent-task` or `/agent-tasks:workflow-artifact-naming`.
-An install from a revision containing the TASK editor skill also exposes
+`/agent-tasks:agent-task`, `/agent-tasks:workflow-artifact-naming`, or
 `/agent-tasks:task-open-edit-close`.
 
 ### OpenCode
@@ -100,8 +94,8 @@ opencode plugin remove agent-tasks
 ```
 
 `opencode-plugin.mjs` registers the packaged skill IDs with the V2 `ctx.skill.transform` API and
-current `Skill.Info.path` field. V2 uses `@agent-task` and `@workflow-artifact-naming` mentions;
-a revision containing the TASK editor skill also registers `@task-open-edit-close`.
+current `Skill.Info.path` field. V2 uses `@agent-task`, `@workflow-artifact-naming`, and
+`@task-open-edit-close` mentions.
 These [plugin commands](https://opencode.ai/v2/docs/plugins#manage) require V2's `opencode` binary.
 **Historical evidence:** OpenCode 1.18.27 stable and its [plugin contract](https://opencode.ai/docs/plugins/)
 did not expose that V2 skill-registration API; the supported stable fallback is the per-skill `npx skills` route in
@@ -117,6 +111,7 @@ Install the skill globally for Codex with the open `skills` CLI:
 ```bash
 npx skills add orenlion1/agent-tasks --skill agent-task --global --agent codex --yes
 npx skills add orenlion1/agent-tasks --skill workflow-artifact-naming --global --agent codex --yes --copy
+npx skills add orenlion1/agent-tasks --skill task-open-edit-close --global --agent codex --yes --copy
 ```
 
 To inspect the available skills before installing:
@@ -129,7 +124,8 @@ The installer discovers each selected `skills/<name>/SKILL.md` from the GitHub r
 Codex's global skill scope. It does not depend on keeping a local clone at a fixed path.
 
 Start a new Codex session after installation so its skill catalog is refreshed. Use `/skills` to
-confirm selected entries, then invoke standalone `$agent-task` or `$workflow-artifact-naming`.
+confirm selected entries, then invoke standalone `$agent-task`, `$workflow-artifact-naming`, or
+`$task-open-edit-close`.
 
 ### Verify the installation
 
@@ -148,10 +144,12 @@ Install the skill globally for Claude Code with the same `skills` CLI:
 ```bash
 npx skills add orenlion1/agent-tasks --skill agent-task --global --agent claude-code --yes
 npx skills add orenlion1/agent-tasks --skill workflow-artifact-naming --global --agent claude-code --yes --copy
+npx skills add orenlion1/agent-tasks --skill task-open-edit-close --global --agent claude-code --yes --copy
 ```
 
 The installer discovers each selected folder under `skills/` and places it in Claude Code's global
-scope. Start a new session, then use standalone `/agent-task` or `/workflow-artifact-naming`.
+scope. Start a new session, then use standalone `/agent-task`, `/workflow-artifact-naming`, or
+`/task-open-edit-close`.
 
 ### Verify the installation
 
@@ -168,6 +166,7 @@ Install the skill globally for GitHub Copilot with the same `skills` CLI:
 ```bash
 npx skills add orenlion1/agent-tasks --skill agent-task --global --agent github-copilot --yes
 npx skills add orenlion1/agent-tasks --skill workflow-artifact-naming --global --agent github-copilot --yes --copy
+npx skills add orenlion1/agent-tasks --skill task-open-edit-close --global --agent github-copilot --yes --copy
 ```
 
 The installer places the skill in GitHub Copilot's global skill scope. Start a new Copilot agent
@@ -188,6 +187,7 @@ Install the skill globally for OpenCode with the same `skills` CLI:
 ```bash
 npx skills add orenlion1/agent-tasks --skill agent-task --global --agent opencode --yes
 npx skills add orenlion1/agent-tasks --skill workflow-artifact-naming --global --agent opencode --yes --copy
+npx skills add orenlion1/agent-tasks --skill task-open-edit-close --global --agent opencode --yes --copy
 ```
 
 The installer places the skill in OpenCode's global skill scope. Start a new OpenCode session after
@@ -203,15 +203,16 @@ The output should show each selected skill for OpenCode.
 
 ## Copy or use task-open-edit-close
 
-Install from a local checkout of the containing revision, choosing the required host:
+Install the release containing the skill, choosing the required host:
 
 ```bash
-npx skills add /absolute/path/to/agent-tasks --skill task-open-edit-close --global --agent codex --yes --copy
-npx skills add /absolute/path/to/agent-tasks --skill task-open-edit-close --global --agent claude-code --yes --copy
-npx skills add /absolute/path/to/agent-tasks --skill task-open-edit-close --global --agent github-copilot --yes --copy
-npx skills add /absolute/path/to/agent-tasks --skill task-open-edit-close --global --agent opencode --yes --copy
+npx skills add orenlion1/agent-tasks@0.2.35 --skill task-open-edit-close --global --agent codex --yes --copy
+npx skills add orenlion1/agent-tasks@0.2.35 --skill task-open-edit-close --global --agent claude-code --yes --copy
+npx skills add orenlion1/agent-tasks@0.2.35 --skill task-open-edit-close --global --agent github-copilot --yes --copy
+npx skills add orenlion1/agent-tasks@0.2.35 --skill task-open-edit-close --global --agent opencode --yes --copy
 ```
 
+For a local checkout, substitute its absolute path for `orenlion1/agent-tasks@0.2.35`.
 Alternatively, copy the complete `skills/task-open-edit-close/` folder into the target host's
 supported discovery directory, such as `.agents/skills/task-open-edit-close/`. Its runtime is
 `SKILL.md`, `agents/openai.yaml`, `references/task-open-edit-close.md`, and
@@ -312,7 +313,7 @@ The prerequisite configuration lives at `~/.config/agent-task/prerequisites.md`,
 installed copy. The first `init` seeds a missing file from the packaged stock configuration.
 Afterward it survives a reinstall: installing never overwrites, merges, or resets the persistent
 configuration; it only refreshes the packaged stock file.
-Likewise, neither skill installs or resets target-owned `workflow-artifact-naming.json`. Select
+Likewise, none of the skills installs or resets target-owned `workflow-artifact-naming.json`. Select
 `--skill workflow-artifact-naming --copy` to refresh that independent runtime, while preserving the
 target configuration; installation of one skill does not require the other.
 
@@ -322,15 +323,17 @@ Append a Git tag to the repository source when you need a deterministic release 
 current default branch:
 
 ```bash
-npx skills add orenlion1/agent-tasks@0.2.34 --skill agent-task --global --agent claude-code --yes
-npx skills add orenlion1/agent-tasks@0.2.34 --skill workflow-artifact-naming --global --agent claude-code --yes --copy
+npx skills add orenlion1/agent-tasks@0.2.35 --skill agent-task --global --agent claude-code --yes
+npx skills add orenlion1/agent-tasks@0.2.35 --skill workflow-artifact-naming --global --agent claude-code --yes --copy
+npx skills add orenlion1/agent-tasks@0.2.35 --skill task-open-edit-close --global --agent claude-code --yes --copy
 ```
 
-The installed `skills/agent-task/SKILL.md` frontmatter carries `version: "0.2.34"`. Confirm the
+Each installed skill's `SKILL.md` frontmatter carries `version: "0.2.35"`. Confirm the
 version by reading that file at the installed path reported by `npx skills list`. The repository's
 [`VERSIONING.md`](../VERSIONING.md) explains tag validation, the release gate, and which other host
 installers can or cannot pin a ref.
-Both skills are included in `0.2.34`; the earlier `0.2.30` tag lacks `workflow-artifact-naming`.
+All three skills are included in `0.2.35`; historical `0.2.34` lacks `task-open-edit-close`, and
+the earlier `0.2.30` tag also lacks `workflow-artifact-naming`.
 Confirm the selected tag and installed contents rather than inferring release identity from metadata.
 
 ### Install from a local clone
@@ -392,7 +395,7 @@ reinstalled skill is not in a running session's catalog until the agent refreshe
 separately exercised.
 Current CLI/host and portable-copy validation is recorded in the
 [validation report](../docs/reports/VALIDATION-workflow-artifact-naming.md); historical receipts do
-not establish the current two-skill install.
+not establish the current three-skill install.
 
 ## Uninstall
 

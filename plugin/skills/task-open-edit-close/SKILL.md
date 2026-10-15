@@ -2,7 +2,7 @@
 name: task-open-edit-close
 description: Open an existing TASK in a waiting editor and check caller-supplied dependencies before returning readiness. Use for `open task`, `open TASK`, `open TASK.md`, `edit task`, `edit TASK`, and `edit TASK.md`; this does not initialize or ship a task.
 metadata:
-  version: "0.2.34"
+  version: "0.2.35"
 ---
 
 # TASK Open/Edit/Close

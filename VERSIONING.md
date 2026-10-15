@@ -15,17 +15,14 @@ Evidence labels used below are literal:
 ## Version source of truth
 
 **Enforced by code or CI.** `VERSION:1` contains the stable, unprefixed semantic version. For release
-`0.2.34`, the same value appears in `plugin.json:3`, `package.json:3`, `.codex-plugin/plugin.json:3`,
+`0.2.35`, the same value appears in `plugin.json:3`, `package.json:3`, `.codex-plugin/plugin.json:3`,
 `.claude-plugin/plugin.json:3`, `.claude-plugin/marketplace.json:12`,
 `.agents/plugins/marketplace.json:9`, and the installed skill metadata in
-`skills/agent-task/SKILL.md:5` and `skills/workflow-artifact-naming/SKILL.md:5`, with matching
+`skills/agent-task/SKILL.md:5`, `skills/workflow-artifact-naming/SKILL.md:5`, and
+`skills/task-open-edit-close/SKILL.md:5`, with matching
 `plugin/` manifests and skill metadata. `scripts/validate-versions.js` rejects malformed `VERSION` content,
 missing or drifting manifest values, missing or drifting skill metadata, unexpected arguments, and
 a `--tag` value that differs from `VERSION`.
-
-The current source also validates `skills/task-open-edit-close/SKILL.md` and its distributed copy.
-That skill retains the current metadata version until the next explicit release; it requires a
-checkout or containing revision and is not available from the historical `0.2.34` tag.
 
 **Observed from Git history.** On 2026-09-08 the inspected `dev/agent-skills` model was at commit
 `48cb1168aeaaa70dfc2bbf709eddfa2a8ed8129a`, eight commits after its latest reachable tag `0.6.9`.
@@ -171,8 +168,9 @@ it copies `skills/<name>/` and omits repository-level `references/`; this is tra
 `skills/agent-task/references/`, so its per-skill package does not depend on a root `references/`
 directory. A future root-level dependency would reopen that portability gap.
 
-Release `0.2.34` packages `agent-task` and `workflow-artifact-naming`. Current source additionally
-packages `task-open-edit-close`; use a containing revision until a future release includes it.
+Release `0.2.35` packages `agent-task`, `workflow-artifact-naming`, and `task-open-edit-close`.
+Historical `0.2.34` includes only `agent-task` and `workflow-artifact-naming`; `0.2.30` predates both
+independent skills.
 These packages have no commands, hooks or personas. The native marketplace
 manifests point to `plugin/`, while `scripts/sync-plugin-dist.js` and
 `scripts/verify-plugin-tree.js` keep that allowlisted copy deterministic and pristine.
@@ -190,7 +188,7 @@ being promoted to supported release evidence.
 
 | Mechanism | Input and artifact | Scope and location | Pin, update, verify | Evidence |
 | --- | --- | --- | --- | --- |
-| `npx skills add` | Selects `skills/<name>/SKILL.md`; `--skill agent-task` or `--skill workflow-artifact-naming --copy` installs that complete independent skill | `--global --agent <host>` selects that host's user scope; omit `--global` for project scope; use the path printed by the CLI | Unqualified `orenlion1/agent-tasks` follows the current default branch; `@0.2.34`, a branch, or a commit pins a ref; `0.2.34` includes both skills, while historical tag `0.2.30` predates `workflow-artifact-naming`. Re-run `add` to replace the copy; use `skills list`, read `metadata.version`, and compare files | **Enforced by code or CI** for the tag workflow; local Codex project copy observed with `skills@1.5.25`; other targets not exercised |
+| `npx skills add` | Selects `skills/<name>/SKILL.md`; `--skill agent-task`, `--skill workflow-artifact-naming --copy`, or `--skill task-open-edit-close --copy` installs that complete independent skill | `--global --agent <host>` selects that host's user scope; omit `--global` for project scope; use the path printed by the CLI | Unqualified `orenlion1/agent-tasks` follows the current default branch; `@0.2.35`, a branch, or a commit pins a ref; `0.2.35` includes all three skills, while historical `0.2.34` lacks `task-open-edit-close` and `0.2.30` also lacks `workflow-artifact-naming`. Re-run `add` to replace the copy; use `skills list`, read `metadata.version`, and compare files | **Enforced by code or CI** for the tag workflow; local Codex project copy observed with `skills@1.5.25`; other targets not exercised |
 | Claude Code marketplace/plugin | `.claude-plugin/marketplace.json` selects `./plugin`; its manifest exposes `./skills` inside that scoped distribution | Persistent marketplace plus user/project/local plugin scope selected by Claude Code; exact cache/install path is host-managed | `claude plugin marketplace add orenlion1/agent-tasks`, then `claude plugin install agent-tasks@agent-tasks`; use `plugin list --json`, `plugin update`, and `plugin uninstall`; Git ref pin behavior is **Not established** | Exact clean and stale-seeded reinstall trees observed with Claude Code 2.1.263; pull-request and release CI repeat the isolated smoke |
 | Codex marketplace/plugin | `.agents/plugins/marketplace.json` selects `./plugin`; its manifest exposes `./skills/` inside that scoped distribution | Persistent Codex marketplace/plugin state; start a new session for discovery | `codex plugin marketplace add orenlion1/agent-tasks`, then `codex plugin add agent-tasks@agent-tasks`; use `plugin list --json`, marketplace `upgrade`, and plugin `remove`; `--ref` is available when adding a Git marketplace | Exact clean and stale-seeded reinstall trees observed with Codex CLI 0.153.4; pull-request and release CI repeat the isolated smoke |
 | OpenCode V2 plugin | `package.json` exports `opencode-plugin.mjs`, which registers all packaged skills through `ctx.skill.transform` and the current `Skill.Info.path` API | V2 package plugins support npm-compatible Git sources; stable OpenCode 1.18 uses the `npx skills` route instead | `opencode plugin add github:orenlion1/agent-tasks` (OpenCode V2); use `plugin list`, `update`, and `remove`; Git tags, branches, and hashes are supported | V2 host contract and isolated packed-package load are enforced; historical native V2 discovery evidence for the earlier two skills is recorded separately in [the validation report](docs/reports/VALIDATION-workflow-artifact-naming.md) |
@@ -204,19 +202,20 @@ being promoted to supported release evidence.
 
 For a normal refresh, run the same unqualified `npx skills add orenlion1/agent-tasks ...` command.
 In observed `skills` CLI behavior this resolves repository default-branch content; it is not proof of
-the highest semantic-version tag. Use a verified tag or containing commit when reproducibility matters; release `0.2.34` includes both skills; historical tag `0.2.30` contains only the earlier `agent-task`. `npx skills update`
-compares recorded source state with its remote and may report up to date even if installed files
-were edited, so reinstall to repair drift.
+the highest semantic-version tag. Use a verified tag or containing commit when reproducibility
+matters; release `0.2.35` includes all three skills. Historical `0.2.34` includes lifecycle/naming,
+and `0.2.30` contains only the earlier `agent-task`. `npx skills update` compares recorded source
+state with its remote and may report up to date even if installed files were edited, so reinstall
+to repair drift.
 
-For `task-open-edit-close`, select `--skill task-open-edit-close --copy` from a local checkout or
-verified containing revision. Its metadata alone does not establish availability in release
-`0.2.34`; compare the selected source and installed files.
+For `task-open-edit-close`, select `--skill task-open-edit-close --copy` from release `0.2.35` or a
+verified containing revision. Compare the selected source and installed files.
 
 The installed skill version is readable in its frontmatter:
 
 ```yaml
 metadata:
-  version: "0.2.34"
+  version: "0.2.35"
 ```
 
 Verification should include all applicable layers: list the host entry, read that installed file,

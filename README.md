@@ -4,18 +4,16 @@
 
 Agent Skills makes the agent capable. **agent-tasks makes the work follow your standards.**
 
-Use `agent-task` to route a defect or enhancement through durable artifacts, tickets, and resume evidence.
+Route a defect or enhancement through durable artifacts, tickets, and resume evidence.
 
 [`agent-skills`](https://github.com/addyosmani/agent-skills) supplies the engineering workflows.
-[`agent-task`](skills/agent-task/SKILL.md) applies them to one task; you can customize prerequisites.
+[`agent-task`](skills/agent-task/SKILL.md) applies them per task; customize prerequisites.
 Independent [`workflow-artifact-naming`](skills/workflow-artifact-naming/SKILL.md) places workflow
 documents/assets without starting a lifecycle.
 Independent [`task-open-edit-close`](skills/task-open-edit-close/SKILL.md) edits existing TASKs and waits for supplied checks.
 
-The workflow adds prerequisite checks, feature checkouts, bug-tracking transitions, durable
-resume evidence, and explicit invocation boundaries.
-
-It supports Codex, Claude Code, GitHub Copilot, and OpenCode.
+Prerequisite checks, feature checkouts, bug-tracking transitions, and invocation boundaries support
+Codex, Claude Code, GitHub Copilot, and OpenCode.
 
 ## How a task flows
 
@@ -31,8 +29,8 @@ Each stage leaves durable evidence. See the [delivery routing diagram](docs/diag
 The default bug tracker uses `To Do` → `In Progress` → `In Review` → `Done`; `Blocked` records an
 external dependency.
 
-Installation requires repository read access; private forks or mirrors need matching credentials.
-Prefer a supported host's native plugin:
+Installation requires repository read access and matching credentials for private forks or mirrors.
+Prefer native plugins:
 
 Codex (CI baseline 0.153.4; current validation uses 0.162.1):
 
@@ -54,14 +52,14 @@ OpenCode (requires V2):
 opencode plugin add github:orenlion1/agent-tasks
 ```
 
-Release `0.2.34` packages lifecycle/naming; tag `0.2.30` contains `agent-task`. Codex uses `$agent-tasks:agent-task` or
-`$agent-tasks:workflow-artifact-naming`; Claude uses `/agent-tasks:agent-task` or
-`/agent-tasks:workflow-artifact-naming`. See the [skills guide](skills/README.md) and current
+Release `0.2.35` packages `agent-task`, `workflow-artifact-naming`, and `task-open-edit-close`.
+Historical `0.2.34` packages lifecycle/naming; `0.2.30` contains only `agent-task`. Codex uses
+`$agent-tasks:agent-task`, `$agent-tasks:workflow-artifact-naming`, or `$agent-tasks:task-open-edit-close`;
+Claude uses `/agent-tasks:agent-task`, `/agent-tasks:workflow-artifact-naming`, or
+`/agent-tasks:task-open-edit-close`. See the [skills guide](skills/README.md) and
 [validation report](docs/reports/VALIDATION-workflow-artifact-naming.md).
 
-After completing release steps 1–6 in the
-[versioning and release guide](VERSIONING.md), refresh installed native plugins and read back the
-released version:
+After steps 1–6 in the [versioning and release guide](VERSIONING.md), refresh plugins and read back versions:
 
 Upgrade Codex:
 
@@ -75,14 +73,13 @@ Update Claude Code:
 claude plugin update agent-tasks@agent-tasks
 ```
 
-Start a new session and verify the selected installed skill entries/content; unchanged version alone
-does not establish adoption.
+Verify installed entries/content in a new session; version equality alone does not establish adoption.
 
 ## How the native plugin is packaged
 
 Codex and Claude install the allowlisted skill runtime distribution under `plugin/`.
-Checked local snapshots keep `agent-task` self-contained. CI excludes
-repository-only maintenance files and verifies a pristine reinstall. OpenCode 1.18 uses the per-skill fallback.
+Checked local snapshots keep `agent-task` self-contained. CI excludes repository-only maintenance files
+and verifies pristine reinstalls. OpenCode 1.18 uses the per-skill fallback.
 
 ## Per-skill fallback
 
@@ -94,6 +91,7 @@ Codex:
 ```sh
 npx skills add orenlion1/agent-tasks --skill agent-task --global --agent codex --yes
 npx skills add orenlion1/agent-tasks --skill workflow-artifact-naming --global --agent codex --yes --copy
+npx skills add orenlion1/agent-tasks --skill task-open-edit-close --global --agent codex --yes --copy
 npx skills list --global --agent codex
 ```
 
@@ -102,6 +100,7 @@ GitHub Copilot:
 ```sh
 npx skills add orenlion1/agent-tasks --skill agent-task --global --agent github-copilot --yes
 npx skills add orenlion1/agent-tasks --skill workflow-artifact-naming --global --agent github-copilot --yes --copy
+npx skills add orenlion1/agent-tasks --skill task-open-edit-close --global --agent github-copilot --yes --copy
 npx skills list --global --agent github-copilot
 ```
 
@@ -110,6 +109,7 @@ Claude Code:
 ```sh
 npx skills add orenlion1/agent-tasks --skill agent-task --global --agent claude-code --yes
 npx skills add orenlion1/agent-tasks --skill workflow-artifact-naming --global --agent claude-code --yes --copy
+npx skills add orenlion1/agent-tasks --skill task-open-edit-close --global --agent claude-code --yes --copy
 npx skills list --global --agent claude-code
 ```
 
@@ -118,23 +118,25 @@ OpenCode stable:
 ```sh
 npx skills add orenlion1/agent-tasks --skill agent-task --global --agent opencode --yes
 npx skills add orenlion1/agent-tasks --skill workflow-artifact-naming --global --agent opencode --yes --copy
+npx skills add orenlion1/agent-tasks --skill task-open-edit-close --global --agent opencode --yes --copy
 npx skills list --global --agent opencode
 ```
 
-Pin either skill to release `0.2.34`:
+Pin skills to `0.2.35`:
 
 ```sh
-npx skills add orenlion1/agent-tasks@0.2.34 --skill agent-task --global --agent codex --yes
-npx skills add orenlion1/agent-tasks@0.2.34 --skill workflow-artifact-naming --global --agent codex --yes --copy
+npx skills add orenlion1/agent-tasks@0.2.35 --skill agent-task --global --agent codex --yes
+npx skills add orenlion1/agent-tasks@0.2.35 --skill workflow-artifact-naming --global --agent codex --yes --copy
+npx skills add orenlion1/agent-tasks@0.2.35 --skill task-open-edit-close --global --agent codex --yes --copy
 ```
 
-Start a new session. `agent-task init` verifies its Agent Skills prerequisites. Naming runs
+Restart the session. `agent-task init` verifies Agent Skills prerequisites. Naming runs
 independently as standalone Codex `$workflow-artifact-naming`.
 
 ## Open or edit an existing TASK
 
-Use `$task-open-edit-close` or `open TASK.md` with an existing TASK. Install from a containing
-revision; published `0.2.34` lacks this skill. See [installation and aliases](skills/README.md#copy-or-use-task-open-edit-close).
+Use `$task-open-edit-close` or `open TASK.md` with an existing TASK; included in `0.2.35`.
+See [installation and aliases](skills/README.md#copy-or-use-task-open-edit-close).
 
 ## Workflow artifact names and locations
 
@@ -178,10 +180,10 @@ Reports default to enabled; disable with `Enabled: false` in
 
 ## Code review policy
 
-Agent Tasks performs its local quality review and follows the repository's CI checks, branch
-protection, and pull-request review rules for merge. It does not manage Copilot review requests or
-require a submitted Copilot review. Existing `~/.config/agent-task/review-surfaces.md` files are
-ignored; repository policy controls any automatic or required review.
+Agent Tasks reviews locally and follows repository CI, branch protection, and pull-request review
+rules. It neither manages Copilot review requests nor requires a submitted Copilot review.
+Existing `~/.config/agent-task/review-surfaces.md` files are ignored; repository policy controls
+automatic or required review.
 
 ## Repository log-only updates
 
@@ -191,9 +193,8 @@ merges, preserving history, frozen analytics and required gates. See
 
 ## Run the workflow
 
-Start with your requirements or copy the [task template](skills/agent-task/assets/TASK.md), then
-ask the agent. These examples use standalone Codex `$agent-task`; for its native plugin,
-substitute `$agent-tasks:agent-task`:
+Provide requirements or copy the [task template](skills/agent-task/assets/TASK.md).
+These standalone Codex examples use `$agent-task`; native plugins use `$agent-tasks:agent-task`:
 
 ```text
 Use $agent-task init
@@ -249,8 +250,7 @@ Unconfigured artifact defaults:
 | `logs/LOG-{slug}.md` | User-visible feedback and the engineering skills invoked for the task |
 | Bug-tracking issues | Team-visible work items that move through the default lifecycle |
 
-Applicable code, tests, review, pull request, merge, and deployment evidence is recorded;
-configured targets use effective locations.
+Record code, tests, review, pull request, merge, and deployment evidence at effective locations.
 
 ## Turn logging
 
@@ -284,4 +284,4 @@ Historical reports/cutoffs remain frozen.
 
 ## License
 
-This project is available under the [MIT License](LICENSE).
+[MIT License](LICENSE).
