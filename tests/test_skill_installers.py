@@ -160,7 +160,7 @@ class SkillInstallersTest(unittest.TestCase):
         versioning = VERSIONING.read_text(encoding="utf-8")
 
         for phrase in (
-            "dedicated 43-file runtime distribution",
+            "allowlisted skill runtime distribution under `plugin/`",
             "repository-only maintenance files",
             "pristine reinstall",
         ):
@@ -168,6 +168,7 @@ class SkillInstallersTest(unittest.TestCase):
                 self.assertIn(phrase, readme.lower())
         for phrase in (
             "`plugin/` distribution",
+            "all canonical skills' allowlisted runtime files",
             "verify-plugin-tree.js",
             "stale-from-prior-install.txt",
         ):

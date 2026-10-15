@@ -66,6 +66,8 @@ class ReleasePluginSkillTest(unittest.TestCase):
             "plugin/skills/agent-task/SKILL.md",
             "skills/workflow-artifact-naming/SKILL.md",
             "plugin/skills/workflow-artifact-naming/SKILL.md",
+            "skills/task-open-edit-close/SKILL.md",
+            "plugin/skills/task-open-edit-close/SKILL.md",
         ):
             destination = root / relative
             destination.parent.mkdir(parents=True, exist_ok=True)
@@ -204,12 +206,16 @@ class ReleasePluginSkillTest(unittest.TestCase):
                 "plugin/skills/agent-task/SKILL.md",
                 "skills/workflow-artifact-naming/SKILL.md",
                 "plugin/skills/workflow-artifact-naming/SKILL.md",
+                "skills/task-open-edit-close/SKILL.md",
+                "plugin/skills/task-open-edit-close/SKILL.md",
             ):
                 self.assertIn('version: "1.2.4"', (root / relative).read_text())
 
     def test_bumper_refuses_new_skill_version_drift_without_writes(self) -> None:
         for relative in ("skills/workflow-artifact-naming/SKILL.md",
-                         "plugin/skills/workflow-artifact-naming/SKILL.md"):
+                         "plugin/skills/workflow-artifact-naming/SKILL.md",
+                         "skills/task-open-edit-close/SKILL.md",
+                         "plugin/skills/task-open-edit-close/SKILL.md"):
             with self.subTest(path=relative), tempfile.TemporaryDirectory() as temporary:
                 root = Path(temporary)
                 self.make_release_fixture(root)

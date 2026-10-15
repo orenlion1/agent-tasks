@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github" / "workflows" / "release.yml"
 STEP = "Verify packed OpenCode V2 adapter"
 VERIFIER = ROOT / "scripts" / "verify-packed-opencode-plugin.mjs"
-SKILLS = ("agent-task", "workflow-artifact-naming")
+SKILLS = ("agent-task", "workflow-artifact-naming", "task-open-edit-close")
 REGISTRATION = "editor.add({ id: skill.name, ...skill });"
 
 
@@ -72,7 +72,7 @@ class PackedReleaseWorkflowTest(unittest.TestCase):
             capture_output=True, text=True, timeout=15,
         )
 
-    def test_shared_verifier_accepts_both_real_installed_skills(self):
+    def test_shared_verifier_accepts_all_real_installed_skills(self):
         result = self.verify(self.installed)
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
         self.assertEqual(self.receipt(), json.loads(result.stdout))
@@ -102,7 +102,7 @@ class PackedReleaseWorkflowTest(unittest.TestCase):
             self.assertNotEqual(0, result.returncode, result.stdout)
             self.assertTrue(result.stderr.strip(), "invalid registration needs a failure diagnostic")
 
-    def test_rejects_either_missing_skill_registration(self):
+    def test_rejects_any_missing_skill_registration(self):
         for name in SKILLS:
             with self.subTest(skill=name):
                 self.assert_bad_adapter('if (skill.name !== "' + name + '") ' + REGISTRATION)

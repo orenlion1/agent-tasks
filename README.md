@@ -10,6 +10,7 @@ Use `agent-task` to route a defect or enhancement through durable artifacts, tic
 [`agent-task`](skills/agent-task/SKILL.md) applies them to one task; you can customize prerequisites.
 Independent [`workflow-artifact-naming`](skills/workflow-artifact-naming/SKILL.md) places workflow
 documents/assets without starting a lifecycle.
+Independent [`task-open-edit-close`](skills/task-open-edit-close/SKILL.md) edits existing TASKs and waits for supplied checks.
 
 The workflow adds prerequisite checks, feature checkouts, bug-tracking transitions, durable
 resume evidence, and explicit invocation boundaries.
@@ -53,7 +54,7 @@ OpenCode (requires V2):
 opencode plugin add github:orenlion1/agent-tasks
 ```
 
-Release `0.2.34` packages both skills; historical tag `0.2.30` contains `agent-task` alone. Native Codex uses `$agent-tasks:agent-task` or
+Release `0.2.34` packages lifecycle/naming; tag `0.2.30` contains `agent-task`. Codex uses `$agent-tasks:agent-task` or
 `$agent-tasks:workflow-artifact-naming`; Claude uses `/agent-tasks:agent-task` or
 `/agent-tasks:workflow-artifact-naming`. See the [skills guide](skills/README.md) and current
 [validation report](docs/reports/VALIDATION-workflow-artifact-naming.md).
@@ -74,18 +75,18 @@ Update Claude Code:
 claude plugin update agent-tasks@agent-tasks
 ```
 
-Start a new session and verify both installed skill entries/content; unchanged version alone
+Start a new session and verify the selected installed skill entries/content; unchanged version alone
 does not establish adoption.
 
 ## How the native plugin is packaged
 
-Codex and Claude install a dedicated 43-file runtime distribution under `plugin/` from both
-skills. Checked naming snapshots keep `agent-task` self-contained. CI excludes
+Codex and Claude install the allowlisted skill runtime distribution under `plugin/`.
+Checked local snapshots keep `agent-task` self-contained. CI excludes
 repository-only maintenance files and verifies a pristine reinstall. OpenCode 1.18 uses the per-skill fallback.
 
 ## Per-skill fallback
 
-The [skills CLI](https://github.com/vercel-labs/skills#available-options) selects either skill.
+The [skills CLI](https://github.com/vercel-labs/skills#available-options) selects individual skills.
 Naming needs Python 3.8+, with no TASK, lifecycle, Jira, OAuth, or telemetry prerequisites.
 
 Codex:
@@ -129,6 +130,11 @@ npx skills add orenlion1/agent-tasks@0.2.34 --skill workflow-artifact-naming --g
 
 Start a new session. `agent-task init` verifies its Agent Skills prerequisites. Naming runs
 independently as standalone Codex `$workflow-artifact-naming`.
+
+## Open or edit an existing TASK
+
+Use `$task-open-edit-close` or `open TASK.md` with an existing TASK. Install from a containing
+revision; published `0.2.34` lacks this skill. See [installation and aliases](skills/README.md#copy-or-use-task-open-edit-close).
 
 ## Workflow artifact names and locations
 

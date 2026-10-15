@@ -22,6 +22,7 @@ const manifestPaths = [
 const skillPaths = [
   "skills/agent-task/SKILL.md", "plugin/skills/agent-task/SKILL.md",
   "skills/workflow-artifact-naming/SKILL.md", "plugin/skills/workflow-artifact-naming/SKILL.md",
+  "skills/task-open-edit-close/SKILL.md", "plugin/skills/task-open-edit-close/SKILL.md",
 ];
 
 function makeSandbox(version = "0.1.0", drift = {}) {
@@ -209,7 +210,7 @@ test("repository release metadata uses the 0.2.34 plugin version", () => {
   assert.equal(fs.readFileSync(path.join(root, "VERSION"), "utf8").trim(), "0.2.34");
 });
 
-test("repository host manifests expose the directory for both packaged skills", () => {
+test("repository host manifests expose the directory for all packaged skills", () => {
   const root = path.resolve(__dirname, "..");
   const codex = JSON.parse(fs.readFileSync(path.join(root, ".codex-plugin/plugin.json"), "utf8"));
   const claude = JSON.parse(fs.readFileSync(path.join(root, ".claude-plugin/plugin.json"), "utf8"));

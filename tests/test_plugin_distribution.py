@@ -59,6 +59,12 @@ ARTIFACT_RUNTIME_FILES = (
     "references/workflow-artifact-naming.md",
     "scripts/resolve_artifact_names.py",
 )
+TASK_EDITOR_RUNTIME_FILES = (
+    "SKILL.md",
+    "agents/openai.yaml",
+    "references/task-open-edit-close.md",
+    "references/prerequisites.md",
+)
 SNAPSHOTS = {
     f"skills/agent-task/{relative}": f"skills/workflow-artifact-naming/{relative}"
     for relative in (
@@ -72,6 +78,7 @@ ALLOWED_FILES = {
     ".codex-plugin/plugin.json",
     *(f"skills/agent-task/{path}" for path in RUNTIME_SKILL_FILES),
     *(f"skills/workflow-artifact-naming/{path}" for path in ARTIFACT_RUNTIME_FILES),
+    *(f"skills/task-open-edit-close/{path}" for path in TASK_EDITOR_RUNTIME_FILES),
 }
 
 
@@ -171,7 +178,7 @@ class PluginDistributionTest(unittest.TestCase):
                 self.assertEqual(original, config.read_bytes())
             self.assertEqual(["workflow-artifact-naming.json"], sorted(path.name for path in root.iterdir()))
 
-    def test_npm_package_contains_both_complete_runtimes_and_excludes_local_settings(self) -> None:
+    def test_npm_package_contains_all_complete_runtimes_and_excludes_local_settings(self) -> None:
         result = subprocess.run(["npm", "pack", "--dry-run", "--json"], cwd=ROOT,
                                 capture_output=True, text=True)
         self.assertEqual(0, result.returncode, result.stderr)
@@ -222,6 +229,10 @@ class PluginDistributionTest(unittest.TestCase):
             **{
                 f"skills/workflow-artifact-naming/{path}": f"skills/workflow-artifact-naming/{path}"
                 for path in ARTIFACT_RUNTIME_FILES
+            },
+            **{
+                f"skills/task-open-edit-close/{path}": f"skills/task-open-edit-close/{path}"
+                for path in TASK_EDITOR_RUNTIME_FILES
             },
         }
 

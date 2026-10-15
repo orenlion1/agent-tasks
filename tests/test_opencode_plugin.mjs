@@ -15,7 +15,7 @@ test("package exposes the 0.2.34 OpenCode plugin entrypoint", () => {
   assert.equal(manifest.dependencies, undefined);
 });
 
-test("V2 adapter registers both canonical skills using the current Skill.Info path", async () => {
+test("V2 adapter registers every canonical skill using the current Skill.Info path", async () => {
   const moduleUrl = pathToFileURL(path.join(root, "opencode-plugin.mjs"));
   const { default: plugin } = await import(moduleUrl.href);
   const registered = [];
@@ -33,7 +33,9 @@ test("V2 adapter registers both canonical skills using the current Skill.Info pa
     },
   });
 
-  assert.deepEqual(registered.map(({ id }) => id), ["agent-task", "workflow-artifact-naming"]);
+  assert.deepEqual(registered.map(({ id }) => id), [
+    "agent-task", "workflow-artifact-naming", "task-open-edit-close",
+  ]);
   for (const skill of registered) {
     assert.equal(skill.name, skill.id);
     assert.equal(skill.path, path.join(root, "skills", skill.id, "SKILL.md"));
@@ -43,4 +45,6 @@ test("V2 adapter registers both canonical skills using the current Skill.Info pa
   }
   assert.match(registered[0].description, /agent-tasks workflow/);
   assert.match(registered[1].description, /TASK, SPEC, PLAN, REPORT, LOG/);
+  assert.match(registered[2].description, /open task/);
+  assert.match(registered[2].description, /edit TASK\.md/);
 });

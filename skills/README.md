@@ -2,6 +2,7 @@
 
 `agent-task` runs the lifecycle; each hydrated TASK remains its durable state anchor.
 `workflow-artifact-naming` independently resolves workflow names and locations.
+`task-open-edit-close` independently opens an existing TASK and joins its editor and supplied checks.
 
 The current set contains:
 
@@ -9,6 +10,8 @@ The current set contains:
   the agent-tasks lifecycle, or run those phases continuously.
 - [`workflow-artifact-naming`](workflow-artifact-naming/SKILL.md): name and place TASK, SPEC, PLAN,
   REPORT, LOG and supporting artifacts without initializing a task or accessing external services.
+- [`task-open-edit-close`](task-open-edit-close/SKILL.md): edit an existing TASK in a waiting editor
+  and return readiness after caller-supplied checks, without initializing a task or requiring Jira.
 
 ## Native plugin installations
 
@@ -17,13 +20,17 @@ unqualified commands follow each host's current/default source rather than pinni
 package shapes follow the official [Codex plugin](https://developers.openai.com/plugins/build/plugins),
 [Claude Code marketplace](https://code.claude.com/docs/en/plugin-marketplaces), and
 [OpenCode V2 plugin](https://opencode.ai/v2/docs/build/plugins) contracts.
-The native `plugin/` distribution has 43 allowed runtime files and both skill folders; tests,
+The native `plugin/` distribution contains the allowlisted runtime files and skill folders; tests,
 evaluations, maintenance skills and user-owned `workflow-artifact-naming.json` are excluded.
 Generated local reference/helper snapshots let `agent-task` work without its sibling skill.
 
 Release `0.2.34` packages `agent-task` and `workflow-artifact-naming`. Historical published tag
 `0.2.30` contains only `agent-task`. After refreshing a cached install, verify both actual entries
 and runtime contents; version equality alone cannot establish adoption.
+
+The source addition `task-open-edit-close` is available only from a containing revision or current
+`main` after merge. Published tag `0.2.34` does not include this new skill. Verify the actual runtime
+and catalog entry even when its metadata shares the repository version.
 
 ### Codex
 
@@ -41,6 +48,9 @@ catalog. Refresh the Git marketplace, or remove the installed copy, with:
 codex plugin marketplace upgrade agent-tasks
 codex plugin remove agent-tasks@agent-tasks
 ```
+
+For an install from a revision containing the TASK editor skill, also confirm and use
+`$agent-tasks:task-open-edit-close` in the new session's catalog.
 
 **Historical evidence:** Codex CLI 0.153.4 was exercised with an isolated `CODEX_HOME`: it added the repository as a local
 marketplace, installed `agent-tasks@agent-tasks`, reported version `0.2.0`, and exposed the packaged
@@ -75,6 +85,8 @@ Current validation uses Claude Code 2.1.296; see the
 [validation report](../docs/reports/VALIDATION-workflow-artifact-naming.md) for component inventory,
 runtime parity and any observed gaps. In a new native-plugin session, use
 `/agent-tasks:agent-task` or `/agent-tasks:workflow-artifact-naming`.
+An install from a revision containing the TASK editor skill also exposes
+`/agent-tasks:task-open-edit-close`.
 
 ### OpenCode
 
@@ -87,8 +99,9 @@ opencode plugin update agent-tasks
 opencode plugin remove agent-tasks
 ```
 
-`opencode-plugin.mjs` registers both exact skill IDs with the V2 `ctx.skill.transform` API and
-current `Skill.Info.path` field. V2 uses `@agent-task` and `@workflow-artifact-naming` mentions.
+`opencode-plugin.mjs` registers the packaged skill IDs with the V2 `ctx.skill.transform` API and
+current `Skill.Info.path` field. V2 uses `@agent-task` and `@workflow-artifact-naming` mentions;
+a revision containing the TASK editor skill also registers `@task-open-edit-close`.
 These [plugin commands](https://opencode.ai/v2/docs/plugins#manage) require V2's `opencode` binary.
 **Historical evidence:** OpenCode 1.18.27 stable and its [plugin contract](https://opencode.ai/docs/plugins/)
 did not expose that V2 skill-registration API; the supported stable fallback is the per-skill `npx skills` route in
@@ -187,6 +200,39 @@ npx skills list --global --agent opencode
 ```
 
 The output should show each selected skill for OpenCode.
+
+## Copy or use task-open-edit-close
+
+Install from a local checkout of the containing revision, choosing the required host:
+
+```bash
+npx skills add /absolute/path/to/agent-tasks --skill task-open-edit-close --global --agent codex --yes --copy
+npx skills add /absolute/path/to/agent-tasks --skill task-open-edit-close --global --agent claude-code --yes --copy
+npx skills add /absolute/path/to/agent-tasks --skill task-open-edit-close --global --agent github-copilot --yes --copy
+npx skills add /absolute/path/to/agent-tasks --skill task-open-edit-close --global --agent opencode --yes --copy
+```
+
+Alternatively, copy the complete `skills/task-open-edit-close/` folder into the target host's
+supported discovery directory, such as `.agents/skills/task-open-edit-close/`. Its runtime is
+`SKILL.md`, `agents/openai.yaml`, `references/task-open-edit-close.md`, and
+`references/prerequisites.md`. Preserve existing destination ownership and record the source
+revision. It uses local references and requires no sibling skill, lifecycle, ticket, or service.
+Restart the host session and verify the copied contents and actual skill entry.
+
+Ordinary `agent-skills` discovery and host invocation remain supported. Standalone Codex uses
+`$task-open-edit-close`; Claude Code uses `/task-open-edit-close`. The natural-language aliases
+`open task`, `open TASK`, `open TASK.md`, `edit task`, `edit TASK`, and `edit TASK.md` all select the
+same [canonical contract](task-open-edit-close/references/task-open-edit-close.md). Supply an
+existing TASK path or identify an unambiguous active TASK; these phrases do not create a task or
+select a lifecycle phase.
+
+The caller may supply the existing v2 prerequisite input tuple: Configuration, Stock, Ready
+anchor, and Required outputs. Without that tuple, no configuration is created and no implicit
+checks run. Existing configuration bytes are preserved. Additional caller-owned checks join the
+same barrier. Readiness requires observed editor completion (or explicit saved-file confirmation
+when the opener cannot report completion), a reread of the saved TASK, successful applicable
+checks and required outputs, and cleanup of all task-owned jobs. The caller retains authority for
+its next step. This is an agent-driven contract, not an executable prerequisite interpreter.
 
 ## Copy or configure workflow artifact naming
 
