@@ -17,6 +17,10 @@ const snapshots = [
     "skills/agent-task/references/workflow-artifact-naming.md"],
   ["skills/workflow-artifact-naming/scripts/resolve_artifact_names.py",
     "skills/agent-task/scripts/resolve_artifact_names.py"],
+  ["skills/task-open-edit-close/references/task-open-edit-close.md",
+    "skills/agent-task/references/task-open-edit-close.md"],
+  ["skills/task-open-edit-close/references/prerequisites.md",
+    "skills/agent-task/references/prerequisites.md"],
 ];
 const files = [
   "LICENSE",
@@ -39,6 +43,7 @@ const files = [
   "skills/agent-task/references/initialization.md",
   "skills/agent-task/references/planning.md",
   "skills/agent-task/references/prerequisites.md",
+  "skills/agent-task/references/task-open-edit-close.md",
   "skills/agent-task/references/specification.md",
   "skills/agent-task/references/ticket-statuses.md",
   "skills/agent-task/references/tickets.md",

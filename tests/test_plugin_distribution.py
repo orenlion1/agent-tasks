@@ -33,6 +33,7 @@ RUNTIME_SKILL_FILES = (
     "references/initialization.md",
     "references/planning.md",
     "references/prerequisites.md",
+    "references/task-open-edit-close.md",
     "references/specification.md",
     "references/ticket-statuses.md",
     "references/tickets.md",
@@ -72,6 +73,10 @@ SNAPSHOTS = {
         "scripts/resolve_artifact_names.py",
     )
 }
+SNAPSHOTS.update({
+    f"skills/agent-task/references/{name}": f"skills/task-open-edit-close/references/{name}"
+    for name in ("task-open-edit-close.md", "prerequisites.md")
+})
 ALLOWED_FILES = {
     "LICENSE",
     ".claude-plugin/plugin.json",

@@ -1,8 +1,8 @@
 # Prerequisite Execution
 
-Use this reference only when a lifecycle phase calls the generic prerequisite procedure. The
-caller supplies the configuration to execute and the values it needs back; this procedure has no
-knowledge of individual prerequisite IDs.
+Use this reference when a caller supplies a complete prerequisite input tuple. The caller owns
+the configuration to execute and the values it needs back; this procedure requires no lifecycle
+phase and has no knowledge of individual prerequisite IDs.
 
 ## Inputs
 
