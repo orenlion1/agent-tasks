@@ -53,8 +53,8 @@ OpenCode (requires V2):
 opencode plugin add github:orenlion1/agent-tasks
 ```
 
-Historical `0.2.35` contains `task-open-edit-close`; the rename and automatic continuation require
-a containing revision. `0.2.34` contains lifecycle/naming; `0.2.30` only `agent-task`. Current Codex uses
+Historical `0.2.35` contains `task-open-edit-close`; `0.2.36` adds the rename and automatic continuation.
+`0.2.34` contains lifecycle/naming; `0.2.30` only `agent-task`. Current Codex uses
 `$agent-tasks:agent-task`, `$agent-tasks:workflow-artifact-naming`, or `$agent-tasks:open-edit-close-execute`;
 Claude uses `/agent-tasks:agent-task`, `/agent-tasks:workflow-artifact-naming`, or
 `/agent-tasks:open-edit-close-execute`. See the [skills guide](skills/README.md) and
@@ -123,14 +123,13 @@ npx skills add orenlion1/agent-tasks@main --skill open-edit-close-execute --glob
 npx skills list --global --agent opencode
 ```
 
-Pin lifecycle/naming to `0.2.35`:
+Pin all three skills to `0.2.36`:
 
 ```sh
-npx skills add orenlion1/agent-tasks@0.2.35 --skill agent-task --global --agent codex --yes
-npx skills add orenlion1/agent-tasks@0.2.35 --skill workflow-artifact-naming --global --agent codex --yes --copy
+npx skills add orenlion1/agent-tasks@0.2.36 --skill agent-task --global --agent codex --yes
+npx skills add orenlion1/agent-tasks@0.2.36 --skill workflow-artifact-naming --global --agent codex --yes --copy
+npx skills add orenlion1/agent-tasks@0.2.36 --skill open-edit-close-execute --global --agent codex --yes --copy
 ```
-
-Install the renamed skill from `@main` or a verified commit.
 
 Restart the session. `agent-task init` verifies prerequisites; naming runs independently.
 
