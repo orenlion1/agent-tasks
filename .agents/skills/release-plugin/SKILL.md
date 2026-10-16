@@ -41,7 +41,7 @@ report that this is not the agent-tasks source repository.
 4. Create a short-lived `release/<version>` branch from the verified `origin/main`. Run
    `.agents/skills/release-plugin/scripts/bump_version.py --version <version>` to update `VERSION`,
    all source/distributed plugin/package/marketplace manifests, and source/distributed metadata
-   for `agent-task`, `workflow-artifact-naming`, and `task-open-edit-close` together.
+   for `agent-task`, `workflow-artifact-naming`, and `open-edit-close-execute` together.
 5. Update every current-version reference that consumers or tests use, including pinned installer
    examples in `README.md`, `skills/README.md`, `VERSIONING.md`, and version contract tests. Preserve
    historical release evidence whose version is intentionally historical. Run

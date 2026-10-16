@@ -9,7 +9,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 INITIALIZATION = ROOT / "references" / "initialization.md"
-EDITOR_CONTRACT = ROOT / "references" / "task-open-edit-close.md"
+EDITOR_CONTRACT = ROOT / "references" / "open-edit-close-execute.md"
 PREREQUISITES = ROOT / "references" / "prerequisites.md"
 STOCK_PREREQUISITES = ROOT / "assets" / "prerequisites.md"
 README = ROOT.parent / "README.md"
@@ -390,9 +390,9 @@ class InitializationPrerequisitesTest(unittest.TestCase):
 
         self.assertLess(drafting, inputs)
         self.assertLess(inputs, identity)
-        self.assertIn("[TASK editor contract](task-open-edit-close.md)", flat)
+        self.assertIn("[open/edit/close/execute contract](open-edit-close-execute.md)", flat)
         contract = normalized(EDITOR_CONTRACT)
-        self.assertIn("Always open the supplied TASK", contract)
+        self.assertIn("Always open the supplied input", contract)
         self.assertIn("If the editor finishes first, reread the saved file", contract)
         self.assertNotIn("do not open an editor", flat)
         self.assertNotIn("In a non-interactive session", flat)
@@ -541,7 +541,7 @@ class InitializationPrerequisitesTest(unittest.TestCase):
     def test_editor_work_overlaps_preflight_and_all_work_is_joined(self) -> None:
         initialization = INITIALIZATION.read_text(encoding="utf-8")
         flat = normalized(INITIALIZATION)
-        editor = initialization.index("[TASK editor contract](task-open-edit-close.md)")
+        editor = initialization.index("[open/edit/close/execute contract](open-edit-close-execute.md)")
         prerequisite_preflight = initialization.index("## Prerequisite Preflight")
         identity = initialization.index("## Resolve Identity")
 

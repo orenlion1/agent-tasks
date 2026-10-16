@@ -10,7 +10,8 @@ Route a defect or enhancement through durable artifacts, tickets, and resume evi
 [`agent-task`](skills/agent-task/SKILL.md) applies them per task; customize prerequisites.
 Independent [`workflow-artifact-naming`](skills/workflow-artifact-naming/SKILL.md) places workflow
 documents/assets without starting a lifecycle.
-Independent [`task-open-edit-close`](skills/task-open-edit-close/SKILL.md) edits existing TASKs and waits for supplied checks.
+Independent [`open-edit-close-execute`](skills/open-edit-close-execute/SKILL.md) edits existing inputs
+and executes authorized requirements after editor/check completion.
 
 Prerequisite checks, feature checkouts, bug-tracking transitions, and invocation boundaries support
 Codex, Claude Code, GitHub Copilot, and OpenCode.
@@ -52,14 +53,14 @@ OpenCode (requires V2):
 opencode plugin add github:orenlion1/agent-tasks
 ```
 
-Release `0.2.35` packages `agent-task`, `workflow-artifact-naming`, and `task-open-edit-close`.
-Historical `0.2.34` packages lifecycle/naming; `0.2.30` contains only `agent-task`. Codex uses
-`$agent-tasks:agent-task`, `$agent-tasks:workflow-artifact-naming`, or `$agent-tasks:task-open-edit-close`;
+Historical `0.2.35` contains `task-open-edit-close`; the rename and automatic continuation require
+a containing revision. `0.2.34` contains lifecycle/naming; `0.2.30` only `agent-task`. Current Codex uses
+`$agent-tasks:agent-task`, `$agent-tasks:workflow-artifact-naming`, or `$agent-tasks:open-edit-close-execute`;
 Claude uses `/agent-tasks:agent-task`, `/agent-tasks:workflow-artifact-naming`, or
-`/agent-tasks:task-open-edit-close`. See the [skills guide](skills/README.md) and
+`/agent-tasks:open-edit-close-execute`. See the [skills guide](skills/README.md) and
 [validation report](docs/reports/VALIDATION-workflow-artifact-naming.md).
 
-After steps 1–6 in the [versioning and release guide](VERSIONING.md), refresh plugins and read back versions:
+Follow the [versioning and release guide](VERSIONING.md), then refresh plugins:
 
 Upgrade Codex:
 
@@ -73,7 +74,7 @@ Update Claude Code:
 claude plugin update agent-tasks@agent-tasks
 ```
 
-Verify installed entries/content in a new session; version equality alone does not establish adoption.
+Verify installed contents in a new session; version equality cannot prove adoption.
 
 ## How the native plugin is packaged
 
@@ -91,7 +92,7 @@ Codex:
 ```sh
 npx skills add orenlion1/agent-tasks --skill agent-task --global --agent codex --yes
 npx skills add orenlion1/agent-tasks --skill workflow-artifact-naming --global --agent codex --yes --copy
-npx skills add orenlion1/agent-tasks --skill task-open-edit-close --global --agent codex --yes --copy
+npx skills add orenlion1/agent-tasks@main --skill open-edit-close-execute --global --agent codex --yes --copy
 npx skills list --global --agent codex
 ```
 
@@ -100,7 +101,7 @@ GitHub Copilot:
 ```sh
 npx skills add orenlion1/agent-tasks --skill agent-task --global --agent github-copilot --yes
 npx skills add orenlion1/agent-tasks --skill workflow-artifact-naming --global --agent github-copilot --yes --copy
-npx skills add orenlion1/agent-tasks --skill task-open-edit-close --global --agent github-copilot --yes --copy
+npx skills add orenlion1/agent-tasks@main --skill open-edit-close-execute --global --agent github-copilot --yes --copy
 npx skills list --global --agent github-copilot
 ```
 
@@ -109,7 +110,7 @@ Claude Code:
 ```sh
 npx skills add orenlion1/agent-tasks --skill agent-task --global --agent claude-code --yes
 npx skills add orenlion1/agent-tasks --skill workflow-artifact-naming --global --agent claude-code --yes --copy
-npx skills add orenlion1/agent-tasks --skill task-open-edit-close --global --agent claude-code --yes --copy
+npx skills add orenlion1/agent-tasks@main --skill open-edit-close-execute --global --agent claude-code --yes --copy
 npx skills list --global --agent claude-code
 ```
 
@@ -118,25 +119,27 @@ OpenCode stable:
 ```sh
 npx skills add orenlion1/agent-tasks --skill agent-task --global --agent opencode --yes
 npx skills add orenlion1/agent-tasks --skill workflow-artifact-naming --global --agent opencode --yes --copy
-npx skills add orenlion1/agent-tasks --skill task-open-edit-close --global --agent opencode --yes --copy
+npx skills add orenlion1/agent-tasks@main --skill open-edit-close-execute --global --agent opencode --yes --copy
 npx skills list --global --agent opencode
 ```
 
-Pin skills to `0.2.35`:
+Pin lifecycle/naming to `0.2.35`:
 
 ```sh
 npx skills add orenlion1/agent-tasks@0.2.35 --skill agent-task --global --agent codex --yes
 npx skills add orenlion1/agent-tasks@0.2.35 --skill workflow-artifact-naming --global --agent codex --yes --copy
-npx skills add orenlion1/agent-tasks@0.2.35 --skill task-open-edit-close --global --agent codex --yes --copy
 ```
 
-Restart the session. `agent-task init` verifies Agent Skills prerequisites. Naming runs
-independently as standalone Codex `$workflow-artifact-naming`.
+Install the renamed skill from `@main` or a verified commit.
 
-## Open or edit an existing TASK
+Restart the session. `agent-task init` verifies prerequisites; naming runs independently.
 
-Use `$task-open-edit-close` or `open TASK.md` with an existing TASK; included in `0.2.35`.
-See [installation and aliases](skills/README.md#copy-or-use-task-open-edit-close).
+## Open/edit/close/execute
+
+Use `$open-edit-close-execute` with an existing TASK, PROMPT, INTENT, or arbitrary input file.
+After closure/checks, automatically process saved requirements within caller authorization.
+Never execute while the editor remains open.
+See [installation and aliases](skills/README.md#copy-or-use-open-edit-close-execute).
 
 ## Workflow artifact names and locations
 

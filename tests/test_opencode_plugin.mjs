@@ -34,7 +34,7 @@ test("V2 adapter registers every canonical skill using the current Skill.Info pa
   });
 
   assert.deepEqual(registered.map(({ id }) => id), [
-    "agent-task", "workflow-artifact-naming", "task-open-edit-close",
+    "agent-task", "workflow-artifact-naming", "open-edit-close-execute",
   ]);
   for (const skill of registered) {
     assert.equal(skill.name, skill.id);

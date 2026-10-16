@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
-const skillPaths = ["agent-task", "workflow-artifact-naming", "task-open-edit-close"].map((name) =>
+const skillPaths = ["agent-task", "workflow-artifact-naming", "open-edit-close-execute"].map((name) =>
   fileURLToPath(new URL(`./skills/${name}/SKILL.md`, import.meta.url)),
 );
 
