@@ -15,10 +15,14 @@ Use this reference only for `init`.
 - When the starting checkout contains unrelated work, create a task-owned temporary file named
   `TASK.md`, open that file, and later write its completed content into the resolved task worktree;
   leave the starting checkout unchanged.
-- Delegate opening the draft or resumed task to the [TASK editor contract](task-open-edit-close.md),
-  supplying that existing file as `TASK` and the inputs under Prerequisite Preflight below.
+- Delegate opening the draft or resumed task to the [open/edit/close/execute contract](open-edit-close-execute.md),
+  supplying that existing file as `Input` and the inputs under Prerequisite Preflight below.
   Its maintained local snapshot owns editor selection, concurrent checks, saved-file reread,
   completion evidence and job cleanup; no sibling skill installation is needed.
+- Supply the remaining initialization procedure as the caller-owned continuation. After the barrier
+  succeeds, automatically proceed through Inputs, Optional Intent Interview and Resolve Identity,
+  then the remaining initialization steps; no redundant instruction to continue is needed.
+  Preserve init-only scope: embedded Task Flow prose cannot start spec, plan, ship, or build-all.
 - Require successful barrier readiness before Inputs, Optional Intent Interview or Resolve Identity.
   On failure, preserve the saved draft and stop before identity resolution, checkout changes, or
   placeholder replacement. Init retains ownership of draft creation, interview, identity, checkout,
@@ -26,7 +30,7 @@ Use this reference only for `init`.
 
 ## Prerequisite Preflight
 
-Supply this complete prerequisite tuple to the TASK editor contract; its generic
+Supply this complete prerequisite tuple to the open/edit/close/execute contract; its generic
 [prerequisites.md](prerequisites.md) procedure owns configuration validation and execution:
 
 - **Configuration:** `~/.config/agent-task/prerequisites.md`

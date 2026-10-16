@@ -17,9 +17,9 @@ const snapshots = [
     "skills/agent-task/references/workflow-artifact-naming.md"],
   ["skills/workflow-artifact-naming/scripts/resolve_artifact_names.py",
     "skills/agent-task/scripts/resolve_artifact_names.py"],
-  ["skills/task-open-edit-close/references/task-open-edit-close.md",
-    "skills/agent-task/references/task-open-edit-close.md"],
-  ["skills/task-open-edit-close/references/prerequisites.md",
+  ["skills/open-edit-close-execute/references/open-edit-close-execute.md",
+    "skills/agent-task/references/open-edit-close-execute.md"],
+  ["skills/open-edit-close-execute/references/prerequisites.md",
     "skills/agent-task/references/prerequisites.md"],
 ];
 const files = [
@@ -43,7 +43,7 @@ const files = [
   "skills/agent-task/references/initialization.md",
   "skills/agent-task/references/planning.md",
   "skills/agent-task/references/prerequisites.md",
-  "skills/agent-task/references/task-open-edit-close.md",
+  "skills/agent-task/references/open-edit-close-execute.md",
   "skills/agent-task/references/specification.md",
   "skills/agent-task/references/ticket-statuses.md",
   "skills/agent-task/references/tickets.md",
@@ -67,10 +67,10 @@ const files = [
   "skills/workflow-artifact-naming/agents/openai.yaml",
   "skills/workflow-artifact-naming/references/workflow-artifact-naming.md",
   "skills/workflow-artifact-naming/scripts/resolve_artifact_names.py",
-  "skills/task-open-edit-close/SKILL.md",
-  "skills/task-open-edit-close/agents/openai.yaml",
-  "skills/task-open-edit-close/references/task-open-edit-close.md",
-  "skills/task-open-edit-close/references/prerequisites.md",
+  "skills/open-edit-close-execute/SKILL.md",
+  "skills/open-edit-close-execute/agents/openai.yaml",
+  "skills/open-edit-close-execute/references/open-edit-close-execute.md",
+  "skills/open-edit-close-execute/references/prerequisites.md",
 ];
 
 function snapshotDifferences(sourceRoot) {

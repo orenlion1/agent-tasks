@@ -33,7 +33,7 @@ RUNTIME_SKILL_FILES = (
     "references/initialization.md",
     "references/planning.md",
     "references/prerequisites.md",
-    "references/task-open-edit-close.md",
+    "references/open-edit-close-execute.md",
     "references/specification.md",
     "references/ticket-statuses.md",
     "references/tickets.md",
@@ -60,10 +60,10 @@ ARTIFACT_RUNTIME_FILES = (
     "references/workflow-artifact-naming.md",
     "scripts/resolve_artifact_names.py",
 )
-TASK_EDITOR_RUNTIME_FILES = (
+INPUT_EDITOR_RUNTIME_FILES = (
     "SKILL.md",
     "agents/openai.yaml",
-    "references/task-open-edit-close.md",
+    "references/open-edit-close-execute.md",
     "references/prerequisites.md",
 )
 SNAPSHOTS = {
@@ -74,8 +74,8 @@ SNAPSHOTS = {
     )
 }
 SNAPSHOTS.update({
-    f"skills/agent-task/references/{name}": f"skills/task-open-edit-close/references/{name}"
-    for name in ("task-open-edit-close.md", "prerequisites.md")
+    f"skills/agent-task/references/{name}": f"skills/open-edit-close-execute/references/{name}"
+    for name in ("open-edit-close-execute.md", "prerequisites.md")
 })
 ALLOWED_FILES = {
     "LICENSE",
@@ -83,7 +83,7 @@ ALLOWED_FILES = {
     ".codex-plugin/plugin.json",
     *(f"skills/agent-task/{path}" for path in RUNTIME_SKILL_FILES),
     *(f"skills/workflow-artifact-naming/{path}" for path in ARTIFACT_RUNTIME_FILES),
-    *(f"skills/task-open-edit-close/{path}" for path in TASK_EDITOR_RUNTIME_FILES),
+    *(f"skills/open-edit-close-execute/{path}" for path in INPUT_EDITOR_RUNTIME_FILES),
 }
 
 
@@ -193,6 +193,8 @@ class PluginDistributionTest(unittest.TestCase):
                 self.assertIn(relative, files)
         self.assertFalse(any("/tests/" in path or "/evals/" in path for path in files))
         self.assertFalse(any(path.endswith("workflow-artifact-naming.json") for path in files))
+        self.assertFalse(any(path.startswith("skills/task-open-edit-close/") for path in files))
+        self.assertNotIn("skills/agent-task/references/task-open-edit-close.md", files)
 
     def test_distributed_runtime_helper_captures_originating_metadata(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -236,8 +238,8 @@ class PluginDistributionTest(unittest.TestCase):
                 for path in ARTIFACT_RUNTIME_FILES
             },
             **{
-                f"skills/task-open-edit-close/{path}": f"skills/task-open-edit-close/{path}"
-                for path in TASK_EDITOR_RUNTIME_FILES
+                f"skills/open-edit-close-execute/{path}": f"skills/open-edit-close-execute/{path}"
+                for path in INPUT_EDITOR_RUNTIME_FILES
             },
         }
 

@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-const expectedIds = ["agent-task", "workflow-artifact-naming", "task-open-edit-close"];
+const expectedIds = ["agent-task", "workflow-artifact-naming", "open-edit-close-execute"];
 const checkout = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 async function verify(packageDirectory) {
