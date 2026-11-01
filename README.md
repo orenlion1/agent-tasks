@@ -59,7 +59,9 @@ Codex uses `$agent-tasks:<skill>`; Claude uses `/agent-tasks:<skill>`.
 Version history: [skills guide](skills/README.md) and
 [validation report](docs/reports/VALIDATION-workflow-artifact-naming.md).
 
-See [versioning and release guide](VERSIONING.md); refresh plugins:
+## Refresh plugins
+
+See [versioning and release guide](VERSIONING.md).
 
 Upgrade Codex:
 
