@@ -40,6 +40,7 @@ const files = [
   "skills/agent-task/references/build-all.md",
   "skills/agent-task/references/completion-report.md",
   "skills/agent-task/references/shipping.md",
+  "skills/agent-task/references/skill-invocation-records.md",
   "skills/agent-task/references/initialization.md",
   "skills/agent-task/references/planning.md",
   "skills/agent-task/references/prerequisites.md",
