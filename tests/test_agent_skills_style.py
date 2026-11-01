@@ -53,6 +53,7 @@ class AgentSkillsStyleTest(unittest.TestCase):
         helpers = sorted(path for path in SCRIPTS.iterdir() if path.is_file())
         self.assertEqual([
             "collect_local_usage.py", "enrich_timing_sequence.py", "prepare_local_timing_analysis.py",
+            "record_skill_invocations.py",
             "render_invocation_elapsed.py", "resolve_artifact_names.py", "resolve_completion_report_config.py", "resolve_task_names.sh",
             "resolve_timing_analysis_config.py", "resolve_turn_runtime.py", "retrieve_agento11y_usage.py",
             "timing_presentation.py",

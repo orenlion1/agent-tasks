@@ -53,6 +53,7 @@ const files = [
   "skills/agent-task/scripts/resolve_task_names.sh",
   "skills/agent-task/scripts/resolve_artifact_names.py",
   "skills/agent-task/scripts/resolve_turn_runtime.py",
+  "skills/agent-task/scripts/record_skill_invocations.py",
   "skills/agent-task/scripts/collect_local_usage.py",
   "skills/agent-task/scripts/prepare_local_timing_analysis.py",
   "skills/agent-task/scripts/enrich_timing_sequence.py",
