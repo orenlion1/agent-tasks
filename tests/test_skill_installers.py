@@ -145,15 +145,27 @@ class SkillInstallersTest(unittest.TestCase):
         text = ROOT_README.read_text(encoding="utf-8")
         self.assertLess(text.index("## Quick Start"), text.index("## Per-skill fallback"))
         self.assertIn("## How the native plugin is packaged", text)
-        for command in (
-            "codex plugin marketplace add orenlion1/agent-tasks",
-            "codex plugin add agent-tasks@agent-tasks",
-            "claude plugin marketplace add orenlion1/agent-tasks",
-            "claude plugin install agent-tasks@agent-tasks",
-            "opencode plugin add github:orenlion1/agent-tasks",
+        for commands in (
+            (
+                "codex plugin marketplace add addyosmani/agent-skills",
+                "codex plugin add agent-skills@agent-skills",
+                "codex plugin marketplace add orenlion1/agent-tasks",
+                "codex plugin add agent-tasks@agent-tasks",
+            ),
+            (
+                "claude plugin marketplace add addyosmani/agent-skills",
+                "claude plugin install agent-skills@addy-agent-skills",
+                "claude plugin marketplace add orenlion1/agent-tasks",
+                "claude plugin install agent-tasks@agent-tasks",
+            ),
+            (
+                "npx skills add addyosmani/agent-skills --skill '*' "
+                "--global --agent opencode --yes",
+                "opencode plugin add github:orenlion1/agent-tasks",
+            ),
         ):
-            with self.subTest(command=command):
-                self.assertIn(command, text)
+            with self.subTest(commands=commands):
+                self.assertIn("```sh\n" + "\n".join(commands) + "\n```", text)
 
     def test_native_docs_define_the_scoped_pristine_distribution(self) -> None:
         readme = ROOT_README.read_text(encoding="utf-8")
@@ -247,11 +259,23 @@ class SkillInstallersTest(unittest.TestCase):
         ):
             self.assertIn(command, text)
         readme = ROOT_README.read_text(encoding="utf-8")
-        for command in (
-            "codex plugin marketplace upgrade agent-tasks",
-            "claude plugin update agent-tasks@agent-tasks",
+        for commands in (
+            (
+                "codex plugin marketplace upgrade agent-skills",
+                "codex plugin marketplace upgrade agent-tasks",
+            ),
+            (
+                "claude plugin update agent-skills@addy-agent-skills",
+                "claude plugin update agent-tasks@agent-tasks",
+            ),
+            (
+                "npx skills add addyosmani/agent-skills --skill '*' "
+                "--global --agent opencode --yes",
+                "opencode plugin update github:orenlion1/agent-tasks",
+            ),
         ):
-            self.assertIn(f"```sh\n{command}\n```", readme)
+            with self.subTest(commands=commands):
+                self.assertIn("```sh\n" + "\n".join(commands) + "\n```", readme)
         for command in (
             "codex plugin list",
             "claude plugin list",

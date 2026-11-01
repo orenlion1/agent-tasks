@@ -33,6 +33,8 @@ Prefer native plugins:
 Codex (CI baseline 0.153.4; validated 0.162.1):
 
 ```sh
+codex plugin marketplace add addyosmani/agent-skills
+codex plugin add agent-skills@agent-skills
 codex plugin marketplace add orenlion1/agent-tasks
 codex plugin add agent-tasks@agent-tasks
 ```
@@ -40,6 +42,8 @@ codex plugin add agent-tasks@agent-tasks
 Claude Code (CI baseline 2.1.263; validated 2.1.296):
 
 ```sh
+claude plugin marketplace add addyosmani/agent-skills
+claude plugin install agent-skills@addy-agent-skills
 claude plugin marketplace add orenlion1/agent-tasks
 claude plugin install agent-tasks@agent-tasks
 ```
@@ -47,6 +51,7 @@ claude plugin install agent-tasks@agent-tasks
 OpenCode (requires V2):
 
 ```sh
+npx skills add addyosmani/agent-skills --skill '*' --global --agent opencode --yes
 opencode plugin add github:orenlion1/agent-tasks
 ```
 
@@ -60,9 +65,6 @@ Upgrade Codex:
 
 ```sh
 codex plugin marketplace upgrade agent-skills
-```
-
-```sh
 codex plugin marketplace upgrade agent-tasks
 ```
 
@@ -70,16 +72,13 @@ Update Claude Code:
 
 ```sh
 claude plugin update agent-skills@addy-agent-skills
-```
-
-```sh
 claude plugin update agent-tasks@agent-tasks
 ```
 
 Update OpenCode V2:
 
 ```sh
-npx skills add addyosmani/agent-skills --global --agent opencode --yes
+npx skills add addyosmani/agent-skills --skill '*' --global --agent opencode --yes
 opencode plugin update github:orenlion1/agent-tasks
 ```
 
@@ -115,51 +114,46 @@ OpenCode 1.18 uses the per-skill fallback.
 
 ## Per-skill fallback
 
-The [skills CLI](https://github.com/vercel-labs/skills#available-options) selects individual skills.
-Independent naming requires Python 3.8+.
+The [skills CLI](https://github.com/vercel-labs/skills#available-options) copies skills, without native commands/hooks.
+See the [upstream portability caveat](https://github.com/addyosmani/agent-skills#quick-start) for shared checklists.
+Requires Node.js 22.20+; independent naming needs Python 3.8+.
 
 Codex:
 
 ```sh
-npx skills add orenlion1/agent-tasks --skill agent-task --global --agent codex --yes
-npx skills add orenlion1/agent-tasks --skill workflow-artifact-naming --global --agent codex --yes --copy
-npx skills add orenlion1/agent-tasks@main --skill open-edit-close-execute --global --agent codex --yes --copy
+npx skills add addyosmani/agent-skills --skill '*' --global --agent codex --yes
+npx skills add orenlion1/agent-tasks --skill agent-task workflow-artifact-naming open-edit-close-execute --global --agent codex --yes --copy
 npx skills list --global --agent codex
 ```
 
 GitHub Copilot:
 
 ```sh
-npx skills add orenlion1/agent-tasks --skill agent-task --global --agent github-copilot --yes
-npx skills add orenlion1/agent-tasks --skill workflow-artifact-naming --global --agent github-copilot --yes --copy
-npx skills add orenlion1/agent-tasks@main --skill open-edit-close-execute --global --agent github-copilot --yes --copy
+npx skills add addyosmani/agent-skills --skill '*' --global --agent github-copilot --yes
+npx skills add orenlion1/agent-tasks --skill agent-task workflow-artifact-naming open-edit-close-execute --global --agent github-copilot --yes --copy
 npx skills list --global --agent github-copilot
 ```
 
 Claude Code:
 
 ```sh
-npx skills add orenlion1/agent-tasks --skill agent-task --global --agent claude-code --yes
-npx skills add orenlion1/agent-tasks --skill workflow-artifact-naming --global --agent claude-code --yes --copy
-npx skills add orenlion1/agent-tasks@main --skill open-edit-close-execute --global --agent claude-code --yes --copy
+npx skills add addyosmani/agent-skills --skill '*' --global --agent claude-code --yes
+npx skills add orenlion1/agent-tasks --skill agent-task workflow-artifact-naming open-edit-close-execute --global --agent claude-code --yes --copy
 npx skills list --global --agent claude-code
 ```
 
 OpenCode stable:
 
 ```sh
-npx skills add orenlion1/agent-tasks --skill agent-task --global --agent opencode --yes
-npx skills add orenlion1/agent-tasks --skill workflow-artifact-naming --global --agent opencode --yes --copy
-npx skills add orenlion1/agent-tasks@main --skill open-edit-close-execute --global --agent opencode --yes --copy
+npx skills add addyosmani/agent-skills --skill '*' --global --agent opencode --yes
+npx skills add orenlion1/agent-tasks --skill agent-task workflow-artifact-naming open-edit-close-execute --global --agent opencode --yes --copy
 npx skills list --global --agent opencode
 ```
 
-Pin `0.2.36`:
+Pin existing `agent-tasks` to `0.2.36`:
 
 ```sh
-npx skills add orenlion1/agent-tasks@0.2.36 --skill agent-task --global --agent codex --yes
-npx skills add orenlion1/agent-tasks@0.2.36 --skill workflow-artifact-naming --global --agent codex --yes --copy
-npx skills add orenlion1/agent-tasks@0.2.36 --skill open-edit-close-execute --global --agent codex --yes --copy
+npx skills add orenlion1/agent-tasks@0.2.36 --skill agent-task workflow-artifact-naming open-edit-close-execute --global --agent codex --yes --copy
 ```
 
 Restart; `agent-task init` verifies prerequisites; naming runs independently.

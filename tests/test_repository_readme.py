@@ -56,12 +56,15 @@ class RepositoryReadmeTest(unittest.TestCase):
         ):
             with self.subTest(agent=agent):
                 self.assertIn(display_name, install)
-                self.assertIn(
-                    "npx skills add orenlion1/agent-tasks --skill agent-task "
+                commands = (
+                    "npx skills add addyosmani/agent-skills --skill '*' "
                     f"--global --agent {agent} --yes",
-                    install,
+                    "npx skills add orenlion1/agent-tasks --skill agent-task "
+                    "workflow-artifact-naming open-edit-close-execute "
+                    f"--global --agent {agent} --yes --copy",
+                    f"npx skills list --global --agent {agent}",
                 )
-                self.assertIn(f"npx skills list --global --agent {agent}", install)
+                self.assertIn("```sh\n" + "\n".join(commands) + "\n```", install)
         self.assertIn("[skills guide](skills/README.md)", install)
         self.assertIn("[versioning and release guide](VERSIONING.md)", install)
         self.assertIn("orenlion1/agent-tasks@0.2.36", install)
