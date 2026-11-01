@@ -16,6 +16,8 @@ Supports Codex, Claude Code, GitHub Copilot, and OpenCode.
 
 ## How a task flows
 
+This diagram shows a simplified example of the task lifecycle.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/HOW-A-TASK-FLOWS-dark.png">
   <img alt="agent-task lifecycle (init, spec, plan, ship) routing to agent-skills engineering workflows" src="docs/diagrams/HOW-A-TASK-FLOWS-light.png">
