@@ -6,15 +6,13 @@ Agent Skills makes the agent capable. **agent-tasks makes the work follow your s
 
 Route a defect or enhancement through durable artifacts, tickets, and resume evidence.
 
-[`agent-skills`](https://github.com/addyosmani/agent-skills) supplies the engineering workflows.
-[`agent-task`](skills/agent-task/SKILL.md) applies them per task; customize prerequisites.
-Independent [`workflow-artifact-naming`](skills/workflow-artifact-naming/SKILL.md) places workflow
-documents/assets without starting a lifecycle.
-Independent [`open-edit-close-execute`](skills/open-edit-close-execute/SKILL.md) edits existing inputs
-and executes authorized requirements after editor/check completion.
+[`agent-task`](skills/agent-task/SKILL.md) applies
+[`agent-skills`](https://github.com/addyosmani/agent-skills) workflows; customize prerequisites.
+Independent [`workflow-artifact-naming`](skills/workflow-artifact-naming/SKILL.md) places workflow documents/assets.
+[`open-edit-close-execute`](skills/open-edit-close-execute/SKILL.md) edits inputs and executes
+authorized requirements after editor/check completion.
 
-Prerequisite checks, feature checkouts, bug-tracking transitions, and invocation boundaries support
-Codex, Claude Code, GitHub Copilot, and OpenCode.
+Supports Codex, Claude Code, GitHub Copilot, and OpenCode.
 
 ## How a task flows
 
@@ -27,20 +25,19 @@ Each stage leaves durable evidence. See the [delivery routing diagram](docs/diag
 
 ## Quick Start
 
-The default bug tracker uses `To Do` → `In Progress` → `In Review` → `Done`; `Blocked` records an
-external dependency.
+Default bug tracker: `To Do` → `In Progress` → `In Review` → `Done`; `Blocked` records external dependencies.
 
-Installation requires repository read access and matching credentials for private forks or mirrors.
+Installation requires repository read access; private forks or mirrors need matching credentials.
 Prefer native plugins:
 
-Codex (CI baseline 0.153.4; current validation uses 0.162.1):
+Codex (CI baseline 0.153.4; validated 0.162.1):
 
 ```sh
 codex plugin marketplace add orenlion1/agent-tasks
 codex plugin add agent-tasks@agent-tasks
 ```
 
-Claude Code (CI baseline 2.1.263; current validation uses 2.1.296):
+Claude Code (CI baseline 2.1.263; validated 2.1.296):
 
 ```sh
 claude plugin marketplace add orenlion1/agent-tasks
@@ -53,16 +50,17 @@ OpenCode (requires V2):
 opencode plugin add github:orenlion1/agent-tasks
 ```
 
-Historical `0.2.35` contains `task-open-edit-close`; `0.2.36` adds the rename and automatic continuation.
-`0.2.34` contains lifecycle/naming; `0.2.30` only `agent-task`. Current Codex uses
-`$agent-tasks:agent-task`, `$agent-tasks:workflow-artifact-naming`, or `$agent-tasks:open-edit-close-execute`;
-Claude uses `/agent-tasks:agent-task`, `/agent-tasks:workflow-artifact-naming`, or
-`/agent-tasks:open-edit-close-execute`. See the [skills guide](skills/README.md) and
+Codex uses `$agent-tasks:<skill>`; Claude uses `/agent-tasks:<skill>`.
+Version history: [skills guide](skills/README.md) and
 [validation report](docs/reports/VALIDATION-workflow-artifact-naming.md).
 
-Follow the [versioning and release guide](VERSIONING.md), then refresh plugins:
+See [versioning and release guide](VERSIONING.md); refresh plugins:
 
 Upgrade Codex:
+
+```sh
+codex plugin marketplace upgrade agent-skills
+```
 
 ```sh
 codex plugin marketplace upgrade agent-tasks
@@ -71,21 +69,54 @@ codex plugin marketplace upgrade agent-tasks
 Update Claude Code:
 
 ```sh
+claude plugin update agent-skills@addy-agent-skills
+```
+
+```sh
 claude plugin update agent-tasks@agent-tasks
 ```
 
-Verify installed contents in a new session; version equality cannot prove adoption.
+Update OpenCode V2:
+
+```sh
+npx skills add addyosmani/agent-skills --global --agent opencode --yes
+opencode plugin update github:orenlion1/agent-tasks
+```
+
+Restart and verify contents; versions alone cannot prove adoption.
+
+## FAQ
+
+### Why does Codex marketplace upgrade time out?
+
+For `git clone marketplace source timed out after 30s`, retry once, then:
+
+```sh
+codex -c 'marketplaces.agent-tasks.sparse_paths=[".agents/plugins","plugin"]' plugin marketplace upgrade agent-tasks
+```
+
+This temporary override fetches metadata and the complete plugin. Persist under the existing
+`[marketplaces.agent-tasks]` in `~/.codex/config.toml`, preserving other settings:
+
+```toml
+sparse_paths = [".agents/plugins", "plugin"]
+```
+
+Restart and verify contents ([guide](VERSIONING.md)).
+
+Still failing? Check network/proxy settings and repository credentials; report `codex --version`
+and the exact error. `fatal: early EOF` alone has other possible causes.
 
 ## How the native plugin is packaged
 
-Codex and Claude install the allowlisted skill runtime distribution under `plugin/`.
-Checked local snapshots keep `agent-task` self-contained. CI excludes repository-only maintenance files
-and verifies pristine reinstalls. OpenCode 1.18 uses the per-skill fallback.
+Codex/Claude install the allowlisted skill runtime distribution under `plugin/`; snapshots keep
+`agent-task` self-contained. CI verifies pristine reinstalls and excludes repository-only maintenance files.
+OpenCode 1.18 uses the per-skill fallback.
 
 ## Per-skill fallback
 
 The [skills CLI](https://github.com/vercel-labs/skills#available-options) selects individual skills.
-Naming needs Python 3.8+, with no TASK, lifecycle, Jira, OAuth, or telemetry prerequisites.
+Independent naming requires Python 3.8+.
 
 Codex:
 
@@ -123,7 +154,7 @@ npx skills add orenlion1/agent-tasks@main --skill open-edit-close-execute --glob
 npx skills list --global --agent opencode
 ```
 
-Pin all three skills to `0.2.36`:
+Pin `0.2.36`:
 
 ```sh
 npx skills add orenlion1/agent-tasks@0.2.36 --skill agent-task --global --agent codex --yes
@@ -131,7 +162,7 @@ npx skills add orenlion1/agent-tasks@0.2.36 --skill workflow-artifact-naming --g
 npx skills add orenlion1/agent-tasks@0.2.36 --skill open-edit-close-execute --global --agent codex --yes --copy
 ```
 
-Restart the session. `agent-task init` verifies prerequisites; naming runs independently.
+Restart; `agent-task init` verifies prerequisites; naming runs independently.
 
 ## Open/edit/close/execute
 
@@ -196,31 +227,30 @@ merges, preserving history, frozen analytics and required gates. See
 ## Run the workflow
 
 Provide requirements or copy the [task template](skills/agent-task/assets/TASK.md).
-These standalone Codex examples use `$agent-task`; native plugins use `$agent-tasks:agent-task`:
+Standalone Codex: `$agent-task`; native plugin: `$agent-tasks:agent-task`:
 
 ```text
 Use $agent-task init
 ```
 
-`init` opens a draft; save and close it to validate prerequisites and create the feature checkout
-and task record. Configured IDE launch records acceptance, with availability/read-back limits in
-the [skills guide](skills/README.md).
-The shortest complete route is:
+`init` opens a draft; save/close it to validate prerequisites and create the feature checkout/task
+record. IDE acceptance/read-back limits: [skills guide](skills/README.md).
+Continue:
 
 ```text
 Use $agent-task build-all
 ```
 
-`build-all` runs the remaining lifecycle continuously, or invoke one mode at a time:
+`build-all` continues through remaining modes; individual modes:
 
 | Mode | What it does |
 | --- | --- |
-| `init` | Create or resume the task and its feature checkout |
-| `spec` | Turn the confirmed task into an implementable specification |
-| `plan` | Break the specification into ordered work and synchronize bug-tracking tickets |
-| `ship` | Complete planned tickets, protected merge, configured deployment, live verification, and closure |
-| `build-all` | Run `spec`, `plan`, and `ship` without stopping between modes |
-| `timing-analysis` | Full report on an existing log, without running delivery |
+| `init` | Create/resume the task and feature checkout |
+| `spec` | Specify the confirmed task for implementation |
+| `plan` | Order specification work; synchronize bug-tracking tickets |
+| `ship` | Complete tickets, protected merge, configured deployment, live verification, and closure |
+| `build-all` | Run `spec`, `plan`, and `ship` continuously |
+| `timing-analysis` | Report on an existing log without delivery |
 
 Resume by invoking the same mode.
 
