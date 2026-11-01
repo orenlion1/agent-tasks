@@ -65,6 +65,35 @@ this turn. Append status changes with their timestamps; do not edit away an earl
 
 Read the procedure: set `AGENT_TASK_SKILL_ROOT` to this installed skill directory
 and run `python3 "$AGENT_TASK_SKILL_ROOT/scripts/resolve_turn_runtime.py" --help`.
+
+On Codex the evidence is already in the session rollout. On Claude Code the host hands the same
+facts to the status line and nowhere else, so capture has nothing to read until an operator opts
+in. The plugin ships `scripts/statusline_runtime_evidence.py` for that, and never writes the
+setting itself: the operator adds one entry naming the installed path, and nothing here may add,
+edit, or read that setting as evidence.
+
+```json
+{"statusLine": {"type": "command", "command": "python3 <installed path>/statusline_runtime_evidence.py"}}
+```
+
+The writer stores each payload at
+`${CLAUDE_CONFIG_DIR:-~/.claude}/runtime/{session_id}/{prompt_id}.json`, one JSON object per turn,
+which is the shape `--source-kind claude-statusline` requires. Capture then reads that file for
+the exact session and prompt. The host supplies no `prompt_id` before the first user input, so the
+writer stores nothing for those early renders; an empty tree at the start of a session is expected
+and is not a failure. Two costs belong with the instruction rather than in a footnote: the
+installed path carries the plugin version, so an upgrade means re-pointing that one line; and the
+writer never prunes, so the evidence tree grows by one small file per prompt until the operator
+deletes it. Nothing here removes an operator's evidence for them.
+
+`--source-kind claude-hook` remains the fallback for a host that exposes a hook but no status
+line. It carries session, prompt, and effort but no model, so `Model` stays unavailable there.
+
+The same captured payload carries `transcript_path`, the evidence an
+`agent-task-local-usage-bindings/v1` manifest needs to bind a task to its responses for
+`collect_local_usage.py`. Derive the manifest from that value, never from an assumed location: a
+live session is not guaranteed to exist on disk, and one session may have no transcript file while
+a concurrent session does. Read the path, verify the file, and record a specific gap when absent.
 Before logging, `capture` exact originating session/turn evidence into a new sanitized snapshot;
 `render --format log` and `render --format jira` must reuse that immutable snapshot and identity.
 Preserve provenance and field-specific unavailable reasons. Never use defaults, infer controls

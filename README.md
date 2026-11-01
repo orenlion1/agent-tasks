@@ -284,6 +284,10 @@ Skill invocations also mirror to structured JSONL under
 lifecycle turn, plus one event per file-backed skill read in any Codex session. Repeat
 applications and context-inlined skills leave no evidence and stay uncovered.
 
+On Claude Code the turn's model and effort need an opt-in: point `statusLine` at the packaged
+`statusline_runtime_evidence.py`. Without it they stay `unavailable`, which also leaves timing
+analysis without token figures. The plugin never writes that setting.
+
 Raw logging and the per-turn `## Analytics Prelude` continue. [Local usage](skills/agent-task/scripts/collect_local_usage.py)
 requires task/turn proof and no telemetry authentication. [Configuration policy](skills/agent-task/references/timing-analysis.md)
 defines effective flags, legacy compatibility, invalid-setting gates, and authorized edits.
