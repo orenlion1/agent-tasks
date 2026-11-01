@@ -24,9 +24,12 @@ LOADED = [
 # pre-cutoff sequence inventory and skill-invocation coverage procedure. It now also includes the
 # structured skill-invocation record contract: its schema, two evidence sources, identity rules,
 # no-lifecycle-mode extractor procedure, extracted-evidence precision, and stated coverage
-# boundaries.
+# boundaries. It now also includes the Claude Code originating-turn capture opt-in: the packaged
+# statusline evidence writer, its one-line settings entry, the plugin-upgrade and retention costs
+# that come with it, the model-less hook fallback, and the transcript_path usage-binding
+# derivation with its live-session caveat.
 # This is the exact measured total, with no spare bytes.
-BUDGET_BYTES = 207_236
+BUDGET_BYTES = 209_527
 
 
 class ContextBudgetTest(unittest.TestCase):

@@ -6,6 +6,11 @@ The Markdown turn log in [turn-logging.md](turn-logging.md) remains the complete
 record. This reference owns the machine-readable mirror of its `## Skill Invocations` events and
 states exactly what that mirror covers.
 
+A structured record says which skills ran; the turn's `Model` and effort say what ran them. On
+Claude Code those controls need the packaged `scripts/statusline_runtime_evidence.py` and the
+operator opt-in under [Originating-Turn Capture](turn-logging.md#originating-turn-capture);
+without it they stay `unavailable` here too.
+
 Codex needs it because the harness emits no skill-invocation event type and exposes no setting to
 add one: a Codex skill is injected context, not a tool call. Claude Code's own recording stays
 unchanged: it already records every invocation as an ordinary `Skill` tool call in its session
