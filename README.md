@@ -279,6 +279,11 @@ Re-enable by changing only:
 ```markdown
 - **Enabled:** `true`
 ```
+Skill invocations also mirror to structured JSONL under
+[records](skills/agent-task/references/skill-invocation-records.md): every invocation in a
+lifecycle turn, plus one event per file-backed skill read in any Codex session. Repeat
+applications and context-inlined skills leave no evidence and stay uncovered.
+
 Raw logging and the per-turn `## Analytics Prelude` continue. [Local usage](skills/agent-task/scripts/collect_local_usage.py)
 requires task/turn proof and no telemetry authentication. [Configuration policy](skills/agent-task/references/timing-analysis.md)
 defines effective flags, legacy compatibility, invalid-setting gates, and authorized edits.

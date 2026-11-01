@@ -148,6 +148,12 @@ event does not rebake the frozen report.
      `$agent-skills:using-agent-skills`)
 - Record a rejected, unavailable, or failed invocation with that observed outcome. Invocation does
   not mean its verification gate passed.
+- Mirror each recorded event as a structured machine-readable event through the packaged
+  `scripts/record_skill_invocations.py` helper, under the append-only contract in
+  [skill-invocation-records.md](skill-invocation-records.md). The Markdown record above stays the
+  complete record; the mirror never replaces it, and a failed mirror is an unprojected gap recorded
+  here, never a reason to omit the Markdown event. That reference also owns the session-wide
+  rollout extractor and the exact coverage boundaries of both sources.
 
 ## Safety and Trust
 

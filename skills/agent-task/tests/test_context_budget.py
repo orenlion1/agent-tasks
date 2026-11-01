@@ -21,9 +21,12 @@ LOADED = [
 # evidence, and persisted retry recovery records. The
 # protected pull-request merge ref also includes
 # the current main-branch turn-logging reference, optional Sprint ticketing, and the
-# pre-cutoff sequence inventory and skill-invocation coverage procedure.
+# pre-cutoff sequence inventory and skill-invocation coverage procedure. It now also includes the
+# structured skill-invocation record contract: its schema, two evidence sources, identity rules,
+# no-lifecycle-mode extractor procedure, extracted-evidence precision, and stated coverage
+# boundaries.
 # This is the exact measured total, with no spare bytes.
-BUDGET_BYTES = 206_138
+BUDGET_BYTES = 207_236
 
 
 class ContextBudgetTest(unittest.TestCase):

@@ -30,6 +30,7 @@ RUNTIME_SKILL_FILES = (
     "references/build-all.md",
     "references/completion-report.md",
     "references/shipping.md",
+    "references/skill-invocation-records.md",
     "references/initialization.md",
     "references/planning.md",
     "references/prerequisites.md",

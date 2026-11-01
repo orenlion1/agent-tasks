@@ -121,7 +121,9 @@ class RepositoryReadmeTest(unittest.TestCase):
         self.assertIn("render-tested", section.lower())
 
     def test_is_concise_and_avoids_the_old_reference_manual_shape(self) -> None:
-        self.assertLess(len(self.text.split()), 1_300)
+        # Raised from 1,300 when the structured skill-invocation record was documented: a
+        # reader who never opens the skill still needs its coverage boundaries stated here.
+        self.assertLess(len(self.text.split()), 1_400)
         headings = re.findall(r"^## (.+)$", self.text, re.MULTILINE)
         self.assertEqual(len(headings), len(set(headings)))
         for removed_heading in (
