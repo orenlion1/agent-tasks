@@ -113,46 +113,6 @@ Codex/Claude install the allowlisted skill runtime distribution under `plugin/`;
 `agent-task` self-contained. CI verifies pristine reinstalls and excludes repository-only maintenance files.
 If native plugins are unavailable, use the per-skill fallback.
 
-## Per-skill fallback
-
-The [skills CLI](https://github.com/vercel-labs/skills#available-options) copies skills, without native commands/hooks.
-See the [upstream portability caveat](https://github.com/addyosmani/agent-skills#quick-start) for shared checklists.
-Requires Node.js 22.20+; independent naming needs Python 3.8+.
-
-Codex:
-
-```sh
-npx skills add addyosmani/agent-skills --skill '*' --global --agent codex --yes
-npx skills add orenlion1/agent-tasks --skill agent-task workflow-artifact-naming open-edit-close-execute --global --agent codex --yes --copy
-npx skills list --global --agent codex
-```
-
-GitHub Copilot:
-
-```sh
-npx skills add addyosmani/agent-skills --skill '*' --global --agent github-copilot --yes
-npx skills add orenlion1/agent-tasks --skill agent-task workflow-artifact-naming open-edit-close-execute --global --agent github-copilot --yes --copy
-npx skills list --global --agent github-copilot
-```
-
-Claude Code:
-
-```sh
-npx skills add addyosmani/agent-skills --skill '*' --global --agent claude-code --yes
-npx skills add orenlion1/agent-tasks --skill agent-task workflow-artifact-naming open-edit-close-execute --global --agent claude-code --yes --copy
-npx skills list --global --agent claude-code
-```
-
-OpenCode stable:
-
-```sh
-npx skills add addyosmani/agent-skills --skill '*' --global --agent opencode --yes
-npx skills add orenlion1/agent-tasks --skill agent-task workflow-artifact-naming open-edit-close-execute --global --agent opencode --yes --copy
-npx skills list --global --agent opencode
-```
-
-Restart; `agent-task init` verifies prerequisites; naming runs independently.
-
 ## Open/edit/close/execute
 
 Use `$open-edit-close-execute` with an existing TASK, PROMPT, INTENT, or arbitrary input file.
@@ -302,6 +262,46 @@ Raw logging and the per-turn `## Analytics Prelude` continue. [Local usage](skil
 requires task/turn proof and no telemetry authentication. [Configuration policy](skills/agent-task/references/timing-analysis.md)
 defines effective flags, legacy compatibility, invalid-setting gates, and authorized edits.
 Historical reports/cutoffs remain frozen.
+
+## Per-skill fallback
+
+The [skills CLI](https://github.com/vercel-labs/skills#available-options) copies skills, without native commands/hooks.
+See the [upstream portability caveat](https://github.com/addyosmani/agent-skills#quick-start) for shared checklists.
+Requires Node.js 22.20+; independent naming needs Python 3.8+.
+
+Codex:
+
+```sh
+npx skills add addyosmani/agent-skills --skill '*' --global --agent codex --yes
+npx skills add orenlion1/agent-tasks --skill agent-task workflow-artifact-naming open-edit-close-execute --global --agent codex --yes --copy
+npx skills list --global --agent codex
+```
+
+GitHub Copilot:
+
+```sh
+npx skills add addyosmani/agent-skills --skill '*' --global --agent github-copilot --yes
+npx skills add orenlion1/agent-tasks --skill agent-task workflow-artifact-naming open-edit-close-execute --global --agent github-copilot --yes --copy
+npx skills list --global --agent github-copilot
+```
+
+Claude Code:
+
+```sh
+npx skills add addyosmani/agent-skills --skill '*' --global --agent claude-code --yes
+npx skills add orenlion1/agent-tasks --skill agent-task workflow-artifact-naming open-edit-close-execute --global --agent claude-code --yes --copy
+npx skills list --global --agent claude-code
+```
+
+OpenCode stable:
+
+```sh
+npx skills add addyosmani/agent-skills --skill '*' --global --agent opencode --yes
+npx skills add orenlion1/agent-tasks --skill agent-task workflow-artifact-naming open-edit-close-execute --global --agent opencode --yes --copy
+npx skills list --global --agent opencode
+```
+
+Restart; `agent-task init` verifies prerequisites; naming runs independently.
 
 ## License
 

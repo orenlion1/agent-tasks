@@ -44,8 +44,9 @@ class RepositoryReadmeTest(unittest.TestCase):
 
     def test_documents_installation_for_every_supported_host(self) -> None:
         install = self.text.split("## Quick Start", 1)[1].split(
-            "## Customize prerequisites", 1
+            "## Refresh plugins", 1
         )[0]
+        install += self.text.split("## Per-skill fallback", 1)[1].split("\n## ", 1)[0]
         self.assertLess(install.index("repository read access"), install.index("npx skills add"))
         self.assertIn("private forks or mirrors", install)
         for display_name, agent in (
