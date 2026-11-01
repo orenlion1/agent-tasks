@@ -56,7 +56,7 @@ class AgentSkillsStyleTest(unittest.TestCase):
             "record_skill_invocations.py",
             "render_invocation_elapsed.py", "resolve_artifact_names.py", "resolve_completion_report_config.py", "resolve_task_names.sh",
             "resolve_timing_analysis_config.py", "resolve_turn_runtime.py", "retrieve_agento11y_usage.py",
-            "timing_presentation.py",
+            "statusline_runtime_evidence.py", "timing_presentation.py",
             "validate_completion_report.py", "validate_timing_analysis.py",
         ], [path.name for path in helpers])
         local_preparation = SCRIPTS / "prepare_local_timing_analysis.py"

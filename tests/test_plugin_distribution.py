@@ -45,6 +45,7 @@ RUNTIME_SKILL_FILES = (
     "scripts/resolve_artifact_names.py",
     "scripts/resolve_turn_runtime.py",
     "scripts/record_skill_invocations.py",
+    "scripts/statusline_runtime_evidence.py",
     "scripts/collect_local_usage.py",
     "scripts/prepare_local_timing_analysis.py",
     "scripts/enrich_timing_sequence.py",
