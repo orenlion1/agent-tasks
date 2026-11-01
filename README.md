@@ -32,7 +32,7 @@ Default bug tracker: `To Do` → `In Progress` → `In Review` → `Done`; `Bloc
 Installation requires repository read access; private forks or mirrors need matching credentials.
 Prefer native plugins:
 
-Codex (CI baseline 0.153.4; validated 0.162.1):
+Codex:
 
 ```sh
 codex plugin marketplace add addyosmani/agent-skills
@@ -41,7 +41,7 @@ codex plugin marketplace add orenlion1/agent-tasks
 codex plugin add agent-tasks@agent-tasks
 ```
 
-Claude Code (CI baseline 2.1.263; validated 2.1.296):
+Claude Code:
 
 ```sh
 claude plugin marketplace add addyosmani/agent-skills
@@ -58,12 +58,9 @@ opencode plugin add github:orenlion1/agent-tasks
 ```
 
 Codex uses `$agent-tasks:<skill>`; Claude uses `/agent-tasks:<skill>`.
-Version history: [skills guide](skills/README.md) and
-[validation report](docs/reports/VALIDATION-workflow-artifact-naming.md).
+See the [skills guide](skills/README.md).
 
 ## Refresh plugins
-
-See [versioning and release guide](VERSIONING.md).
 
 Upgrade Codex:
 
@@ -86,7 +83,7 @@ npx skills add addyosmani/agent-skills --skill '*' --global --agent opencode --y
 opencode plugin update github:orenlion1/agent-tasks
 ```
 
-Restart and verify contents; versions alone cannot prove adoption.
+Restart and verify installed contents.
 
 ## FAQ
 
@@ -114,7 +111,7 @@ and the exact error. `fatal: early EOF` alone has other possible causes.
 
 Codex/Claude install the allowlisted skill runtime distribution under `plugin/`; snapshots keep
 `agent-task` self-contained. CI verifies pristine reinstalls and excludes repository-only maintenance files.
-OpenCode 1.18 uses the per-skill fallback.
+If native plugins are unavailable, use the per-skill fallback.
 
 ## Per-skill fallback
 
@@ -152,12 +149,6 @@ OpenCode stable:
 npx skills add addyosmani/agent-skills --skill '*' --global --agent opencode --yes
 npx skills add orenlion1/agent-tasks --skill agent-task workflow-artifact-naming open-edit-close-execute --global --agent opencode --yes --copy
 npx skills list --global --agent opencode
-```
-
-Pin existing `agent-tasks` to `0.2.36`:
-
-```sh
-npx skills add orenlion1/agent-tasks@0.2.36 --skill agent-task workflow-artifact-naming open-edit-close-execute --global --agent codex --yes --copy
 ```
 
 Restart; `agent-task init` verifies prerequisites; naming runs independently.

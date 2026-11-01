@@ -66,8 +66,9 @@ class RepositoryReadmeTest(unittest.TestCase):
                 )
                 self.assertIn("```sh\n" + "\n".join(commands) + "\n```", install)
         self.assertIn("[skills guide](skills/README.md)", install)
-        self.assertIn("[versioning and release guide](VERSIONING.md)", install)
-        self.assertIn("orenlion1/agent-tasks@0.2.36", install)
+        self.assertNotIn("CI baseline", install)
+        self.assertNotIn("Version history:", install)
+        self.assertNotRegex(install, r"orenlion1/agent-tasks@\d")
 
     def test_points_to_the_one_prerequisite_customization_file(self) -> None:
         section = self.text.split("## Customize prerequisites", 1)[1].split(
