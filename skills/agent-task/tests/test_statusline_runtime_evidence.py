@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Behavior checks for the Claude Code statusline runtime-evidence writer."""
 
+from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
@@ -26,7 +27,12 @@ def payload(**overrides):
         "transcript_path": "/private/claude/projects/repo/session.jsonl",
         "model": {"id": "claude-opus-5-5", "display_name": "Opus"},
         "workspace": {"current_dir": "/private/work/repo", "project_dir": "/private/work/repo"},
-        "context_window": {"used_percentage": 42.5},
+        "context_window": {
+            "context_window_size": 1_000_000,
+            "current_usage": {"input_tokens": 2, "cache_creation_input_tokens": 71,
+                              "cache_read_input_tokens": 158_801, "output_tokens": 2},
+            "total_input_tokens": 158_874, "total_output_tokens": 2,
+            "used_percentage": 42.5, "remaining_percentage": 57.5},
         "effort": {"level": "high"},
         "thinking": {"enabled": True},
     }
@@ -64,14 +70,38 @@ class StatuslineRuntimeEvidenceTest(unittest.TestCase):
 
     # -- the happy path --------------------------------------------------------
 
-    def test_stores_the_payload_verbatim_as_one_json_object(self):
-        text = json.dumps(payload())
-        result = self.run_writer(text, config=self.config)
+    def test_stores_every_host_field_unchanged_as_one_json_object(self):
+        before = datetime.now(timezone.utc)
+        result = self.run_writer(json.dumps(payload()), config=self.config)
         self.assertEqual(0, result.returncode, result.stderr)
         stored = self.written()
         self.assertTrue(stored.is_file(), stored)
-        self.assertEqual(text, stored.read_text(encoding="utf-8"))
-        self.assertEqual(payload(), json.loads(stored.read_text(encoding="utf-8")))
+        saved = json.loads(stored.read_text(encoding="utf-8"))
+        observed = saved.pop("agent_task_observed_at")
+        self.assertEqual(payload(), saved)
+        self.assertLessEqual(before, datetime.fromisoformat(observed))
+        self.assertLessEqual(datetime.fromisoformat(observed), datetime.now(timezone.utc))
+
+    def test_records_its_own_observation_instant_because_the_payload_carries_none(self):
+        self.assertNotIn("agent_task_observed_at", payload())
+        self.run_writer(json.dumps(payload()), config=self.config)
+        saved = json.loads(self.written().read_text(encoding="utf-8"))
+        self.assertIn("agent_task_observed_at", saved)
+        self.assertIsNotNone(
+            datetime.fromisoformat(saved["agent_task_observed_at"]).tzinfo,
+            "an observation instant without an offset cannot be ordered")
+
+    def test_an_observation_instant_supplied_on_stdin_never_displaces_the_writers_own(self):
+        claimed = "2001-01-01T00:00:00+00:00"
+        self.run_writer(json.dumps(payload(agent_task_observed_at=claimed)), config=self.config)
+        saved = json.loads(self.written().read_text(encoding="utf-8"))
+        self.assertNotEqual(claimed, saved["agent_task_observed_at"])
+
+    def test_an_unserializable_payload_leaves_no_file_to_claim_the_turn(self):
+        result = self.run_writer('{"session_id": "%s", "prompt_id": "%s", "cost": NaN}'
+                                 % (SESSION, PROMPT), config=self.config)
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertFalse(self.written().exists(), "a partial file would block the real evidence")
 
     def test_stores_the_evidence_with_private_permissions(self):
         self.run_writer(json.dumps(payload()), config=self.config)

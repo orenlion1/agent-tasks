@@ -12,7 +12,7 @@ operator decides whether to enable it.
 
 What it does
 ------------
-Read one statusline payload on stdin, store it byte-for-byte at
+Read one statusline payload on stdin, store it at
 
     ${CLAUDE_CONFIG_DIR:-~/.claude}/runtime/{session_id}/{prompt_id}.json
 
@@ -21,6 +21,15 @@ and print a short status line on stdout. `resolve_turn_runtime.py capture
 source with a single load and pins `source_line` to 1, so exactly one JSON
 object per file is required, which is why the path is keyed by session and
 prompt rather than appended to a log.
+
+Every host field is stored with its value unchanged, and one key is added:
+`agent_task_observed_at`, this writer's own observation instant. The payload
+carries the context window and the latest request's usage but no time, and a
+context observation with no instant cannot be placed in a workflow window or
+ordered against another. The writer's clock is the only honest source for it,
+so the key is written last and a payload that already carries it never
+displaces the real one. Evidence stored before this writer recorded its clock
+has no instant, and is reported as a gap rather than dated now.
 
 The first write for a turn wins. A status line re-runs on every host event, so
 the file is created exclusively and later invocations for the same turn leave
@@ -51,6 +60,7 @@ capture handles by recording `unavailable`.
 """
 
 import argparse
+from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
@@ -64,6 +74,7 @@ RESERVED_SEGMENTS = {"", ".", ".."}
 DIRECTORY_MODE = 0o700
 FILE_MODE = 0o600
 FALLBACK_STATUS = "agent-tasks"
+OBSERVED_AT = "agent_task_observed_at"
 
 
 def configuration_root():
@@ -80,12 +91,16 @@ def safe_segment(value):
     return value
 
 
-def store(text, payload, root):
-    """Write the payload verbatim, exactly once per session and prompt."""
+def store(payload, root):
+    """Write the evidence, exactly once per session and prompt."""
     session = safe_segment(payload.get("session_id"))
     prompt = safe_segment(payload.get("prompt_id"))
     if session is None or prompt is None:
         return None
+    # Serialize before creating anything, so a payload that cannot be written
+    # leaves no unparseable file to claim this turn's one chance to be recorded.
+    text = json.dumps({**payload, OBSERVED_AT: datetime.now(timezone.utc).isoformat()},
+                      allow_nan=False)
     # mkdir applies its mode only to the final component, so create each level
     # explicitly; an existing directory is left as the operator set it.
     runtime = root / RUNTIME_DIRECTORY
@@ -125,12 +140,12 @@ def status(payload):
 def read_payload(stream):
     text = stream.read(MAXIMUM_PAYLOAD_BYTES + 1)
     if not text or len(text.encode("utf-8", "replace")) > MAXIMUM_PAYLOAD_BYTES:
-        return None, None
+        return None
     try:
         payload = json.loads(text)
     except (ValueError, RecursionError):
-        return None, None
-    return (text, payload) if isinstance(payload, dict) else (None, None)
+        return None
+    return payload if isinstance(payload, dict) else None
 
 
 def main(argv=None):
@@ -139,9 +154,9 @@ def main(argv=None):
         formatter_class=argparse.RawDescriptionHelpFormatter).parse_args(argv)
     payload = None
     try:
-        text, payload = read_payload(sys.stdin)
-        if text is not None:
-            store(text, payload, configuration_root())
+        payload = read_payload(sys.stdin)
+        if payload is not None:
+            store(payload, configuration_root())
     except Exception:  # a status line never fails the session it decorates
         pass  # a storage failure must not cost the operator their status line
     print(status(payload))

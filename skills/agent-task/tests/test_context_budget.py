@@ -29,9 +29,12 @@ LOADED = [
 # that come with it, the model-less hook fallback, and the transcript_path usage-binding
 # derivation with its live-session caveat. It now also includes the two host conditions that decide
 # whether token usage is reportable at all: transcript persistence, which a child-session marker
-# turns off, and the task_command binding proof that admits a turn's responses.
+# turns off, and the task_command binding proof that admits a turn's responses. It now also
+# includes the third condition, context capacity: the window a transcript never records, the
+# operator-supplied runtime root that carries it, the prompt-identity join to the bound turn, and
+# the named gap for every payload that cannot become an observation.
 # This is the exact measured total, with no spare bytes.
-BUDGET_BYTES = 210_650
+BUDGET_BYTES = 212_425
 
 
 class ContextBudgetTest(unittest.TestCase):

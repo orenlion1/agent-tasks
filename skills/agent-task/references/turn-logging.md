@@ -78,7 +78,10 @@ edit, or read that setting as evidence.
 
 The writer stores each payload at
 `${CLAUDE_CONFIG_DIR:-~/.claude}/runtime/{session_id}/{prompt_id}.json`, one JSON object per turn,
-which is the shape `--source-kind claude-statusline` requires. Capture then reads that file for
+which is the shape `--source-kind claude-statusline` requires. Every host field keeps its value and
+one key is added, `agent_task_observed_at`, the writer's own observation instant; the payload
+carries no time of its own, and an observation that cannot be dated cannot be placed in a workflow
+window. A payload that already carries that key never displaces the real instant. Capture then reads that file for
 the exact session and prompt. The host supplies no `prompt_id` before the first user input, so the
 writer stores nothing for those early renders; an empty tree at the start of a session is expected
 and is not a failure. Two costs belong with the instruction rather than in a footnote: the
@@ -107,6 +110,23 @@ to it through the host's intervening context envelopes. A slash-command form, an
 path, or the command inside a sentence is not a proof and admits nothing. Nothing generates the
 manifest: `prepare_local_timing_analysis.py` reports `binding_manifest_unavailable` whenever
 `--manifest` is absent, which is a missing input rather than a host failure.
+
+Context capacity is a third condition, and the same opted-in evidence is its only local source. A
+Claude Code transcript records what each response spent but never the window it spent it against,
+so `model_context_window` and every percentage derived from it stay `unavailable` until the
+operator passes `--claude-runtime-root` (the `runtime` directory above) to `collect_local_usage.py`
+or `prepare_local_timing_analysis.py`. Each payload then yields one `task-context-observation` for
+the bound turn: the host's `context_window_size`, the latest request's input and total from
+`current_usage`, and both capacity percentages, dated by the writer's instant. The join is the
+payload's `prompt_id` against the turn's own barrier record, which the host stamps with the same
+identity; the observation never alters a response row's usage and never admits a turn that a
+`task_command` proof has not already bound. Each payload that cannot become an observation is
+reported rather than guessed at, by name: `statusline_evidence_unreadable`,
+`statusline_evidence_identity_mismatch` for a file stored under another session,
+`statusline_observation_time_unavailable` for evidence written before the writer recorded its
+clock, and `statusline_turn_unresolved` or `statusline_turn_ambiguous` when the prompt identity
+reaches no barrier or more than one. Codex needs none of this: its `token_count` events already
+carry the window and the counters with their own timestamps.
 
 Before logging, `capture` exact originating session/turn evidence into a new sanitized snapshot;
 `render --format log` and `render --format jira` must reuse that immutable snapshot and identity.

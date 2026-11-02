@@ -85,7 +85,8 @@ class PrepareLocalTimingAnalysisTest(unittest.TestCase):
             collector = Mock(return_value=result_usage)
             result = module().prepare(root, "example", config=config, log=log,
                                       manifest=manifest, collector=collector,
-                                      codex_roots=(root / "codex",), claude_roots=(root / "claude",))
+                                      codex_roots=(root / "codex",), claude_roots=(root / "claude",),
+                                      claude_runtime_roots=(root / "runtime",))
             self.assertEqual(result["selected_views"],
                              ["End-to-end Gantt timeline", "Evidence-driven sequence", "Timing Totals"])
             self.assertEqual(result["selected_extra_keys"], ["R4"])
@@ -98,6 +99,9 @@ class PrepareLocalTimingAnalysisTest(unittest.TestCase):
             self.assertEqual(kwargs["task_identity"], {
                 "repository_root": str(root), "slug": "example", "artifact": "docs/tasks/TASK-example.md"})
             self.assertEqual(kwargs["task_evidence"], log)
+            self.assertEqual(kwargs["codex_roots"], (root / "codex",))
+            self.assertEqual(kwargs["claude_roots"], (root / "claude",))
+            self.assertEqual(kwargs["claude_runtime_roots"], (root / "runtime",))
 
     def test_configuration_is_resolved_before_log_and_manifest(self):
         with fixture() as (root, config, log, manifest):
