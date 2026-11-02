@@ -302,7 +302,8 @@ evidence above, or model and effort stay `unavailable`. Usage then needs an
 `agent-task-local-usage-bindings/v1` manifest proving the turn from the transcript line whose whole
 text is one direct lifecycle command — a slash-command form or an `@`-prefixed path proves nothing.
 Without `--manifest`, preparation reports `binding_manifest_unavailable`, a missing input rather
-than a failure. Codex has none of these conditions; its rollout already carries both.
+than a failure. Codex has none of these conditions: its session rollout already carries the
+runtime and the usage evidence.
 
 ## License
 
