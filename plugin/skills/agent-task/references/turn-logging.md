@@ -94,6 +94,20 @@ The same captured payload carries `transcript_path`, the evidence an
 `collect_local_usage.py`. Derive the manifest from that value, never from an assumed location: a
 live session is not guaranteed to exist on disk, and one session may have no transcript file while
 a concurrent session does. Read the path, verify the file, and record a specific gap when absent.
+
+Two host conditions decide whether token usage is reportable at all, and neither is a default. A
+session that inherits the host's child-session marker has transcript saving off, so
+`transcript_path` names a file the host never writes; the host's own remedy is to restart with
+session persistence forced. That is an operator decision about their host, exactly like the status
+line: name the condition and record the gap, never set it as part of capture. A persisted
+transcript then still needs a proven binding. `collect_local_usage.py` admits a turn only on a
+`task_command` proof, which is the 1-based transcript line of the user record whose whole text is
+one direct lifecycle command; the `turn_id` is that record's own identifier, and usage attributes
+to it through the host's intervening context envelopes. A slash-command form, an `@`-prefixed task
+path, or the command inside a sentence is not a proof and admits nothing. Nothing generates the
+manifest: `prepare_local_timing_analysis.py` reports `binding_manifest_unavailable` whenever
+`--manifest` is absent, which is a missing input rather than a host failure.
+
 Before logging, `capture` exact originating session/turn evidence into a new sanitized snapshot;
 `render --format log` and `render --format jira` must reuse that immutable snapshot and identity.
 Preserve provenance and field-specific unavailable reasons. Never use defaults, infer controls

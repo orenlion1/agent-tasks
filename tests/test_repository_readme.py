@@ -123,7 +123,9 @@ class RepositoryReadmeTest(unittest.TestCase):
     def test_is_concise_and_avoids_the_old_reference_manual_shape(self) -> None:
         # Raised from 1,300 when the structured skill-invocation record was documented: a
         # reader who never opens the skill still needs its coverage boundaries stated here.
-        self.assertLess(len(self.text.split()), 1_400)
+        # Raised again from 1,400 for the FAQ: "no token usage" is the question operators
+        # actually arrive with, and the three conditions behind it are not guessable.
+        self.assertLess(len(self.text.split()), 1_500)
         headings = re.findall(r"^## (.+)$", self.text, re.MULTILINE)
         self.assertEqual(len(headings), len(set(headings)))
         for removed_heading in (

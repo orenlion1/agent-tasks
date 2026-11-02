@@ -601,6 +601,67 @@ Invocation ID: ship-1
         self.assertEqual(result["task_usage"]["totals"]["total_tokens"], 110)
         self.assertEqual(len(result["task_usage"]["responses"]), 1)
 
+    def attachment(self, uuid, parent, seconds=2):
+        """A host context envelope: it carries no message, but it links the lineage chain."""
+        return {"timestamp": at(seconds), "type": "attachment", "sessionId": ROOT, "uuid": uuid,
+                "parentUuid": parent, "attachment": {"type": "fixture"}}
+
+    def test_claude_attachment_envelopes_do_not_sever_turn_lineage(self):
+        # Claude Code interposes attachment records between a human turn and the responses it
+        # produced, so a chain that only admits user and assistant records never reaches the turn.
+        records = self.claude_records()
+        records[1]["parentUuid"] = "attachment-2"
+        records.insert(1, self.attachment("attachment-2", "attachment-1"))
+        records.insert(1, self.attachment("attachment-1", TURN))
+        self.export(records, "session.jsonl", "claude-code")
+
+        result = self.collect(self.manifest(records[0], source_line=1, host="claude-code"))
+
+        self.assertEqual(result["task_usage"]["totals"]["total_tokens"], 110)
+        self.assertEqual(result["coverage"]["response_count"], 1)
+        self.assertEqual(result["exclusions"], [])
+        self.assertEqual(result["task_usage"]["responses"][0]["turn_id"], TURN)
+
+    def test_claude_attachment_envelope_cannot_mask_an_unbound_human_turn(self):
+        records = self.claude_records()
+        records.extend([
+            {"timestamp": at(3), "type": "user", "sessionId": ROOT, "uuid": OTHER_TURN,
+             "parentUuid": "assistant-1", "message": {"role": "user", "content": "Unrelated private request"}},
+            self.attachment("attachment-after", OTHER_TURN, seconds=4),
+            {"timestamp": at(5), "type": "assistant", "sessionId": ROOT, "uuid": "assistant-other",
+             "parentUuid": "attachment-after", "message": {"id": "msg_other", "role": "assistant",
+             "usage": {"input_tokens": 900_000, "cache_creation_input_tokens": 0,
+                       "cache_read_input_tokens": 800_000, "output_tokens": 10_000}}},
+        ])
+        self.export(records, "session.jsonl", "claude-code")
+
+        result = self.collect(self.manifest(records[0], source_line=1, host="claude-code"))
+
+        self.assertEqual(result["task_usage"]["totals"]["total_tokens"], 110)
+        self.assertEqual(len(result["task_usage"]["responses"]), 1)
+
+    def test_claude_dangling_envelope_parent_leaves_usage_unattributed(self):
+        records = self.claude_records()
+        records[1]["parentUuid"] = "attachment-absent"
+        self.export(records, "session.jsonl", "claude-code")
+
+        result = self.collect(self.manifest(records[0], source_line=1, host="claude-code"))
+
+        self.assertIsNone(result["task_usage"]["totals"]["total_tokens"])
+        self.assertEqual([exclusion["reason"] for exclusion in result["exclusions"]], ["task_turn_not_bound"])
+
+    def test_claude_conflicting_envelope_lineage_fails_closed(self):
+        records = self.claude_records()
+        records[1]["parentUuid"] = "attachment-1"
+        records.insert(1, self.attachment("attachment-1", TURN))
+        records.append(self.attachment("attachment-1", "assistant-1", seconds=5))
+        self.export(records, "session.jsonl", "claude-code")
+
+        with self.assertRaises(ValueError) as error:
+            self.collect(self.manifest(records[0], source_line=1, host="claude-code"))
+
+        self.assertEqual(str(error.exception), "conflicting_message_identity")
+
     def test_claude_pure_tool_result_preserves_turn_and_human_requests_remain_barriers(self):
         for human_content in ("Unrelated human request", [
                 {"type": "tool_result", "tool_use_id": "tool-use-2", "content": "result"},
