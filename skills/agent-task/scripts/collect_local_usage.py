@@ -2,7 +2,9 @@
 """Collect private local usage as sanitized, task-bound metadata (Python 3.8+).
 
 collect(manifest, codex_roots=(), claude_roots=(), task_evidence=None) is the
-library entry point. A manifest uses agent-task-local-usage-bindings/v1,
+library entry point; claude_runtime_roots adds the Claude Code statusline
+evidence the operator opted in to writing, which is the only local source of
+that host's context capacity. A manifest uses agent-task-local-usage-bindings/v1,
 task_artifact, window {from,to}, exact bindings {host,thread_id,turn_id,proof},
 and independent snapshots {host,thread_id,at,require_exact?}. task_command
 proofs name a 1-based source_line and optional canonical record sha256.
@@ -11,8 +13,9 @@ log Mode boundaries with matching task, turn and invocation IDs.
 
 Discovery reads first-line identities across dates, then only selected root
 and descendant files. Symlinks are not followed. Defaults bound discovery to
-10,000 files, each source to 64 MiB, each usage/identity line to 2 MiB, and
-output to 50,000 responses. Oversized nonusage content is discarded in bounded
+10,000 files, each selected session's statusline evidence to the same count,
+each source to 64 MiB, each usage/identity line and statusline payload to
+2 MiB, and output to 50,000 responses. Oversized nonusage content is discarded in bounded
 chunks. Truncated final JSON lines are unavailable; malformed complete
 lines, conflicting identities and conflicting response usage fail closed.
 No source paths, prompts, tool arguments or credentials are returned.
@@ -40,6 +43,8 @@ MAX_SOURCE = 64 * 1024 * 1024
 MAX_LINE = 2 * 1024 * 1024
 MAX_ROWS = 50000
 IDENTIFIER = re.compile(r"[A-Za-z0-9_.-]{1,128}\Z")
+STATUSLINE_OBSERVED_AT = "agent_task_observed_at"
+STATUSLINE_SOURCE_LINE = 1  # one payload per file, as the capture adapter requires
 
 
 def require(condition, reason):
@@ -378,8 +383,86 @@ def _claude_tool_results(message):
                     and IDENTIFIER.fullmatch(block["tool_use_id"]) for block in content))
 
 
-def _claude(paths, thread):
-    records, nodes, native = [], {}, []
+def _statusline_context(payload):
+    """Read one captured statusline payload as a context observation."""
+    window = payload.get("context_window")
+    require(isinstance(window, dict), "invalid_statusline_context")
+    observed = _claude_usage(window.get("current_usage"))
+    require(any(value is not None for value in observed.values()), "invalid_statusline_context")
+    # The host states the same request twice, as components and as totals.
+    # Agreement is what proves both describe one request; a disagreement means
+    # the payload cannot be read, never that one side may be preferred.
+    for field, reported in (("input_tokens", window.get("total_input_tokens")),
+                            ("output_tokens", window.get("total_output_tokens"))):
+        if reported is not None:
+            require(observed[field] == count(reported), "conflicting_statusline_usage")
+    return {"model_context_window": window.get("context_window_size"),
+            "last_token_usage": observed}
+
+
+def _statusline_evidence(roots, thread, max_files):
+    """Collect the opted-in statusline payloads this session's operator stored."""
+    found = []
+    for root in roots:
+        root = Path(root)
+        require(root.is_dir() and not root.is_symlink(), "source_root_unavailable")
+        # An identity has already passed IDENTIFIER, which admits no separator,
+        # so a session name can only ever address one child of this root.
+        directory = root.resolve() / thread
+        if not directory.is_dir() or directory.is_symlink():
+            continue
+        for path in sorted(directory.glob("*.json")):
+            if path.is_symlink() or not path.is_file():
+                continue
+            require(len(found) < max_files, "discovery_limit_exceeded")
+            try:
+                require(path.stat().st_size <= MAX_LINE, "source_size_limit_exceeded")
+                payload = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_object)
+            except (OSError, UnicodeError, json.JSONDecodeError):
+                payload = None
+            found.append(payload if isinstance(payload, dict) else None)
+    return found
+
+
+def _statusline_turn(payload, thread, prompts):
+    """Resolve the one bound turn a payload observes, or why it resolves to none."""
+    if payload is None:
+        return None, None, "statusline_evidence_unreadable"
+    if payload.get("session_id") != thread:
+        # Evidence names the session it came from; a file under another
+        # session's directory is misplaced, not a second observation.
+        return None, None, "statusline_evidence_identity_mismatch"
+    try:
+        instant(payload.get(STATUSLINE_OBSERVED_AT))
+    except ValueError:
+        # Evidence a writer stored before it recorded its own clock cannot be
+        # placed in a workflow window, and is never dated from now instead.
+        return None, None, "statusline_observation_time_unavailable"
+    at = payload[STATUSLINE_OBSERVED_AT]
+    prompt = payload.get("prompt_id")
+    turns = prompts.get(prompt, ()) if isinstance(prompt, str) else ()
+    if len(turns) != 1:
+        return None, at, "statusline_turn_unresolved" if not turns else "statusline_turn_ambiguous"
+    return next(iter(turns)), at, None
+
+
+def _statusline_snapshots(evidence, thread, prompts):
+    """Turn each payload into one observation, or name why it cannot be one."""
+    snapshots, gaps = [], []
+    for payload in evidence:
+        turn, at, reason = _statusline_turn(payload, thread, prompts)
+        if reason is not None:
+            gaps.append({"reason": reason, "source_line": STATUSLINE_SOURCE_LINE, "observed_at": at})
+            continue
+        info = _statusline_context(payload)
+        snapshots.append({"turn_id": turn, "at": at, "source_line": STATUSLINE_SOURCE_LINE,
+                          "record_sha256": record_digest(payload),
+                          "usage": usage(info["last_token_usage"]), "info": info})
+    return snapshots, gaps
+
+
+def _claude(paths, thread, evidence=()):
+    records, nodes, native, prompts = [], {}, [], {}
     for path in paths:
         for number, record in _read(path):
             if record.get("sessionId", record.get("session_id")) != thread:
@@ -410,6 +493,12 @@ def _claude(paths, thread):
             require(uuid not in nodes or nodes[uuid] == node, "conflicting_message_identity")
             nodes[uuid] = node
             records.append((number, record, uuid))
+            if node["human_turn"]:
+                # The host stamps every record of a turn with its prompt
+                # identity; only the turn's own barrier can carry an observation.
+                prompt = record.get("promptId")
+                if isinstance(prompt, str) and IDENTIFIER.fullmatch(prompt):
+                    prompts.setdefault(prompt, set()).add(uuid)
             if role != "assistant" or not isinstance(message, dict) or not isinstance(message.get("usage"), dict):
                 continue
             response_id = message.get("id") or record.get("requestId")
@@ -431,7 +520,9 @@ def _claude(paths, thread):
                 break
             node = nodes[node]["parent"]
         instant(entry["observed_at"])
-    return {"records": records, "turns": {}, "native": native, "snapshots": [], "gaps": []}
+    snapshots, gaps = _statusline_snapshots(evidence, thread, prompts)
+    return {"records": records, "turns": {}, "native": native,
+            "snapshots": snapshots, "gaps": gaps}
 
 
 def _text(record, host):
@@ -669,7 +760,8 @@ def _phases(windows, task_evidence, task_artifact):
 
 
 def collect(manifest, codex_roots=(), claude_roots=(), task_evidence=None,
-            max_files=MAX_FILES, max_rows=MAX_ROWS, task_identity=None):
+            max_files=MAX_FILES, max_rows=MAX_ROWS, task_identity=None,
+            claude_runtime_roots=()):
     require(isinstance(manifest, dict) and manifest.get("schema") == BINDING_SCHEMA, "invalid_manifest_schema")
     artifact = _task_artifact(manifest.get("task_artifact"), task_identity)
     window = manifest.get("window", {})
@@ -706,7 +798,8 @@ def collect(manifest, codex_roots=(), claude_roots=(), task_evidence=None,
         for thread in sorted(wanted[host]):
             paths = indexes[host].get(thread)
             require(paths, "selected_source_unavailable")
-            parsed[(host, thread)] = _codex(paths, thread) if host == "codex" else _claude(paths, thread)
+            parsed[(host, thread)] = _codex(paths, thread) if host == "codex" else _claude(
+                paths, thread, _statusline_evidence(claude_runtime_roots, thread, max_files))
     admitted = {}
     for binding in bindings:
         key = (binding["host"], binding["thread_id"], binding["turn_id"])
@@ -867,6 +960,7 @@ def main(argv=None):
     parser.add_argument("--manifest", required=True)
     parser.add_argument("--codex-root", action="append", default=[])
     parser.add_argument("--claude-root", action="append", default=[])
+    parser.add_argument("--claude-runtime-root", action="append", default=[])
     parser.add_argument("--task-evidence")
     parser.add_argument("--max-files", type=int, default=MAX_FILES)
     parser.add_argument("--max-rows", type=int, default=MAX_ROWS)
@@ -876,7 +970,8 @@ def main(argv=None):
         require(path.stat().st_size <= MAX_LINE, "manifest_size_limit_exceeded")
         manifest = json.loads(path.read_text(encoding="utf-8"))
         result = collect(manifest, args.codex_root, args.claude_root, args.task_evidence,
-                         args.max_files, args.max_rows)
+                         args.max_files, args.max_rows,
+                         claude_runtime_roots=args.claude_runtime_root)
     except (OSError, UnicodeError, ValueError, TypeError, KeyError):
         # Exception text can contain a private path or source value.
         print("Local usage collection failed; invalid, unavailable or conflicting evidence.", file=sys.stderr)

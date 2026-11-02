@@ -295,15 +295,15 @@ Historical reports/cutoffs remain frozen.
 
 ## FAQ
 
-**Claude Code reports no token usage.** Three conditions must hold and none is a default. The host
-must persist the transcript: a session that inherits the child-session marker has saving off, and
-the host's remedy is restarting with session persistence forced. Capture needs the statusline
-evidence above, or model and effort stay `unavailable`. Usage then needs an
-`agent-task-local-usage-bindings/v1` manifest proving the turn from the transcript line whose whole
-text is one direct lifecycle command — a slash-command form or an `@`-prefixed path proves nothing.
-Without `--manifest`, preparation reports `binding_manifest_unavailable`, a missing input rather
-than a failure. Codex has none of these conditions: its session rollout already carries the
-runtime and the usage evidence.
+**Claude Code reports no token usage, or no context capacity.** None is a default. The host must
+persist the transcript: a session inheriting the child-session marker has saving off; the host's
+remedy is to force session persistence. Capture needs the statusline evidence above, or model and
+effort stay `unavailable`. Usage needs an `agent-task-local-usage-bindings/v1` manifest proving the
+turn from the transcript line whose whole text is one direct lifecycle command — a slash-command
+form or an `@`-prefixed path proves nothing, and without `--manifest` preparation reports
+`binding_manifest_unavailable`, a missing input, not a failure. Capacity needs that same evidence
+passed as `--claude-runtime-root`, since a transcript records what a response spent, never the
+window. Codex needs none of it: its rollout carries the runtime, the usage and the window.
 
 ## License
 

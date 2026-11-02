@@ -90,7 +90,8 @@ def _timing_only(result, reason):
 
 
 def prepare(repository_root, slug, *, config=config_policy.DEFAULT_CONFIG,
-            manifest=None, log=None, codex_roots=(), claude_roots=(), materialize=False,
+            manifest=None, log=None, codex_roots=(), claude_roots=(),
+            claude_runtime_roots=(), materialize=False,
             config_resolver=None, manifest_loader=None, log_loader=None, collector=None):
     """Resolve selection first; disabled views never open private evidence or sources."""
     policy = (config_resolver or config_policy.resolve)(config, materialize=materialize)
@@ -138,6 +139,7 @@ def prepare(repository_root, slug, *, config=config_policy.DEFAULT_CONFIG,
     collect = collector or _helper("collect_local_usage").collect
     try:
         result["usage"] = collect(evidence, codex_roots=codex_roots, claude_roots=claude_roots,
+                                  claude_runtime_roots=claude_runtime_roots,
                                   task_evidence=log_path, task_identity={
                                       "repository_root": str(repository), "slug": slug,
                                       "artifact": task["path"]})
@@ -160,11 +162,13 @@ def main(argv=None):
     parser.add_argument("--manifest", type=Path)
     parser.add_argument("--codex-root", type=Path, action="append", default=[])
     parser.add_argument("--claude-root", type=Path, action="append", default=[])
+    parser.add_argument("--claude-runtime-root", type=Path, action="append", default=[])
     args = parser.parse_args(argv)
     try:
         result = prepare(args.repository_root, args.slug, config=args.config,
                          materialize=args.materialize, log=args.log, manifest=args.manifest,
-                         codex_roots=args.codex_root, claude_roots=args.claude_root)
+                         codex_roots=args.codex_root, claude_roots=args.claude_root,
+                         claude_runtime_roots=args.claude_runtime_root)
     except (OSError, UnicodeError, ValueError, TypeError, KeyError, AttributeError):
         print("Local timing preparation failed: invalid, unavailable or conflicting evidence.", file=sys.stderr)
         return 1
