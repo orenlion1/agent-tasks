@@ -385,10 +385,22 @@ def _claude(paths, thread):
             if record.get("sessionId", record.get("session_id")) != thread:
                 continue
             role, uuid = record.get("type"), record.get("uuid")
-            if role not in ("user", "assistant") or not isinstance(uuid, str):
+            if not isinstance(uuid, str):
+                continue
+            parent = record.get("parentUuid")
+            if role not in ("user", "assistant"):
+                # Claude Code interposes context envelopes, such as attachment records, between a
+                # human turn and the responses it produced. An envelope is never a turn and can
+                # never prove a binding, but a lineage walk that stops at one never reaches the
+                # turn, so link through it. An unusable identity is skipped rather than fatal:
+                # the chain then breaks and the usage stays unattributed instead of discarded.
+                if not IDENTIFIER.fullmatch(uuid) or not (parent is None or isinstance(parent, str)):
+                    continue
+                link = {"role": None, "parent": parent, "human_turn": False}
+                require(uuid not in nodes or nodes[uuid] == link, "conflicting_message_identity")
+                nodes[uuid] = link
                 continue
             identifier(uuid)
-            parent = record.get("parentUuid")
             message = record.get("message", {})
             pure_tool_results = role == "user" and _claude_tool_results(message)
             # Claude transports tool results in user envelopes. Only a nonempty

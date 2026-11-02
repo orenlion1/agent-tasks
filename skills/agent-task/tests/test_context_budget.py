@@ -27,9 +27,11 @@ LOADED = [
 # boundaries. It now also includes the Claude Code originating-turn capture opt-in: the packaged
 # statusline evidence writer, its one-line settings entry, the plugin-upgrade and retention costs
 # that come with it, the model-less hook fallback, and the transcript_path usage-binding
-# derivation with its live-session caveat.
+# derivation with its live-session caveat. It now also includes the two host conditions that decide
+# whether token usage is reportable at all: transcript persistence, which a child-session marker
+# turns off, and the task_command binding proof that admits a turn's responses.
 # This is the exact measured total, with no spare bytes.
-BUDGET_BYTES = 209_527
+BUDGET_BYTES = 210_650
 
 
 class ContextBudgetTest(unittest.TestCase):
