@@ -8,13 +8,8 @@ Route a defect or enhancement through durable artifacts, tickets, and resume evi
 
 [`agent-skills`](https://github.com/addyosmani/agent-skills) supplies the engineering workflows.
 [`agent-task`](skills/agent-task/SKILL.md) applies them per task; customize prerequisites.
-Independent [`workflow-artifact-naming`](skills/workflow-artifact-naming/SKILL.md) places workflow
-documents/assets without starting a lifecycle.
-Independent [`open-edit-close-execute`](skills/open-edit-close-execute/SKILL.md) edits existing inputs
-and executes authorized requirements after editor/check completion.
-
-Prerequisite checks, feature checkouts, bug-tracking transitions, and invocation boundaries support
-Codex, Claude Code, GitHub Copilot, and OpenCode.
+[`workflow-artifact-naming`](skills/workflow-artifact-naming/SKILL.md) places documents;
+[`open-edit-close-execute`](skills/open-edit-close-execute/SKILL.md) processes inputs after editor/check completion.
 
 ## How a task flows
 
@@ -23,7 +18,7 @@ Codex, Claude Code, GitHub Copilot, and OpenCode.
   <img alt="agent-task lifecycle (init, spec, plan, ship) routing to agent-skills engineering workflows" src="docs/diagrams/HOW-A-TASK-FLOWS-light.png">
 </picture>
 
-Each stage leaves durable evidence. See the [delivery routing diagram](docs/diagrams/TASK-FLOW-DIAGRAM.md).
+See the [delivery routing diagram](docs/diagrams/TASK-FLOW-DIAGRAM.md).
 
 ## Quick Start
 
@@ -53,11 +48,8 @@ OpenCode (requires V2):
 opencode plugin add github:orenlion1/agent-tasks
 ```
 
-Historical `0.2.35` contains `task-open-edit-close`; `0.2.36` adds the rename and automatic continuation.
-`0.2.34` contains lifecycle/naming; `0.2.30` only `agent-task`. Current Codex uses
-`$agent-tasks:agent-task`, `$agent-tasks:workflow-artifact-naming`, or `$agent-tasks:open-edit-close-execute`;
-Claude uses `/agent-tasks:agent-task`, `/agent-tasks:workflow-artifact-naming`, or
-`/agent-tasks:open-edit-close-execute`. See the [skills guide](skills/README.md) and
+Current main includes four skills; historical `0.2.36` contains three. See the
+[skills guide](skills/README.md) for aliases/history and the
 [validation report](docs/reports/VALIDATION-workflow-artifact-naming.md).
 
 Follow the [versioning and release guide](VERSIONING.md), then refresh plugins:
@@ -84,15 +76,13 @@ and verifies pristine reinstalls. OpenCode 1.18 uses the per-skill fallback.
 
 ## Per-skill fallback
 
-The [skills CLI](https://github.com/vercel-labs/skills#available-options) selects individual skills.
-Naming needs Python 3.8+, with no TASK, lifecycle, Jira, OAuth, or telemetry prerequisites.
+The [skills CLI](https://github.com/vercel-labs/skills#available-options) installs individual skills;
+see the skills guide for standalone naming/editor/publication installation.
 
 Codex:
 
 ```sh
 npx skills add orenlion1/agent-tasks --skill agent-task --global --agent codex --yes
-npx skills add orenlion1/agent-tasks --skill workflow-artifact-naming --global --agent codex --yes --copy
-npx skills add orenlion1/agent-tasks@main --skill open-edit-close-execute --global --agent codex --yes --copy
 npx skills list --global --agent codex
 ```
 
@@ -100,8 +90,6 @@ GitHub Copilot:
 
 ```sh
 npx skills add orenlion1/agent-tasks --skill agent-task --global --agent github-copilot --yes
-npx skills add orenlion1/agent-tasks --skill workflow-artifact-naming --global --agent github-copilot --yes --copy
-npx skills add orenlion1/agent-tasks@main --skill open-edit-close-execute --global --agent github-copilot --yes --copy
 npx skills list --global --agent github-copilot
 ```
 
@@ -109,8 +97,6 @@ Claude Code:
 
 ```sh
 npx skills add orenlion1/agent-tasks --skill agent-task --global --agent claude-code --yes
-npx skills add orenlion1/agent-tasks --skill workflow-artifact-naming --global --agent claude-code --yes --copy
-npx skills add orenlion1/agent-tasks@main --skill open-edit-close-execute --global --agent claude-code --yes --copy
 npx skills list --global --agent claude-code
 ```
 
@@ -118,17 +104,13 @@ OpenCode stable:
 
 ```sh
 npx skills add orenlion1/agent-tasks --skill agent-task --global --agent opencode --yes
-npx skills add orenlion1/agent-tasks --skill workflow-artifact-naming --global --agent opencode --yes --copy
-npx skills add orenlion1/agent-tasks@main --skill open-edit-close-execute --global --agent opencode --yes --copy
 npx skills list --global --agent opencode
 ```
 
-Pin all three skills to `0.2.36`:
+Example historical lifecycle pin (`0.2.36` excludes external-docs):
 
 ```sh
 npx skills add orenlion1/agent-tasks@0.2.36 --skill agent-task --global --agent codex --yes
-npx skills add orenlion1/agent-tasks@0.2.36 --skill workflow-artifact-naming --global --agent codex --yes --copy
-npx skills add orenlion1/agent-tasks@0.2.36 --skill open-edit-close-execute --global --agent codex --yes --copy
 ```
 
 Restart the session. `agent-task init` verifies prerequisites; naming runs independently.
@@ -158,6 +140,37 @@ Precedence: explicit destination directory, configured type directory, default s
 Relative paths resolve from the target repository. Copy/install/update/reinit preserve user
 configuration bytes; invalid settings block resolution. Ownership, collision, symlink and write
 authority checks still apply.
+
+## Configure an external docs repository
+
+Tell the agent in your source checkout:
+
+```text
+config external docs repo: orenlion1/delivery-docs
+```
+
+A bare `delivery-docs` uses the verified GitHub source owner. The skill validates/clones a sibling
+checkout and saves settings; no OS-file editing is needed. Reinstalls preserve settings. Existing
+access is required; configuration grants no publication authority.
+
+Edit docs/logs locally on the feature branch. Authorized snapshots include parent/child logs and
+assets beneath `delivery-docs/agent-tasks/`, preserving paths. Source code/product docs and external
+docs use independent protected PRs and hosted-byte verification. Private task records/history
+stay out of source pushes. Without a mapping, existing behavior continues.
+See [setup, layout and ownership](skills/README.md#configure-and-publish-external-docs).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/EXTERNAL-DOCS-PUBLICATION-dark.png">
+  <img alt="Local working docs and logs feed independent protected source and external documentation deliveries" src="docs/diagrams/EXTERNAL-DOCS-PUBLICATION-light.png">
+</picture>
+
+## Skill philosophy
+
+“Skill as code”: each capability owns routing, workflow and verification. [Root policies](AGENTS.md#skill-routing)
+route without duplication. `external-docs` owns publication, naming owns local paths, and
+`agent-task` owns lifecycle/closure. [Routing cases](skills/external-docs/evals/cases/external-docs.json),
+[behavior tests](tests/test_external_docs_publication.py) and
+[packaging tests](tests/test_plugin_distribution.py) verify those boundaries.
 
 ## Customize prerequisites
 

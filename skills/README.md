@@ -6,7 +6,7 @@
 supplied checks, then automatically processes its saved requirements within the caller's authorized
 scope. TASK, PROMPT, INTENT, and arbitrary input labels follow the same procedure.
 
-The current set contains:
+The current main-branch set contains:
 
 - [`agent-task`](agent-task/SKILL.md): initialize, specify, plan, ticket, and ship a task through
   the agent-tasks lifecycle, or run those phases continuously.
@@ -15,6 +15,63 @@ The current set contains:
 - [`open-edit-close-execute`](open-edit-close-execute/SKILL.md): edit an existing input in a waiting
   editor and automatically process its saved requirements after caller-supplied checks, within
   the caller's authorized scope and without requiring a lifecycle or Jira.
+
+- [`external-docs`](external-docs/SKILL.md): configure a separate GitHub docs repository and
+  publish authorized local document/log snapshots through independent protected delivery.
+
+## Configure and publish external docs
+
+Tell the agent `config external docs repo: <repo name>` in the source checkout. For example:
+
+```text
+config external docs repo: orenlion1/delivery-docs
+```
+
+The managed schema is `agent-task-external-docs/v1`. A bare name derives its owner from the verified GitHub source origin. The helper reuses or clones
+a sibling checkout and manages `~/.config/agent-task/external-docs.json` automatically. Users do
+not need to locate or edit OS files. Configure only with existing access; the command does not
+acquire credentials or change protections. Repeat setup preserves identical settings, and runtime
+install/update/reinstall never resets unrelated mappings.
+
+Install the complete owner from current main, then start a new session:
+
+```bash
+npx skills add orenlion1/agent-tasks@main --skill external-docs --global --agent codex --yes --copy
+```
+
+Use `claude-code`, `github-copilot` or `opencode` for the other supported agents. Native main-branch
+packages include the owner as the fourth skill; historical tag `0.2.36` still has three skills.
+Confirm `$agent-tasks:external-docs` (Codex), `/agent-tasks:external-docs` (Claude), or
+`@external-docs` (OpenCode V2) in a new session; installed version equality is insufficient.
+A manual copy must include the entire `external-docs/` folder with its helper and references.
+
+The sibling layout preserves source-relative paths:
+
+```text
+workspace/
+  agent-tasks/                  # local feature checkout: docs/ and logs/
+  delivery-docs/
+    agent-tasks/docs/            # published docs/assets
+    agent-tasks/logs/            # published parent/child logs and assets
+```
+
+An `investigation-skills` consumer uses its own `investigation-skills/` namespace.
+Product documentation stays in source; arbitrary task-owned documentation and task-owned
+ignored/untracked logs/assets belong in the reviewed publication snapshot. A successful source
+merge with failed docs publication leaves documentation delivery incomplete and local files intact.
+
+Keep working documents/logs in the local source feature checkout. At authorized publication,
+the [owner contract](external-docs/references/publication.md) selects task-owned docs plus all
+parent/child logs and task log assets, preserves source-relative paths under the source namespace,
+and verifies independent source/docs PRs and actual hosted bytes. Without a mapping, legacy
+publication continues. Naming stays with `workflow-artifact-naming`; lifecycle/ticket closure stays
+with `agent-task`. Configuration and manifests never grant authority.
+
+The [routing case file](external-docs/evals/cases/external-docs.json) uses the agent-skills harness
+format. Run deterministic ranking and the behavioral dry-run in the approved, isolated harness;
+a dry-run validates its plan and does not prove an agent executed it. Repository tests exercise
+actual disposable Git/filesystem behavior and mocked GitHub service boundaries; final publication
+also needs a real protected hosted read-back.
 
 ## Native plugin installations
 
@@ -27,7 +84,7 @@ The native `plugin/` distribution contains the allowlisted runtime files and ski
 evaluations, maintenance skills and user-owned `workflow-artifact-naming.json` are excluded.
 Generated local reference/helper snapshots let `agent-task` work without its sibling skill.
 
-Release `0.2.36` packages these three skills. Historical release `0.2.35` packages `agent-task`,
+Release `0.2.36` packages the lifecycle, naming and input-editor skills. Historical release `0.2.35` packages `agent-task`,
 `workflow-artifact-naming`, and the earlier `task-open-edit-close`; it does not contain
 `open-edit-close-execute`. Historical tag `0.2.34` packages `agent-task` and
 `workflow-artifact-naming`; `0.2.30` contains only `agent-task`. After refreshing a cached install,

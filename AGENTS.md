@@ -65,3 +65,14 @@ maintained [Workflow Artifact Naming skill](skills/workflow-artifact-naming/SKIL
 the target repository's effective locations with its packaged read-only helper before a dependent
 write. Keep shared rules in that canonical source; generate and check lifecycle snapshots through
 `scripts/sync-plugin-dist.js`. Preserve user settings, historical evidence and unrelated files.
+
+## Skill routing
+
+| Request | Owning skill |
+| --- | --- |
+| Task lifecycle modes and ticket/closure work | [agent-task](skills/agent-task/SKILL.md) |
+| Workflow document names and local locations | [workflow-artifact-naming](skills/workflow-artifact-naming/SKILL.md) |
+| Open/edit/close/execute an existing input | [open-edit-close-execute](skills/open-edit-close-execute/SKILL.md) |
+| `config external docs repo: <repo name>` or external docs publication | [external-docs](skills/external-docs/SKILL.md) |
+
+Follow the owner contract and its verification; repository policy remains applicable.
