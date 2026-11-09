@@ -2,7 +2,7 @@
 name: external-docs
 description: 'Configure and publish task docs/logs to a separate GitHub repository, including config external docs repo: REPOSITORY. Use for external docs setup/publication; ordinary artifact naming belongs to workflow-artifact-naming.'
 metadata:
-  version: "0.2.36"
+  version: "0.2.37"
 ---
 
 # External Docs
