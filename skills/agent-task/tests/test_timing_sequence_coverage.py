@@ -91,6 +91,50 @@ class TimingSequenceCoverageTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.check(text)
 
+    def bullet_sample(self):
+        text = sample()
+        for number, at, name in SKILLS:
+            heading = (f"### Skill invocation {number} — 2026-10-02T{at}-04:00\n\n"
+                       f"- Invocation: `{name}`\n- Parent: `$agent-task`\n")
+            prefix = f" {number}:" if number != 2 else ""
+            text = text.replace(heading, f"- 2026-10-02T{at}-04:00 Skill invocation{prefix} {name.lstrip('$')}; parent user; outcome applied.\n")
+        return text
+
+    def test_timestamped_bullets_require_complete_repeated_invocation_coverage(self):
+        text = self.bullet_sample()
+        self.check(text)
+        self.assert_invalid(text.replace("Same recorded time - invoke $agent-skills:using-agent-skills",
+                                         "Same recorded time - omitted skill"))
+        self.assert_invalid(text.replace("Codex->>AgentSkills", "User->>AgentSkills"))
+
+    def test_mixed_heading_and_bullet_records_preserve_source_order(self):
+        text = self.bullet_sample()
+        text = text.replace("- 2026-10-02T09:02:00-04:00 Skill invocation 3: agent-skills:test-driven-development; parent user; outcome applied.",
+                            "### Skill invocation 3 — 2026-10-02T09:02:00-04:00\n\n- Invocation: `$agent-skills:test-driven-development`\n")
+        self.check(text)
+        self.assert_invalid(text.replace("1m 00s - invoke $agent-skills:test-driven-development", "1m 00s - invoke $gcx"))
+
+    def test_timestamped_amendments_keep_skill_coverage_without_inheriting_host(self):
+        text = self.bullet_sample().replace("## Turn: synthetic-1", "## Destination amendment: 2026-10-02T09:00:00-04:00")
+        text = text.replace("- Coding agent: codex\n", "").replace("Skill invocation 1:", "Skill invocation:")
+        self.check(text)
+        records = validator._raw_skill_records(text, validator._aware_instant(CUTOFF))
+        self.assertEqual([None, None, None], [row[2] for row in records])
+        self.assert_invalid(text.replace("Same recorded time - invoke $agent-skills:using-agent-skills", "Same recorded time - missing"))
+
+    def test_fenced_amendment_example_is_not_raw_evidence(self):
+        example = ("## Destination amendment: 2026-10-02T09:03:00-04:00\n"
+                   "- 2026-10-02T09:03:00-04:00 Skill invocation: gcx; parent user;\n")
+        self.check(self.bullet_sample() + "```markdown\n" + example + "```\n")
+
+    def test_future_bullet_does_not_change_frozen_coverage(self):
+        self.check(self.bullet_sample() + "- 2026-10-02T09:06:00-04:00 Skill invocation gcx; parent user; outcome applied.\n")
+
+    def test_malformed_bullet_invocation_is_not_silently_dropped(self):
+        with self.assertRaises(ValueError):
+            validator._raw_skill_invocations(self.bullet_sample().replace("Skill invocation 3:", "Skill invocation three:"),
+                                            validator._aware_instant(CUTOFF))
+
     def test_complete_inventory_accepts_repeated_and_same_time_invocations(self):
         self.check(sample())
 
