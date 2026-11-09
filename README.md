@@ -143,25 +143,32 @@ authority checks still apply.
 
 ## Configure an external docs repository
 
-Tell the agent in your source checkout:
+In the feature checkout:
 
 ```text
 config external docs repo: orenlion1/delivery-docs
 ```
 
 A bare `delivery-docs` uses the verified GitHub source owner. The skill validates/clones a sibling
-checkout and saves settings; no OS-file editing is needed. Reinstalls preserve settings. Existing
-access is required; configuration grants no publication authority.
+checkout and manages `~/.config/agent-task/external-docs.json` (`agent-task-external-docs/v1`).
+No OS-file editing is needed. Reinstalls preserve settings; existing access is required.
+Work locally on the feature branch.
 
-Edit docs/logs locally on the feature branch. Authorized snapshots include parent/child logs and
-assets beneath `delivery-docs/agent-tasks/`, preserving paths. Source code/product docs and external
+```text
+workspace/
+  agent-tasks/                        # working docs/logs
+  delivery-docs/agent-tasks/{docs,logs}/ # published snapshot
+```
+
+Authorized publication to [delivery-docs](https://example.invalid/archive includes
+parent/child logs and assets, preserving relative paths. Source code/product docs and external
 docs use independent protected PRs and hosted-byte verification. Private task records/history
-stay out of source pushes. Without a mapping, existing behavior continues.
-See [setup, layout and ownership](skills/README.md#configure-and-publish-external-docs).
+stay out of source pushes. Without a mapping, existing behavior continues. Configuration grants
+no publication authority. See the [setup guide](skills/README.md#configure-and-publish-external-docs).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/EXTERNAL-DOCS-PUBLICATION-dark.png">
-  <img alt="Local working docs and logs feed independent protected source and external documentation deliveries" src="docs/diagrams/EXTERNAL-DOCS-PUBLICATION-light.png">
+  <img alt="Source and external docs delivery" src="docs/diagrams/EXTERNAL-DOCS-PUBLICATION-light.png">
 </picture>
 
 ## Skill philosophy
