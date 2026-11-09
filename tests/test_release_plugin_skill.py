@@ -68,6 +68,8 @@ class ReleasePluginSkillTest(unittest.TestCase):
             "plugin/skills/workflow-artifact-naming/SKILL.md",
             "skills/open-edit-close-execute/SKILL.md",
             "plugin/skills/open-edit-close-execute/SKILL.md",
+            "skills/external-docs/SKILL.md",
+            "plugin/skills/external-docs/SKILL.md",
         ):
             destination = root / relative
             destination.parent.mkdir(parents=True, exist_ok=True)
@@ -208,6 +210,8 @@ class ReleasePluginSkillTest(unittest.TestCase):
                 "plugin/skills/workflow-artifact-naming/SKILL.md",
                 "skills/open-edit-close-execute/SKILL.md",
                 "plugin/skills/open-edit-close-execute/SKILL.md",
+                "skills/external-docs/SKILL.md",
+                "plugin/skills/external-docs/SKILL.md",
             ):
                 self.assertIn('version: "1.2.4"', (root / relative).read_text())
 
@@ -215,7 +219,9 @@ class ReleasePluginSkillTest(unittest.TestCase):
         for relative in ("skills/workflow-artifact-naming/SKILL.md",
                          "plugin/skills/workflow-artifact-naming/SKILL.md",
                          "skills/open-edit-close-execute/SKILL.md",
-                         "plugin/skills/open-edit-close-execute/SKILL.md"):
+                         "plugin/skills/open-edit-close-execute/SKILL.md",
+                         "skills/external-docs/SKILL.md",
+                         "plugin/skills/external-docs/SKILL.md"):
             with self.subTest(path=relative), tempfile.TemporaryDirectory() as temporary:
                 root = Path(temporary)
                 self.make_release_fixture(root)

@@ -100,9 +100,9 @@ exact branch and worktree, rerunning focused tests and configured review before 
 `ready-for-pr`. Only then may the parent open the protected pull request. This boundary preserves the
 child shared-state restriction while keeping the same before-PR evidence requirement.
 
-- Use focused commits and the repository's protected path. A direct `ship` invocation already
-  authorizes the required commit, push, pull-request, protected-merge, configured release,
-  deployment, and exact-revision verification operations.
+- Use focused commits and protected delivery. Resolve `external-docs` settings; when configured,
+  follow its publication contract: keep working docs/logs local, publish independently, and exclude
+  private task files/history from source PRs.
 - Immediately before merge, re-read the pull-request head, repository protection, and required CI
   results for that exact head. Head movement blocks merge until the new head's local review and
   checks pass. Let repository policy enforce any required pull-request reviews; Agent Tasks does

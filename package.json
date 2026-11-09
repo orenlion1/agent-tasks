@@ -19,6 +19,9 @@
     "skills/open-edit-close-execute/SKILL.md",
     "skills/open-edit-close-execute/agents/openai.yaml",
     "skills/open-edit-close-execute/references/open-edit-close-execute.md",
-    "skills/open-edit-close-execute/references/prerequisites.md"
+    "skills/open-edit-close-execute/references/prerequisites.md",
+    "skills/external-docs/SKILL.md",
+    "skills/external-docs/references/publication.md",
+    "skills/external-docs/scripts/external_docs.py"
   ]
 }

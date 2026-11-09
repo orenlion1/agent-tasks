@@ -80,6 +80,7 @@ SNAPSHOTS.update({
     f"skills/agent-task/references/{name}": f"skills/open-edit-close-execute/references/{name}"
     for name in ("open-edit-close-execute.md", "prerequisites.md")
 })
+EXTERNAL_DOCS_RUNTIME_FILES = ("SKILL.md", "references/publication.md", "scripts/external_docs.py")
 ALLOWED_FILES = {
     "LICENSE",
     ".claude-plugin/plugin.json",
@@ -87,6 +88,7 @@ ALLOWED_FILES = {
     *(f"skills/agent-task/{path}" for path in RUNTIME_SKILL_FILES),
     *(f"skills/workflow-artifact-naming/{path}" for path in ARTIFACT_RUNTIME_FILES),
     *(f"skills/open-edit-close-execute/{path}" for path in INPUT_EDITOR_RUNTIME_FILES),
+    *(f"skills/external-docs/{path}" for path in EXTERNAL_DOCS_RUNTIME_FILES),
 }
 
 
@@ -218,6 +220,30 @@ class PluginDistributionTest(unittest.TestCase):
             self.assertEqual("gpt-6-sol", captured["model"])
             self.assertEqual("high", captured["reasoning_effort"])
 
+    def test_external_docs_copied_reinstall_preserves_managed_mapping(self) -> None:
+        from test_external_docs import repository
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            source = repository(root / "service", "https://github.com/example/service")
+            repository(root / "delivery-docs", "https://github.com/example/delivery-docs")
+            config = root / "profile/external-docs.json"
+            installed = root / "installed/external-docs"
+            original = None
+            for _ in range(3):
+                if installed.exists():
+                    shutil.rmtree(installed)
+                shutil.copytree(DIST / "skills/external-docs", installed)
+                helper = installed / "scripts/external_docs.py"
+                result = subprocess.run(["python3", str(helper), "configure",
+                    "--repository-root", str(source), "--remote", "delivery-docs",
+                    "--config", str(config)], capture_output=True, text=True)
+                self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+                self.assertTrue(json.loads(result.stdout)["enabled"])
+                if original is None:
+                    original = (config.read_bytes(), config.stat().st_mtime_ns)
+                self.assertEqual(original, (config.read_bytes(), config.stat().st_mtime_ns))
+                self.assertTrue((installed / "references/publication.md").is_file())
+
     def test_distribution_is_the_exact_allowed_file_set(self) -> None:
         actual = {
             path.relative_to(DIST).as_posix()
@@ -246,6 +272,7 @@ class PluginDistributionTest(unittest.TestCase):
             },
         }
 
+        pairs.update({f"skills/external-docs/{p}": f"skills/external-docs/{p}" for p in EXTERNAL_DOCS_RUNTIME_FILES})
         for destination, source in pairs.items():
             with self.subTest(path=destination):
                 self.assertEqual(

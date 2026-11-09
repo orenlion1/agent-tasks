@@ -30,6 +30,8 @@ SKILL_PATHS = (
     "plugin/skills/workflow-artifact-naming/SKILL.md",
     "skills/open-edit-close-execute/SKILL.md",
     "plugin/skills/open-edit-close-execute/SKILL.md",
+    "skills/external-docs/SKILL.md",
+    "plugin/skills/external-docs/SKILL.md",
 )
 
 
