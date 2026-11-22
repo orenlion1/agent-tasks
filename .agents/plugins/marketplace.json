@@ -6,7 +6,7 @@
   "plugins": [
     {
       "name": "agent-tasks",
-      "version": "0.2.37",
+      "version": "0.2.38",
       "description": "A governed task lifecycle from requirements through verified delivery evidence.",
       "source": {
         "source": "local",
