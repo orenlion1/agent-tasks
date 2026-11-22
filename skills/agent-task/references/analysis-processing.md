@@ -160,7 +160,7 @@ mapping is `agent-task-sequence-summary/v1` with `milestones`, each containing o
 `source_checkpoints` (original inventory row numbers) and an `observed_checkpoint` selected from
 them. Map every displayed arrow once; compute its gap from the preceding displayed anchor.
 Preserve the full inventory and cutoff in both reports. Review the meaning of each summary label
-against its sources as well as the mechanical mapping.
+against its sources and the mechanical mapping.
 
 Legacy calls without `--view` retain the six historical required views; they do not change new
 selection defaults or retrofit frozen reports. Disabled analysis and frozen reuse skip new-content

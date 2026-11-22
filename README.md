@@ -173,7 +173,7 @@ no publication authority. See the [setup guide](skills/README.md#configure-and-p
 
 ## Skill philosophy
 
-“Skill as code”: each capability owns routing, workflow and verification. [Root policies](AGENTS.md#skill-routing)
+“Skill as code”: each capability owns routing, workflow and verification. [Root policies](AGENTS.md#routing)
 route without duplication. `external-docs` owns publication, naming owns local paths, and
 `agent-task` owns lifecycle/closure. [Routing cases](skills/external-docs/evals/cases/external-docs.json),
 [behavior tests](tests/test_external_docs_publication.py) and

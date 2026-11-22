@@ -1,6 +1,6 @@
 ---
 name: open-edit-close-execute
-description: Open an existing TASK, PROMPT, INTENT, or other input for editing, wait for close and supplied checks, then execute its saved requirements within caller authorization. Use for `open task`, `open TASK`, `open TASK.md`, `edit task`, `edit TASK`, and `edit TASK.md`, or the same workflow for another input file.
+description: "Open an existing TASK, PROMPT, INTENT, or other input for editing, wait for close and supplied checks, then execute its saved requirements within caller authorization. Use for `open task`, `open TASK`, `open TASK.md`, `edit task`, `edit TASK`, and `edit TASK.md`, or the same workflow for another input file."
 metadata:
   version: "0.2.37"
 ---
