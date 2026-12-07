@@ -13,12 +13,10 @@ Route a defect or enhancement through durable artifacts, tickets, and resume evi
 
 ## How a task flows
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/HOW-A-TASK-FLOWS-dark.png">
-  <img alt="agent-task lifecycle (init, spec, plan, ship) routing to agent-skills engineering workflows" src="docs/diagrams/HOW-A-TASK-FLOWS-light.png">
-</picture>
-
-See the [delivery routing diagram](docs/diagrams/TASK-FLOW-DIAGRAM.md).
+<a href="docs/diagrams/DIAGRAM-how-a-task-flows.md"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/DIAGRAM-how-a-task-flows-dark.png">
+  <img alt="init, spec, plan and ship, each writing the next mode's input" src="docs/diagrams/DIAGRAM-how-a-task-flows-light.png">
+</picture></a>
 
 ## Quick Start
 
@@ -166,10 +164,10 @@ docs use independent protected PRs and hosted-byte verification. Private task re
 stay out of source pushes. Without a mapping, existing behavior continues. Configuration grants
 no publication authority. See the [setup guide](skills/README.md#configure-and-publish-external-docs).
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/EXTERNAL-DOCS-PUBLICATION-dark.png">
-  <img alt="Source and external docs delivery" src="docs/diagrams/EXTERNAL-DOCS-PUBLICATION-light.png">
-</picture>
+<a href="docs/diagrams/DIAGRAM-external-docs-publication.md"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/DIAGRAM-external-docs-publication-dark.png">
+  <img alt="Source and external docs delivered separately" src="docs/diagrams/DIAGRAM-external-docs-publication-light.png">
+</picture></a>
 
 ## Skill philosophy
 
@@ -254,10 +252,10 @@ The [processor](skills/agent-task/references/analysis-processing.md) renders com
 sequence views with durations and local mode token observations. It preserves frozen reports/assets
 and cutoffs. Standalone analysis permits local writes only.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/TASK-FLOW-DIAGRAM-dark.png">
-  <img alt="Delivery lifecycle routing to the agent-skills platform" src="docs/diagrams/TASK-FLOW-DIAGRAM-light.png">
-</picture>
+<a href="docs/diagrams/DIAGRAM-delivery-routing.md"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/DIAGRAM-delivery-routing-dark.png">
+  <img alt="Agent-skills workflows commonly routed for each mode" src="docs/diagrams/DIAGRAM-delivery-routing-light.png">
+</picture></a>
 
 ## Understand the outputs
 
