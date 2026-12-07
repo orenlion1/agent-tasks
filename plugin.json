@@ -1,5 +1,5 @@
 {
   "name": "agent-tasks",
-  "version": "0.2.38",
+  "version": "0.2.39",
   "description": "A governed task lifecycle for agent-written software changes."
 }

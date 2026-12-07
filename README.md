@@ -48,7 +48,7 @@ OpenCode (requires V2):
 opencode plugin add github:orenlion1/agent-tasks
 ```
 
-Release `0.2.38` includes four skills; historical `0.2.36` contains three. See the
+Release `0.2.39` includes four skills; historical `0.2.36` contains three. See the
 [skills guide](skills/README.md) for aliases/history and the
 [validation report](docs/reports/VALIDATION-workflow-artifact-naming.md).
 
@@ -107,10 +107,10 @@ npx skills add orenlion1/agent-tasks --skill agent-task --global --agent opencod
 npx skills list --global --agent opencode
 ```
 
-Pin external-docs to release `0.2.38`:
+Pin external-docs to release `0.2.39`:
 
 ```sh
-npx skills add orenlion1/agent-tasks@0.2.38 --skill external-docs --global --agent codex --yes
+npx skills add orenlion1/agent-tasks@0.2.39 --skill external-docs --global --agent codex --yes
 ```
 
 Restart the session. `agent-task init` verifies prerequisites; naming runs independently.
