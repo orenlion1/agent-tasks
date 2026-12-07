@@ -15,7 +15,7 @@ Route a defect or enhancement through durable artifacts, tickets, and resume evi
 
 <a href="docs/diagrams/DIAGRAM-how-a-task-flows.md"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/DIAGRAM-how-a-task-flows-dark.png">
-  <img alt="init, spec, plan and ship, each writing the next mode's input" src="docs/diagrams/DIAGRAM-how-a-task-flows-light.png">
+  <img alt="init, spec, plan and ship, each writing the next mode's input and invoking agent-skills" src="docs/diagrams/DIAGRAM-how-a-task-flows-light.png">
 </picture></a>
 
 ## Quick Start
@@ -254,7 +254,7 @@ and cutoffs. Standalone analysis permits local writes only.
 
 <a href="docs/diagrams/DIAGRAM-delivery-routing.md"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/DIAGRAM-delivery-routing-dark.png">
-  <img alt="Agent-skills workflows commonly routed for each mode" src="docs/diagrams/DIAGRAM-delivery-routing-light.png">
+  <img alt="Each mode invoking its commonly routed agent-skills workflows" src="docs/diagrams/DIAGRAM-delivery-routing-light.png">
 </picture></a>
 
 ## Understand the outputs

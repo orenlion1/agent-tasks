@@ -22,11 +22,13 @@ refuse_symlink() {
 
 # Each source is written in the light palette. The dark rendition swaps every light colour for
 # its counterpart below, so both renditions share one layout; an unmapped colour fails the
-# render. Greys follow GitHub Primer; blue is Okabe-Ito, as in the sibling repositories.
+# render. Greys follow GitHub Primer; blue (agent-tasks) and bluish green (agent-skills) are
+# Okabe-Ito, as in the sibling repositories.
 dark_palette='{
   "#ffffff": "#0d1117", "#1f2328": "#e6edf3", "#57606a": "#9198a1",
   "#8c959f": "#6e7681", "#f6f8fa": "#161b22", "#eaeef2": "#262c36",
-  "#0072b2": "#56b4e9", "#0b4f8a": "#8cc8f0", "#e6f1fa": "#0f2537"
+  "#0072b2": "#56b4e9", "#0b4f8a": "#8cc8f0", "#e6f1fa": "#0f2537",
+  "#009e73": "#2fbf8f", "#006b4f": "#7fdcbc", "#e3f4ee": "#0b2a21"
 }'
 
 themed_source() {
@@ -48,7 +50,7 @@ PY
 }
 
 if [[ "$#" -eq 0 ]]; then
-  set -- how-a-task-flows delivery-routing external-docs-publication
+  set -- how-a-task-flows delivery-routing external-docs-publication push-and-merge
 fi
 
 for name in "$@"; do
