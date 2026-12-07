@@ -15,6 +15,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills" / "open-edit-close-execute"
 RUNTIME_FILES = {
+    "LICENSE",
     "SKILL.md",
     "agents/openai.yaml",
     "references/open-edit-close-execute.md",
@@ -34,8 +35,9 @@ class OpenEditCloseExecuteTest(unittest.TestCase):
         for alias in ALIASES:
             with self.subTest(alias=alias):
                 self.assertRegex(description[1], r"(?<![\w.-])" + re.escape(alias) + r"(?![\w.-])")
-        version = json.loads((ROOT / "package.json").read_text())["version"]
-        self.assertIn(f'version: "{version}"', frontmatter)
+        lock = json.loads((ROOT / "policy/skill-sync/investigation-skills.json").read_text())
+        self.assertIn("open-edit-close-execute", lock["packages"])
+        self.assertNotIn("version:", frontmatter, "the carried copy's version is its lock's")
 
     def contract(self) -> str:
         return (SKILL / "references/open-edit-close-execute.md").read_text(encoding="utf-8")

@@ -1,6 +1,6 @@
 {
   "skill_name": "skill-ownership",
-  "notes": "Carried skill; its case lives here because the carried directory must match its pinned release.",
+  "notes": "Carried skill; its case lives here because the carried directory must match its locked release.",
   "trigger": {
     "positive": [
       {
@@ -12,7 +12,7 @@
         "top_k": 3
       },
       {
-        "prompt": "Check whether our carried copy of the ownership contract is behind the latest upstream release and sync the pin",
+        "prompt": "Audit whether AGENTS.md routes every skill to one owner and passes the ownership checks",
         "top_k": 3
       }
     ],

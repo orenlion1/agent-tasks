@@ -1,0 +1,58 @@
+{
+  "catalog": "investigation-skills",
+  "commit": "710cdab2cac0e2e4466b956b04d7c414bd44b853",
+  "files": {
+    "skills/open-edit-close-execute/LICENSE": {
+      "mode": 420,
+      "sha256": "cfb86b7ebc73530bd9fc28b8ed971d0a2b2a3ddd316b547283726261ed774c35"
+    },
+    "skills/open-edit-close-execute/SKILL.md": {
+      "mode": 420,
+      "sha256": "039fc58fd49acd8c7fe3bdee6425c8c606271db1464c0aa23d3e0e47f83684d9"
+    },
+    "skills/open-edit-close-execute/agents/openai.yaml": {
+      "mode": 420,
+      "sha256": "5d440640caaaf5cb851782eb745cd5c1a51eec9259b924fa26792f206237f19f"
+    },
+    "skills/open-edit-close-execute/references/open-edit-close-execute.md": {
+      "mode": 420,
+      "sha256": "9a985757aa04aa4f60562a4004a95f16f9a91581b0fb4cd675e1bd598c697e93"
+    },
+    "skills/open-edit-close-execute/references/prerequisites.md": {
+      "mode": 420,
+      "sha256": "81c604c4c059d618a653645b6768fe48f12f0ad12fea9fe40ee4a836ddc1722b"
+    },
+    "skills/workflow-artifact-naming/LICENSE": {
+      "mode": 420,
+      "sha256": "cfb86b7ebc73530bd9fc28b8ed971d0a2b2a3ddd316b547283726261ed774c35"
+    },
+    "skills/workflow-artifact-naming/SKILL.md": {
+      "mode": 420,
+      "sha256": "baa9af4bc94e8821342de96b3f3e7becd8f6a10e3e5c8c53c36646b51511ddbc"
+    },
+    "skills/workflow-artifact-naming/agents/openai.yaml": {
+      "mode": 420,
+      "sha256": "c4242ccccfb2eeaf2df4c8353da805b7c3961a2506b317690e52e368cca82299"
+    },
+    "skills/workflow-artifact-naming/references/workflow-artifact-naming.md": {
+      "mode": 420,
+      "sha256": "cdd48aab757e3a94baf099f351d26685fce4dc87bac2f4ddc292b041b5e6231d"
+    },
+    "skills/workflow-artifact-naming/scripts/resolve_artifact_names.py": {
+      "mode": 493,
+      "sha256": "1ac76ec8edd4f364fc9b23627760e52a78d4ef1ecdfbc0b9088638c79d4e887e"
+    }
+  },
+  "local_adaptations": [],
+  "packages": [
+    "open-edit-close-execute",
+    "workflow-artifact-naming"
+  ],
+  "roots": [
+    "open-edit-close-execute",
+    "workflow-artifact-naming"
+  ],
+  "schema": "skill-sync-lock/v1",
+  "upstream": "https://github.com/orenlion1/investigation-skills",
+  "version": "0.1.39"
+}

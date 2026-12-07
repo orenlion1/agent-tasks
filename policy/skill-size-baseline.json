@@ -3,8 +3,9 @@
   "skills": {
     "skills/agent-task": 6491,
     "skills/external-docs": 2358,
-    "skills/open-edit-close-execute": 1723,
-    "skills/skill-ownership": 6023,
-    "skills/workflow-artifact-naming": 1279
+    "skills/open-edit-close-execute": 3410,
+    "skills/skill-ownership": 5550,
+    "skills/skill-sync": 4098,
+    "skills/workflow-artifact-naming": 3315
   }
 }

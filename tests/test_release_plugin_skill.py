@@ -64,10 +64,6 @@ class ReleasePluginSkillTest(unittest.TestCase):
         for relative in (
             "skills/agent-task/SKILL.md",
             "plugin/skills/agent-task/SKILL.md",
-            "skills/workflow-artifact-naming/SKILL.md",
-            "plugin/skills/workflow-artifact-naming/SKILL.md",
-            "skills/open-edit-close-execute/SKILL.md",
-            "plugin/skills/open-edit-close-execute/SKILL.md",
             "skills/external-docs/SKILL.md",
             "plugin/skills/external-docs/SKILL.md",
         ):
@@ -206,21 +202,13 @@ class ReleasePluginSkillTest(unittest.TestCase):
             for relative in (
                 "skills/agent-task/SKILL.md",
                 "plugin/skills/agent-task/SKILL.md",
-                "skills/workflow-artifact-naming/SKILL.md",
-                "plugin/skills/workflow-artifact-naming/SKILL.md",
-                "skills/open-edit-close-execute/SKILL.md",
-                "plugin/skills/open-edit-close-execute/SKILL.md",
                 "skills/external-docs/SKILL.md",
                 "plugin/skills/external-docs/SKILL.md",
             ):
                 self.assertIn('version: "1.2.4"', (root / relative).read_text())
 
     def test_bumper_refuses_new_skill_version_drift_without_writes(self) -> None:
-        for relative in ("skills/workflow-artifact-naming/SKILL.md",
-                         "plugin/skills/workflow-artifact-naming/SKILL.md",
-                         "skills/open-edit-close-execute/SKILL.md",
-                         "plugin/skills/open-edit-close-execute/SKILL.md",
-                         "skills/external-docs/SKILL.md",
+        for relative in ("skills/external-docs/SKILL.md",
                          "plugin/skills/external-docs/SKILL.md"):
             with self.subTest(path=relative), tempfile.TemporaryDirectory() as temporary:
                 root = Path(temporary)

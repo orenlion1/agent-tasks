@@ -19,8 +19,6 @@ const stableSemver = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const skillPaths = [
   "skills/external-docs/SKILL.md", "plugin/skills/external-docs/SKILL.md",
   "skills/agent-task/SKILL.md", "plugin/skills/agent-task/SKILL.md",
-  "skills/workflow-artifact-naming/SKILL.md", "plugin/skills/workflow-artifact-naming/SKILL.md",
-  "skills/open-edit-close-execute/SKILL.md", "plugin/skills/open-edit-close-execute/SKILL.md",
 ];
 
 function readText(filePath) {

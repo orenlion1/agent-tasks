@@ -402,7 +402,9 @@ npx skills add orenlion1/agent-tasks@0.2.38 --skill open-edit-close-execute --gl
 npx skills add orenlion1/agent-tasks@0.2.38 --skill external-docs --global --agent claude-code --yes --copy
 ```
 
-Each installed skill's `SKILL.md` frontmatter carries `version: "0.2.38"`. Confirm the
+The `agent-task` and `external-docs` `SKILL.md` frontmatter carries `version: "0.2.38"`; the
+carried `workflow-artifact-naming` and `open-edit-close-execute` follow the investigation-skills
+release in `policy/skill-sync/investigation-skills.json`. Confirm the
 version by reading that file at the installed path reported by `npx skills list`. The repository's
 [`VERSIONING.md`](../VERSIONING.md) explains tag validation, the release gate, and which other host
 installers can or cannot pin a ref.

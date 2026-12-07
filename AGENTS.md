@@ -15,7 +15,8 @@ holds.
 | `config external docs repo: <repo name>` or external docs publication | [external-docs](skills/external-docs/SKILL.md) |
 | Delivering this repository's own documentation changes, and standalone log-only updates | [repository-delivery](.agents/skills/repository-delivery/SKILL.md) |
 | `release plugin`, publishing a new agent-tasks plugin version | [release-plugin](.agents/skills/release-plugin/SKILL.md) |
-| Auditing this repository against the skill ownership principle, running its checks, and syncing the carried copy and its pin | [skill-ownership](skills/skill-ownership/SKILL.md) |
+| Auditing this repository against the skill ownership principle and running its checks | [skill-ownership](skills/skill-ownership/SKILL.md) |
+| Adopting, checking or updating carried skills (`skill-ownership`, `skill-sync`, `workflow-artifact-naming`, `open-edit-close-execute`) and their locks in `policy/skill-sync/` | [skill-sync](skills/skill-sync/SKILL.md) |
 
 ## Repository Delivery
 

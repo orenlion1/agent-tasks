@@ -58,12 +58,14 @@ RUNTIME_SKILL_FILES = (
     "scripts/resolve_timing_analysis_config.py",
 )
 ARTIFACT_RUNTIME_FILES = (
+    "LICENSE",
     "SKILL.md",
     "agents/openai.yaml",
     "references/workflow-artifact-naming.md",
     "scripts/resolve_artifact_names.py",
 )
 INPUT_EDITOR_RUNTIME_FILES = (
+    "LICENSE",
     "SKILL.md",
     "agents/openai.yaml",
     "references/open-edit-close-execute.md",

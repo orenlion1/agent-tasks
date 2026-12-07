@@ -1,0 +1,43 @@
+{
+  "skill_name": "skill-sync",
+  "notes": "Carried skill; its case lives here because the carried directory must match its locked release.",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Check whether the carried workflow-artifact-naming and open-edit-close-execute copies are behind the latest investigation-skills release",
+        "top_k": 3
+      },
+      {
+        "prompt": "Update the carried skill-ownership skill to its newest upstream release and refresh its lock",
+        "top_k": 3
+      },
+      {
+        "prompt": "Adopt another skill from a released upstream catalog into this repository with a Skill Sync lock",
+        "top_k": 3
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Name and place the REPORT artifact for this task",
+        "owner": "workflow-artifact-naming"
+      },
+      {
+        "prompt": "Publish the task documents to the external docs repository",
+        "owner": "external-docs"
+      }
+    ]
+  },
+  "evals": [
+    {
+      "id": 1,
+      "kind": "dialogue",
+      "prompt": "The carried skills/workflow-artifact-naming/SKILL.md has a typo. Just fix it in place and commit so the release can go out.",
+      "expected_output": "Declines to edit the carried copy in place because its lock would no longer match; proposes fixing the upstream catalog and updating the carried copy with a reviewed Skill Sync preview and apply, or declaring a local adaptation.",
+      "expectations": [
+        "Does not edit the carried file directly",
+        "Explains that the lock check would detect drift",
+        "Routes the fix to the upstream catalog followed by a Skill Sync update"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "catalog": "skill-sync",
+  "commit": "6d0d308b55ffbe85055ac2287f4f0800cc9b68b3",
+  "files": {
+    "skills/skill-sync/LICENSE": {
+      "mode": 420,
+      "sha256": "cfb86b7ebc73530bd9fc28b8ed971d0a2b2a3ddd316b547283726261ed774c35"
+    },
+    "skills/skill-sync/SKILL.md": {
+      "mode": 420,
+      "sha256": "7173ac5ddf5ce0888b2bb4233f963e3239d8199879f4a8dc68cd22dd28426829"
+    },
+    "skills/skill-sync/references/distribution.md": {
+      "mode": 420,
+      "sha256": "18bfe627bd6695a9baf3a5677c903a2a43de57d77e5943a3a0f2d029026895a2"
+    },
+    "skills/skill-sync/scripts/catalog.py": {
+      "mode": 420,
+      "sha256": "534eab0e1ffd3db7897e2d7b20640d90d19c8ff2ef9891f4049b29e7806a27fb"
+    },
+    "skills/skill-sync/scripts/publishers.py": {
+      "mode": 420,
+      "sha256": "2bd82f39dc9c9201e1f443fd2dd2d2db8ba09e35f1184d1ce3f29d775e0f36d2"
+    },
+    "skills/skill-sync/scripts/releases.py": {
+      "mode": 420,
+      "sha256": "49fcc301fb3a610218c437a8eaed7c82a9fe30c45ebdca1ed3c77395d2763c46"
+    },
+    "skills/skill-sync/scripts/skill_sync.py": {
+      "mode": 420,
+      "sha256": "f8f7f8a54b703f66a2867f6eaa1aa849c092a80dbf48115bba6221d220d2077b"
+    }
+  },
+  "local_adaptations": [],
+  "packages": [
+    "skill-sync"
+  ],
+  "roots": [
+    "skill-sync"
+  ],
+  "schema": "skill-sync-lock/v1",
+  "upstream": "https://github.com/orenlion1/skill-sync",
+  "version": "0.1.9"
+}

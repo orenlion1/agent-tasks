@@ -20,6 +20,7 @@ CASE_FILES = {
     "open-edit-close-execute": "skills/external-docs/evals/cases/open-edit-close-execute.json",
     "workflow-artifact-naming": "skills/external-docs/evals/cases/workflow-artifact-naming.json",
     "skill-ownership": "skills/external-docs/evals/cases/skill-ownership.json",
+    "skill-sync": "skills/external-docs/evals/cases/skill-sync.json",
     "repository-delivery": ".agents/skills/repository-delivery/evals/cases/repository-delivery.json",
 }
 
@@ -32,7 +33,7 @@ class SkillOwnershipAdoptionTest(unittest.TestCase):
             cwd=ROOT, capture_output=True, text=True, check=False,
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("pin: pin matches the carried copy", result.stdout)
+        self.assertIn("lock: Skill Sync lock matches the carried copy", result.stdout)
         self.assertIn("size-ratchet: no SKILL.md grew", result.stdout)
 
     def test_root_files_open_with_the_clause_and_route_every_skill(self) -> None:
@@ -70,10 +71,10 @@ class SkillOwnershipAdoptionTest(unittest.TestCase):
 
     def test_carried_skill_is_repository_governance_and_stays_out_of_the_plugin(self) -> None:
         distributed = [p.relative_to(ROOT).as_posix() for p in (ROOT / "plugin").rglob("*")]
-        self.assertFalse([p for p in distributed if "skill-ownership" in p
-                          or "repository-delivery" in p])
+        governance = ("skill-ownership", "skill-sync", "repository-delivery")
+        self.assertFalse([p for p in distributed if any(name in p for name in governance)])
         package = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
-        self.assertFalse([p for p in package["files"] if "skill-ownership" in p])
+        self.assertFalse([p for p in package["files"] if any(name in p for name in governance)])
 
 
 if __name__ == "__main__":
