@@ -220,7 +220,7 @@ which contains the earlier name and behavior. Compare the selected source and in
 
 The installed `agent-task` and `external-docs` version is readable in their frontmatter. The
 carried `workflow-artifact-naming` and `open-edit-close-execute` have no version line: they ship
-the investigation-skills release recorded in `policy/skill-sync/investigation-skills.json`, and
+the workflow-skills release recorded in `policy/skill-sync/workflow-skills.json`, and
 change only through a Skill Sync update.
 
 ```yaml

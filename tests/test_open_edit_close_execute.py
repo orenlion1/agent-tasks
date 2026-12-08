@@ -35,7 +35,7 @@ class OpenEditCloseExecuteTest(unittest.TestCase):
         for alias in ALIASES:
             with self.subTest(alias=alias):
                 self.assertRegex(description[1], r"(?<![\w.-])" + re.escape(alias) + r"(?![\w.-])")
-        lock = json.loads((ROOT / "policy/skill-sync/investigation-skills.json").read_text())
+        lock = json.loads((ROOT / "policy/skill-sync/workflow-skills.json").read_text())
         self.assertIn("open-edit-close-execute", lock["packages"])
         self.assertNotIn("version:", frontmatter, "the carried copy's version is its lock's")
 
