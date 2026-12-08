@@ -12,11 +12,15 @@ holds.
 | Task lifecycle modes and ticket/closure work | [agent-task](skills/agent-task/SKILL.md) |
 | Workflow document names and local locations | [workflow-artifact-naming](skills/workflow-artifact-naming/SKILL.md) |
 | Open/edit/close/execute an existing input | [open-edit-close-execute](skills/open-edit-close-execute/SKILL.md) |
+| Managing named local resource profiles using this repository's task template | [profile-manager](skills/profile-manager/SKILL.md) |
+| Publishing supplied documents under this repository's delivery contract | [publish-it](skills/publish-it/SKILL.md) |
+| `run release-it` under this repository's `VERSIONING.md`; `release plugin` remains with release-plugin | [release-it](skills/release-it/SKILL.md) |
+| Standalone investigation token accounting; task lifecycle analytics remain with agent-task | [token-usage](skills/token-usage/SKILL.md) |
 | `config external docs repo: <repo name>` or external docs publication | [external-docs](skills/external-docs/SKILL.md) |
 | Delivering this repository's own documentation changes, and standalone log-only updates | [repository-delivery](.agents/skills/repository-delivery/SKILL.md) |
 | `release plugin`, publishing a new agent-tasks plugin version | [release-plugin](.agents/skills/release-plugin/SKILL.md) |
 | Auditing this repository against the skill ownership principle and running its checks | [skill-ownership](skills/skill-ownership/SKILL.md) |
-| Adopting, checking or updating carried skills (`skill-ownership`, `skill-sync`, `workflow-artifact-naming`, `open-edit-close-execute`) and their locks in `policy/skill-sync/` | [skill-sync](skills/skill-sync/SKILL.md) |
+| Adopting, checking or updating carried skills and their locks in `policy/skill-sync/` | [skill-sync](skills/skill-sync/SKILL.md) |
 
 ## Repository Delivery
 
