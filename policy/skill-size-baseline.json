@@ -2,13 +2,13 @@
   "schema": "skill-size-baseline/v1",
   "skills": {
     "skills/agent-task": 6491,
-    "skills/external-docs": 2358,
+    "skills/doc-storage": 3244,
     "skills/open-edit-close-execute": 3410,
-    "skills/profile-manager": 19782,
-    "skills/publish-it": 17400,
+    "skills/profile-manager": 19496,
+    "skills/publish-it": 7483,
     "skills/release-it": 4279,
     "skills/skill-ownership": 5550,
-    "skills/skill-sync": 4098,
+    "skills/skill-sync": 4340,
     "skills/token-usage": 15262,
     "skills/workflow-artifact-naming": 3315
   }

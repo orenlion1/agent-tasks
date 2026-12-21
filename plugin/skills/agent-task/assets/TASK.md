@@ -32,6 +32,10 @@ Optional URL.
 
 Use the current repository when no other repositories are specified.
 
+## Resources
+
+- Document storage: `<GitHub or Bitbucket repository URL or file URI>`
+
 ## Ticketing
 
 ### Jira Project (Mandatory)

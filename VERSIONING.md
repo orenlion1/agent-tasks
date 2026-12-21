@@ -17,10 +17,9 @@ Evidence labels used below are literal:
 **Enforced by code or CI.** `VERSION:1` contains the stable, unprefixed semantic version. The current
 checkout retains `0.2.39`; the same value appears in `plugin.json:3`, `package.json:3`, `.codex-plugin/plugin.json:3`,
 `.claude-plugin/plugin.json:3`, `.claude-plugin/marketplace.json:12`,
-`.agents/plugins/marketplace.json:9`, and the installed skill metadata in
-`skills/agent-task/SKILL.md:5`, `skills/workflow-artifact-naming/SKILL.md:5`,
-`skills/open-edit-close-execute/SKILL.md:5`, and `skills/external-docs/SKILL.md:5`, with matching
-`plugin/` manifests and skill metadata. `scripts/validate-versions.js` rejects malformed `VERSION` content,
+`.agents/plugins/marketplace.json:9`, and the lifecycle metadata in
+`skills/agent-task/SKILL.md` and its `plugin/` copy. Carried skill metadata stays pinned
+by `policy/skill-sync/workflow-skills.json`. `scripts/validate-versions.js` rejects malformed `VERSION` content,
 missing or drifting manifest values, missing or drifting skill metadata, unexpected arguments, and
 a `--tag` value that differs from `VERSION`.
 
@@ -206,7 +205,7 @@ being promoted to supported release evidence.
 For a normal refresh, run the same unqualified `npx skills add orenlion1/agent-tasks ...` command.
 In observed `skills` CLI behavior this resolves repository default-branch content; it is not proof of
 the highest semantic-version tag. Use a verified tag or containing commit when reproducibility
-matters; release `0.2.39` includes all four current skills.
+matters; release `0.2.39` includes the four skills packaged at that tag.
 Historical `0.2.35` includes lifecycle/naming and the earlier `task-open-edit-close` skill.
 Historical `0.2.34` includes lifecycle/naming,
 and `0.2.30` contains only the earlier `agent-task`. `npx skills update` compares recorded source
@@ -218,10 +217,11 @@ For `open-edit-close-execute`, select `--skill open-edit-close-execute --copy` f
 Do not select historical tag `0.2.35`,
 which contains the earlier name and behavior. Compare the selected source and installed files.
 
-The installed `agent-task` and `external-docs` version is readable in their frontmatter. The
-carried `workflow-artifact-naming` and `open-edit-close-execute` have no version line: they ship
-the workflow-skills release recorded in `policy/skill-sync/workflow-skills.json`, and
-change only through a Skill Sync update.
+The installed `agent-task` version is readable in its frontmatter. On main,
+`doc-storage`, `profile-manager`, `workflow-artifact-naming` and `open-edit-close-execute`
+ship the Workflow Skills release recorded in `policy/skill-sync/workflow-skills.json`.
+Update them only through Skill Sync. A carried skill's own metadata may differ from both
+the plugin version and the catalog version. The example below applies to `agent-task`.
 
 ```yaml
 metadata:

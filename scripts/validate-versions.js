@@ -17,7 +17,6 @@ const manifestPaths = [
 ];
 const stableSemver = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const skillPaths = [
-  "skills/external-docs/SKILL.md", "plugin/skills/external-docs/SKILL.md",
   "skills/agent-task/SKILL.md", "plugin/skills/agent-task/SKILL.md",
 ];
 
@@ -126,7 +125,7 @@ function validate() {
     throw new Error(`release tag ${args[1]} does not match VERSION ${expectedVersion}`);
   }
 
-  console.log(`All plugin manifests and installed skill metadata use version ${expectedVersion}.`);
+  console.log(`All plugin manifests and agent-task metadata use version ${expectedVersion}.`);
 }
 
 try {

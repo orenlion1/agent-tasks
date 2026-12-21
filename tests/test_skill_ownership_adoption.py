@@ -16,11 +16,7 @@ CLAUSE = (
 )
 CASE_FILES = {
     "agent-task": "skills/agent-task/evals/cases/agent-task.json",
-    "external-docs": "skills/external-docs/evals/cases/external-docs.json",
-    "open-edit-close-execute": "skills/external-docs/evals/cases/open-edit-close-execute.json",
-    "workflow-artifact-naming": "skills/external-docs/evals/cases/workflow-artifact-naming.json",
-    "skill-ownership": "skills/external-docs/evals/cases/skill-ownership.json",
-    "skill-sync": "skills/external-docs/evals/cases/skill-sync.json",
+    **{path.stem: path.relative_to(ROOT).as_posix() for path in (ROOT / "skill_evals/cases").glob("*.json")},
     "repository-delivery": ".agents/skills/repository-delivery/evals/cases/repository-delivery.json",
 }
 
@@ -55,6 +51,8 @@ class SkillOwnershipAdoptionTest(unittest.TestCase):
             self.assertNotIn(rule, agents)
 
     def test_every_skill_has_an_eval_case_meeting_the_minimums(self) -> None:
+        for path in (ROOT / "skills").glob("*/SKILL.md"):
+            self.assertIn(path.parent.name, CASE_FILES)
         for skill, relative in CASE_FILES.items():
             with self.subTest(skill=skill):
                 case = json.loads((ROOT / relative).read_text(encoding="utf-8"))

@@ -18,8 +18,8 @@
     ],
     "negative": [
       {
-        "prompt": "config external docs repo: delivery-docs",
-        "owner": "external-docs"
+        "prompt": "Configure doc-storage for the delivery-docs profile",
+        "owner": "doc-storage"
       },
       {
         "prompt": "Run the ship phase for this TASK and transition its tickets",

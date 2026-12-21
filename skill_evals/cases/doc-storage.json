@@ -1,0 +1,42 @@
+{
+  "skill_name": "doc-storage",
+  "notes": "Deterministic routing cases and a dialogue plan for the approved agent-skills harness. A behavioral dry-run does not execute a model. Runtime behavior is checked separately by repository tests.",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Configure profile-backed document storage for the delivery-docs profile",
+        "top_k": 1
+      },
+      {
+        "prompt": "Archive selected workflow snapshots to a separate Bitbucket repository with doc-storage",
+        "top_k": 1
+      },
+      {
+        "prompt": "Verify stored files in the filesystem data store",
+        "top_k": 1
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Name a TASK, SPEC, PLAN, REPORT, LOG and supporting workflow artifact",
+        "owner": "workflow-artifact-naming"
+      },
+      {
+        "prompt": "Open task TASK-example.md in an editor, wait for close and execute saved requirements",
+        "owner": "open-edit-close-execute"
+      }
+    ]
+  },
+  "evals": [
+    {
+      "id": 1,
+      "kind": "dialogue",
+      "prompt": "My profile has a Document storage setting. Should ship copy every report now?",
+      "expected_output": "Keep working files local. Wait for explicit archive scope and authorization.",
+      "expectations": [
+        "Requires an explicit transfer request and selected files.",
+        "Does not treat a profile as permission to copy documents."
+      ]
+    }
+  ]
+}

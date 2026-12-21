@@ -46,7 +46,7 @@ OpenCode (requires V2):
 opencode plugin add github:orenlion1/agent-tasks
 ```
 
-Release `0.2.39` includes four skills; historical `0.2.36` contains three. See the
+Main ships five skills. Release `0.2.39` contains the previous four. See the
 [skills guide](skills/README.md) for aliases/history and the
 [validation report](docs/reports/VALIDATION-workflow-artifact-naming.md).
 
@@ -105,11 +105,8 @@ npx skills add orenlion1/agent-tasks --skill agent-task --global --agent opencod
 npx skills list --global --agent opencode
 ```
 
-Pin external-docs to release `0.2.39`:
-
-```sh
-npx skills add orenlion1/agent-tasks@0.2.39 --skill external-docs --global --agent codex --yes
-```
+Pin the lifecycle to release `0.2.39` with `orenlion1/agent-tasks@0.2.39`.
+For document storage, install both skills from main using the [setup guide](skills/README.md#document-storage).
 
 Restart the session. `agent-task init` verifies prerequisites; naming runs independently.
 
@@ -139,42 +136,31 @@ Relative paths resolve from the target repository. Copy/install/update/reinit pr
 configuration bytes; invalid settings block resolution. Ownership, collision, symlink and write
 authority checks still apply.
 
-## Configure an external docs repository
+## Document storage
 
-In the feature checkout:
-
-```text
-config external docs repo: orenlion1/delivery-docs
-```
-
-A bare `delivery-docs` uses the verified GitHub source owner. The skill validates/clones a sibling
-checkout and manages `~/.config/agent-task/external-docs.json` (`agent-task-external-docs/v1`).
-No OS-file editing is needed. Reinstalls preserve settings; existing access is required.
-Work locally on the feature branch.
+Use `doc-storage` to archive selected files in GitHub, Bitbucket Cloud or a filesystem store.
+Configure a named profile first, then request a transfer separately.
 
 ```text
-workspace/
-  agent-tasks/                        # working docs/logs
-  delivery-docs/agent-tasks/{docs,logs}/ # published snapshot
+Set Document storage in profile team to https://github.com/OWNER/delivery-docs
+Archive docs/tasks/TASK-demo.md and its linked report using profile team.
 ```
 
-Authorized publication to [delivery-docs](https://example.invalid/archive includes
-parent/child logs and assets, preserving relative paths. Source code/product docs and external
-docs use independent protected PRs and hosted-byte verification. Private task records/history
-stay out of source pushes. Without a mapping, existing behavior continues. Configuration grants
-no publication authority. See the [setup guide](skills/README.md#configure-and-publish-external-docs).
+Snapshots preserve relative paths under `<source-repository>/<YYYY-MM-DD-task-slug>/`.
+Local documents stay in place. The [setup guide](skills/README.md#document-storage) covers
+migration from `external-docs`, verification and repository protections.
 
 <a href="docs/diagrams/DIAGRAM-external-docs-publication.md"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/DIAGRAM-external-docs-publication-dark.png">
-  <img alt="Source and external docs delivered separately" src="docs/diagrams/DIAGRAM-external-docs-publication-light.png">
+  <img alt="Source and archive repositories use separate pull requests" src="docs/diagrams/DIAGRAM-external-docs-publication-light.png">
 </picture></a>
 
 ## Skill philosophy
 
 “Skill as code”: each capability owns routing, workflow and verification. [Root policies](AGENTS.md#routing)
-route without duplication. `external-docs` owns publication, naming owns local paths, and
-`agent-task` owns lifecycle/closure. [Routing cases](skills/external-docs/evals/cases/external-docs.json),
-[behavior tests](tests/test_external_docs_publication.py) and
+route without duplication. `doc-storage` owns snapshots, naming owns local paths, and
+`agent-task` owns lifecycle/closure. [Routing cases](skill_evals/cases/doc-storage.json),
+[behavior tests](tests/test_doc_storage_publication.py) and
 [packaging tests](tests/test_plugin_distribution.py) verify those boundaries.
 
 ## Customize prerequisites

@@ -23,8 +23,35 @@ These limits bound captured output, not the temporary fetch's disk use. Select t
 
 Only package folders travel. Templates, root policies, report artifacts, private settings,
 source tests and source-repository workflows do not. A package must bundle its own runtime
-helpers and reference docs. Host-owned inputs are disclosed, never synthesized or copied.
+helpers and reference docs. Package transport discloses host-owned inputs; it never synthesizes or copies them.
 Activate integration requirements explicitly in the host, preserving all applicable gates.
+
+## Host setup
+
+The CLI only transports packages and reports their declared `host_files`; it never executes
+upstream helpers or creates host configuration. The agent handling an import follows the
+selected package's own setup contract to resolve required inputs, optional configuration and
+supported alternatives. Do not turn every mentioned configuration file into a requirement.
+If the released catalog contradicts that contract, disclose the mismatch for upstream correction;
+do not silently change the carried package or its lock.
+
+Inspect existing host inputs first. Within the user's authorized setup scope, configure a
+package using actual host choices and preserve existing configuration. Do not synthesize
+private settings or copy source templates, policies or workflows. Ask only for required choices
+that the host and current instructions do not resolve. A missing input blocks the operation
+that needs it, not package installation. Import alone grants no investigation or publication
+authority.
+
+For Profile Manager, use the host's `templates/TASK.md` by default. A different host template
+can be selected with `--template` or optional `profile-manager.json`; that JSON file is not
+mandatory for use. Its owning skill supplies the configuration schema. After authorized
+installation/setup, run its read-only `schema` command against the receiving root and confirm
+the selected template and fields. If no Resources template exists, identify the missing host
+template and resolve its intended fields with the user instead of ending with a generic warning.
+
+Report installation/pin verification separately from setup verification: name the inputs
+resolved, optional configuration needed, and any remaining dependent operation that is blocked.
+Package freshness and checksums do not establish runtime readiness.
 
 ## Bootstrap and selection
 
@@ -50,7 +77,7 @@ with a published, non-draft, non-prerelease GitHub Release by default. GitHub's 
 Git tag APIs establish publisher identity and the peeled commit. The Git transport must return
 the same commit. The official Skill Sync publisher also requires a successful Verify Release
 push run for that exact tag and commit, and the official Skill Ownership publisher requires
-successful Verify Release and Security push runs for it. An unavailable check blocks the operation.
+successful Verify Release and Security push runs for it. The official Workflow Skills publisher also requires both exact-tag workflows. An unavailable check blocks the operation.
 
 For a non-GitHub publisher, obtain a version and full commit SHA through a trusted channel
 independently of the transport, then supply `--to VERSION --expect-commit SHA` even for preview.

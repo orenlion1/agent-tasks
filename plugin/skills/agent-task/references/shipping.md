@@ -97,21 +97,22 @@ exits, the parent reads the log back, indexes the verified path, serially writes
 task evidence, and creates a parent-authored reconciliation commit. It transfers that commit to the
 child branch, reads back the new branch head, then performs parent-owned final revalidation of the
 exact branch and worktree, rerunning focused tests and configured review before recording
-`ready-for-pr`. Only then may the parent open the protected pull request. This boundary preserves the
-child shared-state restriction while keeping the same before-PR evidence requirement.
+`ready-for-pr`. Only then may the parent open the protected pull request.
 
-- Use focused commits and protected delivery. Resolve `external-docs` settings; when configured,
-  follow its publication contract: keep working docs/logs local, publish independently, and exclude
-  private task files/history from source PRs.
-- Immediately before merge, re-read the pull-request head, repository protection, and required CI
-  results for that exact head. Head movement blocks merge until the new head's local review and
-  checks pass. Let repository policy enforce any required pull-request reviews; Agent Tasks does
-  not request or require a separate provider review. Bind the protected GitHub merge mutation to
-  the captured verified head with `gh pr merge --match-head-commit <captured-head-sha>` (or an
-  equivalently atomic expected-head provider precondition). If that precondition fails, do not retry
-  the merge: capture the new head and restart the complete exact-head local review and check gate.
-  Read the pull request back after the mutation and require its merged head to equal the captured
-  verified SHA.
+**Delivery for all tickets**
+
+- Use focused commits and protected delivery. Keep private task files and history out of source PRs.
+  Only transfer selected files on explicit request via `doc-storage` and a named profile.
+  Retain working copies and report storage separately. For GitHub archives, require a
+  ready gate receipt with the reviewed head and a nonempty `required_checks` list.
+  Otherwise leave the docs PR open. Verify stored bytes and modes at the merge revision.
+- Immediately before merge, recheck the pull-request head, protection, required reviews
+  and required CI for that exact head. Follow repository review requirements without
+  requesting a separate provider review. Bind GitHub merges
+  with `gh pr merge --match-head-commit <captured-head-sha>` or an equivalent atomic
+  precondition. On head movement or precondition failure, stop and repeat full local review
+  and checks on the new head before merging. Read back the merged PR and confirm its head
+  equals the reviewed SHA.
 - Throughout the ticket action, append each eligible feedback event to the local log and refresh
   its turn-log comment per [tickets.md](tickets.md) before sending the feedback. Close the logical
   comment with the observed turn outcome. The comment is never read back as state; a failed

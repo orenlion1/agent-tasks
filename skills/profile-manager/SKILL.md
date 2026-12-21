@@ -13,11 +13,9 @@ This skill owns the store, schema and ignore rules. The
 limits and per-command behavior; read the linked section before a dependent operation. A tested
 end-to-end run is in [profile-composition-example.md](references/profile-composition-example.md).
 
-- **Store.** One `.env` at the repository root: local, untracked, owner-only, never committed.
-  It names one person's accounts, channels and contexts, not reviewed repository policy. Only
-  `PROFILE__` keys are interpreted; other entries are preserved byte-for-byte and their values
-  never parsed, printed, or rewritten. Never source `.env` as shell; read it through the helper.
-  See [store format](references/profile-store.md#store-format).
+- **Stores.** Keep `.env` and optional `.settings` local, untracked and owner-only. Read stores
+  through the helper. See the [store format](references/profile-store.md#store-format) and
+  [split settings](references/split-settings.md) for linking, editing or migrating groups.
 - **Schema.** Derived, never hardcoded: each labeled bullet in the `## Resources` section of
   the receiving repository's selected task template is one field, and a trailing labeled segment on
   the same bullet is a dependent field that cannot be stored or rendered without its primary.
@@ -61,7 +59,7 @@ show --profile example
 render --profile example
 endpoints --profile example
 compose --profile prod-us --profile app-alpha --into prod-us-app-alpha [--field F=v] [--replace] [--dry-run]
-load --profile example --task docs/tasks/TASK.md [--field F=v] [--replace] [--dry-run]
+load --profile example [--profile app-alpha] --task docs/tasks/TASK.md [--field F=v] [--replace] [--dry-run]
 lint [--profile example] [--task docs/tasks/TASK.md] [--fix] [--dry-run]
 remove --profile example
 remove-env [--dry-run] [--force]
@@ -146,28 +144,28 @@ never migrate it. Entry rules are in [list fields](references/profile-store.md#l
 - `set` replaces the field; it never appends. To add an entry to a list that already has one,
   read the stored value with `show` and set the complete array, keeping every existing entry
   unless the user asked to remove it.
-- `PUBLISH` may name Confluence parent pages, GitHub or Bitbucket repositories, or both.
-  Profile operations never contact a destination and storing one authorizes nothing;
-  the host's selected publication workflow resolves each saved bullet's kind, identity
-  and access when the user asks to publish.
+- `PUBLISH` names readable Confluence or Grafana Page destinations. A legacy repository value
+  can still be read and edited as saved configuration, but it is not a page destination.
+  Use `DOCUMENT_STORAGE` for file archives. Saving a destination grants no authority.
 - Profile operations never query Slack. The parent resolves actual workspace/channel
   identities and cardinality after user overrides, then applies its explicitly selected channel workflow. Profile storage installs no fan-out workflow.
 
 ## Compose environmental and application profiles
 
-`compose` persists a named combined snapshot of ordered sources in `.env`; preview it with
-`--dry-run`, then `load` the snapshot into a TASK. Display names “Prod US” and “App Alpha” use
-CLI identifiers `prod-us` and `app-alpha`. Source, target, union, `--replace` and snapshot
-rules are in [profile composition](references/profile-store.md#profile-composition).
+For `load profile: prod-us, app-alpha`, pass `--profile prod-us --profile app-alpha` in
+one `load`. Repeat both flags on `show`, `render` and `endpoints`. See
+[live selection and routing](references/profile-store.md#live-selection).
 
-- List fields form a first-seen ordered union, deduplicated, with limits revalidated; every
-  other stored field, including stored PDF and history defaults, must agree. A conflict fails
-  before any write, naming the field without its values. Never pick a winner: align or clear the
-  conflicting source setting, or resolve that one field with `--field` carrying a value the
-  user states, never one you chose from a source.
+For a [saved snapshot](references/profile-store.md#profile-composition), preview `compose`
+with `--dry-run`, save it, then `load` the target. “Prod US” and “App Alpha” use CLI
+names `prod-us` and `app-alpha`.
+
+- Deduplicate list unions in order and revalidate limits. Other fields must agree unless
+  explicitly resolved. Stop before writing on conflicts, naming only the field. Never
+  choose a winner. Ask the user to align or clear it, or supply a `--field` value.
 - Sources and unrelated `.env` bytes stay unchanged, the store stays ignored and `0600`, and
   every profile is read back after the write.
-- Compose does not export shell variables, load a TASK, authenticate, or run an investigation.
+- Live links use [`set --inherit`](references/profile-store.md#environment-inheritance).
 
 ## User configuration takes precedence
 
@@ -230,7 +228,7 @@ formats.
 [HTML theme](references/profile-store.md#html-theme) for validation. Fixed themes keep page
 colors and diagrams in that mode under any viewer preference.
 Investigation Delivery (when supplied by the host) owns variant generation/validation;
-Publish It owns packaging. Themes never enable generation.
+Publish It owns page composition. Themes never enable generation.
 
 A toggle or historical-window setting alone is configuration: never an actual resource, never
 a trigger for the supplied-resource overwrite guard, never scope or authorization for an
@@ -258,8 +256,8 @@ bullet. Read the [endpoint contract](references/profile-store.md#rhyming-endpoin
 storing it, and validate it through the helper. Each object names an endpoint, not a
 credential or authorization. Old profiles need no change.
 
-- `endpoints --profile NAME` returns only that profile's validated endpoint list, or an empty
-  list when unset, without network queries or authentication.
+- Follow the [endpoint addition workflow](references/profile-store.md#adding-rhyming-endpoints)
+  when supplementing profiles or tasks.
 - State validation rules even in plans: unique kebab-case ids, supported kinds from `schema`,
   target and conditional key (`context` for each Grafana endpoint). Check before storage; `endpoints`
   reads back resources and `historical_window_days`.

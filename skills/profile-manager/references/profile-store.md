@@ -1,6 +1,7 @@
 # Resource profile store and schema contract
 
-The profile store is one `.env` file at the repository root: local, untracked, owner-only.
+The profile store is `.env` at the repository root: local, untracked, owner-only.
+Use [split settings](split-settings.md) for optional named groups in `.settings`.
 This contract covers how it is parsed and written, how the schema is derived from the task
 template, and what each command accepts. Rules stated once apply to every field of that kind.
 A tested end-to-end run is in [profile-composition-example.md](profile-composition-example.md).
@@ -182,14 +183,46 @@ exposes the limits.
 | --- | --- | --- |
 | `REPO` | Repository name or URL | URL queries and fragments are refused. `ssh://git@host/path` and `git@host:owner/repo.git` are accepted. Use explicit GitHub or Bitbucket URLs for mixed providers; a short name needs verified provider context. Resolution belongs to source investigation. |
 | `SLACK_CHANNEL` | Channel name or ID | Names, IDs, aliases, workspaces and access are resolved later through Slack MCP. |
-| `PUBLISH` | Confluence parent page (URL, ID or title), or a GitHub or Bitbucket repository URL with optional branch and directory | A URL query is permitted, since a Confluence URL may carry its page ID there. Publish It classifies entries; an explicit publish request is still required. |
+| `PUBLISH` | Confluence parent or existing page, or Grafana Pages catalog, folder or existing page | Publish It verifies the page destination and audience. Repository URLs in legacy settings are not page destinations. Use `DOCUMENT_STORAGE` for an archive; a separate Doc Storage request authorizes file transfer. |
+
+## Live selection
+
+Repeat `--profile` in one `show`, `render`, `endpoints` or `load` command to read the
+current sources together. Each name must exist and appear once. JSON results identify
+a single selection with `profile` and multiple selections with `profiles`. Neither store
+changes. To save a named snapshot instead, use [compose](#profile-composition).
+
+List fields use the ordered union below. Other fields must agree unless resolved explicitly.
+On load, `--field` wins over explicit TASK values, followed by workspace defaults,
+pair-specific routes and the profiles. A conflicting field stops the command before writing.
+
+### Route Slack and historical search for a pair
+
+When a destination depends on both profiles, attach only the differing fields to the
+application. For example, preview the edit and then repeat without `--dry-run`.
+
+```sh
+python3 -B skills/profile-manager/scripts/profile_env.py --repository-root . \
+  set --profile app-alpha --route-for prod-us --field 'SLACK_CHANNEL=#demo-ops' --dry-run
+```
+
+Only `SLACK_CHANNEL` and `RHYMING_ENDPOINTS` support this option. Supply the complete
+channel list or validated endpoint array. Each replaces its field for this pair only.
+An empty assignment clears that route. For example, the store key
+`PROFILE__APP_ALPHA__0SLACK_CHANNEL_FOR_PROD_US` is metadata and never a TASK field.
+Remove routes before deleting their environment. Single-profile reads ignore routes.
+When both profiles are selected, the application contributes its lists first, in either
+argument order. Conflicting route owners or extra profiles with an active route fail.
+The same routing rules apply to snapshots. Review `show` and `endpoints` for the pair
+before retiring an older combined profile.
 
 ## Profile composition
 
 `compose --profile prod-us --profile app-alpha --into prod-us-app-alpha` reads the sources in
 order and persists a new named snapshot. It needs at least two unique sources and a distinct
 target; names are kebab-case (“Prod US” is a display name). No source is modified and no task
-is loaded; run `load` with the combined profile afterward.
+is loaded; run `load` with the combined profile afterward. Composition performs no
+authentication or investigation.
 
 - **List fields** merge as a first-seen ordered union with exact-string deduplication, then
   the limits are revalidated. A one-entry result is stored as a scalar.
@@ -204,8 +237,30 @@ is loaded; run `load` with the combined profile afterward.
 - An existing target needs `--replace`, which replaces its whole field set. Unrelated bytes,
   including CRLF line endings, are unchanged; a store-size overflow fails before mutation;
   the write is followed by a read-back of all profiles.
-- A snapshot does not track its sources; recompose after changing them. Direct multi-profile
-  task loading and shell export are out of scope.
+- A snapshot does not track its sources; recompose after changing them. Shell export
+  is out of scope. A snapshot can use the resolved values of a linked profile.
+
+## Environment inheritance
+
+```sh
+python3 -B skills/profile-manager/scripts/profile_env.py --repository-root . set \
+  --profile app-alpha --field REPO=alpha \
+  --inherit prod-us:AWS_ACCOUNT,AWS_REGION --dry-run
+```
+
+Each link selects one standalone source profile and names the schema keys to inherit. The
+source must store every selected key. The app profile owns its repository list, so `REPO`
+cannot be selected. Select the primary key along with any dependent key the app needs.
+`show`, `render`, `endpoints`, `compose` and `load` read the source's current values. An
+app's own value replaces the inherited value for the whole field. Explicit TASK values and
+command overrides retain their existing precedence. Unselected fields stay outside the link.
+`show` reports effective fields and the link as `inherits`.
+
+The link is store metadata (`PROFILE__NAME__0INHERIT`), never a Resources bullet. Setting
+`--inherit ''` clears the link. `set --replace` resets the link unless supplied again.
+When migrating an existing profile, use `--replace` with the link and the fields the app
+still owns, or clear the duplicate fields explicitly. Default persistence skips inherited
+keys. Changing or removing a source through the helper must leave dependent profiles valid.
 
 ## Settings contract
 
@@ -361,7 +416,7 @@ or kinds are errors. `schema` exposes type, kinds, limits, required and conditio
 | grafana-assistant-search | Explicit historical resource scope or search phrase for an Assistant matching request | context: configured gcx context |
 | confluence | HTTPS Atlassian Cloud page URL under /wiki/ | None |
 | slack | Channel ID beginning C or G, or explicit #channel name | None |
-| repository | HTTPS GitHub or Bitbucket owner/repository URL | provider: github or bitbucket, matching the host |
+| repository | HTTPS GitHub or Bitbucket owner/repository URL. Bitbucket also accepts a directory URL of the form `/owner/repository/src/ref/directory/`. | provider: github or bitbucket, matching the host |
 
 ```json
 [{"id":"history","kind":"grafana-investigations","target":"service-a","context":"ops"},{"id":"code","kind":"repository","target":"https://github.com/example/service-a","provider":"github"}]
@@ -376,6 +431,9 @@ or kinds are errors. `schema` exposes type, kinds, limits, required and conditio
 - URLs reject userinfo, ports, IP literals, queries, fragments, encoded controls and path
   traversal. Only the two repository hosts and Atlassian Cloud wiki URLs are supported; other
   hosts need an explicit schema extension, never a silent provider change.
+- For a scoped Bitbucket target, the ref is one URL path segment and the directory may be
+  nested. Store the complete URL as the target. The historical-search workflow limits reads
+  to that directory at the configured ref.
 - `endpoints` additionally requires ignored, untracked storage, rejects unknown fields, and
   returns `{ "profile": "NAME", "endpoints": [...], "historical_window_days": 7 }`. No
   authentication, query or delegation occurs there.
@@ -392,6 +450,20 @@ or kinds are errors. `schema` exposes type, kinds, limits, required and conditio
   slack-mcp for Slack, GitHub tooling for GitHub, and native agent delegation. Profile
   management itself needs only Python and Git; an unavailable integration is handled later
   by the host's explicitly selected historical-search integration.
+
+### Adding rhyming endpoints
+
+When a user asks to add an endpoint to a profile or task, or supplies specific rhyming
+endpoints when loading profiles into a task, build the complete list before passing
+`--field RHYMING_ENDPOINTS=<json>` to the helper. Read each applicable profile through
+`endpoints --profile NAME` and read the task's saved list when present. Preserve the task's
+existing order, then append missing entries in the requested profile order and finally the
+user's additions. For an addition to a profile, start with that profile's effective list.
+
+Keep one copy of each identical endpoint. If two different definitions use the same ID,
+surface the conflict before writing. Validate the resulting array with the helper's dry run,
+then read back the saved list. Pass the combined list to the target task or profile only.
+A user instruction to replace, remove, or restrict endpoints changes the list as specified.
 
 ## Rhyming historical window
 

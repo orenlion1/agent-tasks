@@ -1,6 +1,6 @@
 {
   "catalog": "skill-sync",
-  "commit": "6d0d308b55ffbe85055ac2287f4f0800cc9b68b3",
+  "commit": "adef9ef299dfa1cfe2d22784fb8363e858e7050b",
   "files": {
     "skills/skill-sync/LICENSE": {
       "mode": 420,
@@ -8,19 +8,27 @@
     },
     "skills/skill-sync/SKILL.md": {
       "mode": 420,
-      "sha256": "7173ac5ddf5ce0888b2bb4233f963e3239d8199879f4a8dc68cd22dd28426829"
+      "sha256": "66e39c608c2089ba09246ee3b620a3ff9ba41e05a874da8c0a140a659f378668"
     },
     "skills/skill-sync/references/distribution.md": {
       "mode": 420,
-      "sha256": "18bfe627bd6695a9baf3a5677c903a2a43de57d77e5943a3a0f2d029026895a2"
+      "sha256": "62e161339cdbfe46327e36bc23b0d4eeaefb9f26eb60127759285c3a1c0dacb7"
+    },
+    "skills/skill-sync/references/fleet.md": {
+      "mode": 420,
+      "sha256": "dd5d4fe25ee8ecc2fd2ad70d86a3c83d70f1c0b265b3adf4cab3b8284568308a"
     },
     "skills/skill-sync/scripts/catalog.py": {
       "mode": 420,
       "sha256": "534eab0e1ffd3db7897e2d7b20640d90d19c8ff2ef9891f4049b29e7806a27fb"
     },
+    "skills/skill-sync/scripts/fleet.py": {
+      "mode": 420,
+      "sha256": "01515a99ae2132a1d2c33bb1e6d9965313074f562aec2d140bc749786f4ea91f"
+    },
     "skills/skill-sync/scripts/publishers.py": {
       "mode": 420,
-      "sha256": "2bd82f39dc9c9201e1f443fd2dd2d2db8ba09e35f1184d1ce3f29d775e0f36d2"
+      "sha256": "822a9b7a59012e12c0e1fecb25a319b7897cdb98399e3263b73fbb8cac3ab7c2"
     },
     "skills/skill-sync/scripts/releases.py": {
       "mode": 420,
@@ -28,7 +36,11 @@
     },
     "skills/skill-sync/scripts/skill_sync.py": {
       "mode": 420,
-      "sha256": "f8f7f8a54b703f66a2867f6eaa1aa849c092a80dbf48115bba6221d220d2077b"
+      "sha256": "d4d6c4ddd1b7773a0c9ffb00db0c1a5457608faee7db1230bdbbc603babc6c0e"
+    },
+    "skills/skill-sync/scripts/verify.py": {
+      "mode": 420,
+      "sha256": "9495ab3a29cd697f1e9c9170999376805a9352a6d5b3290c0dc89c032d2ab6d2"
     }
   },
   "local_adaptations": [],
@@ -40,5 +52,5 @@
   ],
   "schema": "skill-sync-lock/v1",
   "upstream": "https://github.com/orenlion1/skill-sync",
-  "version": "0.1.9"
+  "version": "0.1.14"
 }

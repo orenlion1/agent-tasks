@@ -26,8 +26,6 @@ MARKETPLACE_MANIFESTS = (
 SKILL_PATHS = (
     "skills/agent-task/SKILL.md",
     "plugin/skills/agent-task/SKILL.md",
-    "skills/external-docs/SKILL.md",
-    "plugin/skills/external-docs/SKILL.md",
 )
 
 

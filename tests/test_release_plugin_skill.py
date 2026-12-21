@@ -64,8 +64,6 @@ class ReleasePluginSkillTest(unittest.TestCase):
         for relative in (
             "skills/agent-task/SKILL.md",
             "plugin/skills/agent-task/SKILL.md",
-            "skills/external-docs/SKILL.md",
-            "plugin/skills/external-docs/SKILL.md",
         ):
             destination = root / relative
             destination.parent.mkdir(parents=True, exist_ok=True)
@@ -202,14 +200,12 @@ class ReleasePluginSkillTest(unittest.TestCase):
             for relative in (
                 "skills/agent-task/SKILL.md",
                 "plugin/skills/agent-task/SKILL.md",
-                "skills/external-docs/SKILL.md",
-                "plugin/skills/external-docs/SKILL.md",
             ):
                 self.assertIn('version: "1.2.4"', (root / relative).read_text())
 
-    def test_bumper_refuses_new_skill_version_drift_without_writes(self) -> None:
-        for relative in ("skills/external-docs/SKILL.md",
-                         "plugin/skills/external-docs/SKILL.md"):
+    def test_bumper_refuses_lifecycle_version_drift_without_writes(self) -> None:
+        for relative in ("skills/agent-task/SKILL.md",
+                         "plugin/skills/agent-task/SKILL.md"):
             with self.subTest(path=relative), tempfile.TemporaryDirectory() as temporary:
                 root = Path(temporary)
                 self.make_release_fixture(root)
@@ -243,6 +239,12 @@ class ReleasePluginSkillTest(unittest.TestCase):
             synced = subprocess.run(["node", "scripts/sync-plugin-dist.js"], cwd=root,
                                     capture_output=True, text=True)
             self.assertEqual(0, synced.returncode, synced.stderr)
+            carried = {
+                path: path.read_bytes()
+                for folder in (root / "skills", root / "plugin/skills")
+                for path in folder.glob("*/SKILL.md") if path.parent.name != "agent-task"
+            }
+            self.assertIn(root / "skills/doc-storage/SKILL.md", carried)
             result = self.run_bumper(root, "--bump", "patch")
             self.assertEqual(0, result.returncode, result.stderr)
             for script in ("scripts/validate-versions.js", "scripts/sync-plugin-dist.js"):
@@ -250,6 +252,8 @@ class ReleasePluginSkillTest(unittest.TestCase):
                 checked = subprocess.run(["node", script, *arguments], cwd=root,
                                          capture_output=True, text=True)
                 self.assertEqual(0, checked.returncode, checked.stderr)
+            for path, data in carried.items():
+                self.assertEqual(data, path.read_bytes(), path)
             self.assertEqual(original, config.read_bytes())
 
     def test_bumper_check_defaults_to_next_patch_without_writing(self) -> None:
