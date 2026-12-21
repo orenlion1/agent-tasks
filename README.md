@@ -46,7 +46,7 @@ OpenCode (requires V2):
 opencode plugin add github:orenlion1/agent-tasks
 ```
 
-Main ships five skills. Release `0.2.39` contains the previous four. See the
+Release `0.2.40` ships five skills, including `doc-storage` and `profile-manager`. See the
 [skills guide](skills/README.md) for aliases/history and the
 [validation report](docs/reports/VALIDATION-workflow-artifact-naming.md).
 
@@ -105,8 +105,8 @@ npx skills add orenlion1/agent-tasks --skill agent-task --global --agent opencod
 npx skills list --global --agent opencode
 ```
 
-Pin the lifecycle to release `0.2.39` with `orenlion1/agent-tasks@0.2.39`.
-For document storage, install both skills from main using the [setup guide](skills/README.md#document-storage).
+Pin the lifecycle to release `0.2.40` with `orenlion1/agent-tasks@0.2.40`.
+For document storage, install both skills using the [setup guide](skills/README.md#document-storage).
 
 Restart the session. `agent-task init` verifies prerequisites; naming runs independently.
 
