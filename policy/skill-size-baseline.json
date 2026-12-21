@@ -2,13 +2,19 @@
   "schema": "skill-size-baseline/v1",
   "skills": {
     "skills/agent-task": 6491,
+    "skills/aws-mcp": 12579,
     "skills/doc-storage": 3244,
+    "skills/gcx-cli": 14453,
+    "skills/hydrate-task": 4528,
+    "skills/nexus-registry-auth": 2966,
     "skills/open-edit-close-execute": 3410,
     "skills/profile-manager": 19496,
     "skills/publish-it": 7483,
     "skills/release-it": 4279,
+    "skills/rovo-dev-mcp": 18895,
     "skills/skill-ownership": 5550,
     "skills/skill-sync": 4340,
+    "skills/slack-mcp": 10821,
     "skills/token-usage": 15262,
     "skills/workflow-artifact-naming": 3315
   }

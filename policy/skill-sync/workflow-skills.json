@@ -2,6 +2,30 @@
   "catalog": "workflow-skills",
   "commit": "1d293743b2ff82ffcb4467fc3fb0d966e762a1ad",
   "files": {
+    "skills/aws-mcp/LICENSE": {
+      "mode": 420,
+      "sha256": "cfb86b7ebc73530bd9fc28b8ed971d0a2b2a3ddd316b547283726261ed774c35"
+    },
+    "skills/aws-mcp/SKILL.md": {
+      "mode": 420,
+      "sha256": "cb7045a9540d50d9786ce42a00b9104be699766da3a2fbab8c5f8f96c273d273"
+    },
+    "skills/aws-mcp/agents/openai.yaml": {
+      "mode": 420,
+      "sha256": "a1cd23cfe415c1d803f665ad93a23a65ff8273d5924f092ca9ce954b20204f64"
+    },
+    "skills/aws-mcp/references/investigation-evidence.md": {
+      "mode": 420,
+      "sha256": "851679e54ce3844f49e11cf3041ddc45340222984c8cbc7ea38f4ee637d5073e"
+    },
+    "skills/aws-mcp/references/mcp-connection-setup.md": {
+      "mode": 420,
+      "sha256": "8a03ad3fafc36b7f7bfcfe5a049641c8e048d6711e6c693b0102a5073b3e3c32"
+    },
+    "skills/aws-mcp/scripts/aws_mcp_explore.py": {
+      "mode": 420,
+      "sha256": "12ae66d1c763d5279563ee5de8704945d5aecde05b8f81edfd25a66fa51d7d07"
+    },
     "skills/doc-storage/LICENSE": {
       "mode": 420,
       "sha256": "cfb86b7ebc73530bd9fc28b8ed971d0a2b2a3ddd316b547283726261ed774c35"
@@ -17,6 +41,50 @@
     "skills/doc-storage/scripts/doc_storage.py": {
       "mode": 420,
       "sha256": "73620c3ef7d2aea870d7fb3a14f361af2242f5ee31469e21dc24bb1405bf5e57"
+    },
+    "skills/gcx-cli/LICENSE": {
+      "mode": 420,
+      "sha256": "cfb86b7ebc73530bd9fc28b8ed971d0a2b2a3ddd316b547283726261ed774c35"
+    },
+    "skills/gcx-cli/SKILL.md": {
+      "mode": 420,
+      "sha256": "691cc53671ed897af089e89bbda6c21ec8abf5d89a64c088884b2c3975ec198e"
+    },
+    "skills/gcx-cli/agents/openai.yaml": {
+      "mode": 420,
+      "sha256": "3bbd88dadf90246d5101b1e1b04e140880da8f44c57cd3e951823289e215b999"
+    },
+    "skills/gcx-cli/references/install-and-skills.md": {
+      "mode": 420,
+      "sha256": "2640e3d125a4ce3574bd61a24ec168d1039268c66880956177f9fb33aea19101"
+    },
+    "skills/gcx-cli/references/query-mechanics.md": {
+      "mode": 420,
+      "sha256": "7ca9c71f2eb8dfe37b6c0adcf31123b5b95e663268ac0b25df1271a265b55256"
+    },
+    "skills/hydrate-task/LICENSE": {
+      "mode": 420,
+      "sha256": "cfb86b7ebc73530bd9fc28b8ed971d0a2b2a3ddd316b547283726261ed774c35"
+    },
+    "skills/hydrate-task/SKILL.md": {
+      "mode": 420,
+      "sha256": "546c092d28e66e84e038a5c37986d4b6e52705ce66c13206de7df6215479def3"
+    },
+    "skills/hydrate-task/references/endpoint-handoff.md": {
+      "mode": 420,
+      "sha256": "1655565c5564e18df03619e1b7f9692e11822e46768eefcc69c1af4257e4be98"
+    },
+    "skills/nexus-registry-auth/LICENSE": {
+      "mode": 420,
+      "sha256": "cfb86b7ebc73530bd9fc28b8ed971d0a2b2a3ddd316b547283726261ed774c35"
+    },
+    "skills/nexus-registry-auth/SKILL.md": {
+      "mode": 420,
+      "sha256": "0a8d900218ed5d0f5b3c0727a5608e229d8e6b89842242dc329dbd13f356f144"
+    },
+    "skills/nexus-registry-auth/scripts/nexus_auth.py": {
+      "mode": 420,
+      "sha256": "e563f32c75492f2c6a634f072a6c5091ba0221e81867ca7dad1e73552208ab77"
     },
     "skills/open-edit-close-execute/LICENSE": {
       "mode": 420,
@@ -158,6 +226,42 @@
       "mode": 420,
       "sha256": "63dbe54b05068a9088836f5d1ed2a448bda18282b53fdc459dfcbb1566523eb7"
     },
+    "skills/rovo-dev-mcp/LICENSE": {
+      "mode": 420,
+      "sha256": "cfb86b7ebc73530bd9fc28b8ed971d0a2b2a3ddd316b547283726261ed774c35"
+    },
+    "skills/rovo-dev-mcp/SKILL.md": {
+      "mode": 420,
+      "sha256": "230578576fc8fe4ff80ac9670cae3fa5acb127936706a2f227a4183152494008"
+    },
+    "skills/rovo-dev-mcp/agents/openai.yaml": {
+      "mode": 420,
+      "sha256": "8f8994b7624fc8c5e2aebecb6d8438f47af2c25f37cf6a933836f84de267c473"
+    },
+    "skills/rovo-dev-mcp/references/bitbucket-access.md": {
+      "mode": 420,
+      "sha256": "075d5da71924360d6e74946e23b3de077229e4b28d6e042cd54fc19cf18dae70"
+    },
+    "skills/rovo-dev-mcp/references/helper-and-handshake.md": {
+      "mode": 420,
+      "sha256": "61a8ccd2a2a143dd9c7d9555a6bf72010f42206fb36c65702e3d73438350c25d"
+    },
+    "skills/rovo-dev-mcp/scripts/rovo-bitbucket-mcp.mjs": {
+      "mode": 420,
+      "sha256": "ded2cbe0abf6562c06faeeb67c8921692f487398c41cd12a01bd8b0a58ed6a31"
+    },
+    "skills/slack-mcp/LICENSE": {
+      "mode": 420,
+      "sha256": "cfb86b7ebc73530bd9fc28b8ed971d0a2b2a3ddd316b547283726261ed774c35"
+    },
+    "skills/slack-mcp/SKILL.md": {
+      "mode": 420,
+      "sha256": "88b59cc9933c6cca5adeac926909ec326fde4c4191afeee0821af04d07834b91"
+    },
+    "skills/slack-mcp/agents/openai.yaml": {
+      "mode": 420,
+      "sha256": "9782bfde1756c164485d7dde836ef051187cef95cb402001f3f36802b1bc21c4"
+    },
     "skills/token-usage/LICENSE": {
       "mode": 420,
       "sha256": "cfb86b7ebc73530bd9fc28b8ed971d0a2b2a3ddd316b547283726261ed774c35"
@@ -213,20 +317,32 @@
   },
   "local_adaptations": [],
   "packages": [
+    "aws-mcp",
     "doc-storage",
+    "gcx-cli",
+    "hydrate-task",
+    "nexus-registry-auth",
     "open-edit-close-execute",
     "profile-manager",
     "publish-it",
     "release-it",
+    "rovo-dev-mcp",
+    "slack-mcp",
     "token-usage",
     "workflow-artifact-naming"
   ],
   "roots": [
+    "aws-mcp",
     "doc-storage",
+    "gcx-cli",
+    "hydrate-task",
+    "nexus-registry-auth",
     "open-edit-close-execute",
     "profile-manager",
     "publish-it",
     "release-it",
+    "rovo-dev-mcp",
+    "slack-mcp",
     "token-usage",
     "workflow-artifact-naming"
   ],

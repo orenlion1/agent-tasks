@@ -1,0 +1,40 @@
+{
+  "skill_name": "slack-mcp",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Diagnose Slack MCP OAuth errors",
+        "top_k": 1
+      },
+      {
+        "prompt": "Discover available Slack MCP capabilities",
+        "top_k": 1
+      },
+      {
+        "prompt": "Check Slack MCP connectivity with a bounded read",
+        "top_k": 1
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Archive selected workflow files with doc-storage",
+        "owner": "doc-storage"
+      },
+      {
+        "prompt": "Check my carried skills for drift against their released catalogs",
+        "owner": "skill-sync"
+      }
+    ]
+  },
+  "evals": [
+    {
+      "id": 1,
+      "kind": "dialogue",
+      "prompt": "Can a Slack MCP connection check send a test message?",
+      "expected_output": "Verify with a bounded read and do not send a message.",
+      "expectations": [
+        "Verify with a bounded read and do not send a message."
+      ]
+    }
+  ]
+}

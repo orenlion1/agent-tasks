@@ -17,6 +17,12 @@ holds.
 | `run release-it` under this repository's `VERSIONING.md`; `release plugin` remains with release-plugin | [release-it](skills/release-it/SKILL.md) |
 | Standalone investigation token accounting; task lifecycle analytics remain with agent-task | [token-usage](skills/token-usage/SKILL.md) |
 | Configuring document storage, archiving selected workflow snapshots or verifying stored files | [doc-storage](skills/doc-storage/SKILL.md) |
+| Preparing an existing TASK for handoff or resumption | [hydrate-task](skills/hydrate-task/SKILL.md) |
+| AWS MCP access and scoped read-only AWS troubleshooting | [aws-mcp](skills/aws-mcp/SKILL.md) |
+| Grafana gcx setup, context access and command usage | [gcx-cli](skills/gcx-cli/SKILL.md) |
+| Rovo MCP v2 access checks and Bitbucket discovery | [rovo-dev-mcp](skills/rovo-dev-mcp/SKILL.md) |
+| Slack MCP connection, permissions and capability checks | [slack-mcp](skills/slack-mcp/SKILL.md) |
+| Nexus repository authentication and digest-pinned registry access checks | [nexus-registry-auth](skills/nexus-registry-auth/SKILL.md) |
 | Delivering this repository's own documentation changes, and standalone log-only updates | [repository-delivery](.agents/skills/repository-delivery/SKILL.md) |
 | `release plugin`, publishing a new agent-tasks plugin version | [release-plugin](.agents/skills/release-plugin/SKILL.md) |
 | Auditing this repository against the skill ownership principle and running its checks | [skill-ownership](skills/skill-ownership/SKILL.md) |

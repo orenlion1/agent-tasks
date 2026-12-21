@@ -1,0 +1,40 @@
+{
+  "skill_name": "nexus-registry-auth",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Verify Sonatype Nexus repository catalog access",
+        "top_k": 1
+      },
+      {
+        "prompt": "Use nexus-registry-auth to check a Docker manifest by digest",
+        "top_k": 1
+      },
+      {
+        "prompt": "Check Nexus registry connector authentication using local credentials",
+        "top_k": 1
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Archive selected workflow files with doc-storage",
+        "owner": "doc-storage"
+      },
+      {
+        "prompt": "Check my carried skills for drift against their released catalogs",
+        "owner": "skill-sync"
+      }
+    ]
+  },
+  "evals": [
+    {
+      "id": 1,
+      "kind": "dialogue",
+      "prompt": "Does Nexus catalog access establish access to an exact image digest?",
+      "expected_output": "Require the approved Docker connector and digest-specific read. Keep credentials out of output.",
+      "expectations": [
+        "Require the approved Docker connector and digest-specific read. Keep credentials out of output."
+      ]
+    }
+  ]
+}

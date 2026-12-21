@@ -1,0 +1,40 @@
+{
+  "skill_name": "rovo-dev-mcp",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Verify Jira access through Rovo MCP v2",
+        "top_k": 1
+      },
+      {
+        "prompt": "Check Bitbucket product grants on Atlassian Rovo MCP",
+        "top_k": 1
+      },
+      {
+        "prompt": "Discover Bitbucket pipelines with rovo-dev-mcp",
+        "top_k": 1
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Archive selected workflow files with doc-storage",
+        "owner": "doc-storage"
+      },
+      {
+        "prompt": "Check my carried skills for drift against their released catalogs",
+        "owner": "skill-sync"
+      }
+    ]
+  },
+  "evals": [
+    {
+      "id": 1,
+      "kind": "dialogue",
+      "prompt": "A Jira ticket read succeeded. Does that prove Bitbucket access?",
+      "expected_output": "Require a bounded read of the intended Bitbucket resource and distinguish the separate grants.",
+      "expectations": [
+        "Require a bounded read of the intended Bitbucket resource and distinguish the separate grants."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "skill_name": "hydrate-task",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Hydrate task docs/tasks/TASK-demo.md for another agent",
+        "top_k": 1
+      },
+      {
+        "prompt": "Prepare a saved TASK for a handoff after a cleared conversation",
+        "top_k": 1
+      },
+      {
+        "prompt": "Record verified progress, blockers and next steps in the saved TASK",
+        "top_k": 1
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Archive selected workflow files with doc-storage",
+        "owner": "doc-storage"
+      },
+      {
+        "prompt": "Check my carried skills for drift against their released catalogs",
+        "owner": "skill-sync"
+      }
+    ]
+  },
+  "evals": [
+    {
+      "id": 1,
+      "kind": "dialogue",
+      "prompt": "Hydrate this saved TASK. May the next agent rely on a past approval to publish?",
+      "expected_output": "Preserve the original requirements, record verified progress and separate past approval from current authority.",
+      "expectations": [
+        "Preserve the original requirements, record verified progress and separate past approval from current authority."
+      ]
+    }
+  ]
+}
