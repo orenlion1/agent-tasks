@@ -488,6 +488,11 @@ phase-specific boundary. It does not paste upstream workflow instructions or ask
 re-decide Agent Tasks authority. `build-all` issues a fresh request at each phase boundary instead
 of carrying a stale routing decision forward.
 
+Before accepting a new or resumed specification or plan, apply the
+[visualization gate](agent-task/references/visualization-gate.md). For example, a retrying
+checkout needs a diagram showing what the customer sees after a timeout and how recovery
+is verified. A wording-only change can record why no diagram is needed.
+
 ## Configure Prerequisites
 
 `~/.config/agent-task/prerequisites.md` is the only prerequisite source that `init` executes. When

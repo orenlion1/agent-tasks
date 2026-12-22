@@ -1,29 +1,21 @@
 # Planning
 
-Paths: apply [effective locations](workflow-artifact-naming.md); literals below show defaults.
+For `plan` (including `build-all`), apply [effective locations](workflow-artifact-naming.md).
 
-Use this reference only for `plan` or when `build-all` reaches planning.
-
-- Require `docs/tasks/TASK-{slug}.md` and its matching `docs/specs/SPEC-{slug}.md`.
-- Invoke the `using-agent-skills` router with only the task and specification paths, `plan` phase,
-  required `docs/plans/PLAN-{slug}.md` and Ticket Inventory outcomes, and the boundary that this
-  phase changes no production code or deployment. Do not paste upstream workflow instructions into
-  the request.
-- Read the task first, then the specification. Create or update only
-  `docs/plans/PLAN-{slug}.md`; never substitute generic `tasks/plan.md` or `tasks/todo.md`.
-- Decompose work into the smallest dependency-ordered, independently verifiable tickets. Each
-  ticket must state scope, acceptance criteria, tests, dependencies, and observable completion.
-- Preserve task requirements and name explicit exclusions. Do not silently broaden product scope.
-- When the plan reaches Jira inventory creation or synchronization, read the provider recorded
-  under `Ticket surface`, then materialize and validate the lifecycle configuration through
-  [ticket-statuses.md](ticket-statuses.md) before reading [tickets.md](tickets.md) and applying its
-  contract. Planning does
-  not imply Jira-write authority; synchronize only when the current instruction grants it. A
-  direct `build-all` invocation carries that grant; otherwise leave the inventory seeded with
-  `Pending Jira sync` placeholders.
-- Under direct `build-all`, each verified child Jira key read back during planning
-  synchronization makes its ticket projectable: initialize the turn's live comment per
-  [tickets.md](tickets.md) before the next user-visible feedback.
-- On rerun, preserve verified ticket identity and resume incomplete planning or synchronization.
-- Verify the plan traces every acceptance test to one or more tickets and records live Jira
-  read-back evidence when Jira mutation was authorized.
+- Require and read `docs/tasks/TASK-{slug}.md` then its `docs/specs/SPEC-{slug}.md`.
+  Invoke `using-agent-skills` with only those paths, `plan`, required
+  `docs/plans/PLAN-{slug}.md` with Ticket Inventory and boundary (no production code
+  or deployment). Never paste upstream instructions or substitute generic plans.
+- Preserve requirements and scope. State exclusions. Order the smallest independently
+  verifiable tickets by dependency. Give each scope, acceptance criteria, tests,
+  dependencies and observable completion.
+- Before inventory creation or sync, read `Ticket surface`, materialize and validate
+  [ticket-statuses.md](ticket-statuses.md), then apply [tickets.md](tickets.md).
+- Pass the [visualization gate](visualization-gate.md) before completion or reuse
+  and before any Jira write. Recheck diagrams affected by sync.
+- Only synchronize with current authority. Direct `build-all` grants it. Without
+  authority use `Pending Jira sync`. Under direct `build-all`, initialize the live
+  comment for each verified child Jira key read back during planning before the next
+  user-visible feedback.
+- Resume incomplete planning or sync preserving verified identities. Verify every
+  acceptance test maps to tickets and authorized writes have live Jira read-backs.

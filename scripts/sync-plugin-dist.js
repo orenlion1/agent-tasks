@@ -57,6 +57,7 @@ const files = [
   "skills/agent-task/references/prerequisites.md",
   "skills/agent-task/references/open-edit-close-execute.md",
   "skills/agent-task/references/specification.md",
+  "skills/agent-task/references/visualization-gate.md",
   "skills/agent-task/references/ticket-statuses.md",
   "skills/agent-task/references/tickets.md",
   "skills/agent-task/references/parallel-ticket-orchestration.md",
