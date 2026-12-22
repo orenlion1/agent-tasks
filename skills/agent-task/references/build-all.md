@@ -6,22 +6,20 @@ For `build-all` use [effective locations](workflow-artifact-naming.md).
   including `Ticket surface`. Run `spec`, `plan`, `ship` in order.
 - Record [mode-boundary events](turn-logging.md#mode-boundaries) only for executed
   children under `build-all`. Never invent intervals.
-- Check each local/remote outcome once per run. Apply the
-  [visualization gate](visualization-gate.md) before reusing a spec or plan.
-  Reuse verified work and resume the first incomplete operation.
+- Check local/remote results once. Require [phase gates](visualization-gate.md)
+  for spec/plan reuse. Resume at the first incomplete step.
 - For an orchestration inventory, apply the [parallel ticket orchestration
   reference](parallel-ticket-orchestration.md) before shipping. The parent waits for every child,
   reconciles in inventory order from Jira and remote read-backs, fetches, and recomputes; children
   never write shared plan, inventory, task, or log state.
-- Load only the current phase reference. Honor its prompts, gates, stops and verification.
-  Invoke `using-agent-skills` separately wherever required.
+- Follow only the current phase reference in full. Route each required
+  `using-agent-skills` call separately.
 - Under direct `build-all`, initialize turn-log Jira projection at the first verified child Jira key during
   planning before the next user-visible feedback. The initial projection backfills every eligible
   same-turn feedback and every ordered skill invocation from the start of the same turn, including
   specification and planning. Project only to the active child. Without a verified key/write authority, remain
   file-only with the exact gap; close projections with the observed turn outcome.
-- `build-all` reuses shipping's task-wide bake exactly once, at the shipping phase's Batch Closure
-  boundary with default-on
+- At Batch Closure `build-all` reuses shipping's task-wide bake once with default-on
   [Timing Analysis Configuration](turn-logging.md#timing-analysis-configuration).
   It never runs, duplicates, or backfills an independent timing analysis.
 - A direct `build-all` invocation names `build-all` explicitly as this skill's mode. It grants

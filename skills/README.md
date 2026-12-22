@@ -972,3 +972,22 @@ final SHA-256 manifests of the exact repository inputs staged or executed by the
   distinguishes Rovo Dev's local client behavior and MCP connections.
 - [Use Rovo Dev in the IDE](https://support.atlassian.com/rovo/docs/use-rovo-dev-in-the-ide/)
   documents `~/.rovodev/mcp.json` as the MCP configuration path.
+
+## Checking requirement coverage
+
+Read the task and current sources, including guidance added after planning. Keep a
+versioned list of acceptance IDs for each source independently of the generated spec.
+Run the [offline validator](agent-task/scripts/validate_traceability.py) from the
+repository root. Its help describes the tables and the JSON input for ticket checks.
+
+```sh
+python3 skills/agent-task/scripts/validate_traceability.py --help
+python3 skills/agent-task/scripts/validate_traceability.py --spec "$spec" \
+  --source task@revision1=AC-01 --source guidance@14=AC-02,AC-03
+```
+
+For planning, repeat with `--plan "$plan"`. A changed spec invalidates the previous
+verification map until you review tests and dependencies and update the digest.
+Use `--candidate` with proposed descriptions before authorized sync and `--readback`
+with freshly retrieved Jira descriptions afterward. Check the meaning of the source
+and the test yourself. Matching IDs alone cannot establish that a test proves the outcome.

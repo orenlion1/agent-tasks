@@ -1,25 +1,27 @@
-# Visualization gate
+# Phase gates
+
+Before completion or reuse run Python 3 [traceability](../scripts/validate_traceability.py)
+per its `--help` for the current phase. Stop on drift.
+
+**Visual review**
 
 Require diagrams for multiple systems, state transitions, failure recovery or
 complex dependencies. If no trigger applies, record why in the turn log and proceed.
 
 ## Specification
 
-Trace each critical flow across system boundaries. Show the happy path, failure
-and recovery where applicable.
-Show decisions, user-visible outcomes and observable evidence. Distinguish expected
-from observed behavior. Keep diagrams above the unchanged requirements seed.
+Above the intact seed, trace the happy path, failure and applicable recovery
+across systems. Show decisions, visible outcomes and observable evidence.
+Separate expectations from observations.
 
 ## Plan
 
-Show execution order, integration points and verification checkpoints. Label stable
-local Ticket IDs. Match the inventory exactly. Draw arrows from prerequisite to
-dependent. A diagram cannot authorize parallel work.
+Show order, integration and verification with local Ticket IDs. Match the inventory exactly.
+Draw arrows from prerequisite to dependent. No parallel authority is implied.
 
 ## Verification
 
-- Mark unresolved decisions by step. Give risk, evidence needed and owner or ticket.
-  Label unknowns.
+- Mark unresolved steps, risks, evidence needed, owner or ticket and unknowns.
 - Embed diagrams with text equivalents. For separate assets follow [artifacts](artifacts.md)
   and verify relative links. Use portable images where inline syntax cannot display.
 - In the target format, render and visually inspect each saved diagram at reading

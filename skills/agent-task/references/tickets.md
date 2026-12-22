@@ -60,6 +60,9 @@ verified comment mapping to the last field.
 
 ## Synchronization Preflight
 
+Require [traceability](../scripts/validate_traceability.py) per `--help` with
+`--candidate` before writes and `--readback` after sync. Stop on drift.
+
 Complete the entire read-only preflight before the first Jira write. One preflight failure stops
 the whole batch and prevents an avoidable partial prefix.
 

@@ -57,8 +57,13 @@ class AgentSkillsStyleTest(unittest.TestCase):
             "render_invocation_elapsed.py", "resolve_artifact_names.py", "resolve_completion_report_config.py", "resolve_task_names.sh",
             "resolve_timing_analysis_config.py", "resolve_turn_runtime.py", "retrieve_agento11y_usage.py",
             "statusline_runtime_evidence.py", "timing_presentation.py",
-            "validate_completion_report.py", "validate_timing_analysis.py",
+            "validate_completion_report.py", "validate_timing_analysis.py", "validate_traceability.py",
         ], [path.name for path in helpers])
+        traceability = SCRIPTS / "validate_traceability.py"
+        help_text = subprocess.run([str(traceability), "--help"], capture_output=True, text=True)
+        self.assertEqual(0, help_text.returncode, help_text.stderr)
+        for flag in ("--source", "--spec", "--plan", "--candidate", "--readback"):
+            self.assertIn(flag, help_text.stdout)
         local_preparation = SCRIPTS / "prepare_local_timing_analysis.py"
         self.assertTrue(local_preparation.read_text(encoding="utf-8").startswith("#!/usr/bin/env python3\n"))
         self.assertTrue(local_preparation.stat().st_mode & 0o111)

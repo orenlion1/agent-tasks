@@ -11,7 +11,7 @@ For `plan` (including `build-all`), apply [effective locations](workflow-artifac
   dependencies and observable completion.
 - Before inventory creation or sync, read `Ticket surface`, materialize and validate
   [ticket-statuses.md](ticket-statuses.md), then apply [tickets.md](tickets.md).
-- Pass the [visualization gate](visualization-gate.md) before completion or reuse
+- Pass the [phase gates](visualization-gate.md) before completion or reuse
   and before any Jira write. Recheck diagrams affected by sync.
 - Only synchronize with current authority. Direct `build-all` grants it. Without
   authority use `Pending Jira sync`. Under direct `build-all`, initialize the live
