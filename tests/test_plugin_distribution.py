@@ -36,6 +36,7 @@ RUNTIME_SKILL_FILES = (
     "references/prerequisites.md",
     "references/open-edit-close-execute.md",
     "references/specification.md",
+    "references/visualization-gate.md",
     "references/ticket-statuses.md",
     "references/tickets.md",
     "references/parallel-ticket-orchestration.md",

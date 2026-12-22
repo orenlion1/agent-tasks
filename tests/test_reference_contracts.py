@@ -38,6 +38,7 @@ KNOWN_HEADINGS = {
     },
     "planning.md": set(),
     "specification.md": set(),
+    "visualization-gate.md": {"Specification", "Plan", "Verification"},
     "ticket-statuses.md": {
         "Materialize Configuration", "Validate Configuration", "Resolve Lifecycle",
         "Authority and Boundaries",
