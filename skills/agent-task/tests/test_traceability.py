@@ -1,5 +1,8 @@
 """Exercise the offline coverage check independently of the live ticket provider."""
 import hashlib
+import json
+import subprocess
+import tempfile
 from pathlib import Path
 import sys
 import unittest
@@ -101,3 +104,66 @@ class Traceability(unittest.TestCase):
             self.assertIn("validate_traceability.py", (refs / name).read_text())
         for flag in ("--candidate", "--readback"):
             self.assertIn(flag, (refs / "tickets.md").read_text())
+
+class LinkedRequirements(unittest.TestCase):
+    def setUp(self):
+        self.sources = {"AC-01": "ci@16", "AC-02": "fix@16"}
+        self.review = {"roots": ["ci@16"], "sections": {
+            "ci@16": {"url": "https://example.org/doc#ci",
+                      "html": '<a href="#fix">Candidate cases</a>'},
+            "fix@16": {"url": "https://example.org/doc#fix",
+                       "html": 'Deny storage. <a href="#ci">Return</a><a href="guide">Guide</a>',
+                       "context": {"guide": "Background on the browser API."}}}}
+
+    def test_omitted_candidate_cases_fail_even_with_matching_top_level_ids(self):
+        del self.review["sections"]["fix@16"]
+        with self.assertRaisesRegex(ValueError, "fix"):
+            gate.review_links(self.review, {"AC-01": "ci@16"})
+
+    def test_cycles_and_context_are_bounded(self):
+        self.assertEqual(gate.review_links(self.review, self.sources), 3)
+        self.review["sections"]["fix@16"]["html"] += '<a href="#extra">More cases</a>'
+        with self.assertRaisesRegex(ValueError, "extra"):
+            gate.review_links(self.review, self.sources)
+
+    def test_missing_inventory_and_stale_or_vague_explanations_fail(self):
+        with self.assertRaises(ValueError):
+            gate.review_links(self.review, {"AC-01": "ci@16"})
+        for reasons in ({"guide": "TBD"}, {"guide": "why", "#ci": "loop"},
+                        {"guide": "background", "#gone": "removed"}):
+            self.review["sections"]["fix@16"]["context"] = reasons
+            with self.assertRaises(ValueError):
+                gate.review_links(self.review, self.sources)
+
+    def test_cli_binds_linked_content_to_spec_plan_and_jira(self):
+        with tempfile.TemporaryDirectory() as directory:
+            review = Path(directory) / "review.json"
+            spec = Path(directory) / "spec.md"
+            plan = Path(directory) / "plan.md"
+            review.write_text(json.dumps(self.review))
+            digest = hashlib.sha256(review.read_bytes()).hexdigest()
+            spec.write_text(SPEC.replace("report@14", "ci@16", 1).replace("report@14", "fix@16")
+                            .replace("excluded | Capacity is separate.", "required | Deny storage.")
+                            .replace("coverage\n", f"coverage\n\nReview SHA-256: {digest}\n"))
+            plan.write_text(PLAN.replace(DIGEST, hashlib.sha256(spec.read_bytes()).hexdigest())
+                            .replace("## Ticket Inventory",
+                                     "| AC-02 | EX-01 | Block storage during refresh. |\n\n## Ticket Inventory"))
+            args = [sys.executable, gate.__file__, "--review", str(review), "--spec", str(spec),
+                    "--plan", str(plan), "--source", "ci@16=AC-01", "--source", "fix@16=AC-02", "--readback"]
+
+            def run(data):
+                return subprocess.run(args, input=json.dumps(data), capture_output=True, text=True)
+
+            self.assertIn("acceptance drift", run(LIVE).stderr)
+            evidence = {"DEMO-1": LIVE["DEMO-1"] + "\nAC-02: Deny storage."}
+            result = run(evidence)
+            self.assertEqual(0, result.returncode, result.stderr)
+            self.assertEqual(3, json.loads(result.stdout)["links"])
+            review.write_text(review.read_text().replace("Deny storage.", "Also cancel."))
+            self.assertIn("stale review digest", run(evidence).stderr)
+
+    def test_unreachable_or_duplicate_sections_fail(self):
+        for location in ("https://example.org/doc#ci", "https://example.org/orphan"):
+            self.review["sections"]["other@1"] = {"url": location, "html": "Check sign-out."}
+            with self.assertRaises(ValueError):
+                gate.review_links(self.review, {**self.sources, "AC-03": "other@1"})

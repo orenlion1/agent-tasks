@@ -1,7 +1,7 @@
 # Phase gates
 
 Before completion or reuse run Python 3 [traceability](../scripts/validate_traceability.py)
-per its `--help` for the current phase. Stop on drift.
+with `--review` per `--help`. Follow linked requirements. Stop on drift.
 
 **Visual review**
 

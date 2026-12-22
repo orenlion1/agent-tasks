@@ -980,10 +980,39 @@ versioned list of acceptance IDs for each source independently of the generated 
 Run the [offline validator](agent-task/scripts/validate_traceability.py) from the
 repository root. Its help describes the tables and the JSON input for ticket checks.
 
+Follow requirements in linked sections before drafting criteria. Include the full
+rendered HTML for each reviewed section in a private JSON snapshot, even for a
+single source. For Markdown, export the rendered links, including reference links.
+Use one stable name per section and one ID per obligation. This example links a
+test plan to a required failure case in the same document.
+
+```json
+{
+  "roots": ["plan@14"],
+  "sections": {
+    "plan@14": {
+      "url": "https://example.org/tests#plan",
+      "html": "Run the browser suite and include <a href='#cases'>candidate cases</a>."
+    },
+    "cases@14": {
+      "url": "https://example.org/tests#cases",
+      "html": "Deny storage before load and during refresh. <a href='/api'>API guide</a>",
+      "context": {"/api": "API syntax only. The test conditions are specified here."}
+    }
+  }
+}
+```
+
+Record the review file's SHA-256 as `Review SHA-256: HEX` under
+`## Requirement coverage` before the table. Re-export from current inputs on
+reuse. For older specs without a review, reconcile the spec before planning.
+Review any changed links or text before refreshing digests. A missing required
+source blocks the review. Never classify it as context just to pass the check.
+
 ```sh
 python3 skills/agent-task/scripts/validate_traceability.py --help
 python3 skills/agent-task/scripts/validate_traceability.py --spec "$spec" \
-  --source task@revision1=AC-01 --source guidance@14=AC-02,AC-03
+  --review "$review" --source plan@14=AC-01 --source cases@14=AC-02,AC-03
 ```
 
 For planning, repeat with `--plan "$plan"`. A changed spec invalidates the previous
