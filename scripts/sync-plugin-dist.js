@@ -75,6 +75,7 @@ const files = [
   "skills/agent-task/scripts/retrieve_agento11y_usage.py",
   "skills/agent-task/scripts/timing_presentation.py",
   "skills/agent-task/scripts/validate_timing_analysis.py",
+  "skills/agent-task/scripts/validate_traceability.py",
   "skills/agent-task/scripts/validate_completion_report.py",
   "skills/agent-task/scripts/resolve_completion_report_config.py",
   "skills/agent-task/scripts/resolve_timing_analysis_config.py",

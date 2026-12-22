@@ -15,4 +15,4 @@ For `spec` (including `build-all`), apply [effective locations](workflow-artifac
 - Prepend the specification to the seed. On rerun, stop on task conflicts or resume
   the first incomplete operation without duplicating either block.
 - Verify order, identical seed bytes and slug-only filename. Pass the
-  [visualization gate](visualization-gate.md) before completion or reuse.
+  [phase gates](visualization-gate.md) before completion or reuse.
