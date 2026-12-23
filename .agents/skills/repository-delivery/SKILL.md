@@ -36,7 +36,7 @@ Where the documents go depends on whether `Document storage` is set in `.setting
 - `.settings` is untracked, so a linked worktree may lack it. Check the primary checkout before
   concluding that storage is not set.
 - With storage set, do not add new `docs/` files to this repository. Store only the files that
-  belong to the authorized work. While an edited file is still tracked here, commit that edit here too.
+  belong to the authorized work.
 - The setting names a destination; it does not authorize a transfer. If the session's
   authorization does not cover storing these files, ask, and report them as undelivered until then.
 - Stored documents are delivered once doc-storage has verified them at the destination. For a
