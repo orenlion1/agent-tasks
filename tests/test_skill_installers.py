@@ -250,19 +250,18 @@ class SkillInstallersTest(unittest.TestCase):
         update = readme.split("## Update agent-tasks and agent-skills", 1)[1].split(
             "\n## ", 1
         )[0]
-        # One copyable block per agent updates agent-tasks and then its agent-skills dependency.
+        # One copyable block per agent updates agent-skills before agent-tasks.
         for block in (
-            "codex plugin marketplace upgrade agent-tasks\n"
-            "codex plugin marketplace upgrade agent-skills",
-            "claude plugin update agent-tasks@agent-tasks\n"
-            "claude plugin update agent-skills@addy-agent-skills",
-            "opencode plugin update agent-tasks\n"
-            "npx skills add addyosmani/agent-skills --global --agent opencode --yes",
-            "npx skills add orenlion1/agent-tasks --skill agent-task --global --agent opencode --yes\n"
-            "npx skills add addyosmani/agent-skills --global --agent opencode --yes",
-            "npx skills add orenlion1/agent-tasks --skill agent-task "
-            "--global --agent github-copilot --yes\n"
-            "npx skills add addyosmani/agent-skills --global --agent github-copilot --yes",
+            "codex plugin marketplace upgrade agent-skills\n"
+            "codex plugin marketplace upgrade agent-tasks",
+            "claude plugin update agent-skills@addy-agent-skills\n"
+            "claude plugin update agent-tasks@agent-tasks",
+            "npx skills add addyosmani/agent-skills --global --agent opencode --yes\n"
+            "opencode plugin update agent-tasks",
+            "npx skills add addyosmani/agent-skills --global --agent opencode --yes\n"
+            "npx skills add orenlion1/agent-tasks --skill agent-task --global --agent opencode --yes",
+            "npx skills add addyosmani/agent-skills --global --agent github-copilot --yes\n"
+            "npx skills add orenlion1/agent-tasks --skill agent-task --global --agent github-copilot --yes",
         ):
             with self.subTest(block=block):
                 self.assertIn(f"```sh\n{block}\n```", update)

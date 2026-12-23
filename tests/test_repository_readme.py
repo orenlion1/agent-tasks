@@ -34,16 +34,16 @@ class RepositoryReadmeTest(unittest.TestCase):
         self.assertNotIn("`Pull Request`", section)
         self.assertNotRegex(section, r"\d+\.\d+\.\d+")
         for block in (
-            "codex plugin marketplace add orenlion1/agent-tasks\n"
-            "codex plugin add agent-tasks@agent-tasks\n"
             "codex plugin marketplace add addyosmani/agent-skills\n"
-            "codex plugin add agent-skills@agent-skills",
-            "claude plugin marketplace add orenlion1/agent-tasks\n"
-            "claude plugin install agent-tasks@agent-tasks\n"
+            "codex plugin add agent-skills@agent-skills\n"
+            "codex plugin marketplace add orenlion1/agent-tasks\n"
+            "codex plugin add agent-tasks@agent-tasks",
             "claude plugin marketplace add addyosmani/agent-skills\n"
-            "claude plugin install agent-skills@addy-agent-skills",
-            "opencode plugin add github:orenlion1/agent-tasks\n"
-            "npx skills add addyosmani/agent-skills --global --agent opencode --yes",
+            "claude plugin install agent-skills@addy-agent-skills\n"
+            "claude plugin marketplace add orenlion1/agent-tasks\n"
+            "claude plugin install agent-tasks@agent-tasks",
+            "npx skills add addyosmani/agent-skills --global --agent opencode --yes\n"
+            "opencode plugin add github:orenlion1/agent-tasks",
         ):
             with self.subTest(block=block):
                 self.assertIn(f"```sh\n{block}\n```", section)
@@ -58,6 +58,14 @@ class RepositoryReadmeTest(unittest.TestCase):
         self.assertIn("Pull Request", customization)
         self.assertIn("In Review", customization)
         self.assertIn("never overwritten", customization)
+
+    def test_codex_timeout_recovery(self) -> None:
+        faq = self.text.split("## FAQ", 1)[1].split("\n## ", 1)[0]
+        self.assertIn(
+            "codex -c 'marketplaces.agent-tasks.sparse_paths="
+            """[".agents/plugins","plugin"]' plugin marketplace upgrade agent-tasks""",
+            faq,
+        )
 
     def test_documents_installation_for_every_supported_host(self) -> None:
         install = self.text.split("## Quick Start", 1)[1].split(

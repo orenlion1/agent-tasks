@@ -20,47 +20,45 @@ Route a defect or enhancement through durable artifacts, tickets, and resume evi
 
 ## Quick Start
 
-Each block installs agent-tasks and its [`agent-skills`](https://github.com/addyosmani/agent-skills)
-dependency; copy the one for your agent. Installing from private forks or mirrors needs
-repository read access.
+Install agent-skills first. For private forks or mirrors, ensure repository read access.
 
 Codex:
 
 ```sh
-codex plugin marketplace add orenlion1/agent-tasks
-codex plugin add agent-tasks@agent-tasks
 codex plugin marketplace add addyosmani/agent-skills
 codex plugin add agent-skills@agent-skills
+codex plugin marketplace add orenlion1/agent-tasks
+codex plugin add agent-tasks@agent-tasks
 ```
 
 Claude Code:
 
 ```sh
-claude plugin marketplace add orenlion1/agent-tasks
-claude plugin install agent-tasks@agent-tasks
 claude plugin marketplace add addyosmani/agent-skills
 claude plugin install agent-skills@addy-agent-skills
+claude plugin marketplace add orenlion1/agent-tasks
+claude plugin install agent-tasks@agent-tasks
 ```
 
 OpenCode V2:
 
 ```sh
-opencode plugin add github:orenlion1/agent-tasks
 npx skills add addyosmani/agent-skills --global --agent opencode --yes
+opencode plugin add github:orenlion1/agent-tasks
 ```
 
 OpenCode stable:
 
 ```sh
-npx skills add orenlion1/agent-tasks --skill agent-task --global --agent opencode --yes
 npx skills add addyosmani/agent-skills --global --agent opencode --yes
+npx skills add orenlion1/agent-tasks --skill agent-task --global --agent opencode --yes
 ```
 
 GitHub Copilot:
 
 ```sh
-npx skills add orenlion1/agent-tasks --skill agent-task --global --agent github-copilot --yes
 npx skills add addyosmani/agent-skills --global --agent github-copilot --yes
+npx skills add orenlion1/agent-tasks --skill agent-task --global --agent github-copilot --yes
 ```
 
 Start a new session, then [run the workflow](#run-the-workflow). See the
@@ -68,42 +66,41 @@ Start a new session, then [run the workflow](#run-the-workflow). See the
 
 ## Update agent-tasks and agent-skills
 
-Each block updates both; copy the one for your agent. Releases follow the
-[versioning and release guide](VERSIONING.md).
+See the [versioning and release guide](VERSIONING.md).
 
 Codex:
 
 ```sh
-codex plugin marketplace upgrade agent-tasks
 codex plugin marketplace upgrade agent-skills
+codex plugin marketplace upgrade agent-tasks
 ```
 
 Claude Code:
 
 ```sh
-claude plugin update agent-tasks@agent-tasks
 claude plugin update agent-skills@addy-agent-skills
+claude plugin update agent-tasks@agent-tasks
 ```
 
 OpenCode V2:
 
 ```sh
-opencode plugin update agent-tasks
 npx skills add addyosmani/agent-skills --global --agent opencode --yes
+opencode plugin update agent-tasks
 ```
 
 OpenCode stable:
 
 ```sh
-npx skills add orenlion1/agent-tasks --skill agent-task --global --agent opencode --yes
 npx skills add addyosmani/agent-skills --global --agent opencode --yes
+npx skills add orenlion1/agent-tasks --skill agent-task --global --agent opencode --yes
 ```
 
 GitHub Copilot:
 
 ```sh
-npx skills add orenlion1/agent-tasks --skill agent-task --global --agent github-copilot --yes
 npx skills add addyosmani/agent-skills --global --agent github-copilot --yes
+npx skills add orenlion1/agent-tasks --skill agent-task --global --agent github-copilot --yes
 ```
 
 Rerunning `npx skills add` refreshes a per-skill install. Verify installed contents in a new
@@ -344,6 +341,12 @@ defines effective flags, legacy compatibility, invalid-setting gates, and author
 Historical reports/cutoffs remain frozen.
 
 ## FAQ
+
+**Codex marketplace clone timed out after 30s?** Retry with a temporary sparse checkout.
+
+```sh
+codex -c 'marketplaces.agent-tasks.sparse_paths=[".agents/plugins","plugin"]' plugin marketplace upgrade agent-tasks
+```
 
 **Claude Code reports no token usage, or no context capacity.** None is a default. The host must
 persist the transcript: a session inheriting the child-session marker has saving off; the host's
