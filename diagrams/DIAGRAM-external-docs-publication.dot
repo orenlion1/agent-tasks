@@ -1,0 +1,70 @@
+// External docs publication: one feature checkout delivered along two independent protected
+// paths, source code to the source repository and a reviewed docs/logs snapshot to the
+// configured external docs repository. Colours here are the light palette;
+// scripts/render-diagrams.sh maps each one to its dark counterpart, so both renditions share
+// one layout. The destination row is the selected profile, which grants no publication
+// authority. Paired steps share a fixed minimum HEIGHT so both lanes stay top-aligned.
+// Notes: DIAGRAM-external-docs-publication.md.
+digraph ExternalDocsPublication {
+  rankdir=TB; newrank=true; bgcolor="#ffffff"; pad=0.25;
+  graph [fontname="Trebuchet MS", fontsize=14, fontcolor="#1f2328", nodesep=0.45, ranksep=0.42];
+  node [shape=plain, fontname="Trebuchet MS", fontsize=12, fontcolor="#1f2328"];
+  edge [color="#57606a", arrowsize=0.8, penwidth=1.4, fontname="Trebuchet MS", fontsize=11,
+        fontcolor="#0b4f8a"];
+
+  checkout [label=<
+    <TABLE BORDER="1" COLOR="#8c959f" BGCOLOR="#f6f8fa" CELLBORDER="0" CELLSPACING="4" CELLPADDING="6" STYLE="ROUNDED">
+      <TR><TD ALIGN="LEFT"><B>Feature checkout</B></TD></TR>
+      <TR><TD ALIGN="LEFT">Code, product docs, working docs and logs</TD></TR>
+    </TABLE>>];
+
+
+  subgraph cluster_source {
+    label=<<B>Source repository</B>>; labeljust=l; fontcolor="#1f2328";
+    style="rounded,filled"; fillcolor="#f6f8fa"; color="#8c959f"; penwidth=1.2; margin=12;
+    source_select [label=<
+      <TABLE BORDER="1" COLOR="#0072b2" BGCOLOR="#ffffff" CELLBORDER="0" CELLSPACING="4" CELLPADDING="5" STYLE="ROUNDED" WIDTH="300" HEIGHT="96">
+        <TR><TD ALIGN="LEFT"><B>1 · Clean source branch</B></TD></TR>
+        <TR><TD ALIGN="LEFT">Code and product docs only</TD></TR>
+      </TABLE>>];
+    source_pr [label=<
+      <TABLE BORDER="1" COLOR="#0072b2" BGCOLOR="#ffffff" CELLBORDER="0" CELLSPACING="4" CELLPADDING="5" STYLE="ROUNDED" WIDTH="300" HEIGHT="72">
+        <TR><TD ALIGN="LEFT"><B>2 · Source pull request</B></TD></TR>
+        <TR><TD ALIGN="LEFT">Required checks and review</TD></TR>
+      </TABLE>>];
+    source_merge [label=<
+      <TABLE BORDER="2" COLOR="#0072b2" BGCOLOR="#ffffff" CELLBORDER="0" CELLSPACING="4" CELLPADDING="5" STYLE="ROUNDED" WIDTH="300" HEIGHT="72">
+        <TR><TD ALIGN="LEFT"><FONT COLOR="#0b4f8a"><B>3 · Exact-head protected merge</B></FONT></TD></TR>
+        <TR><TD ALIGN="LEFT">Hosted code verified</TD></TR>
+      </TABLE>>];
+    source_select -> source_pr -> source_merge [color="#0072b2"];
+  }
+
+  subgraph cluster_docs {
+    label=<<B>Document storage repository</B>>; labeljust=r; fontcolor="#1f2328";
+    style="rounded,filled"; fillcolor="#f6f8fa"; color="#8c959f"; penwidth=1.2; margin=12;
+    docs_select [label=<
+      <TABLE BORDER="1" COLOR="#0072b2" BGCOLOR="#ffffff" CELLBORDER="0" CELLSPACING="4" CELLPADDING="5" STYLE="ROUNDED" WIDTH="300" HEIGHT="96">
+        <TR><TD ALIGN="LEFT"><B>1 · Reviewed snapshot</B></TD></TR>
+        <TR><TD ALIGN="LEFT">Selected files and linked assets</TD></TR>
+        <TR><TD ALIGN="LEFT" BGCOLOR="#eaeef2"><FONT FACE="Menlo" POINT-SIZE="10.5">Profile · DOCUMENT_STORAGE</FONT></TD></TR>
+      </TABLE>>];
+    docs_pr [label=<
+      <TABLE BORDER="1" COLOR="#0072b2" BGCOLOR="#ffffff" CELLBORDER="0" CELLSPACING="4" CELLPADDING="5" STYLE="ROUNDED" WIDTH="300" HEIGHT="72">
+        <TR><TD ALIGN="LEFT"><B>2 · Docs pull request</B></TD></TR>
+        <TR><TD ALIGN="LEFT">Required checks and review</TD></TR>
+      </TABLE>>];
+    docs_merge [label=<
+      <TABLE BORDER="2" COLOR="#0072b2" BGCOLOR="#ffffff" CELLBORDER="0" CELLSPACING="4" CELLPADDING="5" STYLE="ROUNDED" WIDTH="300" HEIGHT="72">
+        <TR><TD ALIGN="LEFT"><FONT COLOR="#0b4f8a"><B>3 · Exact-head protected merge</B></FONT></TD></TR>
+        <TR><TD ALIGN="LEFT">Verify bytes and modes in the<BR ALIGN="LEFT"/>dated task folder<BR ALIGN="LEFT"/></TD></TR>
+      </TABLE>>];
+    docs_select -> docs_pr -> docs_merge [color="#0072b2"];
+  }
+
+  checkout -> source_select;
+  checkout -> docs_select;
+  { rank=same; source_select; docs_select; }
+  { rank=same; source_pr; docs_pr; }
+  { rank=same; source_merge; docs_merge; }
+}

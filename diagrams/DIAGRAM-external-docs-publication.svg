@@ -1,0 +1,125 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1416pt" height="957pt" viewBox="0.00 0.00 1416.00 957.00">
+<style>
+@media (prefers-color-scheme: dark) {
+  [fill="#0072b2"] { fill: #56b4e9; }
+  [fill="#0b4f8a"] { fill: #8cc8f0; }
+  [fill="#1f2328"] { fill: #e6edf3; }
+  [fill="#57606a"] { fill: #9198a1; }
+  [fill="#eaeef2"] { fill: #262c36; }
+  [fill="#f6f8fa"] { fill: #161b22; }
+  [fill="#ffffff"] { fill: #0d1117; }
+  [stroke="#0072b2"] { stroke: #56b4e9; }
+  [stroke="#57606a"] { stroke: #9198a1; }
+  [stroke="#8c959f"] { stroke: #6e7681; }
+}
+</style><g id="graph0" class="graph" transform="scale(2 2) rotate(0) translate(18 460.25)">
+<title>ExternalDocsPublication</title>
+<polygon fill="#ffffff" stroke="none" points="-18,18 -18,-460.25 690,-460.25 690,18 -18,18" />
+<g id="clust1" class="cluster">
+<title>cluster_source</title>
+<path fill="#f6f8fa" stroke="#8c959f" stroke-width="1.2" d="M20,-12.5C20,-12.5 320,-12.5 320,-12.5 326,-12.5 332,-18.5 332,-24.5 332,-24.5 332,-354.25 332,-354.25 332,-360.25 326,-366.25 320,-366.25 320,-366.25 20,-366.25 20,-366.25 14,-366.25 8,-360.25 8,-354.25 8,-354.25 8,-24.5 8,-24.5 8,-18.5 14,-12.5 20,-12.5" />
+<text xml:space="preserve" text-anchor="start" x="16" y="-349.95" font-family="Trebuchet MS" font-weight="bold" font-size="14.00" fill="#1f2328">Source repository</text>
+</g>
+<g id="clust2" class="cluster">
+<title>cluster_docs</title>
+<path fill="#f6f8fa" stroke="#8c959f" stroke-width="1.2" d="M352,-8C352,-8 652,-8 652,-8 658,-8 664,-14 664,-20 664,-20 664,-354.25 664,-354.25 664,-360.25 658,-366.25 652,-366.25 652,-366.25 352,-366.25 352,-366.25 346,-366.25 340,-360.25 340,-354.25 340,-354.25 340,-20 340,-20 340,-14 346,-8 352,-8" />
+<text xml:space="preserve" text-anchor="start" x="464" y="-349.95" font-family="Trebuchet MS" font-weight="bold" font-size="14.00" fill="#1f2328">Document storage repository</text>
+</g>
+
+<g id="node1" class="node">
+<title>checkout</title>
+<path fill="#f6f8fa" stroke="none" d="M220.75,-374.25C220.75,-374.25 451.25,-374.25 451.25,-374.25 457.25,-374.25 463.25,-380.25 463.25,-386.25 463.25,-386.25 463.25,-430.25 463.25,-430.25 463.25,-436.25 457.25,-442.25 451.25,-442.25 451.25,-442.25 220.75,-442.25 220.75,-442.25 214.75,-442.25 208.75,-436.25 208.75,-430.25 208.75,-430.25 208.75,-386.25 208.75,-386.25 208.75,-380.25 214.75,-374.25 220.75,-374.25" />
+<path fill="none" stroke="#8c959f" d="M220.75,-374.25C220.75,-374.25 451.25,-374.25 451.25,-374.25 457.25,-374.25 463.25,-380.25 463.25,-386.25 463.25,-386.25 463.25,-430.25 463.25,-430.25 463.25,-436.25 457.25,-442.25 451.25,-442.25 451.25,-442.25 220.75,-442.25 220.75,-442.25 214.75,-442.25 208.75,-436.25 208.75,-430.25 208.75,-430.25 208.75,-386.25 208.75,-386.25 208.75,-380.25 214.75,-374.25 220.75,-374.25" />
+<text xml:space="preserve" text-anchor="start" x="219.75" y="-420.85" font-family="Trebuchet MS" font-weight="bold" font-size="12.00" fill="#1f2328">Feature checkout</text>
+<text xml:space="preserve" text-anchor="start" x="219.75" y="-388.25" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Code, product docs, working docs and logs</text>
+</g>
+
+<g id="node2" class="node">
+<title>source_select</title>
+<path fill="#ffffff" stroke="none" d="M32,-233C32,-233 308,-233 308,-233 314,-233 320,-239 320,-245 320,-245 320,-317 320,-317 320,-323 314,-329 308,-329 308,-329 32,-329 32,-329 26,-329 20,-323 20,-317 20,-317 20,-245 20,-245 20,-239 26,-233 32,-233" />
+<path fill="none" stroke="#0072b2" d="M32,-233C32,-233 308,-233 308,-233 314,-233 320,-239 320,-245 320,-245 320,-317 320,-317 320,-323 314,-329 308,-329 308,-329 32,-329 32,-329 26,-329 20,-323 20,-317 20,-317 20,-245 20,-245 20,-239 26,-233 32,-233" />
+<text xml:space="preserve" text-anchor="start" x="30" y="-308.6" font-family="Trebuchet MS" font-weight="bold" font-size="12.00" fill="#1f2328">1 · Clean source branch</text>
+<text xml:space="preserve" text-anchor="start" x="30" y="-278" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Code and product docs only</text>
+</g>
+
+<g id="edge5" class="edge">
+<title>checkout-&gt;source_select</title>
+<path fill="none" stroke="#57606a" stroke-width="1.4" d="M292.39,-374.34C276.25,-362.17 257.52,-348.04 239.65,-334.55" />
+<polygon fill="#57606a" stroke="#57606a" stroke-width="1.4" points="241.81,-332.68 233.74,-330.09 238.44,-337.15 241.81,-332.68" />
+</g>
+
+<g id="node5" class="node">
+<title>docs_select</title>
+<path fill="#ffffff" stroke="none" d="M364,-233C364,-233 640,-233 640,-233 646,-233 652,-239 652,-245 652,-245 652,-317 652,-317 652,-323 646,-329 640,-329 640,-329 364,-329 364,-329 358,-329 352,-323 352,-317 352,-317 352,-245 352,-245 352,-239 358,-233 364,-233" />
+<path fill="none" stroke="#0072b2" d="M364,-233C364,-233 640,-233 640,-233 646,-233 652,-239 652,-245 652,-245 652,-317 652,-317 652,-323 646,-329 640,-329 640,-329 364,-329 364,-329 358,-329 352,-323 352,-317 352,-317 352,-245 352,-245 352,-239 358,-233 364,-233" />
+<text xml:space="preserve" text-anchor="start" x="362" y="-308.6" font-family="Trebuchet MS" font-weight="bold" font-size="12.00" fill="#1f2328">1 · Reviewed snapshot</text>
+<text xml:space="preserve" text-anchor="start" x="362" y="-278" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Selected files and linked assets</text>
+<polygon fill="#eaeef2" stroke="none" points="357,-243.25 357,-266 536.5,-266 536.5,-243.25 357,-243.25" />
+<text xml:space="preserve" text-anchor="start" x="362" y="-251.25" font-family="Menlo" font-size="10.00" fill="#1f2328">Profile · DOCUMENT_STORAGE</text>
+</g>
+
+<g id="edge6" class="edge">
+<title>checkout-&gt;docs_select</title>
+<path fill="none" stroke="#57606a" stroke-width="1.4" d="M379.61,-374.34C395.75,-362.17 414.48,-348.04 432.35,-334.55" />
+<polygon fill="#57606a" stroke="#57606a" stroke-width="1.4" points="433.56,-337.15 438.26,-330.09 430.19,-332.68 433.56,-337.15" />
+</g>
+
+<g id="node3" class="node">
+<title>source_pr</title>
+<path fill="#ffffff" stroke="none" d="M32,-131C32,-131 308,-131 308,-131 314,-131 320,-137 320,-143 320,-143 320,-191 320,-191 320,-197 314,-203 308,-203 308,-203 32,-203 32,-203 26,-203 20,-197 20,-191 20,-191 20,-143 20,-143 20,-137 26,-131 32,-131" />
+<path fill="none" stroke="#0072b2" d="M32,-131C32,-131 308,-131 308,-131 314,-131 320,-137 320,-143 320,-143 320,-191 320,-191 320,-197 314,-203 308,-203 308,-203 32,-203 32,-203 26,-203 20,-197 20,-191 20,-191 20,-143 20,-143 20,-137 26,-131 32,-131" />
+<text xml:space="preserve" text-anchor="start" x="30" y="-182.6" font-family="Trebuchet MS" font-weight="bold" font-size="12.00" fill="#1f2328">2 · Source pull request</text>
+<text xml:space="preserve" text-anchor="start" x="30" y="-152" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Required checks and review</text>
+</g>
+
+<g id="edge1" class="edge">
+<title>source_select-&gt;source_pr</title>
+<path fill="none" stroke="#0072b2" stroke-width="1.4" d="M170,-233.15C170,-226.3 170,-219.27 170,-212.47" />
+<polygon fill="#0072b2" stroke="#0072b2" stroke-width="1.4" points="172.8,-212.85 170,-204.85 167.2,-212.85 172.8,-212.85" />
+</g>
+
+<g id="node4" class="node">
+<title>source_merge</title>
+<path fill="#ffffff" stroke="none" d="M33,-25.5C33,-25.5 307,-25.5 307,-25.5 313,-25.5 319,-31.5 319,-37.5 319,-37.5 319,-83.5 319,-83.5 319,-89.5 313,-95.5 307,-95.5 307,-95.5 33,-95.5 33,-95.5 27,-95.5 21,-89.5 21,-83.5 21,-83.5 21,-37.5 21,-37.5 21,-31.5 27,-25.5 33,-25.5" />
+<path fill="none" stroke="#0072b2" stroke-width="2" d="M33,-25.5C33,-25.5 307,-25.5 307,-25.5 313,-25.5 319,-31.5 319,-37.5 319,-37.5 319,-83.5 319,-83.5 319,-89.5 313,-95.5 307,-95.5 307,-95.5 33,-95.5 33,-95.5 27,-95.5 21,-89.5 21,-83.5 21,-83.5 21,-37.5 21,-37.5 21,-31.5 27,-25.5 33,-25.5" />
+<text xml:space="preserve" text-anchor="start" x="31" y="-75.1" font-family="Trebuchet MS" font-weight="bold" font-size="12.00" fill="#0b4f8a">3 · Exact-head protected merge</text>
+<text xml:space="preserve" text-anchor="start" x="31" y="-44.5" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Hosted code verified</text>
+</g>
+
+<g id="edge2" class="edge">
+<title>source_pr-&gt;source_merge</title>
+<path fill="none" stroke="#0072b2" stroke-width="1.4" d="M170,-131.2C170,-123.18 170,-114.54 170,-106.17" />
+<polygon fill="#0072b2" stroke="#0072b2" stroke-width="1.4" points="172.8,-106.26 170,-98.26 167.2,-106.26 172.8,-106.26" />
+</g>
+
+<g id="node6" class="node">
+<title>docs_pr</title>
+<path fill="#ffffff" stroke="none" d="M364,-131C364,-131 640,-131 640,-131 646,-131 652,-137 652,-143 652,-143 652,-191 652,-191 652,-197 646,-203 640,-203 640,-203 364,-203 364,-203 358,-203 352,-197 352,-191 352,-191 352,-143 352,-143 352,-137 358,-131 364,-131" />
+<path fill="none" stroke="#0072b2" d="M364,-131C364,-131 640,-131 640,-131 646,-131 652,-137 652,-143 652,-143 652,-191 652,-191 652,-197 646,-203 640,-203 640,-203 364,-203 364,-203 358,-203 352,-197 352,-191 352,-191 352,-143 352,-143 352,-137 358,-131 364,-131" />
+<text xml:space="preserve" text-anchor="start" x="362" y="-182.6" font-family="Trebuchet MS" font-weight="bold" font-size="12.00" fill="#1f2328">2 · Docs pull request</text>
+<text xml:space="preserve" text-anchor="start" x="362" y="-152" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Required checks and review</text>
+</g>
+
+<g id="edge3" class="edge">
+<title>docs_select-&gt;docs_pr</title>
+<path fill="none" stroke="#0072b2" stroke-width="1.4" d="M502,-233.15C502,-226.3 502,-219.27 502,-212.47" />
+<polygon fill="#0072b2" stroke="#0072b2" stroke-width="1.4" points="504.8,-212.85 502,-204.85 499.2,-212.85 504.8,-212.85" />
+</g>
+
+<g id="node7" class="node">
+<title>docs_merge</title>
+<path fill="#ffffff" stroke="none" d="M365,-21C365,-21 639,-21 639,-21 645,-21 651,-27 651,-33 651,-33 651,-88 651,-88 651,-94 645,-100 639,-100 639,-100 365,-100 365,-100 359,-100 353,-94 353,-88 353,-88 353,-33 353,-33 353,-27 359,-21 365,-21" />
+<path fill="none" stroke="#0072b2" stroke-width="2" d="M365,-21C365,-21 639,-21 639,-21 645,-21 651,-27 651,-33 651,-33 651,-88 651,-88 651,-94 645,-100 639,-100 639,-100 365,-100 365,-100 359,-100 353,-94 353,-88 353,-88 353,-33 353,-33 353,-27 359,-21 365,-21" />
+<text xml:space="preserve" text-anchor="start" x="363" y="-79.6" font-family="Trebuchet MS" font-weight="bold" font-size="12.00" fill="#0b4f8a">3 · Exact-head protected merge</text>
+<text xml:space="preserve" text-anchor="start" x="363" y="-49" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Verify bytes and modes in the</text>
+<text xml:space="preserve" text-anchor="start" x="363" y="-34" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">dated task folder</text>
+</g>
+
+<g id="edge4" class="edge">
+<title>docs_pr-&gt;docs_merge</title>
+<path fill="none" stroke="#0072b2" stroke-width="1.4" d="M502,-131.2C502,-124.66 502,-117.71 502,-110.82" />
+<polygon fill="#0072b2" stroke="#0072b2" stroke-width="1.4" points="504.8,-110.95 502,-102.95 499.2,-110.95 504.8,-110.95" />
+</g>
+</g>
+</svg>

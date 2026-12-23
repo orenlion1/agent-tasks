@@ -8,7 +8,7 @@ import tempfile
 import unittest
 
 
-SCRIPT = Path(__file__).resolve().parents[1] / "docs" / "research" / "worktree-conversations.sh"
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "worktree-conversations.sh"
 SESSION_DATE = "2026/10/12"
 ROOT_ID = "11111111-1111-4111-8111-a11111111111"
 SECOND_ID = "22222222-2222-4222-8222-a22222222222"

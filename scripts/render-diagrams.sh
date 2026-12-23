@@ -12,7 +12,7 @@ command -v python3 >/dev/null || { printf 'Python 3.8+ is required.\n' >&2; exit
 
 resolve_path() {
   python3 "$resolver" --repository-root "$repository_root" \
-    --slug "$name" --type DIAGRAM --destination docs/diagrams "$@" \
+    --slug "$name" --type DIAGRAM --destination diagrams "$@" \
     | python3 -c 'import json, sys; print(json.load(sys.stdin)["absolute_path"])'
 }
 

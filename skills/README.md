@@ -93,9 +93,9 @@ codex plugin remove agent-tasks@agent-tasks
 **Historical evidence:** Codex CLI 0.153.4 was exercised with an isolated `CODEX_HOME`: it added the repository as a local
 marketplace, installed `agent-tasks@agent-tasks`, reported version `0.2.0`, and exposed the packaged
 `skills/agent-task/SKILL.md`. Start a new session before checking `/skills`.
-Current validation uses Codex CLI 0.162.1; installed contents, qualified catalog entries and
-concrete naming behavior are recorded separately in the
-[validation report](../docs/reports/VALIDATION-workflow-artifact-naming.md).
+On 2026-10-12, Codex CLI 0.162.1 was validated against plugin version `0.2.30`: install, removal and
+reinstall succeeded, the installed files matched the source, and the catalog exposed
+`agent-tasks:agent-task` and `agent-tasks:workflow-artifact-naming`. No model was invoked.
 
 Codex catalog file locations may use a short skill-root alias. Form the path by concatenating the
 expanded alias root with the entire listed suffix verbatim. Because both the marketplace and plugin
@@ -119,9 +119,9 @@ claude plugin uninstall agent-tasks@agent-tasks
 
 **Historical evidence:** Claude Code 2.1.263 was exercised with an isolated `CLAUDE_CONFIG_DIR`:
 marketplace add, user-scope install and JSON read-back succeeded at version `0.2.0`.
-Current validation uses Claude Code 2.1.296; see the
-[validation report](../docs/reports/VALIDATION-workflow-artifact-naming.md) for component inventory,
-runtime parity and any observed gaps. In a new native-plugin session, use
+On 2026-10-12, Claude Code 2.1.296 was validated against plugin version `0.2.30`: install, uninstall
+and reinstall succeeded, the installed files matched the source, and `plugin details` listed
+`agent-task` and `workflow-artifact-naming`. In a new native-plugin session, use
 `/agent-tasks:agent-task`, `/agent-tasks:workflow-artifact-naming`, or
 `/agent-tasks:open-edit-close-execute`.
 
@@ -144,8 +144,8 @@ These [plugin commands](https://opencode.ai/v2/docs/plugins#manage) require V2's
 did not expose that V2 skill-registration API; the supported stable fallback is the per-skill `npx skills` route in
 [Install in OpenCode](#install-in-opencode). V2 package checks used a mocked host contract
 and an isolated packed-package load. Treat package checks and actual host discovery as separate
-evidence; current CLI validation is reported in the
-[validation report](../docs/reports/VALIDATION-workflow-artifact-naming.md).
+evidence. On 2026-10-12, `@opencode/cli` 2.0.27 installed plugin version `0.2.30` from a pinned Git
+revision and discovered both skills it then packaged; no model was invoked.
 
 ## Install in Codex
 
@@ -302,8 +302,8 @@ discovery directory, for example `.agents/skills/workflow-artifact-naming/`. Its
 collisions and target policies first. For an owned update, compare the existing runtime manifest
 before replacing only that copied skill. Record upstream revision/version with the adoption and
 re-read the copied files, internal references, host discovery and concrete helper results.
-The named a separate repository adoption and repeatability evidence is in the
-[validation report](../docs/reports/VALIDATION-workflow-artifact-naming.md).
+On 2026-10-12, a local copy of the four `0.2.30` runtime files into a separate repository matched the
+source, and repeating the copy changed nothing.
 
 Optional `workflow-artifact-naming.json` belongs at the target repository root, outside every
 installed/copied skill. Create/edit it only when configuration changes are requested:
@@ -449,9 +449,8 @@ reinstalled skill is not in a running session's catalog until the agent refreshe
 **Historical evidence:** the local-copy path and content comparison were exercised with `skills` CLI 1.5.25 against the
 `codex` target on macOS. The same commands are documented for the other agents but were not
 separately exercised.
-Current CLI/host and portable-copy validation is recorded in the
-[validation report](../docs/reports/VALIDATION-workflow-artifact-naming.md); historical receipts do
-not establish the current three-skill install.
+The 2026-10-12 host and portable-copy validation covered plugin version `0.2.30`; historical receipts
+do not establish the current three-skill install.
 
 ## Uninstall
 
@@ -803,7 +802,7 @@ Run the same complete report independently on an existing log or matching task:
 
 ```text
 Use $agent-task in timing-analysis mode for logs/LOG-simplify-modes.md
-Use $agent-task in timing-analysis mode for docs/tasks/TASK-simplify-modes.md
+Use $agent-task in timing-analysis mode for docs/tasks/TASK-scheduled-maintenance.md
 ```
 
 Standalone needs no specification, plan, Jira inventory, or completed delivery. It grants local

@@ -13,9 +13,9 @@ Route a defect or enhancement through durable artifacts, tickets, and resume evi
 
 ## How a task flows
 
-<a href="docs/diagrams/DIAGRAM-how-a-task-flows.md"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/DIAGRAM-how-a-task-flows-dark.png">
-  <img alt="init, spec, plan and ship, each writing the next mode's input and invoking agent-skills" src="docs/diagrams/DIAGRAM-how-a-task-flows-light.png">
+<a href="diagrams/DIAGRAM-how-a-task-flows.md"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="diagrams/DIAGRAM-how-a-task-flows-dark.png">
+  <img alt="init, spec, plan and ship, each writing the next mode's input and invoking agent-skills" src="diagrams/DIAGRAM-how-a-task-flows-light.png">
 </picture></a>
 
 ## Quick Start
@@ -192,9 +192,9 @@ Snapshots preserve relative paths under `<source-repository>/<YYYY-MM-DD-task-sl
 Local documents stay in place. The [setup guide](skills/README.md#document-storage) covers
 migration from `external-docs`, verification and repository protections.
 
-<a href="docs/diagrams/DIAGRAM-external-docs-publication.md"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/DIAGRAM-external-docs-publication-dark.png">
-  <img alt="Source and archive repositories use separate pull requests" src="docs/diagrams/DIAGRAM-external-docs-publication-light.png">
+<a href="diagrams/DIAGRAM-external-docs-publication.md"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="diagrams/DIAGRAM-external-docs-publication-dark.png">
+  <img alt="Source and archive repositories use separate pull requests" src="diagrams/DIAGRAM-external-docs-publication-light.png">
 </picture></a>
 
 ## Skill philosophy
@@ -283,9 +283,9 @@ The [processor](skills/agent-task/references/analysis-processing.md) renders com
 sequence views with durations and local mode token observations. It preserves frozen reports/assets
 and cutoffs. Standalone analysis permits local writes only.
 
-<a href="docs/diagrams/DIAGRAM-delivery-routing.md"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/DIAGRAM-delivery-routing-dark.png">
-  <img alt="Each mode invoking its commonly routed agent-skills workflows" src="docs/diagrams/DIAGRAM-delivery-routing-light.png">
+<a href="diagrams/DIAGRAM-delivery-routing.md"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="diagrams/DIAGRAM-delivery-routing-dark.png">
+  <img alt="Each mode invoking its commonly routed agent-skills workflows" src="diagrams/DIAGRAM-delivery-routing-light.png">
 </picture></a>
 
 ## Understand the outputs
