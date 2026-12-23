@@ -20,22 +20,40 @@ where it supersedes the shared turn-logging guidance.
 
 ## Documentation delivery
 
-Commit and push all repository documentation changes made for authorized work before reporting
-delivery complete. This includes policies, tasks, specifications, plans, reports, logs, completed-turn
-analytics, closure read-backs, and their directly related documentation assets. Use delivery
-authorization already given in the session; when merge is authorized, deliver through a pull
-request and all required reviews, checks, and branch protections.
+Deliver all documentation changes made for authorized work before reporting delivery complete.
+This includes policies, tasks, specifications, plans, reports, logs, completed-turn analytics,
+closure read-backs, and their directly related documentation assets. Use delivery authorization
+already given in the session; when merge is authorized, deliver through a pull request and all
+required reviews, checks, and branch protections.
+
+Where the documents go depends on whether `Document storage` is set in `.settings`:
+
+| Documents | Storage set | Storage not set |
+| --- | --- | --- |
+| Tasks, specifications, plans, reports and their assets under `docs/` | The configured destination, through [doc-storage](../../../skills/doc-storage/SKILL.md) | Commit and push here |
+| Policies, READMEs, `diagrams/`, test fixtures, and `logs/` with its assets | Commit and push here | Commit and push here |
+
+- `.settings` is untracked, so a linked worktree may lack it. Check the primary checkout before
+  concluding that storage is not set.
+- With storage set, do not add new `docs/` files to this repository. Store only the files that
+  belong to the authorized work. While an edited file is still tracked here, commit that edit here too.
+- The setting names a destination; it does not authorize a transfer. If the session's
+  authorization does not cover storing these files, ask, and report them as undelivered until then.
+- Stored documents are delivered once doc-storage has verified them at the destination. For a
+  repository destination, report its pull request and verified revision, and whether it is merged.
+- If the destination is invalid or unreachable, report the undelivered files. Do not commit them
+  here as a fallback.
 
 - Include post-merge documentation updates in a follow-up delivery. Do not leave an intentional
   local audit tail or defer documentation to an unrelated future task.
 - Batch the documentation after required closure read-backs and completed-turn analytics are
-  captured. Set a documentation write cutoff for that delivery, then commit and push every
-  task-related documentation change through the cutoff. Verify that none remain uncommitted
-  or unpushed before reporting completion.
+  captured. Set a documentation write cutoff for that delivery, then deliver every
+  task-related documentation change through the cutoff. Verify that none remain uncommitted,
+  unpushed or, where storage applies, unstored before reporting completion.
 - Report the final documentation delivery's own CI and merge receipt in the final response or
   provider record without creating another repository documentation update solely to record
   that administrative delivery. Any further substantive documentation changes must also be
-  committed and pushed.
+  delivered.
 - Preserve unrelated user changes and respect explicit instructions to keep work local. If a
   real blocker prevents delivery, report the exact files and commits still undelivered.
 
@@ -71,11 +89,13 @@ for redundant confirmation.
 
 ## Red Flags
 
-- Reporting completion with task documentation uncommitted or unpushed.
+- Reporting completion with task documentation uncommitted, unpushed or, where storage applies, unstored.
+- Adding new `docs/` files to this repository while `Document storage` is set.
 - A log-only pull request that carries implementation changes.
 - Rewriting raw events, historical evidence, or a frozen report cutoff.
 
 ## Verification
 
-- No task-related documentation change through the cutoff is uncommitted or unpushed.
+- No task-related documentation change through the cutoff is uncommitted, unpushed or, where storage
+  applies, missing from the verified destination.
 - The merged head equals the reviewed head, and the merge revision was read back.

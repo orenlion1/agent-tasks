@@ -1,0 +1,54 @@
+// Push and merge: how a push-and-merge request is routed through review to version control.
+// The five review axes are peers, not an execution order. Blue is agent-tasks; green, headed
+// "agent-skills", is the separate agent-skills repository, reached along a dashed "invokes" arrow. Colours here are the light palette;
+// scripts/render-diagrams.sh maps each one to its dark counterpart, so both renditions share
+// one layout. Notes: DIAGRAM-push-and-merge.md.
+digraph PushAndMerge {
+  rankdir=TB; newrank=true; compound=true; bgcolor="#ffffff"; pad=0.25;
+  graph [fontname="Trebuchet MS", fontsize=14, fontcolor="#1f2328", nodesep=0.9, ranksep=0.55];
+  node [shape=plain, fontname="Trebuchet MS", fontsize=12, fontcolor="#1f2328"];
+  edge [color="#57606a", arrowsize=0.8, penwidth=1.4, fontname="Trebuchet MS", fontsize=11,
+        fontcolor="#006b4f"];
+
+  request [label=<
+    <TABLE BORDER="1" COLOR="#0072b2" BGCOLOR="#e6f1fa" CELLBORDER="0" CELLSPACING="2" CELLPADDING="5" STYLE="ROUNDED" WIDTH="204">
+      <TR><TD ALIGN="LEFT"><B>ship · push and merge</B></TD></TR>
+      <TR><TD ALIGN="LEFT">via using-agent-skills</TD></TR>
+    </TABLE>>];
+
+  subgraph cluster_review {
+    label=<<B>1 · Review</B>>; labeljust=l; style="rounded,filled"; fillcolor="#f6f8fa"; color="#8c959f"; margin=12;
+    review [label=<
+      <TABLE BORDER="1" COLOR="#009e73" BGCOLOR="#e3f4ee" CELLBORDER="0" CELLSPACING="2" CELLPADDING="4" STYLE="ROUNDED" WIDTH="236" HEIGHT="160">
+        <TR><TD ALIGN="LEFT"><FONT COLOR="#006b4f"><B>agent-skills</B> · code-review-and-quality</FONT></TD></TR>
+        <TR><TD ALIGN="LEFT">correctness</TD></TR>
+        <TR><TD ALIGN="LEFT">readability</TD></TR>
+        <TR><TD ALIGN="LEFT">architecture</TD></TR>
+        <TR><TD ALIGN="LEFT">security</TD></TR>
+        <TR><TD ALIGN="LEFT">performance</TD></TR>
+      </TABLE>>];
+  }
+
+  subgraph cluster_deliver {
+    label=<<B>2 · Commit and merge</B>>; labeljust=l; style="rounded,filled"; fillcolor="#f6f8fa"; color="#8c959f"; margin=12;
+    deliver [label=<
+      <TABLE BORDER="1" COLOR="#009e73" BGCOLOR="#e3f4ee" CELLBORDER="0" CELLSPACING="2" CELLPADDING="4" STYLE="ROUNDED" WIDTH="236" HEIGHT="160">
+        <TR><TD ALIGN="LEFT"><FONT COLOR="#006b4f"><B>agent-skills</B> · git-workflow-and-versioning</FONT></TD></TR>
+        <TR><TD ALIGN="LEFT">atomic commits</TD></TR>
+        <TR><TD ALIGN="LEFT">pull request</TD></TR>
+        <TR><TD HEIGHT="1"></TD></TR>
+      </TABLE>>];
+  }
+
+  merged [label=<
+    <TABLE BORDER="1" COLOR="#8c959f" BGCOLOR="#ffffff" CELLBORDER="0" CELLSPACING="2" CELLPADDING="5" STYLE="ROUNDED">
+      <TR><TD ALIGN="LEFT"><B>Protected merge</B></TD></TR>
+      <TR><TD ALIGN="LEFT">of the reviewed head</TD></TR>
+    </TABLE>>];
+
+  request -> review [style=dashed, color="#009e73", lhead=cluster_review,
+    label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0"><TR><TD>invokes</TD></TR><TR><TD HEIGHT="6"></TD></TR></TABLE>>];
+  review -> deliver [ltail=cluster_review, lhead=cluster_deliver];
+  deliver -> merged [ltail=cluster_deliver, color="#0072b2", minlen=2];
+  { rank=same; request; review; deliver; merged; }
+}

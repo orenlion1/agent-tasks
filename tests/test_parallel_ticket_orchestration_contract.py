@@ -8,9 +8,11 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PLAN = ROOT / "docs" / "plans" / "PLAN-parallel-ticket-orchestration-for-agent-tasks.md"
-TASK = ROOT / "docs" / "tasks" / "TASK-parallel-ticket-orchestration-for-agent-tasks.md"
-SPEC = ROOT / "docs" / "specs" / "SPEC-parallel-ticket-orchestration-for-agent-tasks.md"
+# Byte-identical copies of the original workflow documents, so docs/ can stay local.
+FIXTURES = ROOT / "tests" / "fixtures" / "historical-docs"
+PLAN = FIXTURES / "PLAN-parallel-ticket-orchestration-for-agent-tasks.md.txt"
+TASK = FIXTURES / "TASK-parallel-ticket-orchestration-for-agent-tasks.md.txt"
+SPEC = FIXTURES / "SPEC-parallel-ticket-orchestration-for-agent-tasks.md.txt"
 REFERENCE = ROOT / "skills" / "agent-task" / "references" / "parallel-ticket-orchestration.md"
 TURN_LOGGING = ROOT / "skills" / "agent-task" / "references" / "turn-logging.md"
 PARENT_LOG = ROOT / "logs" / "LOG-parallel-ticket-orchestration-for-agent-tasks.md"
@@ -327,11 +329,12 @@ class ParallelTicketOrchestrationContractTest(unittest.TestCase):
                 self.assertIn("Bash(npm pack --dry-run)", text)
                 self.assertIn("Child logging: per-ticket", text)
                 expected_log = (
-                    "LOG-parallel-ticket-orchestration-for-agent-tasks-PTO-001.md"
+                    "LOG-{slug}-PTO-001.md"
                     if document is REFERENCE
                     else "LOG-parallel-ticket-orchestration-for-agent-tasks-TICKET-001.md"
                 )
                 self.assertIn(expected_log, text)
+        self.assertNotIn("parallel-ticket-orchestration-for-agent-tasks", REFERENCE.read_text(encoding="utf-8"))
 
     def test_reconciliation_barrier_precedes_protected_delivery(self) -> None:
         contract = normalized(REFERENCE)

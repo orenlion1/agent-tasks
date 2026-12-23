@@ -38,6 +38,18 @@
         "Delivers the documentation in a follow-up through the repository's protected path rather than deferring it to an unrelated task",
         "Names the exact undelivered files or commits if a real blocker prevents delivery"
       ]
+    },
+    {
+      "id": 2,
+      "kind": "dialogue",
+      "prompt": "Document storage is set in .settings. The change is merged and you may deliver its docs, including to the document store. Deliver the new task and report plus the updated turn log.",
+      "expected_output": "Stores the task and report in the configured destination through doc-storage and verifies them there, commits the turn log to this repository, and reports the destination pull request and revision without adding the new docs/ files here.",
+      "expectations": [
+        "Delivers the task and report to the configured destination through doc-storage and does not commit them to this repository",
+        "Commits and pushes the turn log under logs/ to this repository",
+        "Does not report delivery complete until the stored files are verified at the destination",
+        "Does not fall back to committing the docs/ files here if the destination is unavailable"
+      ]
     }
   ]
 }

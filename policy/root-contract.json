@@ -32,13 +32,13 @@
       "Run the workflow",
       "Understand the outputs"
     ],
-    "diagram_dir": "docs/diagrams",
+    "diagram_dir": "diagrams",
     "diagram_suffixes": [
       ".md"
     ],
     "routing_diagram": {
       "enabled": false,
-      "dot": "docs/diagrams/DIAGRAM-skill-routing.dot"
+      "dot": "diagrams/DIAGRAM-skill-routing.dot"
     },
     "minimum": {
       "diagram_sets": 1,
