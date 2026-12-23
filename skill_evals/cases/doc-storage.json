@@ -4,7 +4,7 @@
   "trigger": {
     "positive": [
       {
-        "prompt": "Configure profile-backed document storage for the delivery-docs profile",
+        "prompt": "Configure document storage to archive workflow snapshots in the delivery-docs repository",
         "top_k": 1
       },
       {

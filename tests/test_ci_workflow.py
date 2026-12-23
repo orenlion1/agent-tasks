@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Contract for the repository's merge-blocking test workflow."""
 
+import json
 from pathlib import Path
 import unittest
 
@@ -12,6 +13,35 @@ PULL_REQUEST_TEMPLATE = ROOT / ".github" / "pull_request_template.md"
 
 
 class CiWorkflowTest(unittest.TestCase):
+    def assert_locked_tools(self, text: str) -> None:
+        self.assertIn('npm ci --prefix "$RUNNER_TEMP/ci-tools"', text)
+        self.assertNotIn("npx ", text)
+        self.assertNotIn("npm install --global", text)
+
+    def test_ci_tools_are_exactly_pinned_and_integrity_locked(self) -> None:
+        tools = ROOT / ".github" / "ci-tools"
+        dependencies = json.loads((tools / "package.json").read_text(encoding="utf-8"))["dependencies"]
+        packages = json.loads((tools / "package-lock.json").read_text(encoding="utf-8"))["packages"]
+        self.assertEqual({"@anthropic-ai/claude-code", "@openai/codex", "skills"}, set(dependencies))
+        self.assertEqual(dependencies, packages[""]["dependencies"])
+        for name, version in dependencies.items():
+            self.assertRegex(version, r"^\d+\.\d+\.\d+$")
+            self.assertEqual(version, packages[f"node_modules/{name}"]["version"])
+        for name, package in packages.items():
+            if name:
+                with self.subTest(package=name):
+                    # Registry URLs are omitted: the integrity hash is what binds the contents.
+                    self.assertNotIn("resolved", package)
+                    self.assertRegex(package["integrity"], r"^sha512-")
+
+    def test_quality_gate_covers_every_skill_without_secrets_or_model_runs(self) -> None:
+        text = (ROOT / ".github/workflows/skill-quality-gate.yml").read_text(encoding="utf-8")
+        self.assertIn("name: Skill Quality Gate", text)
+        self.assertIn("scripts/run-skill-quality-gate.sh", text)
+        self.assertIn("contents: read", text)
+        self.assertNotIn("secrets.", text)
+        self.assertNotIn("--execute-behavioral", text)
+
     def test_both_suites_run_for_pull_requests_and_main_pushes(self) -> None:
         text = WORKFLOW.read_text(encoding="utf-8")
         self.assertIn("pull_request:", text)
@@ -33,8 +63,7 @@ class CiWorkflowTest(unittest.TestCase):
         text = WORKFLOW.read_text(encoding="utf-8")
         flattened = " ".join(text.split())
 
-        self.assertIn("@openai/codex@0.153.4", text)
-        self.assertIn("@anthropic-ai/claude-code@2.1.263", text)
+        self.assert_locked_tools(text)
         self.assertIn("codex plugin add agent-tasks@agent-tasks", text)
         self.assertIn("codex plugin remove agent-tasks@agent-tasks", text)
         self.assertIn("claude plugin install agent-tasks@agent-tasks", text)
@@ -52,8 +81,7 @@ class CiWorkflowTest(unittest.TestCase):
         self.assertIn("--skill agent-task --global --agent codex --yes --copy", flattened)
         self.assertIn('$HOME/.agents/skills/agent-task/SKILL.md', text)
         self.assertIn("diff -r", text)
-        self.assertIn("@openai/codex@0.153.4", text)
-        self.assertIn("@anthropic-ai/claude-code@2.1.263", text)
+        self.assert_locked_tools(text)
         self.assertIn("codex plugin add agent-tasks@agent-tasks", text)
         self.assertIn("claude plugin install agent-tasks@agent-tasks", text)
         self.assertIn("node scripts/verify-plugin-tree.js", text)

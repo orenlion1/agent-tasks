@@ -1,0 +1,10 @@
+{
+  "name": "agent-tasks-ci-tools",
+  "private": true,
+  "description": "Command-line tools that CI installs from the lockfile.",
+  "dependencies": {
+    "@anthropic-ai/claude-code": "2.1.263",
+    "@openai/codex": "0.153.4",
+    "skills": "1.5.25"
+  }
+}

@@ -29,6 +29,12 @@ jobs:
           node --test scripts/validate-versions-test.js
           node --test tests/test_opencode_plugin.mjs
           npm pack --dry-run
+      - name: Install CI tools from the lockfile
+        run: |
+          mkdir "$RUNNER_TEMP/ci-tools"
+          cp .github/ci-tools/package.json .github/ci-tools/package-lock.json "$RUNNER_TEMP/ci-tools/"
+          npm ci --prefix "$RUNNER_TEMP/ci-tools" --no-audit --no-fund
+          echo "$RUNNER_TEMP/ci-tools/node_modules/.bin" >> "$GITHUB_PATH"
       - name: Install and compare the exact tagged skill
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -37,8 +43,8 @@ jobs:
           git config --global credential.https://github.com.helper \
             '!f() { test "$1" = get && echo username=x-access-token && echo "password=$GITHUB_TOKEN"; }; f'
           release_ref="orenlion1/agent-tasks@${GITHUB_REF_NAME}"
-          npx --yes skills@1.5.25 add "$release_ref" --skill agent-task --global --agent codex --yes --copy
-          npx --yes skills@1.5.25 list --global --agent codex
+          skills add "$release_ref" --skill agent-task --global --agent codex --yes --copy
+          skills list --global --agent codex
           test -f "$HOME/.agents/skills/agent-task/SKILL.md"
           diff -r skills/agent-task "$HOME/.agents/skills/agent-task"
       - name: Verify native Codex and Claude plugin installs
@@ -49,7 +55,6 @@ jobs:
           git config --global credential.https://github.com.helper \
             '!f() { test "$1" = get && echo username=x-access-token && echo "password=$GITHUB_TOKEN"; }; f'
           git config --global url."https://github.com/".insteadOf git@github.com:
-          npm install --global @openai/codex@0.153.4 @anthropic-ai/claude-code@2.1.263
 
           mkdir -p "$RUNNER_TEMP/codex-home" "$RUNNER_TEMP/claude-home"
           CODEX_HOME="$RUNNER_TEMP/codex-home" codex plugin marketplace add "$GITHUB_WORKSPACE" --json
