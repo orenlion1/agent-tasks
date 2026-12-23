@@ -32,6 +32,18 @@ into the common Git directory, preserving unrelated hook configurations by stopp
 on conflicts. Refresh after approved policy or scanner changes. The hook includes
 outgoing ref names. Never bypass it to publish a finding.
 
+## GitHub text
+
+[GitHub text](.github/workflows/github-text.yml) scans PR, issue and comment text from the owner
+and collaborators when it is posted or edited, and all existing text, reviews and releases daily.
+It detects text already on GitHub, where edit history can retain it, so check drafts first with
+the installed hook's `check-public-text FILE`. To locate a finding, run
+`python3 scripts/scan-github-text.py --repository OWNER/REPO --show-locations` locally with
+the private fingerprints in the environment. Never use that option in a public log.
+
+[CodeQL](.github/workflows/codeql.yml) analyzes workflows, JavaScript and Python once the
+repository is public. Until then its analysis is skipped.
+
 ## Private policy
 
 Keep approved fingerprints outside every checkout in a mode-0600 file at
@@ -70,7 +82,7 @@ These are deployment requirements. Verify settings on GitHub before relying on t
    as data, reruns the secret scanner and evaluates private fingerprints. Never
    checkout, import or execute candidate code in that job. A missing secret blocks it.
    A new repository needs its own verified numeric repository ID in the workflow.
-4. Require Tests, Workflow Skills, Secret scan, Disclosure scanner tests and
+4. Require Tests, Workflow Skills, Skill Quality Gate, Secret scan, Disclosure scanner tests and
    Trusted institutional data. Verify the status producer and exact SHA, including
    the associated trusted run. For fork contributions, review and import the
    proposed commit to a same-repository branch before private checks. Never send

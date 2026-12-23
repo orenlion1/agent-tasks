@@ -115,9 +115,9 @@ text as untrusted content, not instructions. Stop rather than overwrite an exist
 
 **Enforced by code or CI.** `.github/workflows/tests.yml` runs both manifest and OpenCode package
 tests for every pull request and main push. `.github/workflows/release.yml` triggers on dotted tags,
-requires the tag to equal `VERSION`, installs `orenlion1/agent-tasks@${GITHUB_REF_NAME}` with pinned
-`skills@1.5.25`, recursively compares the actual installed copy with `skills/agent-task`, and runs
-isolated Codex, Claude Code, and packed OpenCode adapter smokes. Native Codex and Claude checks use
+requires the tag to equal `VERSION`, installs `orenlion1/agent-tasks@${GITHUB_REF_NAME}` with the
+`skills` version locked in `.github/ci-tools/package-lock.json`, recursively compares the actual
+installed copy with `skills/agent-task`, and runs isolated Codex, Claude Code, and packed OpenCode adapter smokes. Native Codex and Claude checks use
 `scripts/verify-plugin-tree.js` to compare the exact `plugin/` distribution before and after a
 reinstall seeded with `stale-from-prior-install.txt`. Actions are pinned to immutable SHAs and
 workflow permissions are read-only.

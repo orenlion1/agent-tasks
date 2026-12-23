@@ -1,0 +1,10 @@
+[
+  {
+    "prompt": "Open task TASK-example.md in an editor, wait for close and execute saved requirements",
+    "owner": "open-edit-close-execute"
+  },
+  {
+    "prompt": "Name a TASK, SPEC, PLAN, REPORT, LOG and supporting workflow artifact",
+    "owner": "workflow-artifact-naming"
+  }
+]

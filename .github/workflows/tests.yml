@@ -43,9 +43,14 @@ jobs:
           node --test scripts/validate-versions-test.js
           node --test tests/test_opencode_plugin.mjs
           npm pack --dry-run
+      - name: Install CI tools from the lockfile
+        run: |
+          mkdir "$RUNNER_TEMP/ci-tools"
+          cp .github/ci-tools/package.json .github/ci-tools/package-lock.json "$RUNNER_TEMP/ci-tools/"
+          npm ci --prefix "$RUNNER_TEMP/ci-tools" --no-audit --no-fund
+          echo "$RUNNER_TEMP/ci-tools/node_modules/.bin" >> "$GITHUB_PATH"
       - name: Verify pristine native plugin reinstalls
         run: |
-          npm install --global @openai/codex@0.153.4 @anthropic-ai/claude-code@2.1.263
           mkdir -p "$RUNNER_TEMP/codex-home" "$RUNNER_TEMP/claude-home"
 
           CODEX_HOME="$RUNNER_TEMP/codex-home" codex plugin marketplace add "$GITHUB_WORKSPACE" --json
