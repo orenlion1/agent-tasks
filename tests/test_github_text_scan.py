@@ -71,6 +71,15 @@ class GitHubTextScanTest(unittest.TestCase):
         self.assertEqual(1, self.event({'issue': self.text('', title=NAME)}).returncode)
         self.assertEqual(1, self.event({'issue': self.text('SYNTHETIC-SECRET')}).returncode)
 
+    def test_only_the_exact_claude_code_footer_links_are_exempt(self):
+        code = 'https:' + '//claude.com/claude-code'
+        session = 'https:' + '//claude.ai/code/session_0123abc'
+        footer = f'Generated with [Claude Code]({code})\n\n{session}'
+        self.assertEqual(0, self.event({'issue': self.text(footer)}).returncode)
+        for other in (code + '/other', code + '?q=1', code.replace('claude-code', 'other')):
+            with self.subTest(url=other):
+                self.assertEqual(1, self.event({'issue': self.text(other)}).returncode)
+
     def test_outsider_text_gives_the_same_answer_whether_or_not_it_matches(self):
         results = [self.event({'issue': self.text(body, association='NONE')})
                    for body in (NAME, 'Ordinary text.')]
