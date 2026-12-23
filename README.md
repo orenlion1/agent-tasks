@@ -181,11 +181,12 @@ authority checks still apply.
 ## Document storage
 
 Use `doc-storage` to archive selected files in GitHub, Bitbucket Cloud or a filesystem store.
-Configure a named profile first, then request a transfer separately.
+Set the destination in `.settings`, then request a transfer separately. Releases through
+`0.2.44` need a named profile.
 
 ```text
-Set Document storage in profile team to https://github.com/OWNER/delivery-docs
-Archive docs/tasks/TASK-demo.md and its linked report using profile team.
+Set Document storage in the default settings group to https://github.com/OWNER/delivery-docs
+Archive docs/tasks/TASK-demo.md and its linked report.
 ```
 
 Snapshots preserve relative paths under `<source-repository>/<YYYY-MM-DD-task-slug>/`.

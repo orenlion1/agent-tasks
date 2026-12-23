@@ -1,6 +1,6 @@
 {
   "catalog": "workflow-skills",
-  "commit": "1d293743b2ff82ffcb4467fc3fb0d966e762a1ad",
+  "commit": "f4df93fe22b7a01366b4001720948136871ee2f7",
   "files": {
     "skills/aws-mcp/LICENSE": {
       "mode": 420,
@@ -32,15 +32,15 @@
     },
     "skills/doc-storage/SKILL.md": {
       "mode": 420,
-      "sha256": "fbeea49d763d089abfff1311364e454590a2e637afe30f0fe3aaae899301841d"
+      "sha256": "843c513e1773ad0117787734f50cb842116f39a4144bcd921e6a49b919d5ff66"
     },
     "skills/doc-storage/references/storage.md": {
       "mode": 420,
-      "sha256": "75d7b0dc7b7180b7bba4851572f0da11fdbbd5fdf51f17c34cbce9f3340ed5b2"
+      "sha256": "cedb37db19ebc39d0737f933def34a3b03d66b366684ca47e6596ac176edab43"
     },
     "skills/doc-storage/scripts/doc_storage.py": {
       "mode": 420,
-      "sha256": "73620c3ef7d2aea870d7fb3a14f361af2242f5ee31469e21dc24bb1405bf5e57"
+      "sha256": "1ac86dfda89d6623bb084f39665b96a482306c9e0025833d47a7d43742d5c381"
     },
     "skills/gcx-cli/LICENSE": {
       "mode": 420,
@@ -112,7 +112,7 @@
     },
     "skills/profile-manager/SKILL.md": {
       "mode": 420,
-      "sha256": "9d1dc8045ecf041b19565bc89d24dfe9d298a61ea7019dd351e5e1b020e49baf"
+      "sha256": "3d1bf193ccd0b0953528831300a204a4dc648b3e82aa052f88665f149e6af4d1"
     },
     "skills/profile-manager/agents/openai.yaml": {
       "mode": 420,
@@ -124,15 +124,23 @@
     },
     "skills/profile-manager/references/profile-store.md": {
       "mode": 420,
-      "sha256": "6ea32a0fc17303c551e00948903f53ba36d720853ba387c2f806224068d74c82"
+      "sha256": "026c330ba3989c9676cd9372166f13bfc9c4690a1402c71b13b41f4d1d68777b"
     },
     "skills/profile-manager/references/split-settings.md": {
       "mode": 420,
-      "sha256": "84a3fea13dde53b5deb91b27b7b475d642d56bd571cc1d9646a8408f53bac954"
+      "sha256": "5d6dc0a2cdd772131fcfa3a0df4be7760a0d429f3f78597aea2703cd1faee0ed"
     },
     "skills/profile-manager/scripts/profile_env.py": {
       "mode": 420,
-      "sha256": "7799472d5a41f2d5b5e3de5eb14a0076651090a1ef059f7a76399cbd4ee9f669"
+      "sha256": "7494e74edeec2ea1bb6d7114614d411643eb7ea1b6032cbef8ed63a54e8eb8e5"
+    },
+    "skills/profile-manager/templates/.env.example": {
+      "mode": 420,
+      "sha256": "83510f6d1fcb3fb668f5cc55f4020a41c2a05b7a202d88709084bb09b8a3723a"
+    },
+    "skills/profile-manager/templates/.settings.example": {
+      "mode": 420,
+      "sha256": "3702187503d0e4adf7f8dbe9f443b7291e372895cec9e39a8777fa83f6264d60"
     },
     "skills/publish-it/LICENSE": {
       "mode": 420,
@@ -140,7 +148,7 @@
     },
     "skills/publish-it/SKILL.md": {
       "mode": 420,
-      "sha256": "8225a7ef8d172ebb8f651b0f5424bc1ec4f1ba638fb5a83c1df25f226d24bfeb"
+      "sha256": "ba95c7fbd101574ec995a9f03ed47ed6e43be223bede0d8b137fe19a7c7f0309"
     },
     "skills/publish-it/assets/timeline.css": {
       "mode": 420,
@@ -148,15 +156,15 @@
     },
     "skills/publish-it/references/confluence-html-only.md": {
       "mode": 420,
-      "sha256": "f8c10b280835afec58f1e45c96494a8e5a916064493eb58142a7e026f6907ccd"
+      "sha256": "6137bcfe32d1fd37c19b06ad77e050c8297548f6881d927d02f8e0050b2eec56"
     },
     "skills/publish-it/references/confluence-publication.md": {
       "mode": 420,
-      "sha256": "3c20ff712a6585932bc36625a034cd0e790d1fd83326a6545fef303e3f75b4a7"
+      "sha256": "2da1dadd3e08c8eaeed14fb5b2450cecff45666744bb97e97125b9671924c13a"
     },
     "skills/publish-it/references/grafana-pages-publication.md": {
       "mode": 420,
-      "sha256": "ae8b76f6bbd8df220aee3f6ae471588774a687f28922ac015ef2d641a493d34b"
+      "sha256": "86014f6e0df5274630d77c9a1eb0b35f02fe13823f6b29674f6a5d985e877e72"
     },
     "skills/publish-it/references/graph-coverage.md": {
       "mode": 420,
@@ -178,6 +186,10 @@
       "mode": 420,
       "sha256": "dbec4e512c7a9ca6de7c78951de483ca348a7c01e21db3e15c117daee14c87ef"
     },
+    "skills/publish-it/references/visible-content.md": {
+      "mode": 420,
+      "sha256": "6cc9b04c5fccfe7aa9adf18e23a487be9313ac765778d6bc0a82581b9ea33378"
+    },
     "skills/publish-it/scripts/check_graph_coverage.py": {
       "mode": 420,
       "sha256": "326f7e4b928b34ab8e07a2e556fcdeef7d11ee81357dc62dc8df14645bdddf12"
@@ -186,13 +198,17 @@
       "mode": 420,
       "sha256": "8176f17d581c1befca439d8b2db497c8d3719bbf6d031191ee18c795419beccb"
     },
+    "skills/publish-it/scripts/check_report_visibility.mjs": {
+      "mode": 420,
+      "sha256": "475e23fae0bbec2ae2f9aa6e05422569ea90a53eb202e3595eae6465a93af851"
+    },
     "skills/publish-it/scripts/confluence_figures.py": {
       "mode": 420,
       "sha256": "58d73fce1b0e4b3852cf23cf07f584bdea53f1d3f36a85a3d61979103b767170"
     },
     "skills/publish-it/scripts/package_confluence_html.py": {
       "mode": 420,
-      "sha256": "21745f52d6c3bff88fd66b8a88b7dc709109ec4250ba1dde45e8b5ecefef19fa"
+      "sha256": "bd5c026b89c9a1e053f8257fd6f777f40ab9c844f28a137a3ee20362afe81caf"
     },
     "skills/publish-it/scripts/render_anchored_pdf.py": {
       "mode": 420,
@@ -268,11 +284,11 @@
     },
     "skills/token-usage/SKILL.md": {
       "mode": 420,
-      "sha256": "4dc4afa375b746bb2655c5bf9b98af4bbf7074d7330e8b164d4b61535d837db8"
+      "sha256": "9931b578e5f66e898b9eae263c8ea7f633910d5d82e2f7b76f08e0df2fb29d96"
     },
     "skills/token-usage/references/accounting-evidence.md": {
       "mode": 420,
-      "sha256": "d9b05e3726dc5f82542b1ed4e10bcacb7e1b03664cc4d4f1dfba6c6146875d84"
+      "sha256": "86bb66a2034a571a535df4d4685478ed131e93e32b7979f202b41588d861b8fb"
     },
     "skills/token-usage/references/context-telemetry.md": {
       "mode": 420,
@@ -292,7 +308,7 @@
     },
     "skills/token-usage/scripts/render_token_usage.py": {
       "mode": 420,
-      "sha256": "b0cceb93558ef62257461bebafdcea759db3be6db7ea489a31864b8906d1b86d"
+      "sha256": "e948354c124d405cf3be533f3eeaba6fc62bbbaeef5d903e95a77fa19dc0c55f"
     },
     "skills/workflow-artifact-naming/LICENSE": {
       "mode": 420,
@@ -348,5 +364,5 @@
   ],
   "schema": "skill-sync-lock/v1",
   "upstream": "https://github.com/orenlion1/workflow-skills",
-  "version": "0.1.30"
+  "version": "0.1.39"
 }

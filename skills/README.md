@@ -31,19 +31,21 @@ npx skills add orenlion1/agent-tasks@0.2.44 --skill doc-storage --global --agent
 
 Confirm that the new session lists both skills. Release `0.2.39` still uses `external-docs`.
 The new helper leaves `~/.config/agent-task/external-docs.json` untouched and never reads it.
-To reuse a destination, explicitly set its full URL in the chosen profile. Existing snapshots
+To reuse a destination, explicitly set its full URL in `.settings` or the chosen profile. Existing snapshots
 stay where they are.
 
 1. Check the host schema with Profile Manager. Here [profile-manager.json](../profile-manager.json)
    selects the [task template](agent-task/assets/TASK.md). In other repositories, include
    ``- Document storage: `<GitHub or Bitbucket repository URL or file URI>` `` in the
    `## Resources` section of the [selected host template](profile-manager/references/profile-store.md#receiving-repository-configuration).
-2. Ask Profile Manager to set `DOCUMENT_STORAGE` in a named profile. Use a credential-free
+2. Ask Profile Manager to set `DOCUMENT_STORAGE` in the `default` group of `.settings`, which
+   covers the whole workspace without an `.env` file, or in a named profile. Releases through
+   `0.2.44` need a named profile. Use a credential-free
    GitHub or Bitbucket Cloud repository URL, or a file URI such as `file:///Volumes/TeamArchive`
    for an existing directory outside Git worktrees. Preview the change, check the effective
    value, and keep [.env and .settings](profile-manager/references/split-settings.md) private
    and ignored. Configuration alone transfers nothing.
-3. Request a snapshot with the profile, exact saved files, linked assets and stable task name.
+3. Request a snapshot with the exact saved files, the profile if one selects the destination, linked assets and stable task name.
    Follow the [storage procedure](doc-storage/references/storage.md). For example, archiving
    `docs/tasks/TASK-demo.md` from `service` under `2026-12-14-demo` creates
    `service/2026-12-14-demo/docs/tasks/TASK-demo.md`. Include `--slug demo` only when the parent
