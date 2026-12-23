@@ -247,11 +247,25 @@ class SkillInstallersTest(unittest.TestCase):
         ):
             self.assertIn(command, text)
         readme = ROOT_README.read_text(encoding="utf-8")
-        for command in (
-            "codex plugin marketplace upgrade agent-tasks",
-            "claude plugin update agent-tasks@agent-tasks",
+        update = readme.split("## Update agent-tasks and agent-skills", 1)[1].split(
+            "\n## ", 1
+        )[0]
+        # One copyable block per agent updates agent-tasks and then its agent-skills dependency.
+        for block in (
+            "codex plugin marketplace upgrade agent-tasks\n"
+            "codex plugin marketplace upgrade agent-skills",
+            "claude plugin update agent-tasks@agent-tasks\n"
+            "claude plugin update agent-skills@addy-agent-skills",
+            "opencode plugin update agent-tasks\n"
+            "npx skills add addyosmani/agent-skills --global --agent opencode --yes",
+            "npx skills add orenlion1/agent-tasks --skill agent-task --global --agent opencode --yes\n"
+            "npx skills add addyosmani/agent-skills --global --agent opencode --yes",
+            "npx skills add orenlion1/agent-tasks --skill agent-task "
+            "--global --agent github-copilot --yes\n"
+            "npx skills add addyosmani/agent-skills --global --agent github-copilot --yes",
         ):
-            self.assertIn(f"```sh\n{command}\n```", readme)
+            with self.subTest(block=block):
+                self.assertIn(f"```sh\n{block}\n```", update)
         for command in (
             "codex plugin list",
             "claude plugin list",
