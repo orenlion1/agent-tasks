@@ -36,7 +36,7 @@ class LegacyWorkflowRetiredTest(unittest.TestCase):
         # reader-facing repository content, not lifecycle evidence.
         result = subprocess.run(
             [
-                "git", "grep", "-n", "-I", "-e", "~/dev/agent-tasks", "-e", "/Users/example-user",
+                "git", "grep", "-n", "-I", "-e", "~/dev/agent-tasks", "-e", "/Users/[[:alnum:]]",
                 "--", ".", ":!docs/reviews", ":!docs/tasks", ":!logs",
                 ":!comparison", ":!*.png",
                 ":!tests/test_legacy_workflow_retired.py",
