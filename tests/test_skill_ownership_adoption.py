@@ -3,8 +3,11 @@
 
 import json
 from pathlib import Path
+import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -31,6 +34,58 @@ class SkillOwnershipAdoptionTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("lock: Skill Sync lock matches the carried copy", result.stdout)
         self.assertIn("size-ratchet: no SKILL.md grew", result.stdout)
+
+    def test_audit_gate_passes_here_and_fails_with_corrections_on_a_finding(self) -> None:
+        gate = [sys.executable, "skills/skill-ownership/scripts/ownership.py", "audit",
+                "--fail-on-findings", "--repository"]
+        clean = subprocess.run(gate + ["."], cwd=ROOT, capture_output=True, text=True, check=False)
+        self.assertEqual(clean.returncode, 0, clean.stdout + clean.stderr)
+        self.assertIn("No findings.", clean.stdout)
+        self.assertNotIn("## Suggested corrections", clean.stdout)
+        with tempfile.TemporaryDirectory() as directory:
+            copy = Path(directory) / "repository"
+            shutil.copytree(ROOT, copy, ignore=shutil.ignore_patterns(
+                ".git", ".codegraph", "node_modules", "logs", "docs", "__pycache__"))
+            unrouted = copy / "skills" / "unrouted-example"
+            unrouted.mkdir()
+            (unrouted / "SKILL.md").write_text(
+                '---\nname: unrouted-example\ndescription: "Example. Use when testing."\n---\n\n'
+                "# Unrouted Example\n", encoding="utf-8")
+            dirty = subprocess.run(
+                gate + [str(copy)], cwd=ROOT, capture_output=True, text=True, check=False)
+        self.assertEqual(dirty.returncode, 1, dirty.stdout + dirty.stderr)
+        self.assertIn("blocking finding(s)", dirty.stderr)
+        self.assertIn("## Suggested corrections", dirty.stdout)
+        self.assertIn(
+            "| Example | [unrouted-example](skills/unrouted-example/SKILL.md) |", dirty.stdout)
+
+    def test_ci_gates_on_the_audit_even_when_the_checks_fail(self) -> None:
+        workflow = (ROOT / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8")
+        self.assertIn(
+            "        if: always()\n        run: python3 skills/skill-ownership/scripts/"
+            "ownership.py audit --repository . --fail-on-findings\n", workflow)
+        self.assertFalse((ROOT / "scripts" / "audit-skill-ownership.py").exists())
+
+    def test_agent_fix_workflow_is_the_carried_template_with_pinned_actions(self) -> None:
+        template = (ROOT / "skills/skill-ownership/templates/workflows/skill-ownership-fix.yml"
+                    ).read_text(encoding="utf-8")
+        adopted = (ROOT / ".github/workflows/skill-ownership-fix.yml").read_text(encoding="utf-8")
+
+        def body(text: str) -> str:
+            text = text.split("name: Skill Ownership Fix", 1)[1]
+            text = re.sub(r"uses: (\S+)@\S+(?: # v[\d.]+)?", r"uses: \1", text)
+            text = re.sub(r"\n\s*# Pin each action to a full commit SHA[^\n]*", "", text)
+            return re.sub(r"python-version: '[^']+'", "python-version: X", text)
+
+        self.assertEqual(body(adopted), body(template))
+        uses = re.findall(r"uses: \S+@(\S+)", adopted)
+        self.assertEqual(len(uses), 4)
+        for reference in uses:
+            self.assertRegex(reference, r"^[0-9a-f]{40}$")
+        # Runs by default; the repository variable and the label are the two ways out.
+        self.assertIn("vars.SKILL_OWNERSHIP_AGENT_FIX != 'off'", adopted)
+        self.assertIn("'no-agent-fix'", adopted)
+        self.assertIn("head.repo.full_name == github.repository", adopted)
 
     def test_root_files_open_with_the_clause_and_route_every_skill(self) -> None:
         agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
