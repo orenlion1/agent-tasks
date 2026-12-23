@@ -25,8 +25,8 @@ Install both complete folders side by side. The native plugin includes both as o
 per-skill Codex install, run both commands and start a new session.
 
 ```bash
-npx skills add orenlion1/agent-tasks@0.2.44 --skill profile-manager --global --agent codex --yes --copy
-npx skills add orenlion1/agent-tasks@0.2.44 --skill doc-storage --global --agent codex --yes --copy
+npx skills add orenlion1/agent-tasks@0.2.45 --skill profile-manager --global --agent codex --yes --copy
+npx skills add orenlion1/agent-tasks@0.2.45 --skill doc-storage --global --agent codex --yes --copy
 ```
 
 Confirm that the new session lists both skills. Release `0.2.39` still uses `external-docs`.
@@ -67,7 +67,7 @@ The native `plugin/` distribution contains the allowlisted runtime files and ski
 evaluations, maintenance skills and user-owned `workflow-artifact-naming.json` are excluded.
 Generated local reference/helper snapshots let `agent-task` work without its sibling skill.
 
-Release `0.2.44` packages all five skills. Historical `0.2.36` packages the lifecycle, naming and input-editor skills. Historical release `0.2.35` packages `agent-task`,
+Release `0.2.45` packages all five skills. Historical `0.2.36` packages the lifecycle, naming and input-editor skills. Historical release `0.2.35` packages `agent-task`,
 `workflow-artifact-naming`, and the earlier `task-open-edit-close`; it does not contain
 `open-edit-close-execute`. Historical tag `0.2.34` packages `agent-task` and
 `workflow-artifact-naming`; `0.2.30` contains only `agent-task`. After refreshing a cached install,
@@ -249,7 +249,7 @@ The output should show each selected skill for OpenCode.
 
 ## Copy or use open-edit-close-execute
 
-Pin to `0.2.44`, or install from `main` or a verified containing commit, choosing the required host.
+Pin to `0.2.45`, or install from `main` or a verified containing commit, choosing the required host.
 Historical release `0.2.35` contains `task-open-edit-close`, not `open-edit-close-execute`:
 
 ```bash
@@ -379,18 +379,18 @@ Append a Git tag to the repository source when you need a deterministic release 
 current default branch:
 
 ```bash
-npx skills add orenlion1/agent-tasks@0.2.44 --skill agent-task --global --agent claude-code --yes
-npx skills add orenlion1/agent-tasks@0.2.44 --skill workflow-artifact-naming --global --agent claude-code --yes --copy
-npx skills add orenlion1/agent-tasks@0.2.44 --skill open-edit-close-execute --global --agent claude-code --yes --copy
+npx skills add orenlion1/agent-tasks@0.2.45 --skill agent-task --global --agent claude-code --yes
+npx skills add orenlion1/agent-tasks@0.2.45 --skill workflow-artifact-naming --global --agent claude-code --yes --copy
+npx skills add orenlion1/agent-tasks@0.2.45 --skill open-edit-close-execute --global --agent claude-code --yes --copy
 ```
 
-The `agent-task` frontmatter carries `version: "0.2.44"`. On main, the other four skills
+The `agent-task` frontmatter carries `version: "0.2.45"`. On main, the other four skills
 keep their upstream metadata under [the Workflow Skills lock](../policy/skill-sync/workflow-skills.json).
 Confirm the lifecycle version by reading its `SKILL.md` at the installed path reported by `npx skills list`. The repository's
 [`VERSIONING.md`](../VERSIONING.md) explains tag validation, the release gate, and which other host
 installers can or cannot pin a ref.
 Historical `0.2.35` includes `agent-task`, `workflow-artifact-naming`, and `task-open-edit-close`.
-Install `open-edit-close-execute` from `@0.2.44`, `@main`, or a verified containing commit;
+Install `open-edit-close-execute` from `@0.2.45`, `@main`, or a verified containing commit;
 the renamed skill is absent from `0.2.35`. Historical `0.2.34` lacks the editor
 skill, and the earlier `0.2.30` tag also lacks `workflow-artifact-naming`.
 Confirm the selected tag and installed contents rather than inferring release identity from metadata.
