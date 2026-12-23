@@ -37,6 +37,8 @@ const files = [
   "skills/profile-manager/references/profile-store.md",
   "skills/profile-manager/references/split-settings.md",
   "skills/profile-manager/scripts/profile_env.py",
+  "skills/profile-manager/templates/.env.example",
+  "skills/profile-manager/templates/.settings.example",
   "skills/agent-task/SKILL.md",
   "skills/agent-task/agents/openai.yaml",
   "skills/agent-task/assets/TASK.md",

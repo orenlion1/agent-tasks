@@ -20,6 +20,20 @@ RENDERER_CSP = "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inli
 PORTABLE_CSP = RENDERER_CSP.replace("img-src 'self' data:", "img-src data:")
 # SHA-256 of the reviewed light, dark and system stylesheets, with and without timelines.
 STYLESHEETS = {
+    # Fixed inline permalink spacing, all themes with and without timelines.
+    '9788f51af256dbef57664f2c09e2f501bc89ee806eb9492423f10b9b69ea7f27',
+    'f159b01d91766a857e3d021c235525755ba5ae74c1e91eb1ecd99f5b2a04f194',
+    'be6614f1a1d963b4415d41289548f977a043bef91a7914a0e0c6365f466a1a81',
+    '95180814fa36f27709b5d8a0fea170cc8d443f69ae48d113de2cf218b6d3a96d',
+    '8fc8e565df3d80392545866eccb5c62f0b014aea3a51a29eaea60621987b1bbb',
+    '56a9f814ed582446c48f9b13d55611e95fade1115dd36b129f01147e843fa10b',
+    # Fragment tabs, with and without timeline styles.
+    '57f4722f182d70056e133c835e39d6dddfde5d327cd22cb262ce2028a2208b8c',
+    '6b5a6f667d1f51f41e444d5564552f9a52da9d53e4e3b421f1ee36b8cdd20db8',
+    '182d743d69c4caac3327efc8e9ad6c22cef0ac6396f20d2101ed8feaec0b615c',
+    'be770a12bf363ed00032d8558ecf6a38605b8724dd5859253c693f7a65565b37',
+    '2634dc3e3c2d6c838c4a2dae52cd125a1028181b64aec7e11ba143c527a37808',
+    '6b82a0e16f4d4191eeae821d445051ccb8e6110542f7d9fc31c7bb29e77529d1',
     'c60b6abc40df06f3021d5c2d1359ffb5fee09d07d74d66bd410c57ebae0c41bd',
     'd935a7465105ddcb0fa065516503149abc2671c9b586811acf23023126fafd14',
     '4ed32002510d9a12f511f94a52b4089a328176b9a49e5cd2b713edc448ec299e',

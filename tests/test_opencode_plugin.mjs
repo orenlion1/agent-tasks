@@ -43,8 +43,8 @@ test("V2 adapter registers every canonical skill using the current Skill.Info pa
     assert.match(skill.content, /^# /m);
     assert.doesNotMatch(skill.content, /^---$/m);
   }
-  assert.match(registered[3].description, /profile-backed document storage/);
-  assert.match(registered[4].description, /named resource profiles/);
+  assert.match(registered[3].description, /Configure document storage/);
+  assert.match(registered[4].description, /Manage local \.env profiles and \.settings/);
   assert.match(registered[0].description, /agent-tasks workflow/);
   assert.match(registered[1].description, /TASK, SPEC, PLAN, REPORT, LOG/);
   assert.match(registered[2].description, /open task/);

@@ -62,6 +62,18 @@ class StorageTest(unittest.TestCase):
         self.profile('set', '--profile', 'team', '--settings', 'archive')
         self.assertEqual(self.profile('show', '--profile', 'team')['fields']['DOCUMENT_STORAGE'], value)
 
+    def test_installed_plugin_archives_from_workspace_settings_without_a_profile(self):
+        self.profile('settings-set', '--group', 'default', '--field',
+                     'DOCUMENT_STORAGE=' + self.store.as_uri())
+        # Settings for a host with a wider template are reported, not fatal.
+        with (self.source / '.settings').open('a') as settings:
+            settings.write("SETTINGS__DEFAULT__GENERATE_HTML='enabled'\n")
+        self.assertEqual(['GENERATE_HTML'], self.profile('settings-show')['unsupported_settings'])
+        info = self.run_helper('doc-storage/scripts/doc_storage.py', 'resolve')
+        self.assertEqual((str(self.store), 'service'), (info['root'], info['source_name']))
+        self.assertFalse((self.source / '.env').exists())
+        self.assertEqual([], list(self.store.iterdir()))
+
     def test_installed_profile_and_directory_archive_survive_reinstall(self):
         schema = self.profile('schema')
         self.assertIn('DOCUMENT_STORAGE', [f['field'] for f in schema['fields']])

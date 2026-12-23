@@ -96,6 +96,8 @@ STORAGE_RUNTIME_FILES = {
     "skills/profile-manager/references/profile-store.md",
     "skills/profile-manager/references/split-settings.md",
     "skills/profile-manager/scripts/profile_env.py",
+    "skills/profile-manager/templates/.env.example",
+    "skills/profile-manager/templates/.settings.example",
 }
 ALLOWED_FILES = {
     "LICENSE",

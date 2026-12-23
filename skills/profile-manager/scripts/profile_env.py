@@ -52,7 +52,10 @@ DEFAULT_GENERATE_PDF = DISABLED
 DEFAULT_GRAFANA_ASSISTANT = ENABLED
 FAN_OUT = 'FAN_OUT'
 DEFAULT_FAN_OUT = ENABLED
-CONTROL_DEFAULTS = {GENERATE_MARKDOWN: DEFAULT_GENERATE_MARKDOWN,
+HYDRATE_AND_STORE_ON_PUBLISH = 'HYDRATE_AND_STORE_ON_PUBLISH'
+DEFAULT_HYDRATE_AND_STORE_ON_PUBLISH = ENABLED
+CONTROL_DEFAULTS = {HYDRATE_AND_STORE_ON_PUBLISH: DEFAULT_HYDRATE_AND_STORE_ON_PUBLISH,
+                    GENERATE_MARKDOWN: DEFAULT_GENERATE_MARKDOWN,
                     GENERATE_HTML: DEFAULT_GENERATE_HTML,
                     GENERATE_PDF: DEFAULT_GENERATE_PDF,
                     GRAFANA_ASSISTANT: DEFAULT_GRAFANA_ASSISTANT,
@@ -856,6 +859,9 @@ def command_show(arguments, context):
             'effective_grafana_assistant': known.get(GRAFANA_ASSISTANT,
                                                     DEFAULT_GRAFANA_ASSISTANT)
             if GRAFANA_ASSISTANT in context['schema']['fields'] else None,
+            'effective_hydrate_and_store_on_publish': known.get(
+                HYDRATE_AND_STORE_ON_PUBLISH, DEFAULT_HYDRATE_AND_STORE_ON_PUBLISH)
+            if HYDRATE_AND_STORE_ON_PUBLISH in context['schema']['fields'] else None,
             'effective_fan_out': known.get(FAN_OUT, DEFAULT_FAN_OUT)
             if FAN_OUT in context['schema']['fields'] else None}
 
@@ -1000,7 +1006,8 @@ def command_compose(arguments, context):
             snapshot = allocate_group(groups, selected, 'snapshot-' + target)
             if snapshot not in groups:
                 groups[snapshot] = selected
-                settings_body = settings_body_with_group(settings_body, snapshot, selected)
+                settings_body = settings_body_with_group(settings_body, snapshot, selected,
+                                                         keep=unsupported_settings(settings_body, schema))
             values[SETTINGS_LINK] = snapshot
             schema = dict(schema, settings_groups=groups)
     verify_profile_change(store, schema, target, values)
@@ -1041,6 +1048,8 @@ def command_compose(arguments, context):
 
 
 def command_init(arguments, context):
+    if arguments.examples:
+        return command_examples(arguments, context)
     relative = require_ignored(context['root'], context['env_path'])
     if context['exists']:
         return {'store': relative, 'created': False, 'already_present': True,
@@ -1502,19 +1511,29 @@ def parse_settings(body, schema):
         group = raw_group.lower().replace('_', '-')
         if not NAME.fullmatch(group) or key != settings_namespace(group) + field:
             raise ProfileError('invalid settings key: ' + key)
-        if field not in SETTINGS_FIELDS or field not in schema['fields']:
+        if field not in SETTINGS_FIELDS:
             raise ProfileError('field is not allowed in the settings store: ' + field)
         values = groups.setdefault(group, {})
+        if field not in schema['fields']:
+            continue  # Reported by unsupported_settings and preserved by every write.
         if field in values:
             raise ProfileError('duplicate settings field ' + field + ' in group ' + group)
         values[field] = check_field(field, value)
     return groups
 
 
-def settings_body_with_group(body, group, values):
+def unsupported_settings(body, schema):
+    """Name known settings that this host's template does not offer."""
+    _, managed = parse_store(body, SETTINGS_PREFIX)
+    fields = {key.rsplit(SEPARATOR, 1)[1] for key, _ in managed.values()}
+    return sorted((fields & SETTINGS_FIELDS) - set(schema['fields']))
+
+
+def settings_body_with_group(body, group, values, keep=()):
     prefix = settings_namespace(group)
     _, managed = parse_store(body, SETTINGS_PREFIX)
-    owned = {index for index, (key, _) in managed.items() if key.startswith(prefix)}
+    owned = {index for index, (key, _) in managed.items()
+             if key.startswith(prefix) and key[len(prefix):] not in keep}
     lines = body.splitlines(keepends=True)
     if not owned and lines and not lines[-1].endswith(('\n', '\r')):
         lines[-1] += '\n'
@@ -1563,6 +1582,115 @@ def settings_users(store, schema, group):
     return sorted(impacted)
 
 
+# Each entry describes a supported workflow field. Host templates select the subset.
+SETTING_HELP = {
+    GRAFANA_ASSISTANT: 'Allow Grafana Assistant prompts, which can incur fees.',
+    FAN_OUT: 'Delegate independent investigation work to sub-agents.',
+    GENERATE_MARKDOWN: 'Generate the Markdown report.',
+    GENERATE_HTML: 'Generate the HTML report.',
+    HTML_THEME: 'Choose one or more HTML themes (light, dark, system).',
+    GENERATE_PDF: 'Generate the PDF report.',
+    HYDRATE_AND_STORE_ON_PUBLISH: 'Prepare a verified TASK and archive before publishing. Requires a store and authorization.',
+    'DOCUMENT_STORAGE': 'Archive destination. Replace this synthetic URL before enabling.',
+    'PUBLISH': 'Confluence or Grafana Page destination.',
+    'RHYMING_ENDPOINTS': 'Historical search destinations as a JSON array.',
+    HISTORICAL_WINDOW: 'Days to search when historical endpoints are configured.',
+}
+RESOURCE_EXAMPLES = {
+    'REPO': 'example-service',
+    'ARTIFACT_REPO': 'https://artifacts.example.org/repository/demo',
+    'SLACK_CHANNEL': '#example-ops',
+    'AWS_ACCOUNT': 'example-readonly',
+    'AWS_REGION': 'us-east-1',
+    'GRAFANA_CONTEXT': 'example',
+    'GRAFANA_IRM_CONTEXT': 'example-irm',
+    'DASHBOARD_REFERENCE': 'https://example.grafana.net/d/demo/service',
+    'ALERT': 'Example latency alert',
+    'ALERT_UID': 'demo-latency',
+}
+
+
+def command_settings_show(arguments, context):
+    schema = context['schema']
+    values = workspace_settings(schema)
+    sources = dict.fromkeys(values, 'settings:default')
+    if arguments.profile:
+        sources = {}
+        values, _ = resolve_selection(arguments.profile, context, sources=sources)
+    settings = {}
+    for field, description in SETTING_HELP.items():
+        if field in schema['fields']:
+            default = schema['fields'][field].get('default')
+            settings[field] = dict(description=description, default=default,
+                                   effective=values.get(field, default),
+                                   source=sources.get(field, 'default' if default is not None else 'unset'))
+    return {'settings': settings}
+
+
+def example_block(settings, fields, existing=''):
+    """Generate only inert comments for this host, preserving every existing byte."""
+    if settings:
+        prefix = settings_namespace(DEFAULT_SETTINGS_GROUP)
+        examples = {**SETTING_DEFAULTS, HISTORICAL_WINDOW: DEFAULT_HISTORICAL_WINDOW_DAYS,
+                    'DOCUMENT_STORAGE': 'https://github.com/example-org/investigation-docs'}
+        header = ('# Workspace defaults. Uncomment only the overrides you want.\n'
+                  '# Toggles accept enabled or disabled. Destinations have no default.')
+    else:
+        prefix = namespace('example')
+        examples = RESOURCE_EXAMPLES
+        header = ('# Synthetic resource profile. Replace EXAMPLE and the values before uncommenting.\n'
+                  '# Keep credentials out of this file. Put workflow settings in .settings.')
+    seen = set()
+    for line in existing.splitlines():
+        match = ASSIGNMENT.fullmatch(line.strip().lstrip('#').strip())
+        if match:
+            seen.add(match.group('key'))
+    lines, added = [], []
+    for field in SETTING_HELP if settings else examples:
+        if field not in examples or field not in fields or prefix + field in seen:
+            continue
+        if settings:
+            lines.append('# ' + SETTING_HELP[field])
+        lines.append("# " + prefix + field + "='" + examples[field] + "'")
+        added.append(field)
+    if not added:
+        return '', []
+    if not existing:
+        lines.insert(0, header + '\n')
+    newline = '\r\n' if '\r\n' in existing else '\n'
+    separator = '' if not existing or existing.endswith(('\n', '\r')) else newline
+    return separator + ('\n'.join(lines) + '\n').replace('\n', newline), added
+
+
+def command_examples(arguments, context):
+    settings = arguments.command in {'settings-init', 'settings-update'}
+    if settings:
+        path, relative = require_settings_store(context)
+    else:
+        path = context['env_path']
+        relative = require_ignored(context['root'], path)
+    current = read_store_bytes(path)
+    initializing = arguments.command in {'init', 'settings-init'}
+    if current is None and not initializing:
+        raise ProfileError('initialize ' + relative + ' before updating examples')
+    body = current or ''
+    block, fields = example_block(settings, context['schema']['fields'], body)
+    if initializing and current is not None:
+        block, fields = '', []
+    planned = body + block
+    validate_store_size(planned)
+    changed = bool(block) or current is None
+    if changed and not arguments.dry_run:
+        if read_store_bytes(path) != current:
+            raise ProfileError('store changed during the operation')
+        write_file(path, planned, enforce=True)
+        if read_store_bytes(path) != planned:
+            raise ProfileError('example comments did not read back as written')
+    return {'store': relative, 'added_examples': fields, 'already_present': current is not None,
+            'created': current is None and not arguments.dry_run, 'dry_run': arguments.dry_run,
+            'changed': changed, 'verified': not arguments.dry_run}
+
+
 def command_settings_list(arguments, context):
     path = context['settings_path']
     groups = context['schema']['settings_groups']
@@ -1600,7 +1728,8 @@ def command_settings_set(arguments, context):
     for name in affected:
         known, _ = resolve_profile(store, proposed, name)
         render_section(proposed, known)
-    body = settings_body_with_group(context['settings_body'], group, values)
+    body = settings_body_with_group(context['settings_body'], group, values,
+                                    keep=unsupported_settings(context['settings_body'], schema))
     relative = publish_settings(context, proposed, body, arguments.dry_run)
     return {'group': group, 'store': relative, 'fields': sorted(values),
             'affected_profiles': affected, 'dry_run': arguments.dry_run}
@@ -1671,7 +1800,7 @@ def command_migrate_settings(arguments, context):
             group = allocate_group(groups, values, 'migrated')
         if group not in groups:
             groups[group] = values
-            body = settings_body_with_group(body, group, values)
+            body = settings_body_with_group(body, group, values, keep=unsupported_settings(body, schema))
         prospective[name] = {field: value for field, value in original.items() if field not in moved}
         prospective[name][SETTINGS_LINK] = group
         replacements[name] = moved
@@ -1726,7 +1855,7 @@ def store_write_lock(arguments):
     """Serialize store mutations in the receiving worktree."""
     if arguments.command not in {
         'set', 'remove', 'remove-env', 'ignore', 'init', 'compose', 'lint',
-        'settings-set', 'settings-remove', 'migrate-settings',
+        'settings-init', 'settings-update', 'update-env', 'settings-set', 'settings-remove', 'migrate-settings',
     } or getattr(arguments, 'dry_run', False) or (
             arguments.command == 'migrate-settings' and not arguments.apply) or (
             arguments.command == 'lint' and not arguments.fix):
@@ -1735,7 +1864,8 @@ def store_write_lock(arguments):
     result = subprocess.run(['git', '-C', arguments.repository_root, 'rev-parse',
                              '--absolute-git-dir'], capture_output=True, text=True, check=False)
     if result.returncode != 0:
-        if arguments.command in {'settings-set', 'settings-remove', 'migrate-settings'}:
+        if arguments.command in {'settings-init', 'settings-update', 'update-env',
+                                  'settings-set', 'settings-remove', 'migrate-settings'}:
             raise ProfileError('split store writes require an initialized Git worktree')
         yield
         return
@@ -1752,6 +1882,8 @@ COMMANDS = {'schema': command_schema, 'list': command_list, 'show': command_show
             'remove-env': command_remove_env, 'ignore': command_ignore,
             'render': command_render, 'load': command_load, 'endpoints': command_endpoints,
             'compose': command_compose, 'lint': command_lint,
+            'settings-show': command_settings_show, 'settings-init': command_examples,
+            'settings-update': command_examples, 'update-env': command_examples,
             'settings-list': command_settings_list, 'settings-set': command_settings_set,
             'settings-remove': command_settings_remove, 'migrate-settings': command_migrate_settings}
 
@@ -1765,6 +1897,10 @@ def build_parser():
     subparsers = parser.add_subparsers(dest='command', required=True)
     for command in COMMANDS:
         sub = subparsers.add_parser(command)
+        if command == 'settings-show':
+            sub.add_argument('--profile', action='append')
+        if command == 'init':
+            sub.add_argument('--examples', action='store_true')
         if command in {'show', 'render', 'load', 'endpoints'}:
             sub.add_argument('--profile', required=True, action='append',
                              help='repeat for live composition without a saved profile')
@@ -1808,7 +1944,7 @@ def build_parser():
         if command == 'remove-env':
             sub.add_argument('--force', action='store_true',
                              help='delete the store even though it holds unmanaged keys')
-        if command not in {'schema', 'list', 'show', 'render', 'endpoints', 'settings-list',
+        if command not in {'schema', 'list', 'show', 'render', 'endpoints', 'settings-list', 'settings-show',
                            'migrate-settings'}:
             sub.add_argument('--dry-run', action='store_true')
     return parser
@@ -1859,11 +1995,17 @@ def store_path(root, value):
     return parent / env_path.name
 
 
+def workspace_only(arguments):
+    """Settings commands that never depend on the profile store."""
+    return (arguments.command in {'settings-list', 'settings-init', 'settings-update'}
+            or arguments.command == 'settings-show' and not arguments.profile)
+
+
 def build_context(arguments):
     root = repository_root(arguments.repository_root)
     env_path = store_path(root, arguments.env)
     template = host_template(root, arguments.template)
-    lines, managed, exists = load_store(env_path)
+    lines, managed, exists = ([], {}, False) if workspace_only(arguments) else load_store(env_path)
     settings_value = arguments.settings_file or ('.settings' if env_path == root / '.env' else None)
     settings_path = store_path(root, settings_value) if settings_value else None
     if settings_path == env_path or (settings_path is not None and settings_path.exists()
@@ -1891,7 +2033,14 @@ def main():
             result = COMMANDS[arguments.command](arguments, context)
         status = result.pop('exit_status', 0) if isinstance(result, dict) else 0
         # Every other command reports, but never repairs, a store that needs linting.
-        notice = lint_notice(context) if arguments.command != 'lint' else None
+        notice = (lint_notice(context) if arguments.command != 'lint' and not workspace_only(arguments)
+                  else None)
+        unsupported = unsupported_settings(context['settings_body'], context['schema'])
+        if unsupported and isinstance(result, dict):
+            result['unsupported_settings'] = unsupported
+        elif unsupported:
+            print('profile_env.py: settings not offered by the TASK template were ignored: '
+                  + ', '.join(unsupported), file=sys.stderr)
         if notice and isinstance(result, dict):
             result['lint_notice'] = notice
         elif notice:
