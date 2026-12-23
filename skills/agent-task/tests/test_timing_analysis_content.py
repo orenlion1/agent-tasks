@@ -12,7 +12,11 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-REPORT = ROOT.parents[1] / "logs" / "LOG-simplify-ticket-headers.md"
+sys.path.insert(0, str(ROOT.parents[1] / "tests"))
+from historical_logs import historical_file
+sys.path.pop(0)
+
+REPORT = historical_file("logs/LOG-simplify-ticket-headers.md")
 START = "<!-- agent-task-timing-analysis:start -->"
 END = "<!-- agent-task-timing-analysis:end -->"
 VIEWS = (

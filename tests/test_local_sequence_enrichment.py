@@ -11,9 +11,11 @@ import sys
 from tempfile import TemporaryDirectory
 import unittest
 
+from historical_logs import historical_file
+
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSET = ROOT / "logs/assets/simplify-timing-analysis/ENRICHMENT-simplify-timing-analysis-local-sequence-v2.py"
+ASSET = historical_file("logs/assets/simplify-timing-analysis/ENRICHMENT-simplify-timing-analysis-local-sequence-v2.py")
 TASK = "docs/tasks/TASK-simplify-timing-analysis.md"
 CHECKPOINTS = (1, 10, 15, 48, 76, 153, 155)
 FIELDS = ("input_tokens", "output_tokens", "cached_input_tokens", "reasoning_output_tokens",

@@ -2,11 +2,16 @@
 
 from hashlib import sha256
 from pathlib import Path
+import sys
 import unittest
 
 
 ROOT = Path(__file__).resolve().parents[3]
-LOG = ROOT / "logs" / "LOG-agento11y-loose-coupling.md"
+sys.path.insert(0, str(ROOT / "tests"))
+from historical_logs import historical_file
+sys.path.pop(0)
+
+LOG = historical_file("logs/LOG-agento11y-loose-coupling.md")
 HEADER = (
     b"# Agent Task Turn Log: agento11y-loose-coupling\n"
     b"Schema: agent-task-turn-log/v1\n\n"

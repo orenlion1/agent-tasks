@@ -3,10 +3,15 @@
 
 import importlib.util
 from pathlib import Path
+import sys
 import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT.parents[1] / "tests"))
+from historical_logs import historical_file
+sys.path.pop(0)
+
 SPEC = importlib.util.spec_from_file_location(
     "validate_timing_analysis", ROOT / "scripts" / "validate_timing_analysis.py"
 )
@@ -347,7 +352,7 @@ Coding agent: claude-code
         self.assert_invalid(sample(rows=rows))
 
     def test_named_historical_report_uses_the_same_reusable_gate(self):
-        report = ROOT.parents[1] / "logs" / "LOG-replace-target-quarter-with-optional-sprint-in-agent-tasks-ticketing.md"
+        report = historical_file("logs/LOG-replace-target-quarter-with-optional-sprint-in-agent-tasks-ticketing.md")
         observed = validator.validate_report(report.read_text(), sequence_coverage=True)
         self.assertIn("timing-analysis", observed)
 

@@ -9,14 +9,16 @@ from pathlib import Path
 import re
 import unittest
 
+from historical_logs import historical_file
+
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSET = ROOT / "logs/assets/workflow-artifact-naming/REPORT-workflow-artifact-naming-local-timing-validation-v1.json"
+ASSET = historical_file("logs/assets/workflow-artifact-naming/REPORT-workflow-artifact-naming-local-timing-validation-v1.json")
 # Byte-identical copies of the original documents, so docs/ can stay local.
 FIXTURES = ROOT / "tests/fixtures/historical-docs"
 REPORT_PATH = "docs/reports/REPORT-workflow-artifact-naming-local-timing-validation-v1.md"
 REPORT = FIXTURES / "REPORT-workflow-artifact-naming-local-timing-validation-v1.md.txt"
-LOG = ROOT / "logs/LOG-workflow-artifact-naming.md"
+LOG = historical_file("logs/LOG-workflow-artifact-naming.md")
 TABLE = FIXTURES / "worktree-table.md.txt"
 
 
@@ -108,7 +110,7 @@ class NamedLocalTimingAcceptanceTest(unittest.TestCase):
         self.assertEqual(self.evidence["reference_sha256"], hashlib.sha256(TABLE.read_bytes()).hexdigest())
         self.assertEqual(39, len(self.evidence["historical_assets"]))
         for relative, expected in self.evidence["historical_assets"].items():
-            self.assertEqual(expected, hashlib.sha256((ROOT / relative).read_bytes()).hexdigest(), relative)
+            self.assertEqual(expected, hashlib.sha256(historical_file(relative).read_bytes()).hexdigest(), relative)
 
     def test_selected_report_keeps_the_original_raw_skill_inventory(self):
         raw = LOG.read_bytes()[:self.evidence["original_log_bytes"]].decode("utf-8")
@@ -124,7 +126,7 @@ class NamedLocalTimingAcceptanceTest(unittest.TestCase):
         self.assertIn(fingerprint, LOG.read_text(encoding="utf-8"))
         self.assertIn(REPORT_PATH, self.summary["artifacts"])
         for relative, expected in self.summary["artifacts"].items():
-            source = REPORT if relative == REPORT_PATH else ROOT / relative
+            source = REPORT if relative == REPORT_PATH else historical_file(relative)
             self.assertEqual(expected, hashlib.sha256(source.read_bytes()).hexdigest(), relative)
 
 

@@ -6,6 +6,8 @@ from pathlib import Path
 import re
 import unittest
 
+from historical_logs import historical_file
+
 
 ROOT = Path(__file__).resolve().parents[1]
 # Byte-identical copies of the original workflow documents, so docs/ can stay local.
@@ -15,8 +17,8 @@ TASK = FIXTURES / "TASK-parallel-ticket-orchestration-for-agent-tasks.md.txt"
 SPEC = FIXTURES / "SPEC-parallel-ticket-orchestration-for-agent-tasks.md.txt"
 REFERENCE = ROOT / "skills" / "agent-task" / "references" / "parallel-ticket-orchestration.md"
 TURN_LOGGING = ROOT / "skills" / "agent-task" / "references" / "turn-logging.md"
-PARENT_LOG = ROOT / "logs" / "LOG-parallel-ticket-orchestration-for-agent-tasks.md"
-CHILD_LOG = ROOT / "logs" / "LOG-parallel-ticket-orchestration-for-agent-tasks-PTO-001.md"
+PARENT_LOG = historical_file("logs/LOG-parallel-ticket-orchestration-for-agent-tasks.md")
+CHILD_LOG = historical_file("logs/LOG-parallel-ticket-orchestration-for-agent-tasks-PTO-001.md")
 CURRENT_TURN_ID = "7c7d3f9a-3d8a-4e69-bc7e-0a4b4f2e8c11"
 TIMESTAMP_SOURCE = r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})"
 TIMESTAMP_RE = re.compile(rf"{TIMESTAMP_SOURCE}\Z")

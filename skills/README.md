@@ -827,7 +827,7 @@ remain byte-for-byte unchanged. The Mermaid views use explicit timestamps, with 
 distinct from tool runtime, unobserved gaps labeled, and every block render-tested before it lands.
 The Gantt keeps separate observed lifecycle and ticket lanes, PR-open to merge or closure intervals,
 Jira Done milestones, and the frozen cutoff, with exact endpoint sources beside the chart. The
-[discoverable turn-log example](../logs/LOG-discoverable-turn-log-and-ticket-schemas.md#end-to-end-gantt-timeline)
+[discoverable turn-log example](https://example.invalid/archive
 shows this level of delivery detail; a backfilled or estimated mode start is labeled an upper-bound
 window, never an exact mode duration.
 

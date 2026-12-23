@@ -11,16 +11,20 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT.parents[1] / "tests"))
+from historical_logs import historical_file
+sys.path.pop(0)
+
 CONTRACT = ROOT / "references" / "turn-logging.md"
 PROCESSING = ROOT / "references" / "analysis-processing.md"
-EXAMPLE = ROOT.parents[1] / "logs" / "LOG-configurable-ticket-status.md"
-TASK_LOG = ROOT.parents[1] / "logs" / "LOG-optimize-timing-analysis.md"
+EXAMPLE = historical_file("logs/LOG-configurable-ticket-status.md")
+TASK_LOG = historical_file("logs/LOG-optimize-timing-analysis.md")
 GANTT_REGRESSION_LOG = (
-    ROOT.parents[1] / "logs" / "LOG-allow-timing-analysis-to-rewrite-the-log-file.md"
+    historical_file("logs/LOG-allow-timing-analysis-to-rewrite-the-log-file.md")
 )
-ENRICHED_REPORT_LOG = ROOT.parents[1] / "logs" / "LOG-simplify-ticket-headers.md"
+ENRICHED_REPORT_LOG = historical_file("logs/LOG-simplify-ticket-headers.md")
 ENRICHED_REPORT_RAW_SHA256 = "a2b59d849ef9f1abb2fcbe1b4b37eda40f4965eaf876897c522b72e374070a7e"
-STANDALONE_REFRESH_LOG = ROOT.parents[1] / "logs" / "LOG-save-timing-analysis-above-raw-turn-log.md"
+STANDALONE_REFRESH_LOG = historical_file("logs/LOG-save-timing-analysis-above-raw-turn-log.md")
 STANDALONE_REFRESH_RAW_SHA256 = "31a6208b3232e55b90516014ec5a80f12c5d7cd56df8b4d96a23f4283adee441"
 RAW_EVENT_SHA256 = "82f443ea4685cce1727f3a4a3cbf8dc7305503d5e0fd3598a05a022014f7735e"
 
@@ -395,12 +399,11 @@ class TurnLogAnalyticsContractTest(unittest.TestCase):
             self.assertIn(evidence, sequence)
         self.assertIn("219 response records reconcile **exactly**", report)
         self.assertIn("canonical leaf start/end IDs were not recorded", report)
-        assets = STANDALONE_REFRESH_LOG.parent / "assets"
         for chart in ("volume", "composition"):
             for theme in ("dark", "light"):
                 for suffix in ("png", "svg"):
                     name = f"LOG-save-timing-analysis-above-raw-turn-log-model-usage-{chart}-{theme}.{suffix}"
-                    self.assertTrue((assets / name).is_file(), name)
+                    self.assertTrue(historical_file(f"logs/assets/{name}").is_file(), name)
 
 
 if __name__ == "__main__":

@@ -15,6 +15,10 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "tests"))
+from historical_logs import historical_file
+sys.path.pop(0)
+
 SCRIPT = ROOT / "skills/agent-task/scripts/render_invocation_elapsed.py"
 SPEC = importlib.util.spec_from_file_location("render_invocation_elapsed", SCRIPT)
 assert SPEC and SPEC.loader
@@ -302,7 +306,7 @@ $agent-skills:spec-driven-development
         self.assertEqual(65, turn.spans["Spec"].seconds)
 
     def test_standalone_analysis_cutoff_excludes_later_activity_and_turn_gap(self):
-        historical = (ROOT / "logs/LOG-simplify-modes.md").read_text()
+        historical = historical_file("logs/LOG-simplify-modes.md").read_text()
         current = """
 ## Turn: analysis
 - Last activity: 2026-09-27T00:00:20+00:00
@@ -550,7 +554,7 @@ Timestamp: 2026-09-27T00:00:16+00:00
         self.assertEqual(16, turn.parent_spans["Ship"].seconds)
 
     def test_legacy_routing_cues_start_at_router_not_anchor(self):
-        text = (ROOT / "logs/LOG-simplify-modes.md").read_text()
+        text = historical_file("logs/LOG-simplify-modes.md").read_text()
         turn = module.analyze_log(text, exclude_skills={"release-plugin"})[0]
         self.assertEqual("25b1cc2c-faba-460f-88df-3c1c2b6bb5e5", turn.turn_id)
         self.assertEqual({"Init": 0, "Spec": 303, "Plan": 139, "Ship": 1798},
