@@ -21,5 +21,28 @@
   "minimum": {
     "sections": 4,
     "skills": 5
+  },
+  "docs": {
+    "readme": "README.md",
+    "readme_required_sections": [
+      "How a task flows",
+      "Quick Start",
+      "Update agent-tasks and agent-skills",
+      "Skill philosophy",
+      "Run the workflow",
+      "Understand the outputs"
+    ],
+    "diagram_dir": "docs/diagrams",
+    "diagram_suffixes": [
+      ".md"
+    ],
+    "routing_diagram": {
+      "enabled": false,
+      "dot": "docs/diagrams/DIAGRAM-skill-routing.dot"
+    },
+    "minimum": {
+      "diagram_sets": 1,
+      "readme_diagram_references": 6
+    }
   }
 }
