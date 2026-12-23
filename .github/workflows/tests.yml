@@ -21,6 +21,13 @@ jobs:
       - uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903 # v6.0.0
         with:
           node-version: "24"
+      - name: Run the carried skill ownership checks
+        run: python3 skills/skill-ownership/scripts/ownership.py check --repository .
+      # always(): a broken routing table fails `check` too, and that is when the audit's
+      # suggested corrections are needed most.
+      - name: Fail on skill ownership audit findings
+        if: always()
+        run: python3 skills/skill-ownership/scripts/ownership.py audit --repository . --fail-on-findings
       - name: Run repository tests
         run: python3 -m unittest discover -s tests -p "test_*.py"
       - name: Run skill tests

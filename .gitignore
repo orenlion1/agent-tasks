@@ -4,3 +4,7 @@ TURN-AUDIT-*
 __pycache__/
 *.py[cod]
 node_modules/
+/.env
+/.settings
+/.secrets
+/docs/

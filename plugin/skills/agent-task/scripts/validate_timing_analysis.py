@@ -310,7 +310,7 @@ def _sequence_arrows(block):
 
 
 def _raw_turn_lines(source, allow_unmarked=False):
-    """Select visible raw-turn content, excluding report and prelude examples."""
+    """Select raw turns/timestamped amendments, excluding report and prelude examples."""
     lines = visible_lines(source)
     if lines.count(START) == lines.count(END) == 0 and allow_unmarked:
         titles = [line for line in lines if line.startswith("# Agent Task Turn Log: ")]
@@ -326,7 +326,10 @@ def _raw_turn_lines(source, allow_unmarked=False):
     for line in raw_lines:
         heading = HEADING.match(line)
         if heading and len(heading[1]) <= 2:
-            in_turn = len(heading[1]) == 2 and heading[2].startswith("Turn:")
+            amendment = re.fullmatch(r".+ amendment: (\S+)", heading[2])
+            if amendment:
+                _aware_instant(amendment[1])
+            in_turn = len(heading[1]) == 2 and (heading[2].startswith("Turn:") or bool(amendment))
         if in_turn:
             yield line
 
@@ -335,7 +338,7 @@ def _raw_skill_records(source, cutoff, *, allow_unmarked=False):
     raw = "\n".join(_raw_turn_lines(source, allow_unmarked=allow_unmarked))
     skills = []
     pattern = r"(?ms)^### (Skill invocations? [^\n]+)(?:\n|\Z)(.*?)(?=^### |^## |\Z)"
-    for turn in re.split(r"(?m)^## Turn:.*$", raw)[1:]:
+    for turn in re.split(r"(?m)^## .*$", raw)[1:]:
         contributed = []
         for match in re.finditer(pattern, turn):
             title, body = match.groups()
@@ -360,15 +363,26 @@ def _raw_skill_records(source, cutoff, *, allow_unmarked=False):
                     raise ValueError("Invalid grouped skill invocation range or count")
             elif len(names) != 1:
                 raise ValueError("Pre-cutoff skill invocation lacks its recorded name")
-            contributed.extend((instant, name) for name in names)
+            contributed.extend((match.start(), instant, name) for name in names)
+        for match in re.finditer(r"(?m)^- (\S+) Skill invocation(?!s\b)([^\n]*)$", turn):
+            timestamp, payload = match.groups()
+            instant = _aware_instant(timestamp)
+            if instant > cutoff:
+                continue
+            parsed = re.fullmatch(r"(?: \d+:|:)? (\$?[\w-]+(?::[\w-]+)*);.*", payload)
+            if not parsed:
+                raise ValueError("Unsupported timestamped bullet skill invocation")
+            name = parsed[1]
+            contributed.append((match.start(), instant, name if name.startswith("$") else "$" + name))
         if not contributed:
             continue
+        contributed.sort(key=lambda item: item[0])
         header = turn.split("\n### ", 1)[0]
         agents = re.findall(r"(?m)^(?:-[ \t]+)?Coding agent:[ \t]*(.*)$", header)
         if len(agents) > 1 or (agents and agents[0].strip() not in {"codex", "claude-code", "unavailable"}):
             raise ValueError("Ambiguous or unsupported coding agent metadata in contributing turn")
         host = agents[0].strip() if agents else None
-        skills.extend((instant, name, host) for instant, name in contributed)
+        skills.extend((instant, name, host) for _, instant, name in contributed)
     return skills
 
 

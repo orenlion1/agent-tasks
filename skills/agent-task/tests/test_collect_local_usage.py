@@ -21,6 +21,7 @@ CHILD = "01a10000-0000-7000-8000-a00000000003"
 CHILD_TURN = "01a10000-0000-7000-8000-a00000000004"
 OTHER = "01a10000-0000-7000-8000-a00000000005"
 OTHER_TURN = "01a10000-0000-7000-8000-a00000000006"
+PROMPT = "01a10000-0000-7000-8000-a00000000007"
 
 
 def at(seconds):
@@ -110,8 +111,10 @@ class CollectLocalUsageTest(unittest.TestCase):
         self.directory = Path(temporary.name)
         self.codex = self.directory / "codex"
         self.claude = self.directory / "claude"
+        self.runtime = self.directory / "runtime-evidence"
         self.codex.mkdir()
         self.claude.mkdir()
+        self.runtime.mkdir()
 
     def export(self, records, name="root.jsonl", host="codex"):
         destination = (self.codex if host == "codex" else self.claude) / name
@@ -130,7 +133,9 @@ class CollectLocalUsageTest(unittest.TestCase):
         }
 
     def collect(self, manifest=None):
-        return self.collector.collect(manifest or self.manifest(), codex_roots=(self.codex,), claude_roots=(self.claude,))
+        return self.collector.collect(manifest or self.manifest(), codex_roots=(self.codex,),
+                                      claude_roots=(self.claude,),
+                                      claude_runtime_roots=(self.runtime,))
 
     def root_records(self, values=None):
         return [meta(), started(), user(), context(), native(values=values)]
@@ -601,6 +606,67 @@ Invocation ID: ship-1
         self.assertEqual(result["task_usage"]["totals"]["total_tokens"], 110)
         self.assertEqual(len(result["task_usage"]["responses"]), 1)
 
+    def attachment(self, uuid, parent, seconds=2):
+        """A host context envelope: it carries no message, but it links the lineage chain."""
+        return {"timestamp": at(seconds), "type": "attachment", "sessionId": ROOT, "uuid": uuid,
+                "parentUuid": parent, "attachment": {"type": "fixture"}}
+
+    def test_claude_attachment_envelopes_do_not_sever_turn_lineage(self):
+        # Claude Code interposes attachment records between a human turn and the responses it
+        # produced, so a chain that only admits user and assistant records never reaches the turn.
+        records = self.claude_records()
+        records[1]["parentUuid"] = "attachment-2"
+        records.insert(1, self.attachment("attachment-2", "attachment-1"))
+        records.insert(1, self.attachment("attachment-1", TURN))
+        self.export(records, "session.jsonl", "claude-code")
+
+        result = self.collect(self.manifest(records[0], source_line=1, host="claude-code"))
+
+        self.assertEqual(result["task_usage"]["totals"]["total_tokens"], 110)
+        self.assertEqual(result["coverage"]["response_count"], 1)
+        self.assertEqual(result["exclusions"], [])
+        self.assertEqual(result["task_usage"]["responses"][0]["turn_id"], TURN)
+
+    def test_claude_attachment_envelope_cannot_mask_an_unbound_human_turn(self):
+        records = self.claude_records()
+        records.extend([
+            {"timestamp": at(3), "type": "user", "sessionId": ROOT, "uuid": OTHER_TURN,
+             "parentUuid": "assistant-1", "message": {"role": "user", "content": "Unrelated private request"}},
+            self.attachment("attachment-after", OTHER_TURN, seconds=4),
+            {"timestamp": at(5), "type": "assistant", "sessionId": ROOT, "uuid": "assistant-other",
+             "parentUuid": "attachment-after", "message": {"id": "msg_other", "role": "assistant",
+             "usage": {"input_tokens": 900_000, "cache_creation_input_tokens": 0,
+                       "cache_read_input_tokens": 800_000, "output_tokens": 10_000}}},
+        ])
+        self.export(records, "session.jsonl", "claude-code")
+
+        result = self.collect(self.manifest(records[0], source_line=1, host="claude-code"))
+
+        self.assertEqual(result["task_usage"]["totals"]["total_tokens"], 110)
+        self.assertEqual(len(result["task_usage"]["responses"]), 1)
+
+    def test_claude_dangling_envelope_parent_leaves_usage_unattributed(self):
+        records = self.claude_records()
+        records[1]["parentUuid"] = "attachment-absent"
+        self.export(records, "session.jsonl", "claude-code")
+
+        result = self.collect(self.manifest(records[0], source_line=1, host="claude-code"))
+
+        self.assertIsNone(result["task_usage"]["totals"]["total_tokens"])
+        self.assertEqual([exclusion["reason"] for exclusion in result["exclusions"]], ["task_turn_not_bound"])
+
+    def test_claude_conflicting_envelope_lineage_fails_closed(self):
+        records = self.claude_records()
+        records[1]["parentUuid"] = "attachment-1"
+        records.insert(1, self.attachment("attachment-1", TURN))
+        records.append(self.attachment("attachment-1", "assistant-1", seconds=5))
+        self.export(records, "session.jsonl", "claude-code")
+
+        with self.assertRaises(ValueError) as error:
+            self.collect(self.manifest(records[0], source_line=1, host="claude-code"))
+
+        self.assertEqual(str(error.exception), "conflicting_message_identity")
+
     def test_claude_pure_tool_result_preserves_turn_and_human_requests_remain_barriers(self):
         for human_content in ("Unrelated human request", [
                 {"type": "tool_result", "tool_use_id": "tool-use-2", "content": "result"},
@@ -661,6 +727,200 @@ Invocation ID: ship-1
         for field in ("model_context_window", "last_input_tokens", "last_total_tokens", "input_capacity_percent", "total_capacity_percent"):
             with self.subTest(field=field):
                 self.assertIsNone(snapshot[field])
+
+    # -- Claude Code context capacity, from the operator's opted-in statusline evidence ----
+
+    def statusline(self, prompt=PROMPT, seconds=5, size=1_000, read=30, write=20,
+                   direct=50, out=10, session=ROOT, **overrides):
+        """One captured statusline payload, shaped as the evidence writer stores it."""
+        value = {
+            "session_id": session, "prompt_id": prompt,
+            "model": {"id": "claude-opus-5", "display_name": "Opus 5"},
+            "effort": {"level": "high"},
+            "transcript_path": "/private/claude/projects/repo/session.jsonl",
+            "context_window": {
+                "context_window_size": size,
+                "current_usage": {"input_tokens": direct, "cache_creation_input_tokens": write,
+                                  "cache_read_input_tokens": read, "output_tokens": out},
+                "total_input_tokens": direct + write + read, "total_output_tokens": out,
+                "used_percentage": 11, "remaining_percentage": 89},
+            "agent_task_observed_at": at(seconds),
+        }
+        value.update(overrides)
+        return value
+
+    def write_statusline(self, payload, session=None):
+        """Store it where the writer would, under the session the operator ran."""
+        directory = self.runtime / (session or payload["session_id"])
+        directory.mkdir(parents=True, exist_ok=True)
+        destination = directory / f"{payload.get('prompt_id', 'absent')}.json"
+        destination.write_text(json.dumps(payload), encoding="utf-8")
+        return destination
+
+    def bound_claude_session(self):
+        """A bound Claude turn whose prompt identity the evidence can be joined to."""
+        records = self.claude_records()
+        records[0]["promptId"] = PROMPT
+        self.export(records, "session.jsonl", "claude-code")
+        return self.manifest(records[0], source_line=1, host="claude-code")
+
+    def test_claude_statusline_evidence_supplies_context_capacity_for_a_bound_turn(self):
+        manifest = self.bound_claude_session()
+        self.write_statusline(self.statusline())
+
+        result = self.collect(manifest)
+
+        observations = result["task_usage"]["context_snapshots"]
+        self.assertEqual(len(observations), 1)
+        observed = observations[0]
+        self.assertEqual(observed["host"], "claude-code")
+        self.assertEqual(observed["turn_id"], TURN)
+        self.assertEqual(observed["population"], "task-context-observation")
+        self.assertEqual(observed["usage_timestamp"], at(5))
+        self.assertEqual(observed["source_line"], 1)
+        self.assertEqual(observed["model_context_window"], 1_000)
+        self.assertEqual(observed["last_input_tokens"], 100)
+        self.assertEqual(observed["last_total_tokens"], 110)
+        self.assertEqual(observed["input_capacity_percent"], 10)
+        self.assertEqual(observed["total_capacity_percent"], 11)
+        self.assertEqual(observed["context_semantics"], "latest-request-usage")
+        self.assertEqual(observed["context_unavailable"], {})
+        self.assertEqual(result["coverage"]["source_gaps"], [])
+
+    def test_claude_statusline_evidence_never_changes_the_attributed_response_usage(self):
+        manifest = self.bound_claude_session()
+        self.write_statusline(self.statusline())
+
+        result = self.collect(manifest)
+
+        self.assertEqual(result["task_usage"]["totals"]["total_tokens"], 110)
+        self.assertEqual(result["coverage"]["response_count"], 1)
+        response = result["task_usage"]["responses"][0]
+        self.assertIsNone(response["model_context_window"])
+        self.assertEqual(response["context_semantics"], "unavailable")
+
+    def test_claude_statusline_evidence_reports_a_missing_capacity_without_dropping_the_observation(self):
+        manifest = self.bound_claude_session()
+        payload = self.statusline()
+        del payload["context_window"]["context_window_size"]
+        self.write_statusline(payload)
+
+        result = self.collect(manifest)
+
+        observed = result["task_usage"]["context_snapshots"][0]
+        self.assertIsNone(observed["model_context_window"])
+        self.assertEqual(observed["last_total_tokens"], 110)
+        self.assertEqual(observed["context_unavailable"]["model_context_window"],
+                         "missing_or_nonpositive_context_window")
+        self.assertIsNone(observed["total_capacity_percent"])
+
+    def test_claude_statusline_evidence_without_an_observation_instant_is_a_reported_gap(self):
+        manifest = self.bound_claude_session()
+        payload = self.statusline()
+        del payload["agent_task_observed_at"]
+        self.write_statusline(payload)
+
+        result = self.collect(manifest)
+
+        self.assertEqual(result["task_usage"]["context_snapshots"], [])
+        self.assertEqual([(gap["host"], gap["thread_id"], gap["reason"], gap["observed_at"])
+                          for gap in result["coverage"]["source_gaps"]],
+                         [("claude-code", ROOT, "statusline_observation_time_unavailable", None)])
+
+    def test_claude_statusline_evidence_from_another_session_is_never_attributed(self):
+        manifest = self.bound_claude_session()
+        self.write_statusline(self.statusline(session=OTHER), session=ROOT)
+
+        result = self.collect(manifest)
+
+        self.assertEqual(result["task_usage"]["context_snapshots"], [])
+        self.assertEqual([gap["reason"] for gap in result["coverage"]["source_gaps"]],
+                         ["statusline_evidence_identity_mismatch"])
+
+    def test_claude_statusline_evidence_for_an_unknown_prompt_is_a_reported_gap(self):
+        manifest = self.bound_claude_session()
+        self.write_statusline(self.statusline(prompt=OTHER_TURN))
+
+        result = self.collect(manifest)
+
+        self.assertEqual(result["task_usage"]["context_snapshots"], [])
+        self.assertEqual([gap["reason"] for gap in result["coverage"]["source_gaps"]],
+                         ["statusline_turn_unresolved"])
+
+    def test_claude_statusline_evidence_for_a_reused_prompt_identity_is_a_reported_gap(self):
+        records = self.claude_records()
+        records[0]["promptId"] = PROMPT
+        records.append({"timestamp": at(6), "type": "user", "sessionId": ROOT, "uuid": OTHER_TURN,
+                        "parentUuid": "assistant-1", "promptId": PROMPT,
+                        "message": {"role": "user", "content": "and again"}})
+        self.export(records, "session.jsonl", "claude-code")
+        self.write_statusline(self.statusline())
+
+        result = self.collect(self.manifest(records[0], source_line=1, host="claude-code"))
+
+        self.assertEqual(result["task_usage"]["context_snapshots"], [])
+        self.assertEqual([gap["reason"] for gap in result["coverage"]["source_gaps"]],
+                         ["statusline_turn_ambiguous"])
+
+    def test_claude_statusline_evidence_cannot_admit_an_unbound_turn(self):
+        records = self.claude_records()
+        records[0]["promptId"] = PROMPT
+        records[0]["message"]["content"] = "please keep going"
+        self.export(records, "session.jsonl", "claude-code")
+        self.write_statusline(self.statusline())
+        manifest = self.manifest(records[0], source_line=1, host="claude-code")
+
+        with self.assertRaises(ValueError):
+            self.collect(manifest)
+
+    def test_claude_statusline_evidence_observed_outside_the_window_is_not_attributed(self):
+        manifest = self.bound_claude_session()
+        self.write_statusline(self.statusline(seconds=500))
+
+        result = self.collect(manifest)
+
+        self.assertEqual(result["task_usage"]["context_snapshots"], [])
+        self.assertEqual(result["coverage"]["source_gaps"], [])
+
+    def test_claude_statusline_evidence_with_disagreeing_request_usage_fails_closed(self):
+        manifest = self.bound_claude_session()
+        cases = {
+            "input_total": {"total_input_tokens": 101},
+            "output_total": {"total_output_tokens": 11},
+            "unusable_component": {"current_usage": {"input_tokens": -1}},
+            "absent_request_usage": {"current_usage": None},
+            "unusable_window": {"context_window": None},
+        }
+        for name, change in cases.items():
+            payload = self.statusline()
+            if "context_window" in change:
+                payload["context_window"] = change["context_window"]
+            else:
+                payload["context_window"].update(change)
+            self.write_statusline(payload)
+            with self.subTest(case=name), self.assertRaises(ValueError):
+                self.collect(manifest)
+
+    def test_claude_statusline_evidence_that_does_not_parse_is_a_reported_gap(self):
+        manifest = self.bound_claude_session()
+        directory = self.runtime / ROOT
+        directory.mkdir(parents=True)
+        (directory / f"{PROMPT}.json").write_text("{not json", encoding="utf-8")
+
+        result = self.collect(manifest)
+
+        self.assertEqual(result["task_usage"]["context_snapshots"], [])
+        self.assertEqual([gap["reason"] for gap in result["coverage"]["source_gaps"]],
+                         ["statusline_evidence_unreadable"])
+
+    def test_claude_statusline_evidence_is_only_read_when_the_operator_supplies_the_root(self):
+        manifest = self.bound_claude_session()
+        self.write_statusline(self.statusline())
+
+        result = self.collector.collect(manifest, codex_roots=(self.codex,), claude_roots=(self.claude,))
+
+        self.assertEqual(result["task_usage"]["context_snapshots"], [])
+        self.assertEqual(result["task_usage"]["totals"]["total_tokens"], 110)
 
     def test_cli_emits_metadata_without_private_source_paths_or_prompt_text(self):
         records = self.root_records()

@@ -6,7 +6,7 @@
 supplied checks, then automatically processes its saved requirements within the caller's authorized
 scope. TASK, PROMPT, INTENT, and arbitrary input labels follow the same procedure.
 
-The current set contains:
+The native plugin on main contains five skills.
 
 - [`agent-task`](agent-task/SKILL.md): initialize, specify, plan, ticket, and ship a task through
   the agent-tasks lifecycle, or run those phases continuously.
@@ -15,6 +15,43 @@ The current set contains:
 - [`open-edit-close-execute`](open-edit-close-execute/SKILL.md): edit an existing input in a waiting
   editor and automatically process its saved requirements after caller-supplied checks, within
   the caller's authorized scope and without requiring a lifecycle or Jira.
+- [`doc-storage`](doc-storage/SKILL.md) archives selected documents, logs and assets and verifies
+  the stored bytes and modes.
+- [`profile-manager`](profile-manager/SKILL.md) manages the private profiles that select a store.
+
+## Document storage
+
+Install both complete folders side by side. The native plugin includes both as of `0.2.40`. For a
+per-skill Codex install, run both commands and start a new session.
+
+```bash
+npx skills add orenlion1/agent-tasks@0.2.44 --skill profile-manager --global --agent codex --yes --copy
+npx skills add orenlion1/agent-tasks@0.2.44 --skill doc-storage --global --agent codex --yes --copy
+```
+
+Confirm that the new session lists both skills. Release `0.2.39` still uses `external-docs`.
+The new helper leaves `~/.config/agent-task/external-docs.json` untouched and never reads it.
+To reuse a destination, explicitly set its full URL in the chosen profile. Existing snapshots
+stay where they are.
+
+1. Check the host schema with Profile Manager. Here [profile-manager.json](../profile-manager.json)
+   selects the [task template](agent-task/assets/TASK.md). In other repositories, include
+   ``- Document storage: `<GitHub or Bitbucket repository URL or file URI>` `` in the
+   `## Resources` section of the [selected host template](profile-manager/references/profile-store.md#receiving-repository-configuration).
+2. Ask Profile Manager to set `DOCUMENT_STORAGE` in a named profile. Use a credential-free
+   GitHub or Bitbucket Cloud repository URL, or a file URI such as `file:///Volumes/TeamArchive`
+   for an existing directory outside Git worktrees. Preview the change, check the effective
+   value, and keep [.env and .settings](profile-manager/references/split-settings.md) private
+   and ignored. Configuration alone transfers nothing.
+3. Request a snapshot with the profile, exact saved files, linked assets and stable task name.
+   Follow the [storage procedure](doc-storage/references/storage.md). For example, archiving
+   `docs/tasks/TASK-demo.md` from `service` under `2026-12-14-demo` creates
+   `service/2026-12-14-demo/docs/tasks/TASK-demo.md`. Include `--slug demo` only when the parent
+   log, child logs and log assets are in scope. Keep working files and private history local.
+4. Verify hashes and modes at the destination. Repository archives use a separate checkout
+   and protected pull request. Follow the [Agent Tasks merge rules](agent-task/references/shipping.md)
+   and verify the merged revision. Report source and archive outcomes separately.
+   Page publication requires its own request.
 
 ## Native plugin installations
 
@@ -27,7 +64,7 @@ The native `plugin/` distribution contains the allowlisted runtime files and ski
 evaluations, maintenance skills and user-owned `workflow-artifact-naming.json` are excluded.
 Generated local reference/helper snapshots let `agent-task` work without its sibling skill.
 
-Release `0.2.36` packages these three skills. Historical release `0.2.35` packages `agent-task`,
+Release `0.2.44` packages all five skills. Historical `0.2.36` packages the lifecycle, naming and input-editor skills. Historical release `0.2.35` packages `agent-task`,
 `workflow-artifact-naming`, and the earlier `task-open-edit-close`; it does not contain
 `open-edit-close-execute`. Historical tag `0.2.34` packages `agent-task` and
 `workflow-artifact-naming`; `0.2.30` contains only `agent-task`. After refreshing a cached install,
@@ -56,9 +93,9 @@ codex plugin remove agent-tasks@agent-tasks
 **Historical evidence:** Codex CLI 0.153.4 was exercised with an isolated `CODEX_HOME`: it added the repository as a local
 marketplace, installed `agent-tasks@agent-tasks`, reported version `0.2.0`, and exposed the packaged
 `skills/agent-task/SKILL.md`. Start a new session before checking `/skills`.
-Current validation uses Codex CLI 0.162.1; installed contents, qualified catalog entries and
-concrete naming behavior are recorded separately in the
-[validation report](../docs/reports/VALIDATION-workflow-artifact-naming.md).
+On 2026-10-12, Codex CLI 0.162.1 was validated against plugin version `0.2.30`: install, removal and
+reinstall succeeded, the installed files matched the source, and the catalog exposed
+`agent-tasks:agent-task` and `agent-tasks:workflow-artifact-naming`. No model was invoked.
 
 Codex catalog file locations may use a short skill-root alias. Form the path by concatenating the
 expanded alias root with the entire listed suffix verbatim. Because both the marketplace and plugin
@@ -82,9 +119,9 @@ claude plugin uninstall agent-tasks@agent-tasks
 
 **Historical evidence:** Claude Code 2.1.263 was exercised with an isolated `CLAUDE_CONFIG_DIR`:
 marketplace add, user-scope install and JSON read-back succeeded at version `0.2.0`.
-Current validation uses Claude Code 2.1.296; see the
-[validation report](../docs/reports/VALIDATION-workflow-artifact-naming.md) for component inventory,
-runtime parity and any observed gaps. In a new native-plugin session, use
+On 2026-10-12, Claude Code 2.1.296 was validated against plugin version `0.2.30`: install, uninstall
+and reinstall succeeded, the installed files matched the source, and `plugin details` listed
+`agent-task` and `workflow-artifact-naming`. In a new native-plugin session, use
 `/agent-tasks:agent-task`, `/agent-tasks:workflow-artifact-naming`, or
 `/agent-tasks:open-edit-close-execute`.
 
@@ -107,8 +144,8 @@ These [plugin commands](https://opencode.ai/v2/docs/plugins#manage) require V2's
 did not expose that V2 skill-registration API; the supported stable fallback is the per-skill `npx skills` route in
 [Install in OpenCode](#install-in-opencode). V2 package checks used a mocked host contract
 and an isolated packed-package load. Treat package checks and actual host discovery as separate
-evidence; current CLI validation is reported in the
-[validation report](../docs/reports/VALIDATION-workflow-artifact-naming.md).
+evidence. On 2026-10-12, `@opencode/cli` 2.0.27 installed plugin version `0.2.30` from a pinned Git
+revision and discovered both skills it then packaged; no model was invoked.
 
 ## Install in Codex
 
@@ -209,7 +246,7 @@ The output should show each selected skill for OpenCode.
 
 ## Copy or use open-edit-close-execute
 
-Pin to `0.2.36`, or install from `main` or a verified containing commit, choosing the required host.
+Pin to `0.2.44`, or install from `main` or a verified containing commit, choosing the required host.
 Historical release `0.2.35` contains `task-open-edit-close`, not `open-edit-close-execute`:
 
 ```bash
@@ -265,8 +302,8 @@ discovery directory, for example `.agents/skills/workflow-artifact-naming/`. Its
 collisions and target policies first. For an owned update, compare the existing runtime manifest
 before replacing only that copied skill. Record upstream revision/version with the adoption and
 re-read the copied files, internal references, host discovery and concrete helper results.
-The named a separate repository adoption and repeatability evidence is in the
-[validation report](../docs/reports/VALIDATION-workflow-artifact-naming.md).
+On 2026-10-12, a local copy of the four `0.2.30` runtime files into a separate repository matched the
+source, and repeating the copy changed nothing.
 
 Optional `workflow-artifact-naming.json` belongs at the target repository root, outside every
 installed/copied skill. Create/edit it only when configuration changes are requested:
@@ -339,17 +376,18 @@ Append a Git tag to the repository source when you need a deterministic release 
 current default branch:
 
 ```bash
-npx skills add orenlion1/agent-tasks@0.2.36 --skill agent-task --global --agent claude-code --yes
-npx skills add orenlion1/agent-tasks@0.2.36 --skill workflow-artifact-naming --global --agent claude-code --yes --copy
-npx skills add orenlion1/agent-tasks@0.2.36 --skill open-edit-close-execute --global --agent claude-code --yes --copy
+npx skills add orenlion1/agent-tasks@0.2.44 --skill agent-task --global --agent claude-code --yes
+npx skills add orenlion1/agent-tasks@0.2.44 --skill workflow-artifact-naming --global --agent claude-code --yes --copy
+npx skills add orenlion1/agent-tasks@0.2.44 --skill open-edit-close-execute --global --agent claude-code --yes --copy
 ```
 
-Each installed skill's `SKILL.md` frontmatter carries `version: "0.2.36"`. Confirm the
-version by reading that file at the installed path reported by `npx skills list`. The repository's
+The `agent-task` frontmatter carries `version: "0.2.44"`. On main, the other four skills
+keep their upstream metadata under [the Workflow Skills lock](../policy/skill-sync/workflow-skills.json).
+Confirm the lifecycle version by reading its `SKILL.md` at the installed path reported by `npx skills list`. The repository's
 [`VERSIONING.md`](../VERSIONING.md) explains tag validation, the release gate, and which other host
 installers can or cannot pin a ref.
 Historical `0.2.35` includes `agent-task`, `workflow-artifact-naming`, and `task-open-edit-close`.
-Install `open-edit-close-execute` from `@0.2.36`, `@main`, or a verified containing commit;
+Install `open-edit-close-execute` from `@0.2.44`, `@main`, or a verified containing commit;
 the renamed skill is absent from `0.2.35`. Historical `0.2.34` lacks the editor
 skill, and the earlier `0.2.30` tag also lacks `workflow-artifact-naming`.
 Confirm the selected tag and installed contents rather than inferring release identity from metadata.
@@ -411,9 +449,8 @@ reinstalled skill is not in a running session's catalog until the agent refreshe
 **Historical evidence:** the local-copy path and content comparison were exercised with `skills` CLI 1.5.25 against the
 `codex` target on macOS. The same commands are documented for the other agents but were not
 separately exercised.
-Current CLI/host and portable-copy validation is recorded in the
-[validation report](../docs/reports/VALIDATION-workflow-artifact-naming.md); historical receipts do
-not establish the current three-skill install.
+The 2026-10-12 host and portable-copy validation covered plugin version `0.2.30`; historical receipts
+do not establish the current three-skill install.
 
 ## Uninstall
 
@@ -449,6 +486,11 @@ Each routing request names only the task, current phase, required outcome, artif
 phase-specific boundary. It does not paste upstream workflow instructions or ask the router to
 re-decide Agent Tasks authority. `build-all` issues a fresh request at each phase boundary instead
 of carrying a stale routing decision forward.
+
+Before accepting a new or resumed specification or plan, apply the
+[visualization gate](agent-task/references/visualization-gate.md). For example, a retrying
+checkout needs a diagram showing what the customer sees after a timeout and how recovery
+is verified. A wording-only change can record why no diagram is needed.
 
 ## Configure Prerequisites
 
@@ -760,7 +802,7 @@ Run the same complete report independently on an existing log or matching task:
 
 ```text
 Use $agent-task in timing-analysis mode for logs/LOG-simplify-modes.md
-Use $agent-task in timing-analysis mode for docs/tasks/TASK-simplify-modes.md
+Use $agent-task in timing-analysis mode for docs/tasks/TASK-scheduled-maintenance.md
 ```
 
 Standalone needs no specification, plan, Jira inventory, or completed delivery. It grants local
@@ -929,3 +971,51 @@ final SHA-256 manifests of the exact repository inputs staged or executed by the
   distinguishes Rovo Dev's local client behavior and MCP connections.
 - [Use Rovo Dev in the IDE](https://support.atlassian.com/rovo/docs/use-rovo-dev-in-the-ide/)
   documents `~/.rovodev/mcp.json` as the MCP configuration path.
+
+## Checking requirement coverage
+
+Read the task and current sources, including guidance added after planning. Keep a
+versioned list of acceptance IDs for each source independently of the generated spec.
+Run the [offline validator](agent-task/scripts/validate_traceability.py) from the
+repository root. Its help describes the tables and the JSON input for ticket checks.
+
+Follow requirements in linked sections before drafting criteria. Include the full
+rendered HTML for each reviewed section in a private JSON snapshot, even for a
+single source. For Markdown, export the rendered links, including reference links.
+Use one stable name per section and one ID per obligation. This example links a
+test plan to a required failure case in the same document.
+
+```json
+{
+  "roots": ["plan@14"],
+  "sections": {
+    "plan@14": {
+      "url": "https://example.org/tests#plan",
+      "html": "Run the browser suite and include <a href='#cases'>candidate cases</a>."
+    },
+    "cases@14": {
+      "url": "https://example.org/tests#cases",
+      "html": "Deny storage before load and during refresh. <a href='/api'>API guide</a>",
+      "context": {"/api": "API syntax only. The test conditions are specified here."}
+    }
+  }
+}
+```
+
+Record the review file's SHA-256 as `Review SHA-256: HEX` under
+`## Requirement coverage` before the table. Re-export from current inputs on
+reuse. For older specs without a review, reconcile the spec before planning.
+Review any changed links or text before refreshing digests. A missing required
+source blocks the review. Never classify it as context just to pass the check.
+
+```sh
+python3 skills/agent-task/scripts/validate_traceability.py --help
+python3 skills/agent-task/scripts/validate_traceability.py --spec "$spec" \
+  --review "$review" --source plan@14=AC-01 --source cases@14=AC-02,AC-03
+```
+
+For planning, repeat with `--plan "$plan"`. A changed spec invalidates the previous
+verification map until you review tests and dependencies and update the digest.
+Use `--candidate` with proposed descriptions before authorized sync and `--readback`
+with freshly retrieved Jira descriptions afterward. Check the meaning of the source
+and the test yourself. Matching IDs alone cannot establish that a test proves the outcome.

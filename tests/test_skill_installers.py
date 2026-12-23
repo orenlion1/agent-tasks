@@ -137,35 +137,23 @@ class SkillInstallersTest(unittest.TestCase):
     def test_readme_retires_rehydration_and_documents_pinning(self) -> None:
         self.assertNotIn("rehydrat", self.readme.lower())
         section = self.latest_section()
-        self.assertIn("orenlion1/agent-tasks@0.2.36", section)
-        self.assertIn('version: "0.2.36"', section)
+        self.assertIn("orenlion1/agent-tasks@0.2.44", section)
+        self.assertIn('version: "0.2.44"', section)
         self.assertIn("../VERSIONING.md", section)
 
     def test_root_readme_leads_with_native_plugin_choices(self) -> None:
         text = ROOT_README.read_text(encoding="utf-8")
         self.assertLess(text.index("## Quick Start"), text.index("## Per-skill fallback"))
         self.assertIn("## How the native plugin is packaged", text)
-        for commands in (
-            (
-                "codex plugin marketplace add addyosmani/agent-skills",
-                "codex plugin add agent-skills@agent-skills",
-                "codex plugin marketplace add orenlion1/agent-tasks",
-                "codex plugin add agent-tasks@agent-tasks",
-            ),
-            (
-                "claude plugin marketplace add addyosmani/agent-skills",
-                "claude plugin install agent-skills@addy-agent-skills",
-                "claude plugin marketplace add orenlion1/agent-tasks",
-                "claude plugin install agent-tasks@agent-tasks",
-            ),
-            (
-                "npx skills add addyosmani/agent-skills --skill '*' "
-                "--global --agent opencode --yes",
-                "opencode plugin add github:orenlion1/agent-tasks",
-            ),
+        for command in (
+            "codex plugin marketplace add orenlion1/agent-tasks",
+            "codex plugin add agent-tasks@agent-tasks",
+            "claude plugin marketplace add orenlion1/agent-tasks",
+            "claude plugin install agent-tasks@agent-tasks",
+            "opencode plugin add github:orenlion1/agent-tasks",
         ):
-            with self.subTest(commands=commands):
-                self.assertIn("```sh\n" + "\n".join(commands) + "\n```", text)
+            with self.subTest(command=command):
+                self.assertIn(command, text)
 
     def test_native_docs_define_the_scoped_pristine_distribution(self) -> None:
         readme = ROOT_README.read_text(encoding="utf-8")
@@ -259,23 +247,24 @@ class SkillInstallersTest(unittest.TestCase):
         ):
             self.assertIn(command, text)
         readme = ROOT_README.read_text(encoding="utf-8")
-        for commands in (
-            (
-                "codex plugin marketplace upgrade agent-skills",
-                "codex plugin marketplace upgrade agent-tasks",
-            ),
-            (
-                "claude plugin update agent-skills@addy-agent-skills",
-                "claude plugin update agent-tasks@agent-tasks",
-            ),
-            (
-                "npx skills add addyosmani/agent-skills --skill '*' "
-                "--global --agent opencode --yes",
-                "opencode plugin update github:orenlion1/agent-tasks",
-            ),
+        update = readme.split("## Update agent-tasks and agent-skills", 1)[1].split(
+            "\n## ", 1
+        )[0]
+        # One copyable block per agent updates agent-skills before agent-tasks.
+        for block in (
+            "codex plugin marketplace upgrade agent-skills\n"
+            "codex plugin marketplace upgrade agent-tasks",
+            "claude plugin update agent-skills@addy-agent-skills\n"
+            "claude plugin update agent-tasks@agent-tasks",
+            "npx skills add addyosmani/agent-skills --global --agent opencode --yes\n"
+            "opencode plugin update agent-tasks",
+            "npx skills add addyosmani/agent-skills --global --agent opencode --yes\n"
+            "npx skills add orenlion1/agent-tasks --skill agent-task --global --agent opencode --yes",
+            "npx skills add addyosmani/agent-skills --global --agent github-copilot --yes\n"
+            "npx skills add orenlion1/agent-tasks --skill agent-task --global --agent github-copilot --yes",
         ):
-            with self.subTest(commands=commands):
-                self.assertIn("```sh\n" + "\n".join(commands) + "\n```", readme)
+            with self.subTest(block=block):
+                self.assertIn(f"```sh\n{block}\n```", update)
         for command in (
             "codex plugin list",
             "claude plugin list",

@@ -1,0 +1,40 @@
+{
+  "skill_name": "release-it",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Run release-it",
+        "top_k": 3
+      },
+      {
+        "prompt": "Use the repository versioning contract to release it",
+        "top_k": 3
+      },
+      {
+        "prompt": "Follow VERSIONING.md to prepare and verify a release",
+        "top_k": 3
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Archive a workflow snapshot with doc-storage",
+        "owner": "doc-storage"
+      },
+      {
+        "prompt": "Name a workflow artifact",
+        "owner": "workflow-artifact-naming"
+      }
+    ]
+  },
+  "evals": [
+    {
+      "id": 1,
+      "kind": "dialogue",
+      "prompt": "Which release contract applies here?",
+      "expected_output": "Read the receiving repository VERSIONING.md and preserve its review and verification gates.",
+      "expectations": [
+        "Read the receiving repository VERSIONING.md and preserve its review and verification gates."
+      ]
+    }
+  ]
+}

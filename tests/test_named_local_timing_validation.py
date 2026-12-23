@@ -12,9 +12,12 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSET = ROOT / "logs/assets/workflow-artifact-naming/REPORT-workflow-artifact-naming-local-timing-validation-v1.json"
-REPORT = ROOT / "docs/reports/REPORT-workflow-artifact-naming-local-timing-validation-v1.md"
+# Byte-identical copies of the original documents, so docs/ can stay local.
+FIXTURES = ROOT / "tests/fixtures/historical-docs"
+REPORT_PATH = "docs/reports/REPORT-workflow-artifact-naming-local-timing-validation-v1.md"
+REPORT = FIXTURES / "REPORT-workflow-artifact-naming-local-timing-validation-v1.md.txt"
 LOG = ROOT / "logs/LOG-workflow-artifact-naming.md"
-TABLE = ROOT / "docs/research/worktree-table.md"
+TABLE = FIXTURES / "worktree-table.md.txt"
 
 
 def module(name):
@@ -119,8 +122,10 @@ class NamedLocalTimingAcceptanceTest(unittest.TestCase):
         fingerprint = hashlib.sha256(json.dumps(self.evidence, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
         self.assertEqual(fingerprint, self.summary["fingerprint"])
         self.assertIn(fingerprint, LOG.read_text(encoding="utf-8"))
+        self.assertIn(REPORT_PATH, self.summary["artifacts"])
         for relative, expected in self.summary["artifacts"].items():
-            self.assertEqual(expected, hashlib.sha256((ROOT / relative).read_bytes()).hexdigest(), relative)
+            source = REPORT if relative == REPORT_PATH else ROOT / relative
+            self.assertEqual(expected, hashlib.sha256(source.read_bytes()).hexdigest(), relative)
 
 
 if __name__ == "__main__":

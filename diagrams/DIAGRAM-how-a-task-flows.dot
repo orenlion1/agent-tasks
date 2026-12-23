@@ -1,0 +1,86 @@
+// How a task flows: the four lifecycle modes, the artifact each one hands to the next, and the
+// agent-skills workflows the task logs record each one invoking. Blue is agent-tasks; green, headed
+// "agent-skills", is the separate agent-skills repository, reached through its
+// using-agent-skills router along dashed green "invokes" arrows. Colours here are the light
+// palette; scripts/render-diagrams.sh maps each one to its dark counterpart, so both
+// renditions share one layout. Notes: DIAGRAM-how-a-task-flows.md.
+digraph HowATaskFlows {
+  rankdir=TB; newrank=true; compound=true; bgcolor="#ffffff"; pad=0.25;
+  graph [fontname="Trebuchet MS", fontsize=14, fontcolor="#1f2328", nodesep=0.9, ranksep=0.5];
+  node [shape=plain, fontname="Trebuchet MS", fontsize=12, fontcolor="#1f2328"];
+  edge [color="#57606a", arrowsize=0.8, penwidth=1.4, fontname="Trebuchet MS", fontsize=11,
+        fontcolor="#006b4f"];
+
+  subgraph cluster_init {
+    label=<<B>1 · init</B>>; labeljust=l; style="rounded,filled"; fillcolor="#f6f8fa"; color="#8c959f"; margin=12;
+    init [label=<
+      <TABLE BORDER="1" COLOR="#0072b2" BGCOLOR="#e6f1fa" CELLBORDER="0" CELLSPACING="2" CELLPADDING="4" STYLE="ROUNDED" WIDTH="216">
+        <TR><TD ALIGN="LEFT">Records the request,<BR ALIGN="LEFT"/>identity and platform<BR ALIGN="LEFT"/></TD></TR>
+        <TR><TD ALIGN="LEFT" BGCOLOR="#ffffff" WIDTH="208"><FONT FACE="Menlo" POINT-SIZE="10.5">TASK-{slug}.md</FONT></TD></TR>
+      </TABLE>>];
+    init_skills [label=<
+      <TABLE BORDER="1" COLOR="#009e73" BGCOLOR="#e3f4ee" CELLBORDER="0" CELLSPACING="2" CELLPADDING="6" STYLE="ROUNDED" WIDTH="216" HEIGHT="204">
+        <TR><TD ALIGN="LEFT" VALIGN="TOP" BALIGN="LEFT"><FONT COLOR="#006b4f"><B>agent-skills</B> · only if you ask</FONT><BR ALIGN="LEFT"/>interview-me<BR ALIGN="LEFT"/></TD></TR>
+      </TABLE>>];
+    init -> init_skills [style=dashed, color="#009e73",
+      label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0"><TR><TD WIDTH="10"></TD><TD>invokes</TD></TR></TABLE>>];
+  }
+
+  subgraph cluster_spec {
+    label=<<B>2 · spec</B>>; labeljust=l; style="rounded,filled"; fillcolor="#f6f8fa"; color="#8c959f"; margin=12;
+    spec [label=<
+      <TABLE BORDER="1" COLOR="#0072b2" BGCOLOR="#e6f1fa" CELLBORDER="0" CELLSPACING="2" CELLPADDING="4" STYLE="ROUNDED" WIDTH="216">
+        <TR><TD ALIGN="LEFT">Defines behavior and<BR ALIGN="LEFT"/>acceptance criteria<BR ALIGN="LEFT"/></TD></TR>
+        <TR><TD ALIGN="LEFT" BGCOLOR="#ffffff" WIDTH="208"><FONT FACE="Menlo" POINT-SIZE="10.5">SPEC-{slug}.md</FONT></TD></TR>
+      </TABLE>>];
+    spec_skills [label=<
+      <TABLE BORDER="1" COLOR="#009e73" BGCOLOR="#e3f4ee" CELLBORDER="0" CELLSPACING="2" CELLPADDING="6" STYLE="ROUNDED" WIDTH="216" HEIGHT="204">
+        <TR><TD ALIGN="LEFT" VALIGN="TOP" BALIGN="LEFT"><FONT COLOR="#006b4f"><B>agent-skills</B></FONT><BR ALIGN="LEFT"/>spec-driven-development<BR ALIGN="LEFT"/> <BR ALIGN="LEFT"/><FONT COLOR="#57606a"><I>when the work needs it</I></FONT><BR ALIGN="LEFT"/>git-workflow-and-versioning<BR ALIGN="LEFT"/>api-and-interface-design<BR ALIGN="LEFT"/></TD></TR>
+      </TABLE>>];
+    spec -> spec_skills [style=dashed, color="#009e73",
+      label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0"><TR><TD WIDTH="10"></TD><TD>invokes</TD></TR></TABLE>>];
+  }
+
+  subgraph cluster_plan {
+    label=<<B>3 · plan</B>>; labeljust=l; style="rounded,filled"; fillcolor="#f6f8fa"; color="#8c959f"; margin=12;
+    plan [label=<
+      <TABLE BORDER="1" COLOR="#0072b2" BGCOLOR="#e6f1fa" CELLBORDER="0" CELLSPACING="2" CELLPADDING="4" STYLE="ROUNDED" WIDTH="216">
+        <TR><TD ALIGN="LEFT">Orders the work and<BR ALIGN="LEFT"/>syncs bug-tracking tickets<BR ALIGN="LEFT"/></TD></TR>
+        <TR><TD ALIGN="LEFT" BGCOLOR="#ffffff" WIDTH="208"><FONT FACE="Menlo" POINT-SIZE="10.5">PLAN-{slug}.md</FONT></TD></TR>
+      </TABLE>>];
+    plan_skills [label=<
+      <TABLE BORDER="1" COLOR="#009e73" BGCOLOR="#e3f4ee" CELLBORDER="0" CELLSPACING="2" CELLPADDING="6" STYLE="ROUNDED" WIDTH="216" HEIGHT="204">
+        <TR><TD ALIGN="LEFT" VALIGN="TOP" BALIGN="LEFT"><FONT COLOR="#006b4f"><B>agent-skills</B></FONT><BR ALIGN="LEFT"/>planning-and-task-breakdown<BR ALIGN="LEFT"/> <BR ALIGN="LEFT"/><FONT COLOR="#57606a"><I>when the work needs it</I></FONT><BR ALIGN="LEFT"/>spec-driven-development<BR ALIGN="LEFT"/></TD></TR>
+      </TABLE>>];
+    plan -> plan_skills [style=dashed, color="#009e73",
+      label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0"><TR><TD WIDTH="10"></TD><TD>invokes</TD></TR></TABLE>>];
+  }
+
+  subgraph cluster_ship {
+    label=<<B>4 · ship</B>>; labeljust=l; style="rounded,filled"; fillcolor="#f6f8fa"; color="#8c959f"; margin=12;
+    ship [label=<
+      <TABLE BORDER="1" COLOR="#0072b2" BGCOLOR="#e6f1fa" CELLBORDER="0" CELLSPACING="2" CELLPADDING="4" STYLE="ROUNDED" WIDTH="216">
+        <TR><TD ALIGN="LEFT">Completes tickets, merges,<BR ALIGN="LEFT"/>deploys and verifies live<BR ALIGN="LEFT"/></TD></TR>
+        <TR><TD ALIGN="LEFT" BGCOLOR="#ffffff" WIDTH="208"><FONT FACE="Menlo" POINT-SIZE="10.5">REPORT-{slug}.md</FONT></TD></TR>
+      </TABLE>>];
+    ship_skills [label=<
+      <TABLE BORDER="1" COLOR="#009e73" BGCOLOR="#e3f4ee" CELLBORDER="0" CELLSPACING="2" CELLPADDING="6" STYLE="ROUNDED" WIDTH="216" HEIGHT="204">
+        <TR><TD ALIGN="LEFT" VALIGN="TOP" BALIGN="LEFT"><FONT COLOR="#006b4f"><B>agent-skills</B></FONT><BR ALIGN="LEFT"/>incremental-implementation<BR ALIGN="LEFT"/>test-driven-development<BR ALIGN="LEFT"/>code-review-and-quality<BR ALIGN="LEFT"/>git-workflow-and-versioning<BR ALIGN="LEFT"/> <BR ALIGN="LEFT"/><FONT COLOR="#57606a"><I>when the work needs it</I></FONT><BR ALIGN="LEFT"/>documentation-and-adrs<BR ALIGN="LEFT"/>ci-cd-and-automation<BR ALIGN="LEFT"/>debugging-and-error-recovery<BR ALIGN="LEFT"/>source-driven-development<BR ALIGN="LEFT"/>code-simplification<BR ALIGN="LEFT"/>shipping-and-launch<BR ALIGN="LEFT"/></TD></TR>
+      </TABLE>>];
+    ship -> ship_skills [style=dashed, color="#009e73",
+      label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0"><TR><TD WIDTH="10"></TD><TD>invokes</TD></TR></TABLE>>];
+  }
+
+  closed [label=<
+    <TABLE BORDER="1" COLOR="#8c959f" BGCOLOR="#ffffff" CELLBORDER="0" CELLSPACING="2" CELLPADDING="5" STYLE="ROUNDED">
+      <TR><TD ALIGN="LEFT"><B>Task closed</B></TD></TR>
+      <TR><TD ALIGN="LEFT">with evidence you can audit</TD></TR>
+    </TABLE>>];
+
+  init -> spec;
+  spec -> plan;
+  plan -> ship;
+  ship -> closed [color="#0072b2"];
+  { rank=same; init; spec; plan; ship; closed; }
+  { rank=same; init_skills; spec_skills; plan_skills; ship_skills; }
+}

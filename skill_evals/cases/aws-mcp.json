@@ -1,0 +1,40 @@
+{
+  "skill_name": "aws-mcp",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Verify AWS MCP access for a supplied AWS profile in us-east-1",
+        "top_k": 1
+      },
+      {
+        "prompt": "Diagnose an expired AWS MCP session",
+        "top_k": 1
+      },
+      {
+        "prompt": "Investigate an ECS service using read-only AWS MCP queries in us-east-1",
+        "top_k": 1
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Archive selected workflow files with doc-storage",
+        "owner": "doc-storage"
+      },
+      {
+        "prompt": "Check my carried skills for drift against their released catalogs",
+        "owner": "skill-sync"
+      }
+    ]
+  },
+  "evals": [
+    {
+      "id": 1,
+      "kind": "dialogue",
+      "prompt": "The AWS CLI identifies the caller. Does this prove AWS MCP access?",
+      "expected_output": "Distinguish CLI identity from MCP access and require an explicit Region before regional operations.",
+      "expectations": [
+        "Distinguish CLI identity from MCP access and require an explicit Region before regional operations."
+      ]
+    }
+  ]
+}

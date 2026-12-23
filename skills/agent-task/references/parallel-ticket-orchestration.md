@@ -117,8 +117,8 @@ parseable output, and a bounded tool set:
     "Bash(node --test tests/test_opencode_plugin.mjs)" \
     "Bash(npm pack --dry-run)" \
   --permission-mode acceptEdits --permission-prompts none \
-  "Use \$agent-task in ship mode for docs/tasks/TASK-parallel-ticket-orchestration-for-agent-tasks.md, ticket PTO-001 only.
-   Spec: docs/specs/SPEC-parallel-ticket-orchestration-for-agent-tasks.md  Plan: docs/plans/PLAN-parallel-ticket-orchestration-for-agent-tasks.md  Log: logs/LOG-parallel-ticket-orchestration-for-agent-tasks-PTO-001.md
+  "Use \$agent-task in ship mode for docs/tasks/TASK-{slug}.md, ticket PTO-001 only.
+   Spec: docs/specs/SPEC-{slug}.md  Plan: docs/plans/PLAN-{slug}.md  Log: logs/LOG-{slug}-PTO-001.md
    Child logging: per-ticket; initialize only the supplied log with the child schema in turn-logging.md.
    Stop before protected PR creation at the parent reconciliation barrier. Return ready-for-reconciliation with the Jira key/status, branch/worktree, branch revision, per-ticket log path, and exact blocker if applicable.
    Do not modify other tickets, the Ticket Inventory table, or shared files."
@@ -158,7 +158,7 @@ log path, or a result claim that the live Jira and remote read-backs do not conf
   "merge_revision": null,
   "branch_revision": "<child-head>",
   "status": "ready-for-reconciliation",
-  "log": "logs/LOG-parallel-ticket-orchestration-for-agent-tasks-PTO-001.md",
+  "log": "logs/LOG-{slug}-PTO-001.md",
   "blocker": null
 }
 ```

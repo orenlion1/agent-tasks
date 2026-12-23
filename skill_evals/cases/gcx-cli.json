@@ -1,0 +1,40 @@
+{
+  "skill_name": "gcx-cli",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Verify Grafana connectivity with gcx-cli",
+        "top_k": 1
+      },
+      {
+        "prompt": "Refresh the official gcx skills for Codex",
+        "top_k": 1
+      },
+      {
+        "prompt": "Diagnose an expired Grafana context session using gcx",
+        "top_k": 1
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Archive selected workflow files with doc-storage",
+        "owner": "doc-storage"
+      },
+      {
+        "prompt": "Check my carried skills for drift against their released catalogs",
+        "owner": "skill-sync"
+      }
+    ]
+  },
+  "evals": [
+    {
+      "id": 1,
+      "kind": "dialogue",
+      "prompt": "Does a configured Grafana context prove a datasource query succeeded?",
+      "expected_output": "Separate configuration, authentication, API access and actual datasource query results.",
+      "expectations": [
+        "Separate configuration, authentication, API access and actual datasource query results."
+      ]
+    }
+  ]
+}

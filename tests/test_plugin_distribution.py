@@ -30,11 +30,13 @@ RUNTIME_SKILL_FILES = (
     "references/build-all.md",
     "references/completion-report.md",
     "references/shipping.md",
+    "references/skill-invocation-records.md",
     "references/initialization.md",
     "references/planning.md",
     "references/prerequisites.md",
     "references/open-edit-close-execute.md",
     "references/specification.md",
+    "references/visualization-gate.md",
     "references/ticket-statuses.md",
     "references/tickets.md",
     "references/parallel-ticket-orchestration.md",
@@ -43,6 +45,8 @@ RUNTIME_SKILL_FILES = (
     "scripts/resolve_task_names.sh",
     "scripts/resolve_artifact_names.py",
     "scripts/resolve_turn_runtime.py",
+    "scripts/record_skill_invocations.py",
+    "scripts/statusline_runtime_evidence.py",
     "scripts/collect_local_usage.py",
     "scripts/prepare_local_timing_analysis.py",
     "scripts/enrich_timing_sequence.py",
@@ -50,17 +54,20 @@ RUNTIME_SKILL_FILES = (
     "scripts/retrieve_agento11y_usage.py",
     "scripts/timing_presentation.py",
     "scripts/validate_timing_analysis.py",
+    "scripts/validate_traceability.py",
     "scripts/validate_completion_report.py",
     "scripts/resolve_completion_report_config.py",
     "scripts/resolve_timing_analysis_config.py",
 )
 ARTIFACT_RUNTIME_FILES = (
+    "LICENSE",
     "SKILL.md",
     "agents/openai.yaml",
     "references/workflow-artifact-naming.md",
     "scripts/resolve_artifact_names.py",
 )
 INPUT_EDITOR_RUNTIME_FILES = (
+    "LICENSE",
     "SKILL.md",
     "agents/openai.yaml",
     "references/open-edit-close-execute.md",
@@ -77,6 +84,19 @@ SNAPSHOTS.update({
     f"skills/agent-task/references/{name}": f"skills/open-edit-close-execute/references/{name}"
     for name in ("open-edit-close-execute.md", "prerequisites.md")
 })
+STORAGE_RUNTIME_FILES = {
+    "skills/doc-storage/LICENSE",
+    "skills/doc-storage/SKILL.md",
+    "skills/doc-storage/references/storage.md",
+    "skills/doc-storage/scripts/doc_storage.py",
+    "skills/profile-manager/LICENSE",
+    "skills/profile-manager/SKILL.md",
+    "skills/profile-manager/agents/openai.yaml",
+    "skills/profile-manager/references/profile-composition-example.md",
+    "skills/profile-manager/references/profile-store.md",
+    "skills/profile-manager/references/split-settings.md",
+    "skills/profile-manager/scripts/profile_env.py",
+}
 ALLOWED_FILES = {
     "LICENSE",
     ".claude-plugin/plugin.json",
@@ -84,6 +104,7 @@ ALLOWED_FILES = {
     *(f"skills/agent-task/{path}" for path in RUNTIME_SKILL_FILES),
     *(f"skills/workflow-artifact-naming/{path}" for path in ARTIFACT_RUNTIME_FILES),
     *(f"skills/open-edit-close-execute/{path}" for path in INPUT_EDITOR_RUNTIME_FILES),
+    *STORAGE_RUNTIME_FILES,
 }
 
 
@@ -195,6 +216,8 @@ class PluginDistributionTest(unittest.TestCase):
         self.assertFalse(any(path.endswith("workflow-artifact-naming.json") for path in files))
         self.assertFalse(any(path.startswith("skills/task-open-edit-close/") for path in files))
         self.assertNotIn("skills/agent-task/references/task-open-edit-close.md", files)
+        self.assertFalse(any(path.startswith("skills/external-docs/") for path in files))
+        self.assertNotIn("profile-manager.json", files)
 
     def test_distributed_runtime_helper_captures_originating_metadata(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -243,6 +266,7 @@ class PluginDistributionTest(unittest.TestCase):
             },
         }
 
+        pairs.update({path: path for path in STORAGE_RUNTIME_FILES})
         for destination, source in pairs.items():
             with self.subTest(path=destination):
                 self.assertEqual(

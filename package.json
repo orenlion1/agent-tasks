@@ -1,6 +1,6 @@
 {
   "name": "agent-tasks",
-  "version": "0.2.36",
+  "version": "0.2.44",
   "description": "A governed task lifecycle for agent-written software changes.",
   "license": "MIT",
   "exports": "./opencode-plugin.mjs",
@@ -12,13 +12,26 @@
     "skills/agent-task/references",
     "skills/agent-task/scripts/*.sh",
     "skills/agent-task/scripts/*.py",
+    "skills/workflow-artifact-naming/LICENSE",
     "skills/workflow-artifact-naming/SKILL.md",
     "skills/workflow-artifact-naming/agents/openai.yaml",
     "skills/workflow-artifact-naming/references/workflow-artifact-naming.md",
     "skills/workflow-artifact-naming/scripts/resolve_artifact_names.py",
+    "skills/open-edit-close-execute/LICENSE",
     "skills/open-edit-close-execute/SKILL.md",
     "skills/open-edit-close-execute/agents/openai.yaml",
     "skills/open-edit-close-execute/references/open-edit-close-execute.md",
-    "skills/open-edit-close-execute/references/prerequisites.md"
+    "skills/open-edit-close-execute/references/prerequisites.md",
+    "skills/doc-storage/LICENSE",
+    "skills/doc-storage/SKILL.md",
+    "skills/doc-storage/references/storage.md",
+    "skills/doc-storage/scripts/doc_storage.py",
+    "skills/profile-manager/LICENSE",
+    "skills/profile-manager/SKILL.md",
+    "skills/profile-manager/agents/openai.yaml",
+    "skills/profile-manager/references/profile-composition-example.md",
+    "skills/profile-manager/references/profile-store.md",
+    "skills/profile-manager/references/split-settings.md",
+    "skills/profile-manager/scripts/profile_env.py"
   ]
 }

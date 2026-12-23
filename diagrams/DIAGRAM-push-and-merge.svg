@@ -1,0 +1,91 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2741pt" height="523pt" viewBox="0.00 0.00 2741.00 523.00">
+<style>
+@media (prefers-color-scheme: dark) {
+  [fill="#006b4f"] { fill: #7fdcbc; }
+  [fill="#0072b2"] { fill: #56b4e9; }
+  [fill="#009e73"] { fill: #2fbf8f; }
+  [fill="#1f2328"] { fill: #e6edf3; }
+  [fill="#57606a"] { fill: #9198a1; }
+  [fill="#e3f4ee"] { fill: #0b2a21; }
+  [fill="#e6f1fa"] { fill: #0f2537; }
+  [fill="#f6f8fa"] { fill: #161b22; }
+  [fill="#ffffff"] { fill: #0d1117; }
+  [stroke="#0072b2"] { stroke: #56b4e9; }
+  [stroke="#009e73"] { stroke: #2fbf8f; }
+  [stroke="#57606a"] { stroke: #9198a1; }
+  [stroke="#8c959f"] { stroke: #6e7681; }
+}
+</style><g id="graph0" class="graph" transform="scale(2 2) rotate(0) translate(18 243.25)">
+<title>PushAndMerge</title>
+<polygon fill="#ffffff" stroke="none" points="-18,18 -18,-243.25 1352.5,-243.25 1352.5,18 -18,18" />
+<g id="clust1" class="cluster">
+<title>cluster_review</title>
+<path fill="#f6f8fa" stroke="#8c959f" d="M334,-8C334,-8 570,-8 570,-8 576,-8 582,-14 582,-20 582,-20 582,-205.25 582,-205.25 582,-211.25 576,-217.25 570,-217.25 570,-217.25 334,-217.25 334,-217.25 328,-217.25 322,-211.25 322,-205.25 322,-205.25 322,-20 322,-20 322,-14 328,-8 334,-8" />
+<text xml:space="preserve" text-anchor="start" x="330" y="-200.95" font-family="Trebuchet MS" font-weight="bold" font-size="14.00" fill="#1f2328">1 · Review</text>
+</g>
+<g id="clust2" class="cluster">
+<title>cluster_deliver</title>
+<path fill="#f6f8fa" stroke="#8c959f" d="M700,-8C700,-8 942,-8 942,-8 948,-8 954,-14 954,-20 954,-20 954,-205.25 954,-205.25 954,-211.25 948,-217.25 942,-217.25 942,-217.25 700,-217.25 700,-217.25 694,-217.25 688,-211.25 688,-205.25 688,-205.25 688,-20 688,-20 688,-14 694,-8 700,-8" />
+<text xml:space="preserve" text-anchor="start" x="696" y="-200.95" font-family="Trebuchet MS" font-weight="bold" font-size="14.00" fill="#1f2328">2 · Commit and merge</text>
+</g>
+
+<g id="node1" class="node">
+<title>request</title>
+<path fill="#e6f1fa" stroke="none" d="M12,-71C12,-71 192,-71 192,-71 198,-71 204,-77 204,-83 204,-83 204,-117 204,-117 204,-123 198,-129 192,-129 192,-129 12,-129 12,-129 6,-129 0,-123 0,-117 0,-117 0,-83 0,-83 0,-77 6,-71 12,-71" />
+<path fill="none" stroke="#0072b2" d="M12,-71C12,-71 192,-71 192,-71 198,-71 204,-77 204,-83 204,-83 204,-117 204,-117 204,-123 198,-129 192,-129 192,-129 12,-129 12,-129 6,-129 0,-123 0,-117 0,-117 0,-83 0,-83 0,-77 6,-71 12,-71" />
+<text xml:space="preserve" text-anchor="start" x="8" y="-110.6" font-family="Trebuchet MS" font-weight="bold" font-size="12.00" fill="#1f2328">ship · push and merge</text>
+<text xml:space="preserve" text-anchor="start" x="8" y="-82" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">via using-agent-skills</text>
+</g>
+
+<g id="node2" class="node">
+<title>review</title>
+<path fill="#e3f4ee" stroke="none" d="M346,-20C346,-20 558,-20 558,-20 564,-20 570,-26 570,-32 570,-32 570,-168 570,-168 570,-174 564,-180 558,-180 558,-180 346,-180 346,-180 340,-180 334,-174 334,-168 334,-168 334,-32 334,-32 334,-26 340,-20 346,-20" />
+<path fill="none" stroke="#009e73" d="M346,-20C346,-20 558,-20 558,-20 564,-20 570,-26 570,-32 570,-32 570,-168 570,-168 570,-174 564,-180 558,-180 558,-180 346,-180 346,-180 340,-180 334,-174 334,-168 334,-168 334,-32 334,-32 334,-26 340,-20 346,-20" />
+<text xml:space="preserve" text-anchor="start" x="341" y="-162.6" font-family="Trebuchet MS" font-weight="bold" font-size="12.00" fill="#006b4f">agent-skills</text>
+<text xml:space="preserve" text-anchor="start" x="404.75" y="-162.6" font-family="Trebuchet MS" font-size="12.00" fill="#006b4f"> · code-review-and-quality</text>
+<text xml:space="preserve" text-anchor="start" x="341" y="-136" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">correctness</text>
+<text xml:space="preserve" text-anchor="start" x="341" y="-111" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">readability</text>
+<text xml:space="preserve" text-anchor="start" x="341" y="-86" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">architecture</text>
+<text xml:space="preserve" text-anchor="start" x="341" y="-61" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">security</text>
+<text xml:space="preserve" text-anchor="start" x="341" y="-36" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">performance</text>
+</g>
+
+<g id="edge1" class="edge">
+<title>request-&gt;review</title>
+<path fill="none" stroke="#009e73" stroke-width="1.4" stroke-dasharray="5,2" d="M203.7,-100C237.63,-100 276.03,-100 312.33,-100" />
+<polygon fill="#009e73" stroke="#009e73" stroke-width="1.4" points="311.88,-102.8 319.88,-100 311.88,-97.2 311.88,-102.8" />
+<text xml:space="preserve" text-anchor="start" x="251" y="-112" font-family="Trebuchet MS" font-size="11.00" fill="#006b4f">invokes</text>
+</g>
+
+<g id="node3" class="node">
+<title>deliver</title>
+<path fill="#e3f4ee" stroke="none" d="M711.62,-20C711.62,-20 930.38,-20 930.38,-20 936.38,-20 942.38,-26 942.38,-32 942.38,-32 942.38,-168 942.38,-168 942.38,-174 936.38,-180 930.38,-180 930.38,-180 711.62,-180 711.62,-180 705.62,-180 699.62,-174 699.62,-168 699.62,-168 699.62,-32 699.62,-32 699.62,-26 705.62,-20 711.62,-20" />
+<path fill="none" stroke="#009e73" d="M711.62,-20C711.62,-20 930.38,-20 930.38,-20 936.38,-20 942.38,-26 942.38,-32 942.38,-32 942.38,-168 942.38,-168 942.38,-174 936.38,-180 930.38,-180 930.38,-180 711.62,-180 711.62,-180 705.62,-180 699.62,-174 699.62,-168 699.62,-168 699.62,-32 699.62,-32 699.62,-26 705.62,-20 711.62,-20" />
+<text xml:space="preserve" text-anchor="start" x="706.62" y="-162.6" font-family="Trebuchet MS" font-weight="bold" font-size="12.00" fill="#006b4f">agent-skills</text>
+<text xml:space="preserve" text-anchor="start" x="770.38" y="-162.6" font-family="Trebuchet MS" font-size="12.00" fill="#006b4f"> · git-workflow-and-versioning</text>
+<text xml:space="preserve" text-anchor="start" x="706.62" y="-136" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">atomic commits</text>
+<text xml:space="preserve" text-anchor="start" x="706.62" y="-111" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">pull request</text>
+</g>
+
+<g id="edge2" class="edge">
+<title>review-&gt;deliver</title>
+<path fill="none" stroke="#57606a" stroke-width="1.4" d="M582,-100C614.1,-100 646.21,-100 678.31,-100" />
+<polygon fill="#57606a" stroke="#57606a" stroke-width="1.4" points="677.88,-102.8 685.88,-100 677.88,-97.2 677.88,-102.8" />
+</g>
+
+<g id="node4" class="node">
+<title>merged</title>
+<path fill="#ffffff" stroke="none" d="M1213.5,-71C1213.5,-71 1322.5,-71 1322.5,-71 1328.5,-71 1334.5,-77 1334.5,-83 1334.5,-83 1334.5,-117 1334.5,-117 1334.5,-123 1328.5,-129 1322.5,-129 1322.5,-129 1213.5,-129 1213.5,-129 1207.5,-129 1201.5,-123 1201.5,-117 1201.5,-117 1201.5,-83 1201.5,-83 1201.5,-77 1207.5,-71 1213.5,-71" />
+<path fill="none" stroke="#8c959f" d="M1213.5,-71C1213.5,-71 1322.5,-71 1322.5,-71 1328.5,-71 1334.5,-77 1334.5,-83 1334.5,-83 1334.5,-117 1334.5,-117 1334.5,-123 1328.5,-129 1322.5,-129 1322.5,-129 1213.5,-129 1213.5,-129 1207.5,-129 1201.5,-123 1201.5,-117 1201.5,-117 1201.5,-83 1201.5,-83 1201.5,-77 1207.5,-71 1213.5,-71" />
+<text xml:space="preserve" text-anchor="start" x="1209.5" y="-110.6" font-family="Trebuchet MS" font-weight="bold" font-size="12.00" fill="#1f2328">Protected merge</text>
+<text xml:space="preserve" text-anchor="start" x="1209.5" y="-82" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">of the reviewed head</text>
+</g>
+
+<g id="edge3" class="edge">
+<title>deliver-&gt;merged</title>
+<path fill="none" stroke="#0072b2" stroke-width="1.4" d="M954,-100C1033.22,-100 1112.44,-100 1191.66,-100" />
+<polygon fill="#0072b2" stroke="#0072b2" stroke-width="1.4" points="1191.42,-102.8 1199.42,-100 1191.42,-97.2 1191.42,-102.8" />
+</g>
+</g>
+</svg>

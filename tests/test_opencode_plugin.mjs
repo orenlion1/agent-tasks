@@ -6,11 +6,11 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-test("package exposes the 0.2.36 OpenCode plugin entrypoint", () => {
+test("package exposes the 0.2.44 OpenCode plugin entrypoint", () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
 
   assert.equal(manifest.name, "agent-tasks");
-  assert.equal(manifest.version, "0.2.36");
+  assert.equal(manifest.version, "0.2.44");
   assert.equal(manifest.exports, "./opencode-plugin.mjs");
   assert.equal(manifest.dependencies, undefined);
 });
@@ -34,7 +34,7 @@ test("V2 adapter registers every canonical skill using the current Skill.Info pa
   });
 
   assert.deepEqual(registered.map(({ id }) => id), [
-    "agent-task", "workflow-artifact-naming", "open-edit-close-execute",
+    "agent-task", "workflow-artifact-naming", "open-edit-close-execute", "doc-storage", "profile-manager",
   ]);
   for (const skill of registered) {
     assert.equal(skill.name, skill.id);
@@ -43,6 +43,8 @@ test("V2 adapter registers every canonical skill using the current Skill.Info pa
     assert.match(skill.content, /^# /m);
     assert.doesNotMatch(skill.content, /^---$/m);
   }
+  assert.match(registered[3].description, /profile-backed document storage/);
+  assert.match(registered[4].description, /named resource profiles/);
   assert.match(registered[0].description, /agent-tasks workflow/);
   assert.match(registered[1].description, /TASK, SPEC, PLAN, REPORT, LOG/);
   assert.match(registered[2].description, /open task/);

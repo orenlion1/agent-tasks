@@ -1,0 +1,352 @@
+{
+  "catalog": "workflow-skills",
+  "commit": "1d293743b2ff82ffcb4467fc3fb0d966e762a1ad",
+  "files": {
+    "skills/aws-mcp/LICENSE": {
+      "mode": 420,
+      "sha256": "cfb86b7ebc73530bd9fc28b8ed971d0a2b2a3ddd316b547283726261ed774c35"
+    },
+    "skills/aws-mcp/SKILL.md": {
+      "mode": 420,
+      "sha256": "cb7045a9540d50d9786ce42a00b9104be699766da3a2fbab8c5f8f96c273d273"
+    },
+    "skills/aws-mcp/agents/openai.yaml": {
+      "mode": 420,
+      "sha256": "a1cd23cfe415c1d803f665ad93a23a65ff8273d5924f092ca9ce954b20204f64"
+    },
+    "skills/aws-mcp/references/investigation-evidence.md": {
+      "mode": 420,
+      "sha256": "851679e54ce3844f49e11cf3041ddc45340222984c8cbc7ea38f4ee637d5073e"
+    },
+    "skills/aws-mcp/references/mcp-connection-setup.md": {
+      "mode": 420,
+      "sha256": "8a03ad3fafc36b7f7bfcfe5a049641c8e048d6711e6c693b0102a5073b3e3c32"
+    },
+    "skills/aws-mcp/scripts/aws_mcp_explore.py": {
+      "mode": 420,
+      "sha256": "12ae66d1c763d5279563ee5de8704945d5aecde05b8f81edfd25a66fa51d7d07"
+    },
+    "skills/doc-storage/LICENSE": {
+      "mode": 420,
+      "sha256": "cfb86b7ebc73530bd9fc28b8ed971d0a2b2a3ddd316b547283726261ed774c35"
+    },
+    "skills/doc-storage/SKILL.md": {
+      "mode": 420,
+      "sha256": "fbeea49d763d089abfff1311364e454590a2e637afe30f0fe3aaae899301841d"
+    },
+    "skills/doc-storage/references/storage.md": {
+      "mode": 420,
+      "sha256": "75d7b0dc7b7180b7bba4851572f0da11fdbbd5fdf51f17c34cbce9f3340ed5b2"
+    },
+    "skills/doc-storage/scripts/doc_storage.py": {
+      "mode": 420,
+      "sha256": "73620c3ef7d2aea870d7fb3a14f361af2242f5ee31469e21dc24bb1405bf5e57"
+    },
+    "skills/gcx-cli/LICENSE": {
+      "mode": 420,
+      "sha256": "cfb86b7ebc73530bd9fc28b8ed971d0a2b2a3ddd316b547283726261ed774c35"
+    },
+    "skills/gcx-cli/SKILL.md": {
+      "mode": 420,
+      "sha256": "691cc53671ed897af089e89bbda6c21ec8abf5d89a64c088884b2c3975ec198e"
+    },
+    "skills/gcx-cli/agents/openai.yaml": {
+      "mode": 420,
+      "sha256": "3bbd88dadf90246d5101b1e1b04e140880da8f44c57cd3e951823289e215b999"
+    },
+    "skills/gcx-cli/references/install-and-skills.md": {
+      "mode": 420,
+      "sha256": "2640e3d125a4ce3574bd61a24ec168d1039268c66880956177f9fb33aea19101"
+    },
+    "skills/gcx-cli/references/query-mechanics.md": {
+      "mode": 420,
+      "sha256": "7ca9c71f2eb8dfe37b6c0adcf31123b5b95e663268ac0b25df1271a265b55256"
+    },
+    "skills/hydrate-task/LICENSE": {
+      "mode": 420,
+      "sha256": "cfb86b7ebc73530bd9fc28b8ed971d0a2b2a3ddd316b547283726261ed774c35"
+    },
+    "skills/hydrate-task/SKILL.md": {
+      "mode": 420,
+      "sha256": "546c092d28e66e84e038a5c37986d4b6e52705ce66c13206de7df6215479def3"
+    },
+    "skills/hydrate-task/references/endpoint-handoff.md": {
+      "mode": 420,
+      "sha256": "1655565c5564e18df03619e1b7f9692e11822e46768eefcc69c1af4257e4be98"
+    },
+    "skills/nexus-registry-auth/LICENSE": {
+      "mode": 420,
+      "sha256": "cfb86b7ebc73530bd9fc28b8ed971d0a2b2a3ddd316b547283726261ed774c35"
+    },
+    "skills/nexus-registry-auth/SKILL.md": {
+      "mode": 420,
+      "sha256": "0a8d900218ed5d0f5b3c0727a5608e229d8e6b89842242dc329dbd13f356f144"
+    },
+    "skills/nexus-registry-auth/scripts/nexus_auth.py": {
+      "mode": 420,
+      "sha256": "e563f32c75492f2c6a634f072a6c5091ba0221e81867ca7dad1e73552208ab77"
+    },
+    "skills/open-edit-close-execute/LICENSE": {
+      "mode": 420,
+      "sha256": "cfb86b7ebc73530bd9fc28b8ed971d0a2b2a3ddd316b547283726261ed774c35"
+    },
+    "skills/open-edit-close-execute/SKILL.md": {
+      "mode": 420,
+      "sha256": "039fc58fd49acd8c7fe3bdee6425c8c606271db1464c0aa23d3e0e47f83684d9"
+    },
+    "skills/open-edit-close-execute/agents/openai.yaml": {
+      "mode": 420,
+      "sha256": "5d440640caaaf5cb851782eb745cd5c1a51eec9259b924fa26792f206237f19f"
+    },
+    "skills/open-edit-close-execute/references/open-edit-close-execute.md": {
+      "mode": 420,
+      "sha256": "9a985757aa04aa4f60562a4004a95f16f9a91581b0fb4cd675e1bd598c697e93"
+    },
+    "skills/open-edit-close-execute/references/prerequisites.md": {
+      "mode": 420,
+      "sha256": "81c604c4c059d618a653645b6768fe48f12f0ad12fea9fe40ee4a836ddc1722b"
+    },
+    "skills/profile-manager/LICENSE": {
+      "mode": 420,
+      "sha256": "cfb86b7ebc73530bd9fc28b8ed971d0a2b2a3ddd316b547283726261ed774c35"
+    },
+    "skills/profile-manager/SKILL.md": {
+      "mode": 420,
+      "sha256": "9d1dc8045ecf041b19565bc89d24dfe9d298a61ea7019dd351e5e1b020e49baf"
+    },
+    "skills/profile-manager/agents/openai.yaml": {
+      "mode": 420,
+      "sha256": "17fbd20b706e75db4f1da50d9754d0e14e0558ffef6d6947298e855c71939fa0"
+    },
+    "skills/profile-manager/references/profile-composition-example.md": {
+      "mode": 420,
+      "sha256": "becd2dcb1c7620ebb6c6c15839d14dc4dd1a04659add0c8ee9f4c318b4518464"
+    },
+    "skills/profile-manager/references/profile-store.md": {
+      "mode": 420,
+      "sha256": "6ea32a0fc17303c551e00948903f53ba36d720853ba387c2f806224068d74c82"
+    },
+    "skills/profile-manager/references/split-settings.md": {
+      "mode": 420,
+      "sha256": "84a3fea13dde53b5deb91b27b7b475d642d56bd571cc1d9646a8408f53bac954"
+    },
+    "skills/profile-manager/scripts/profile_env.py": {
+      "mode": 420,
+      "sha256": "7799472d5a41f2d5b5e3de5eb14a0076651090a1ef059f7a76399cbd4ee9f669"
+    },
+    "skills/publish-it/LICENSE": {
+      "mode": 420,
+      "sha256": "cfb86b7ebc73530bd9fc28b8ed971d0a2b2a3ddd316b547283726261ed774c35"
+    },
+    "skills/publish-it/SKILL.md": {
+      "mode": 420,
+      "sha256": "8225a7ef8d172ebb8f651b0f5424bc1ec4f1ba638fb5a83c1df25f226d24bfeb"
+    },
+    "skills/publish-it/assets/timeline.css": {
+      "mode": 420,
+      "sha256": "c3cbdf27b0c1a10347c1f89b73917594d81fabc197c6a726b92f772e36daedfd"
+    },
+    "skills/publish-it/references/confluence-html-only.md": {
+      "mode": 420,
+      "sha256": "f8c10b280835afec58f1e45c96494a8e5a916064493eb58142a7e026f6907ccd"
+    },
+    "skills/publish-it/references/confluence-publication.md": {
+      "mode": 420,
+      "sha256": "3c20ff712a6585932bc36625a034cd0e790d1fd83326a6545fef303e3f75b4a7"
+    },
+    "skills/publish-it/references/grafana-pages-publication.md": {
+      "mode": 420,
+      "sha256": "ae8b76f6bbd8df220aee3f6ae471588774a687f28922ac015ef2d641a493d34b"
+    },
+    "skills/publish-it/references/graph-coverage.md": {
+      "mode": 420,
+      "sha256": "701b9ca04d971920956f723db9557b7262c401e25ec025d144b8501dedc77be6"
+    },
+    "skills/publish-it/references/html-packaging.md": {
+      "mode": 420,
+      "sha256": "f3d5b26cc52fefc7615ce49c056cee6cbb05d63f288c523a1a0ec34598462a41"
+    },
+    "skills/publish-it/references/pdf-anchoring.md": {
+      "mode": 420,
+      "sha256": "6423333e66d822cca10bf9906a153aaf3cf844d8aeecf5f46eb463af721b80d8"
+    },
+    "skills/publish-it/references/repository-publication.md": {
+      "mode": 420,
+      "sha256": "0739d0c645347640201bc9c408ad17f80fbcf6977056fb0cafefa61a2d0008c8"
+    },
+    "skills/publish-it/references/timelines.md": {
+      "mode": 420,
+      "sha256": "dbec4e512c7a9ca6de7c78951de483ca348a7c01e21db3e15c117daee14c87ef"
+    },
+    "skills/publish-it/scripts/check_graph_coverage.py": {
+      "mode": 420,
+      "sha256": "326f7e4b928b34ab8e07a2e556fcdeef7d11ee81357dc62dc8df14645bdddf12"
+    },
+    "skills/publish-it/scripts/check_reference_links.py": {
+      "mode": 420,
+      "sha256": "8176f17d581c1befca439d8b2db497c8d3719bbf6d031191ee18c795419beccb"
+    },
+    "skills/publish-it/scripts/confluence_figures.py": {
+      "mode": 420,
+      "sha256": "58d73fce1b0e4b3852cf23cf07f584bdea53f1d3f36a85a3d61979103b767170"
+    },
+    "skills/publish-it/scripts/package_confluence_html.py": {
+      "mode": 420,
+      "sha256": "21745f52d6c3bff88fd66b8a88b7dc709109ec4250ba1dde45e8b5ecefef19fa"
+    },
+    "skills/publish-it/scripts/render_anchored_pdf.py": {
+      "mode": 420,
+      "sha256": "5c235aa2116e6ce343e83538fadbb7870e6ccb144b2c8ac2c2b2886cb6d2b43a"
+    },
+    "skills/publish-it/scripts/requirements-markdown.txt": {
+      "mode": 420,
+      "sha256": "3942b602237b07832d4c4b26d268bd3cf5e2f3e4a2bf805995048bf673cec7c3"
+    },
+    "skills/publish-it/scripts/requirements.txt": {
+      "mode": 420,
+      "sha256": "3859193af23a07c1ef3a8ea67686c52cb6ba4bc40f0877c9d6e67ab99eddde47"
+    },
+    "skills/publish-it/scripts/validate_publication_source.py": {
+      "mode": 420,
+      "sha256": "68ca29ff518bd1bd1d2b9798a7f9fed98d9e09e4d3cd9daa1f4f38d1f834bbe7"
+    },
+    "skills/release-it/LICENSE": {
+      "mode": 420,
+      "sha256": "cfb86b7ebc73530bd9fc28b8ed971d0a2b2a3ddd316b547283726261ed774c35"
+    },
+    "skills/release-it/SKILL.md": {
+      "mode": 420,
+      "sha256": "29a43105260d8ce2348ae6d2419c221166912acb57064c4a809e0addebc36980"
+    },
+    "skills/release-it/references/delegated-tagging.md": {
+      "mode": 420,
+      "sha256": "6fa7c9eb396a699e8440c3d8e7ce3dcf2ac8d471598c10adf9d22e484b4f2634"
+    },
+    "skills/release-it/references/disclosure-checks.md": {
+      "mode": 420,
+      "sha256": "63dbe54b05068a9088836f5d1ed2a448bda18282b53fdc459dfcbb1566523eb7"
+    },
+    "skills/rovo-dev-mcp/LICENSE": {
+      "mode": 420,
+      "sha256": "cfb86b7ebc73530bd9fc28b8ed971d0a2b2a3ddd316b547283726261ed774c35"
+    },
+    "skills/rovo-dev-mcp/SKILL.md": {
+      "mode": 420,
+      "sha256": "230578576fc8fe4ff80ac9670cae3fa5acb127936706a2f227a4183152494008"
+    },
+    "skills/rovo-dev-mcp/agents/openai.yaml": {
+      "mode": 420,
+      "sha256": "8f8994b7624fc8c5e2aebecb6d8438f47af2c25f37cf6a933836f84de267c473"
+    },
+    "skills/rovo-dev-mcp/references/bitbucket-access.md": {
+      "mode": 420,
+      "sha256": "075d5da71924360d6e74946e23b3de077229e4b28d6e042cd54fc19cf18dae70"
+    },
+    "skills/rovo-dev-mcp/references/helper-and-handshake.md": {
+      "mode": 420,
+      "sha256": "61a8ccd2a2a143dd9c7d9555a6bf72010f42206fb36c65702e3d73438350c25d"
+    },
+    "skills/rovo-dev-mcp/scripts/rovo-bitbucket-mcp.mjs": {
+      "mode": 420,
+      "sha256": "ded2cbe0abf6562c06faeeb67c8921692f487398c41cd12a01bd8b0a58ed6a31"
+    },
+    "skills/slack-mcp/LICENSE": {
+      "mode": 420,
+      "sha256": "cfb86b7ebc73530bd9fc28b8ed971d0a2b2a3ddd316b547283726261ed774c35"
+    },
+    "skills/slack-mcp/SKILL.md": {
+      "mode": 420,
+      "sha256": "88b59cc9933c6cca5adeac926909ec326fde4c4191afeee0821af04d07834b91"
+    },
+    "skills/slack-mcp/agents/openai.yaml": {
+      "mode": 420,
+      "sha256": "9782bfde1756c164485d7dde836ef051187cef95cb402001f3f36802b1bc21c4"
+    },
+    "skills/token-usage/LICENSE": {
+      "mode": 420,
+      "sha256": "cfb86b7ebc73530bd9fc28b8ed971d0a2b2a3ddd316b547283726261ed774c35"
+    },
+    "skills/token-usage/SKILL.md": {
+      "mode": 420,
+      "sha256": "4dc4afa375b746bb2655c5bf9b98af4bbf7074d7330e8b164d4b61535d837db8"
+    },
+    "skills/token-usage/references/accounting-evidence.md": {
+      "mode": 420,
+      "sha256": "d9b05e3726dc5f82542b1ed4e10bcacb7e1b03664cc4d4f1dfba6c6146875d84"
+    },
+    "skills/token-usage/references/context-telemetry.md": {
+      "mode": 420,
+      "sha256": "0e045ea38b27c72208f92dbcc1f940434924c8fc31f37464a2af65dfbc71c1c9"
+    },
+    "skills/token-usage/scripts/collect_token_usage.py": {
+      "mode": 420,
+      "sha256": "14bfcb32b0f150652e9bf8665a7e53fc7daea4228341fd273bc676710f61a654"
+    },
+    "skills/token-usage/scripts/context_usage.py": {
+      "mode": 420,
+      "sha256": "f96562e9520fb30e0f6d888c82d265701474d970f9bcc69533fda1a9df41f5ef"
+    },
+    "skills/token-usage/scripts/record_accounting_cutoff.py": {
+      "mode": 420,
+      "sha256": "c0a6f968e03ddb6230bd1b87d0a11390e7add1856b76bb27cb11c16b32f36404"
+    },
+    "skills/token-usage/scripts/render_token_usage.py": {
+      "mode": 420,
+      "sha256": "b0cceb93558ef62257461bebafdcea759db3be6db7ea489a31864b8906d1b86d"
+    },
+    "skills/workflow-artifact-naming/LICENSE": {
+      "mode": 420,
+      "sha256": "cfb86b7ebc73530bd9fc28b8ed971d0a2b2a3ddd316b547283726261ed774c35"
+    },
+    "skills/workflow-artifact-naming/SKILL.md": {
+      "mode": 420,
+      "sha256": "baa9af4bc94e8821342de96b3f3e7becd8f6a10e3e5c8c53c36646b51511ddbc"
+    },
+    "skills/workflow-artifact-naming/agents/openai.yaml": {
+      "mode": 420,
+      "sha256": "c4242ccccfb2eeaf2df4c8353da805b7c3961a2506b317690e52e368cca82299"
+    },
+    "skills/workflow-artifact-naming/references/workflow-artifact-naming.md": {
+      "mode": 420,
+      "sha256": "cdd48aab757e3a94baf099f351d26685fce4dc87bac2f4ddc292b041b5e6231d"
+    },
+    "skills/workflow-artifact-naming/scripts/resolve_artifact_names.py": {
+      "mode": 493,
+      "sha256": "1ac76ec8edd4f364fc9b23627760e52a78d4ef1ecdfbc0b9088638c79d4e887e"
+    }
+  },
+  "local_adaptations": [],
+  "packages": [
+    "aws-mcp",
+    "doc-storage",
+    "gcx-cli",
+    "hydrate-task",
+    "nexus-registry-auth",
+    "open-edit-close-execute",
+    "profile-manager",
+    "publish-it",
+    "release-it",
+    "rovo-dev-mcp",
+    "slack-mcp",
+    "token-usage",
+    "workflow-artifact-naming"
+  ],
+  "roots": [
+    "aws-mcp",
+    "doc-storage",
+    "gcx-cli",
+    "hydrate-task",
+    "nexus-registry-auth",
+    "open-edit-close-execute",
+    "profile-manager",
+    "publish-it",
+    "release-it",
+    "rovo-dev-mcp",
+    "slack-mcp",
+    "token-usage",
+    "workflow-artifact-naming"
+  ],
+  "schema": "skill-sync-lock/v1",
+  "upstream": "https://github.com/orenlion1/workflow-skills",
+  "version": "0.1.30"
+}

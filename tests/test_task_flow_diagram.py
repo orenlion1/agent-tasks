@@ -7,7 +7,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "docs" / "diagrams" / "TASK-FLOW-DIAGRAM.md"
+SOURCE = ROOT / "diagrams" / "DIAGRAM-delivery-routing.md"
 
 
 class TaskFlowDiagramTest(unittest.TestCase):

@@ -6,31 +6,21 @@ Agent Skills makes the agent capable. **agent-tasks makes the work follow your s
 
 Route a defect or enhancement through durable artifacts, tickets, and resume evidence.
 
-[`agent-task`](skills/agent-task/SKILL.md) applies
-[`agent-skills`](https://github.com/addyosmani/agent-skills) workflows; customize prerequisites.
-Independent [`workflow-artifact-naming`](skills/workflow-artifact-naming/SKILL.md) places workflow documents/assets.
-[`open-edit-close-execute`](skills/open-edit-close-execute/SKILL.md) edits inputs and executes
-authorized requirements after editor/check completion.
-
-Supports Codex, Claude Code, GitHub Copilot, and OpenCode.
+[`agent-skills`](https://github.com/addyosmani/agent-skills) supplies the engineering workflows.
+[`agent-task`](skills/agent-task/SKILL.md) applies them per task; customize prerequisites.
+[`workflow-artifact-naming`](skills/workflow-artifact-naming/SKILL.md) places documents;
+[`open-edit-close-execute`](skills/open-edit-close-execute/SKILL.md) processes inputs after editor/check completion.
 
 ## How a task flows
 
-This diagram shows a simplified example of the task lifecycle.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/HOW-A-TASK-FLOWS-dark.png">
-  <img alt="agent-task lifecycle (init, spec, plan, ship) routing to agent-skills engineering workflows" src="docs/diagrams/HOW-A-TASK-FLOWS-light.png">
-</picture>
-
-Each stage leaves durable evidence. See the [delivery routing diagram](docs/diagrams/TASK-FLOW-DIAGRAM.md).
+<a href="diagrams/DIAGRAM-how-a-task-flows.md"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="diagrams/DIAGRAM-how-a-task-flows-dark.png">
+  <img alt="init, spec, plan and ship, each writing the next mode's input and invoking agent-skills" src="diagrams/DIAGRAM-how-a-task-flows-light.png">
+</picture></a>
 
 ## Quick Start
 
-Default bug tracker: `To Do` → `In Progress` → `In Review` → `Done`; `Blocked` records external dependencies.
-
-Installation requires repository read access; private forks or mirrors need matching credentials.
-Prefer native plugins:
+Install agent-skills first. For private forks or mirrors, ensure repository read access.
 
 Codex:
 
@@ -50,68 +40,114 @@ claude plugin marketplace add orenlion1/agent-tasks
 claude plugin install agent-tasks@agent-tasks
 ```
 
-OpenCode (requires V2):
+OpenCode V2:
 
 ```sh
-npx skills add addyosmani/agent-skills --skill '*' --global --agent opencode --yes
+npx skills add addyosmani/agent-skills --global --agent opencode --yes
 opencode plugin add github:orenlion1/agent-tasks
 ```
 
-Codex uses `$agent-tasks:<skill>`; Claude uses `/agent-tasks:<skill>`.
-See the [skills guide](skills/README.md).
+OpenCode stable:
 
-## Refresh plugins
+```sh
+npx skills add addyosmani/agent-skills --global --agent opencode --yes
+npx skills add orenlion1/agent-tasks --skill agent-task --global --agent opencode --yes
+```
 
-Upgrade Codex:
+GitHub Copilot:
+
+```sh
+npx skills add addyosmani/agent-skills --global --agent github-copilot --yes
+npx skills add orenlion1/agent-tasks --skill agent-task --global --agent github-copilot --yes
+```
+
+Start a new session, then [run the workflow](#run-the-workflow). See the
+[skills guide](skills/README.md) for more.
+
+## Update agent-tasks and agent-skills
+
+See the [versioning and release guide](VERSIONING.md).
+
+Codex:
 
 ```sh
 codex plugin marketplace upgrade agent-skills
 codex plugin marketplace upgrade agent-tasks
 ```
 
-Update Claude Code:
+Claude Code:
 
 ```sh
 claude plugin update agent-skills@addy-agent-skills
 claude plugin update agent-tasks@agent-tasks
 ```
 
-Update OpenCode V2:
+OpenCode V2:
 
 ```sh
-npx skills add addyosmani/agent-skills --skill '*' --global --agent opencode --yes
-opencode plugin update github:orenlion1/agent-tasks
+npx skills add addyosmani/agent-skills --global --agent opencode --yes
+opencode plugin update agent-tasks
 ```
 
-Restart and verify installed contents.
-
-## FAQ
-
-### Why does Codex marketplace upgrade time out?
-
-For `git clone marketplace source timed out after 30s`, retry once, then:
+OpenCode stable:
 
 ```sh
-codex -c 'marketplaces.agent-tasks.sparse_paths=[".agents/plugins","plugin"]' plugin marketplace upgrade agent-tasks
+npx skills add addyosmani/agent-skills --global --agent opencode --yes
+npx skills add orenlion1/agent-tasks --skill agent-task --global --agent opencode --yes
 ```
 
-This temporary override fetches metadata and the complete plugin. Persist under the existing
-`[marketplaces.agent-tasks]` in `~/.codex/config.toml`, preserving other settings:
+GitHub Copilot:
 
-```toml
-sparse_paths = [".agents/plugins", "plugin"]
+```sh
+npx skills add addyosmani/agent-skills --global --agent github-copilot --yes
+npx skills add orenlion1/agent-tasks --skill agent-task --global --agent github-copilot --yes
 ```
 
-Restart and verify contents ([guide](VERSIONING.md)).
-
-Still failing? Check network/proxy settings and repository credentials; report `codex --version`
-and the exact error. `fatal: early EOF` alone has other possible causes.
+Rerunning `npx skills add` refreshes a per-skill install. Verify installed contents in a new
+session.
 
 ## How the native plugin is packaged
 
-Codex/Claude install the allowlisted skill runtime distribution under `plugin/`; snapshots keep
-`agent-task` self-contained. CI verifies pristine reinstalls and excludes repository-only maintenance files.
-If native plugins are unavailable, use the per-skill fallback.
+Codex and Claude install the allowlisted skill runtime distribution under `plugin/`.
+Checked local snapshots keep `agent-task` self-contained. CI excludes repository-only maintenance files
+and verifies pristine reinstalls. OpenCode 1.18 uses the per-skill fallback.
+
+## Per-skill fallback
+
+The [skills CLI](https://github.com/vercel-labs/skills#available-options) installs individual skills;
+see the skills guide for standalone naming/editor/publication installation.
+
+Codex:
+
+```sh
+npx skills add orenlion1/agent-tasks --skill agent-task --global --agent codex --yes
+npx skills list --global --agent codex
+```
+
+GitHub Copilot:
+
+```sh
+npx skills add orenlion1/agent-tasks --skill agent-task --global --agent github-copilot --yes
+npx skills list --global --agent github-copilot
+```
+
+Claude Code:
+
+```sh
+npx skills add orenlion1/agent-tasks --skill agent-task --global --agent claude-code --yes
+npx skills list --global --agent claude-code
+```
+
+OpenCode stable:
+
+```sh
+npx skills add orenlion1/agent-tasks --skill agent-task --global --agent opencode --yes
+npx skills list --global --agent opencode
+```
+
+For document storage, install both skills using the [setup guide](skills/README.md#document-storage).
+
+Restart the session. `agent-task init` verifies prerequisites; naming runs independently.
 
 ## Open/edit/close/execute
 
@@ -139,6 +175,33 @@ Relative paths resolve from the target repository. Copy/install/update/reinit pr
 configuration bytes; invalid settings block resolution. Ownership, collision, symlink and write
 authority checks still apply.
 
+## Document storage
+
+Use `doc-storage` to archive selected files in GitHub, Bitbucket Cloud or a filesystem store.
+Configure a named profile first, then request a transfer separately.
+
+```text
+Set Document storage in profile team to https://github.com/OWNER/delivery-docs
+Archive docs/tasks/TASK-demo.md and its linked report using profile team.
+```
+
+Snapshots preserve relative paths under `<source-repository>/<YYYY-MM-DD-task-slug>/`.
+Local documents stay in place. The [setup guide](skills/README.md#document-storage) covers
+migration from `external-docs`, verification and repository protections.
+
+<a href="diagrams/DIAGRAM-external-docs-publication.md"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="diagrams/DIAGRAM-external-docs-publication-dark.png">
+  <img alt="Source and archive repositories use separate pull requests" src="diagrams/DIAGRAM-external-docs-publication-light.png">
+</picture></a>
+
+## Skill philosophy
+
+“Skill as code”: each capability owns routing, workflow and verification. [Root policies](AGENTS.md#routing)
+route without duplication. `doc-storage` owns snapshots, naming owns local paths, and
+`agent-task` owns lifecycle/closure. [Routing cases](skill_evals/cases/doc-storage.json),
+[behavior tests](tests/test_doc_storage_publication.py) and
+[packaging tests](tests/test_plugin_distribution.py) verify those boundaries.
+
 ## Customize prerequisites
 
 The first `init` copies [stock prerequisites](skills/agent-task/assets/prerequisites.md) to
@@ -147,6 +210,9 @@ persistent `~/.config/agent-task/prerequisites.md` when absent.
 Edit that persistent file for your tools/checks; it survives updates.
 
 ## Customize ticket statuses
+
+The default bug tracker uses `To Do` → `In Progress` → `In Review` → `Done`; `Blocked` records an
+external dependency.
 
 `~/.config/agent-task/ticket-statuses.md` is seeded from the
 [stock file](skills/agent-task/assets/ticket-statuses.md) when absent; never overwritten. New files map
@@ -176,30 +242,31 @@ merges, preserving history, frozen analytics and required gates. See
 ## Run the workflow
 
 Provide requirements or copy the [task template](skills/agent-task/assets/TASK.md).
-Standalone Codex: `$agent-task`; native plugin: `$agent-tasks:agent-task`:
+These standalone Codex examples use `$agent-task`; native plugins use `$agent-tasks:agent-task`:
 
 ```text
 Use $agent-task init
 ```
 
-`init` opens a draft; save/close it to validate prerequisites and create the feature checkout/task
-record. IDE acceptance/read-back limits: [skills guide](skills/README.md).
-Continue:
+`init` opens a draft; save and close it to validate prerequisites and create the feature checkout
+and task record. Configured IDE launch records acceptance, with availability/read-back limits in
+the [skills guide](skills/README.md).
+The shortest complete route is:
 
 ```text
 Use $agent-task build-all
 ```
 
-`build-all` continues through remaining modes; individual modes:
+`build-all` runs the remaining lifecycle continuously, or invoke one mode at a time:
 
 | Mode | What it does |
 | --- | --- |
-| `init` | Create/resume the task and feature checkout |
-| `spec` | Specify the confirmed task for implementation |
-| `plan` | Order specification work; synchronize bug-tracking tickets |
-| `ship` | Complete tickets, protected merge, configured deployment, live verification, and closure |
-| `build-all` | Run `spec`, `plan`, and `ship` continuously |
-| `timing-analysis` | Report on an existing log without delivery |
+| `init` | Create or resume the task and its feature checkout |
+| `spec` | Turn the confirmed task into an implementable specification |
+| `plan` | Break the specification into ordered work and synchronize bug-tracking tickets |
+| `ship` | Complete planned tickets, protected merge, configured deployment, live verification, and closure |
+| `build-all` | Run `spec`, `plan`, and `ship` without stopping between modes |
+| `timing-analysis` | Full report on an existing log, without running delivery |
 
 Resume by invoking the same mode.
 
@@ -213,10 +280,10 @@ The [processor](skills/agent-task/references/analysis-processing.md) renders com
 sequence views with durations and local mode token observations. It preserves frozen reports/assets
 and cutoffs. Standalone analysis permits local writes only.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/TASK-FLOW-DIAGRAM-dark.png">
-  <img alt="Delivery lifecycle routing to the agent-skills platform" src="docs/diagrams/TASK-FLOW-DIAGRAM-light.png">
-</picture>
+<a href="diagrams/DIAGRAM-delivery-routing.md"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="diagrams/DIAGRAM-delivery-routing-dark.png">
+  <img alt="Each mode invoking its commonly routed agent-skills workflows" src="diagrams/DIAGRAM-delivery-routing-light.png">
+</picture></a>
 
 ## Understand the outputs
 
@@ -258,50 +325,37 @@ Re-enable by changing only:
 ```markdown
 - **Enabled:** `true`
 ```
+Skill invocations also mirror to structured JSONL under
+[records](skills/agent-task/references/skill-invocation-records.md): every invocation in a
+lifecycle turn, plus one event per file-backed skill read in any Codex session. Repeat
+applications and context-inlined skills leave no evidence and stay uncovered.
+
+On Claude Code the turn's model and effort need an opt-in: point `statusLine` at the packaged
+`statusline_runtime_evidence.py`. Without it they stay `unavailable`, which also leaves timing
+analysis without token figures. The plugin never writes that setting.
+
 Raw logging and the per-turn `## Analytics Prelude` continue. [Local usage](skills/agent-task/scripts/collect_local_usage.py)
 requires task/turn proof and no telemetry authentication. [Configuration policy](skills/agent-task/references/timing-analysis.md)
 defines effective flags, legacy compatibility, invalid-setting gates, and authorized edits.
 Historical reports/cutoffs remain frozen.
 
-## Per-skill fallback
+## FAQ
 
-The [skills CLI](https://github.com/vercel-labs/skills#available-options) copies skills, without native commands/hooks.
-See the [upstream portability caveat](https://github.com/addyosmani/agent-skills#quick-start) for shared checklists.
-Requires Node.js 22.20+; independent naming needs Python 3.8+.
-
-Codex:
+**Codex marketplace clone timed out after 30s?** Retry with a temporary sparse checkout.
 
 ```sh
-npx skills add addyosmani/agent-skills --skill '*' --global --agent codex --yes
-npx skills add orenlion1/agent-tasks --skill agent-task workflow-artifact-naming open-edit-close-execute --global --agent codex --yes --copy
-npx skills list --global --agent codex
+codex -c 'marketplaces.agent-tasks.sparse_paths=[".agents/plugins","plugin"]' plugin marketplace upgrade agent-tasks
 ```
 
-GitHub Copilot:
-
-```sh
-npx skills add addyosmani/agent-skills --skill '*' --global --agent github-copilot --yes
-npx skills add orenlion1/agent-tasks --skill agent-task workflow-artifact-naming open-edit-close-execute --global --agent github-copilot --yes --copy
-npx skills list --global --agent github-copilot
-```
-
-Claude Code:
-
-```sh
-npx skills add addyosmani/agent-skills --skill '*' --global --agent claude-code --yes
-npx skills add orenlion1/agent-tasks --skill agent-task workflow-artifact-naming open-edit-close-execute --global --agent claude-code --yes --copy
-npx skills list --global --agent claude-code
-```
-
-OpenCode stable:
-
-```sh
-npx skills add addyosmani/agent-skills --skill '*' --global --agent opencode --yes
-npx skills add orenlion1/agent-tasks --skill agent-task workflow-artifact-naming open-edit-close-execute --global --agent opencode --yes --copy
-npx skills list --global --agent opencode
-```
-
-Restart; `agent-task init` verifies prerequisites; naming runs independently.
+**Claude Code reports no token usage, or no context capacity.** None is a default. The host must
+persist the transcript: a session inheriting the child-session marker has saving off; the host's
+remedy is to force session persistence. Capture needs the statusline evidence above, or model and
+effort stay `unavailable`. Usage needs an `agent-task-local-usage-bindings/v1` manifest proving the
+turn from the transcript line whose whole text is one direct lifecycle command — a slash-command
+form or an `@`-prefixed path proves nothing, and without `--manifest` preparation reports
+`binding_manifest_unavailable`, a missing input, not a failure. Capacity needs that same evidence
+passed as `--claude-runtime-root`, since a transcript records what a response spent, never the
+window. Codex needs none of it: its rollout carries the runtime, the usage and the window.
 
 ## License
 

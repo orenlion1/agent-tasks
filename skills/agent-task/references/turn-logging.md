@@ -65,6 +65,69 @@ this turn. Append status changes with their timestamps; do not edit away an earl
 
 Read the procedure: set `AGENT_TASK_SKILL_ROOT` to this installed skill directory
 and run `python3 "$AGENT_TASK_SKILL_ROOT/scripts/resolve_turn_runtime.py" --help`.
+
+On Codex the evidence is already in the session rollout. On Claude Code the host hands the same
+facts to the status line and nowhere else, so capture has nothing to read until an operator opts
+in. The plugin ships `scripts/statusline_runtime_evidence.py` for that, and never writes the
+setting itself: the operator adds one entry naming the installed path, and nothing here may add,
+edit, or read that setting as evidence.
+
+```json
+{"statusLine": {"type": "command", "command": "python3 <installed path>/statusline_runtime_evidence.py"}}
+```
+
+The writer stores each payload at
+`${CLAUDE_CONFIG_DIR:-~/.claude}/runtime/{session_id}/{prompt_id}.json`, one JSON object per turn,
+which is the shape `--source-kind claude-statusline` requires. Every host field keeps its value and
+one key is added, `agent_task_observed_at`, the writer's own observation instant; the payload
+carries no time of its own, and an observation that cannot be dated cannot be placed in a workflow
+window. A payload that already carries that key never displaces the real instant. Capture then reads that file for
+the exact session and prompt. The host supplies no `prompt_id` before the first user input, so the
+writer stores nothing for those early renders; an empty tree at the start of a session is expected
+and is not a failure. Two costs belong with the instruction rather than in a footnote: the
+installed path carries the plugin version, so an upgrade means re-pointing that one line; and the
+writer never prunes, so the evidence tree grows by one small file per prompt until the operator
+deletes it. Nothing here removes an operator's evidence for them.
+
+`--source-kind claude-hook` remains the fallback for a host that exposes a hook but no status
+line. It carries session, prompt, and effort but no model, so `Model` stays unavailable there.
+
+The same captured payload carries `transcript_path`, the evidence an
+`agent-task-local-usage-bindings/v1` manifest needs to bind a task to its responses for
+`collect_local_usage.py`. Derive the manifest from that value, never from an assumed location: a
+live session is not guaranteed to exist on disk, and one session may have no transcript file while
+a concurrent session does. Read the path, verify the file, and record a specific gap when absent.
+
+Two host conditions decide whether token usage is reportable at all, and neither is a default. A
+session that inherits the host's child-session marker has transcript saving off, so
+`transcript_path` names a file the host never writes; the host's own remedy is to restart with
+session persistence forced. That is an operator decision about their host, exactly like the status
+line: name the condition and record the gap, never set it as part of capture. A persisted
+transcript then still needs a proven binding. `collect_local_usage.py` admits a turn only on a
+`task_command` proof, which is the 1-based transcript line of the user record whose whole text is
+one direct lifecycle command; the `turn_id` is that record's own identifier, and usage attributes
+to it through the host's intervening context envelopes. A slash-command form, an `@`-prefixed task
+path, or the command inside a sentence is not a proof and admits nothing. Nothing generates the
+manifest: `prepare_local_timing_analysis.py` reports `binding_manifest_unavailable` whenever
+`--manifest` is absent, which is a missing input rather than a host failure.
+
+Context capacity is a third condition, and the same opted-in evidence is its only local source. A
+Claude Code transcript records what each response spent but never the window it spent it against,
+so `model_context_window` and every percentage derived from it stay `unavailable` until the
+operator passes `--claude-runtime-root` (the `runtime` directory above) to `collect_local_usage.py`
+or `prepare_local_timing_analysis.py`. Each payload then yields one `task-context-observation` for
+the bound turn: the host's `context_window_size`, the latest request's input and total from
+`current_usage`, and both capacity percentages, dated by the writer's instant. The join is the
+payload's `prompt_id` against the turn's own barrier record, which the host stamps with the same
+identity; the observation never alters a response row's usage and never admits a turn that a
+`task_command` proof has not already bound. Each payload that cannot become an observation is
+reported rather than guessed at, by name: `statusline_evidence_unreadable`,
+`statusline_evidence_identity_mismatch` for a file stored under another session,
+`statusline_observation_time_unavailable` for evidence written before the writer recorded its
+clock, and `statusline_turn_unresolved` or `statusline_turn_ambiguous` when the prompt identity
+reaches no barrier or more than one. Codex needs none of this: its `token_count` events already
+carry the window and the counters with their own timestamps.
+
 Before logging, `capture` exact originating session/turn evidence into a new sanitized snapshot;
 `render --format log` and `render --format jira` must reuse that immutable snapshot and identity.
 Preserve provenance and field-specific unavailable reasons. Never use defaults, infer controls
@@ -148,6 +211,12 @@ event does not rebake the frozen report.
      `$agent-skills:using-agent-skills`)
 - Record a rejected, unavailable, or failed invocation with that observed outcome. Invocation does
   not mean its verification gate passed.
+- Mirror each recorded event as a structured machine-readable event through the packaged
+  `scripts/record_skill_invocations.py` helper, under the append-only contract in
+  [skill-invocation-records.md](skill-invocation-records.md). The Markdown record above stays the
+  complete record; the mirror never replaces it, and a failed mirror is an unprojected gap recorded
+  here, never a reason to omit the Markdown event. That reference also owns the session-wide
+  rollout extractor and the exact coverage boundaries of both sources.
 
 ## Safety and Trust
 

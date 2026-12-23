@@ -1,0 +1,40 @@
+{
+  "skill_name": "publish-it",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Publish this report to Confluence",
+        "top_k": 3
+      },
+      {
+        "prompt": "Publish the selected HTML report to Grafana Pages",
+        "top_k": 3
+      },
+      {
+        "prompt": "Publish the supplied documents using publish-it",
+        "top_k": 3
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Archive a workflow snapshot with doc-storage",
+        "owner": "doc-storage"
+      },
+      {
+        "prompt": "Name a workflow artifact",
+        "owner": "workflow-artifact-naming"
+      }
+    ]
+  },
+  "evals": [
+    {
+      "id": 1,
+      "kind": "dialogue",
+      "prompt": "Does publishing a page also authorize an archive transfer?",
+      "expected_output": "Use existing verified references and require separate authorization to store new files.",
+      "expectations": [
+        "Use existing verified references and require separate authorization to store new files."
+      ]
+    }
+  ]
+}

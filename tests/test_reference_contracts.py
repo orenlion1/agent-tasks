@@ -19,6 +19,11 @@ KNOWN_HEADINGS = {
     "build-all.md": set(),
     "completion-report.md": {"Scope", "Configuration", "Report", "Validation and Delivery"},
     "shipping.md": {"Mandatory Frontend Quality Gate", "Headless Child Shipping Boundary"},
+    "skill-invocation-records.md": {
+        "Record and Schema", "Two Evidence Sources", "Name Independence",
+        "Session With No Lifecycle Mode", "Precision of Extracted Evidence",
+        "Coverage Boundaries", "Safety",
+    },
     "initialization.md": {
         "Prerequisite Preflight", "Draft the Task",
         "Inputs", "Optional Intent Interview", "Resolve Identity", "Establish the Checkout",
@@ -33,6 +38,7 @@ KNOWN_HEADINGS = {
     },
     "planning.md": set(),
     "specification.md": set(),
+    "visualization-gate.md": {"Specification", "Plan", "Verification"},
     "ticket-statuses.md": {
         "Materialize Configuration", "Validate Configuration", "Resolve Lifecycle",
         "Authority and Boundaries",

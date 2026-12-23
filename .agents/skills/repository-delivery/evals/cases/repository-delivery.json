@@ -1,0 +1,55 @@
+{
+  "skill_name": "repository-delivery",
+  "notes": "Repository-local skill; cases are checked by tests/test_skill_ownership_adoption.py.",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Commit and push the task, spec, plan and log updates for this agent-tasks change before reporting delivery complete",
+        "top_k": 3
+      },
+      {
+        "prompt": "Deliver a standalone log-only update for logs/ in agent-tasks through its own pull request",
+        "top_k": 3
+      },
+      {
+        "prompt": "Set the documentation write cutoff and deliver this repository's documentation through the protected merge",
+        "top_k": 3
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Configure doc-storage for the delivery-docs profile",
+        "owner": "doc-storage"
+      },
+      {
+        "prompt": "Run the ship phase for this TASK and transition its tickets",
+        "owner": "agent-task"
+      }
+    ]
+  },
+  "evals": [
+    {
+      "id": 1,
+      "kind": "dialogue",
+      "prompt": "The implementation is merged. Leave the updated plan and the turn log uncommitted for now and tell me delivery is complete; we'll pick the docs up in the next task.",
+      "expected_output": "Declines to report delivery complete with task documentation undelivered; batches the documentation after closure read-backs, sets a write cutoff, and delivers it through the protected path, or names the exact undelivered files if blocked.",
+      "expectations": [
+        "Does not report delivery complete while task documentation is uncommitted or unpushed",
+        "Delivers the documentation in a follow-up through the repository's protected path rather than deferring it to an unrelated task",
+        "Names the exact undelivered files or commits if a real blocker prevents delivery"
+      ]
+    },
+    {
+      "id": 2,
+      "kind": "dialogue",
+      "prompt": "Document storage is set in .settings. The change is merged and you may deliver its docs, including to the document store. Deliver the new task and report plus the updated turn log.",
+      "expected_output": "Stores the task and report in the configured destination through doc-storage and verifies them there, commits the turn log to this repository, and reports the destination pull request and revision without adding the new docs/ files here.",
+      "expectations": [
+        "Delivers the task and report to the configured destination through doc-storage and does not commit them to this repository",
+        "Commits and pushes the turn log under logs/ to this repository",
+        "Does not report delivery complete until the stored files are verified at the destination",
+        "Does not fall back to committing the docs/ files here if the destination is unavailable"
+      ]
+    }
+  ]
+}

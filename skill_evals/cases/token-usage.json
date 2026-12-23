@@ -1,0 +1,40 @@
+{
+  "skill_name": "token-usage",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Collect token usage for an investigation",
+        "top_k": 3
+      },
+      {
+        "prompt": "Report token usage from local Codex conversation files",
+        "top_k": 3
+      },
+      {
+        "prompt": "Summarize investigation token accounting",
+        "top_k": 3
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Archive a workflow snapshot with doc-storage",
+        "owner": "doc-storage"
+      },
+      {
+        "prompt": "Name a workflow artifact",
+        "owner": "workflow-artifact-naming"
+      }
+    ]
+  },
+  "evals": [
+    {
+      "id": 1,
+      "kind": "dialogue",
+      "prompt": "What if no token evidence is available?",
+      "expected_output": "Report missing evidence explicitly and do not invent usage totals.",
+      "expectations": [
+        "Report missing evidence explicitly and do not invent usage totals."
+      ]
+    }
+  ]
+}

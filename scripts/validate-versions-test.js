@@ -21,8 +21,6 @@ const manifestPaths = [
 ];
 const skillPaths = [
   "skills/agent-task/SKILL.md", "plugin/skills/agent-task/SKILL.md",
-  "skills/workflow-artifact-naming/SKILL.md", "plugin/skills/workflow-artifact-naming/SKILL.md",
-  "skills/open-edit-close-execute/SKILL.md", "plugin/skills/open-edit-close-execute/SKILL.md",
 ];
 
 function makeSandbox(version = "0.1.0", drift = {}) {
@@ -96,7 +94,7 @@ test("accepts one valid semantic version across source and manifest", () => {
   const result = run(makeSandbox());
 
   assert.equal(result.status, 0, result.stdout + result.stderr);
-  assert.match(result.stdout, /All plugin manifests and installed skill metadata use version 0\.1\.0\./);
+  assert.match(result.stdout, /All plugin manifests and agent-task metadata use version 0\.1\.0\./);
 });
 
 test("rejects a malformed source version", () => {
@@ -204,10 +202,10 @@ test("rejects marketplace sources that install the repository root", () => {
   assert.match(result.stderr, /marketplace sources must resolve \.\/plugin/);
 });
 
-test("repository release metadata uses the 0.2.36 plugin version", () => {
+test("repository release metadata uses the 0.2.44 plugin version", () => {
   const root = path.resolve(__dirname, "..");
 
-  assert.equal(fs.readFileSync(path.join(root, "VERSION"), "utf8").trim(), "0.2.36");
+  assert.equal(fs.readFileSync(path.join(root, "VERSION"), "utf8").trim(), "0.2.44");
 });
 
 test("repository host manifests expose the directory for all packaged skills", () => {

@@ -1,0 +1,48 @@
+{
+  "schema": "root-contract/v1",
+  "files": [
+    "AGENTS.md",
+    "CLAUDE.md"
+  ],
+  "max_lines": 80,
+  "ownership_clause": "This document routes requests to their owners. Each owner holds its workflow, guidance, and verification; follow the owner rather than restating or overriding it here. Everything else here is policy that no owner covers, and where such a policy limits an owner, the limit holds.",
+  "allowed_sections": [
+    "Routing",
+    "Repository Delivery",
+    "Workflow artifact naming",
+    "Policy Synchronization"
+  ],
+  "required_sections": [
+    "Routing",
+    "Policy Synchronization"
+  ],
+  "routing_section": "Routing",
+  "skills_dir": "skills",
+  "minimum": {
+    "sections": 4,
+    "skills": 5
+  },
+  "docs": {
+    "readme": "README.md",
+    "readme_required_sections": [
+      "How a task flows",
+      "Quick Start",
+      "Update agent-tasks and agent-skills",
+      "Skill philosophy",
+      "Run the workflow",
+      "Understand the outputs"
+    ],
+    "diagram_dir": "diagrams",
+    "diagram_suffixes": [
+      ".md"
+    ],
+    "routing_diagram": {
+      "enabled": false,
+      "dot": "diagrams/DIAGRAM-skill-routing.dot"
+    },
+    "minimum": {
+      "diagram_sets": 1,
+      "readme_diagram_references": 6
+    }
+  }
+}

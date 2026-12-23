@@ -1,28 +1,25 @@
 # Build All
 
-Paths: apply [effective locations](workflow-artifact-naming.md); literals below show defaults.
+For `build-all` use [effective locations](workflow-artifact-naming.md).
 
-Use this reference only for `build-all`.
-
-- Require initialized `docs/tasks/TASK-{slug}.md` with complete `Initialization Record`/`Ticket
-  surface` as identity anchor. Execute `spec`, `plan`, `ship` in order.
-- Record [mode-boundary events](turn-logging.md#mode-boundaries) for executed children, retaining
-  the outer `build-all`; invent no reused-phase intervals.
-- Inspect each phase's expected local/remote outcome once per run; reuse verified completion and
-  resume its first incomplete operation.
+- Require initialized `docs/tasks/TASK-{slug}.md` with complete `Initialization Record`
+  including `Ticket surface`. Run `spec`, `plan`, `ship` in order.
+- Record [mode-boundary events](turn-logging.md#mode-boundaries) only for executed
+  children under `build-all`. Never invent intervals.
+- Check local/remote results once. Require [phase gates](visualization-gate.md)
+  for spec/plan reuse. Resume at the first incomplete step.
 - For an orchestration inventory, apply the [parallel ticket orchestration
   reference](parallel-ticket-orchestration.md) before shipping. The parent waits for every child,
   reconciles in inventory order from Jira and remote read-backs, fetches, and recomputes; children
   never write shared plan, inventory, task, or log state.
-- Load only the current phase reference; preserve its prompts, gates, stops, and verification.
-- Invoke the `using-agent-skills` router separately wherever the phase reference requires it.
+- Follow only the current phase reference in full. Route each required
+  `using-agent-skills` call separately.
 - Under direct `build-all`, initialize turn-log Jira projection at the first verified child Jira key during
   planning before the next user-visible feedback. The initial projection backfills every eligible
   same-turn feedback and every ordered skill invocation from the start of the same turn, including
   specification and planning. Project only to the active child. Without a verified key/write authority, remain
   file-only with the exact gap; close projections with the observed turn outcome.
-- `build-all` reuses shipping's task-wide bake exactly once, at the shipping phase's Batch Closure
-  boundary, including its default-on
+- At Batch Closure `build-all` reuses shipping's task-wide bake once with default-on
   [Timing Analysis Configuration](turn-logging.md#timing-analysis-configuration).
   It never runs, duplicates, or backfills an independent timing analysis.
 - A direct `build-all` invocation names `build-all` explicitly as this skill's mode. It grants

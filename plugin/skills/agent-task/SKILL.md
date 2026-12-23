@@ -1,8 +1,8 @@
 ---
 name: agent-task
-description: Use when running the agent-tasks workflow. Load by concatenating the catalog alias root and entire listed suffix verbatim; never deduplicate `agent-tasks/agent-tasks`.
+description: "Use when running the agent-tasks workflow. Load by concatenating the catalog alias root and entire listed suffix verbatim; never deduplicate `agent-tasks/agent-tasks`."
 metadata:
-  version: "0.2.36"
+  version: "0.2.44"
 ---
 
 # Agent Task
@@ -83,6 +83,9 @@ names no mode. Run only the explicitly selected phase.
   `Child logging: per-ticket` uses their local-only child boundary.
 - For `build-all`, read [log](references/turn-logging.md), [build](references/build-all.md);
   load phases only when reached.
+- Wherever turn logging applies, it mirrors its ordered skill invocations as structured events
+  through [records](references/skill-invocation-records.md), which owns that schema, the
+  session-wide rollout extractor, and the stated coverage boundaries of both sources.
 
 ## Common Rationalizations
 

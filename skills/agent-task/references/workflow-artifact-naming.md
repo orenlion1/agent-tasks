@@ -26,7 +26,8 @@ Reject name traversal/separators. Types are uppercase; extensions describe the a
 Supporting outputs use `{selected-dir}/{TYPE}-{slug}.{ext}`; additional outputs use
 `{TYPE}-{slug}-{suffix}.{ext}`, e.g. `docs/decisions/ADR-scheduled-maintenance.md`.
 Lifecycle child logs use `LOG-{slug}-{ticket}.md`, preserving the safe ticket's case. New logs are
-Markdown. Reusable `assets/TASK.md` and temporary TASK-directory `TASK.md` drafts are exceptions.
+Markdown. Reusable `assets/TASK.md` or `templates/TASK.md` source templates and temporary
+TASK-directory `TASK.md` drafts are exceptions.
 Historical extensionless logs, frozen reports and existing chart-family names/layout stay intact.
 
 ## Repository Location Configuration
