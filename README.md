@@ -186,7 +186,7 @@ Set Document storage in the default settings group to https://github.com/OWNER/d
 Archive docs/tasks/TASK-demo.md and its linked report.
 ```
 
-Snapshots preserve relative paths under `<source-repository>/<YYYY-MM-DD-task-slug>/`.
+Snapshots preserve relative paths under `<source-repository>/`.
 Local documents stay in place. The [setup guide](skills/README.md#document-storage) covers
 migration from `external-docs`, verification and repository protections.
 

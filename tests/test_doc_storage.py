@@ -71,6 +71,12 @@ class StorageTest(unittest.TestCase):
         self.assertEqual(['GENERATE_HTML'], self.profile('settings-show')['unsupported_settings'])
         info = self.run_helper('doc-storage/scripts/doc_storage.py', 'resolve')
         self.assertEqual((str(self.store), 'service'), (info['root'], info['source_name']))
+        task = self.source / 'docs/tasks/TASK-demo.md'
+        task.parent.mkdir(parents=True)
+        task.write_text('# Demo\n')
+        manifest = self.run_helper('doc-storage/scripts/doc_storage.py', 'prepare',
+                                   '--file', 'docs/tasks/TASK-demo.md')
+        self.assertEqual('service', manifest['archive_prefix'])
         self.assertFalse((self.source / '.env').exists())
         self.assertEqual([], list(self.store.iterdir()))
 

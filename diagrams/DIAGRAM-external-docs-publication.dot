@@ -2,7 +2,7 @@
 // paths, source code to the source repository and a reviewed docs/logs snapshot to the
 // configured external docs repository. Colours here are the light palette;
 // scripts/render-diagrams.sh maps each one to its dark counterpart, so both renditions share
-// one layout. The destination row is the selected profile, which grants no publication
+// one layout. The destination row is the saved setting, which grants no publication
 // authority. Paired steps share a fixed minimum HEIGHT so both lanes stay top-aligned.
 // Notes: DIAGRAM-external-docs-publication.md.
 digraph ExternalDocsPublication {
@@ -47,7 +47,7 @@ digraph ExternalDocsPublication {
       <TABLE BORDER="1" COLOR="#0072b2" BGCOLOR="#ffffff" CELLBORDER="0" CELLSPACING="4" CELLPADDING="5" STYLE="ROUNDED" WIDTH="300" HEIGHT="96">
         <TR><TD ALIGN="LEFT"><B>1 · Reviewed snapshot</B></TD></TR>
         <TR><TD ALIGN="LEFT">Selected files and linked assets</TD></TR>
-        <TR><TD ALIGN="LEFT" BGCOLOR="#eaeef2"><FONT FACE="Menlo" POINT-SIZE="10.5">Profile · DOCUMENT_STORAGE</FONT></TD></TR>
+        <TR><TD ALIGN="LEFT" BGCOLOR="#eaeef2"><FONT FACE="Menlo" POINT-SIZE="10.5">Setting · DOCUMENT_STORAGE</FONT></TD></TR>
       </TABLE>>];
     docs_pr [label=<
       <TABLE BORDER="1" COLOR="#0072b2" BGCOLOR="#ffffff" CELLBORDER="0" CELLSPACING="4" CELLPADDING="5" STYLE="ROUNDED" WIDTH="300" HEIGHT="72">
@@ -57,7 +57,7 @@ digraph ExternalDocsPublication {
     docs_merge [label=<
       <TABLE BORDER="2" COLOR="#0072b2" BGCOLOR="#ffffff" CELLBORDER="0" CELLSPACING="4" CELLPADDING="5" STYLE="ROUNDED" WIDTH="300" HEIGHT="72">
         <TR><TD ALIGN="LEFT"><FONT COLOR="#0b4f8a"><B>3 · Exact-head protected merge</B></FONT></TD></TR>
-        <TR><TD ALIGN="LEFT">Verify bytes and modes in the<BR ALIGN="LEFT"/>dated task folder<BR ALIGN="LEFT"/></TD></TR>
+        <TR><TD ALIGN="LEFT">Verify bytes and modes in the<BR ALIGN="LEFT"/>source repository folder<BR ALIGN="LEFT"/></TD></TR>
       </TABLE>>];
     docs_select -> docs_pr -> docs_merge [color="#0072b2"];
   }

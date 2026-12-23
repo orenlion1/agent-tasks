@@ -45,10 +45,11 @@ stay where they are.
    for an existing directory outside Git worktrees. Preview the change, check the effective
    value, and keep [.env and .settings](profile-manager/references/split-settings.md) private
    and ignored. Configuration alone transfers nothing.
-3. Request a snapshot with the exact saved files, the profile if one selects the destination, linked assets and stable task name.
+3. Request a snapshot with the exact saved files, linked assets and, if one selects the
+   destination, the profile.
    Follow the [storage procedure](doc-storage/references/storage.md). For example, archiving
-   `docs/tasks/TASK-demo.md` from `service` under `2026-12-14-demo` creates
-   `service/2026-12-14-demo/docs/tasks/TASK-demo.md`. Include `--slug demo` only when the parent
+   `docs/tasks/TASK-demo.md` from `service` creates `service/docs/tasks/TASK-demo.md`. Releases
+   through `0.2.44` also need a dated task name, which adds a folder. Include `--slug demo` only when the parent
    log, child logs and log assets are in scope. Keep working files and private history local.
 4. Verify hashes and modes at the destination. Repository archives use a separate checkout
    and protected pull request. Follow the [Agent Tasks merge rules](agent-task/references/shipping.md)

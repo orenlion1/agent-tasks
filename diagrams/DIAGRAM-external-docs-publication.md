@@ -12,9 +12,10 @@ rendition with [render-diagrams.sh](../scripts/render-diagrams.sh).
 ## What it shows
 
 Source code and product documentation follow the source repository's pull request.
-For a requested GitHub or Bitbucket archive, the named profile selects the destination.
+For a requested GitHub or Bitbucket archive, `.settings` or a named profile
+selects the destination.
 Review the selected documents, logs and assets and verify their hashes and modes in the
-dated task folder after the separate protected merge. A filesystem store uses direct
+source repository folder after the separate protected merge. A filesystem store uses direct
 read-back. See the [storage procedure](../skills/doc-storage/references/storage.md).
 
 ## Style

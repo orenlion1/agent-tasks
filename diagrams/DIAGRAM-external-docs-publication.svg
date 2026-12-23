@@ -56,7 +56,7 @@
 <text xml:space="preserve" text-anchor="start" x="362" y="-308.6" font-family="Trebuchet MS" font-weight="bold" font-size="12.00" fill="#1f2328">1 · Reviewed snapshot</text>
 <text xml:space="preserve" text-anchor="start" x="362" y="-278" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Selected files and linked assets</text>
 <polygon fill="#eaeef2" stroke="none" points="357,-243.25 357,-266 536.5,-266 536.5,-243.25 357,-243.25" />
-<text xml:space="preserve" text-anchor="start" x="362" y="-251.25" font-family="Menlo" font-size="10.00" fill="#1f2328">Profile · DOCUMENT_STORAGE</text>
+<text xml:space="preserve" text-anchor="start" x="362" y="-251.25" font-family="Menlo" font-size="10.00" fill="#1f2328">Setting · DOCUMENT_STORAGE</text>
 </g>
 
 <g id="edge6" class="edge">
@@ -113,7 +113,7 @@
 <path fill="none" stroke="#0072b2" stroke-width="2" d="M365,-21C365,-21 639,-21 639,-21 645,-21 651,-27 651,-33 651,-33 651,-88 651,-88 651,-94 645,-100 639,-100 639,-100 365,-100 365,-100 359,-100 353,-94 353,-88 353,-88 353,-33 353,-33 353,-27 359,-21 365,-21" />
 <text xml:space="preserve" text-anchor="start" x="363" y="-79.6" font-family="Trebuchet MS" font-weight="bold" font-size="12.00" fill="#0b4f8a">3 · Exact-head protected merge</text>
 <text xml:space="preserve" text-anchor="start" x="363" y="-49" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">Verify bytes and modes in the</text>
-<text xml:space="preserve" text-anchor="start" x="363" y="-34" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">dated task folder</text>
+<text xml:space="preserve" text-anchor="start" x="363" y="-34" font-family="Trebuchet MS" font-size="12.00" fill="#1f2328">source repository folder</text>
 </g>
 
 <g id="edge4" class="edge">
