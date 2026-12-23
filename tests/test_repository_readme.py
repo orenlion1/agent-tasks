@@ -29,14 +29,31 @@ class RepositoryReadmeTest(unittest.TestCase):
         section = self.text.split("## Quick Start", 1)[1].split(
             "## How the native plugin is packaged", 1
         )[0]
-        self.assertIn("bug tracker", section)
-        for status in ("To Do", "In Progress", "Blocked", "In Review", "Done"):
-            with self.subTest(status=status):
-                self.assertIn(status, section)
+        # Quick Start is install-only: tracker defaults live with their customization.
+        self.assertNotIn("bug tracker", section)
         self.assertNotIn("`Pull Request`", section)
+        self.assertNotRegex(section, r"\d+\.\d+\.\d+")
+        for block in (
+            "codex plugin marketplace add orenlion1/agent-tasks\n"
+            "codex plugin add agent-tasks@agent-tasks\n"
+            "codex plugin marketplace add addyosmani/agent-skills\n"
+            "codex plugin add agent-skills@agent-skills",
+            "claude plugin marketplace add orenlion1/agent-tasks\n"
+            "claude plugin install agent-tasks@agent-tasks\n"
+            "claude plugin marketplace add addyosmani/agent-skills\n"
+            "claude plugin install agent-skills@addy-agent-skills",
+            "opencode plugin add github:orenlion1/agent-tasks\n"
+            "npx skills add addyosmani/agent-skills --global --agent opencode --yes",
+        ):
+            with self.subTest(block=block):
+                self.assertIn(f"```sh\n{block}\n```", section)
         customization = self.text.split("## Customize ticket statuses", 1)[1].split(
             "## Run the workflow", 1
         )[0]
+        self.assertIn("bug tracker", customization)
+        for status in ("To Do", "In Progress", "Blocked", "In Review", "Done"):
+            with self.subTest(status=status):
+                self.assertIn(status, customization)
         self.assertIn("~/.config/agent-task/ticket-statuses.md", customization)
         self.assertIn("Pull Request", customization)
         self.assertIn("In Review", customization)
@@ -64,7 +81,6 @@ class RepositoryReadmeTest(unittest.TestCase):
                 self.assertIn(f"npx skills list --global --agent {agent}", install)
         self.assertIn("[skills guide](skills/README.md)", install)
         self.assertIn("[versioning and release guide](VERSIONING.md)", install)
-        self.assertIn("orenlion1/agent-tasks@0.2.42", install)
 
     def test_points_to_the_one_prerequisite_customization_file(self) -> None:
         section = self.text.split("## Customize prerequisites", 1)[1].split(
@@ -125,7 +141,9 @@ class RepositoryReadmeTest(unittest.TestCase):
         # reader who never opens the skill still needs its coverage boundaries stated here.
         # Raised again from 1,400 for the FAQ: "no token usage" is the question operators
         # actually arrive with, and the three conditions behind it are not guessable.
-        self.assertLess(len(self.text.split()), 1_500)
+        # Raised from 1,500 for the per-agent update blocks: each must be copyable whole and
+        # cover the agent-skills dependency, which costs two full commands per agent.
+        self.assertLess(len(self.text.split()), 1_600)
         headings = re.findall(r"^## (.+)$", self.text, re.MULTILINE)
         self.assertEqual(len(headings), len(set(headings)))
         for removed_heading in (

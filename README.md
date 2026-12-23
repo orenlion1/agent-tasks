@@ -20,51 +20,94 @@ Route a defect or enhancement through durable artifacts, tickets, and resume evi
 
 ## Quick Start
 
-The default bug tracker uses `To Do` → `In Progress` → `In Review` → `Done`; `Blocked` records an
-external dependency.
+Each block installs agent-tasks and its [`agent-skills`](https://github.com/addyosmani/agent-skills)
+dependency; copy the one for your agent. Installing from private forks or mirrors needs
+repository read access.
 
-Installation requires repository read access and matching credentials for private forks or mirrors.
-Prefer native plugins:
-
-Codex (CI baseline 0.153.4; current validation uses 0.162.1):
+Codex:
 
 ```sh
 codex plugin marketplace add orenlion1/agent-tasks
 codex plugin add agent-tasks@agent-tasks
+codex plugin marketplace add addyosmani/agent-skills
+codex plugin add agent-skills@agent-skills
 ```
 
-Claude Code (CI baseline 2.1.263; current validation uses 2.1.296):
+Claude Code:
 
 ```sh
 claude plugin marketplace add orenlion1/agent-tasks
 claude plugin install agent-tasks@agent-tasks
+claude plugin marketplace add addyosmani/agent-skills
+claude plugin install agent-skills@addy-agent-skills
 ```
 
-OpenCode (requires V2):
+OpenCode V2:
 
 ```sh
 opencode plugin add github:orenlion1/agent-tasks
+npx skills add addyosmani/agent-skills --global --agent opencode --yes
 ```
 
-Release `0.2.42` ships five skills, including `doc-storage` and `profile-manager`. See the
-[skills guide](skills/README.md) for aliases/history and the
-[validation report](docs/reports/VALIDATION-workflow-artifact-naming.md).
+OpenCode stable:
 
-Follow the [versioning and release guide](VERSIONING.md), then refresh plugins:
+```sh
+npx skills add orenlion1/agent-tasks --skill agent-task --global --agent opencode --yes
+npx skills add addyosmani/agent-skills --global --agent opencode --yes
+```
 
-Upgrade Codex:
+GitHub Copilot:
+
+```sh
+npx skills add orenlion1/agent-tasks --skill agent-task --global --agent github-copilot --yes
+npx skills add addyosmani/agent-skills --global --agent github-copilot --yes
+```
+
+Start a new session, then [run the workflow](#run-the-workflow). See the
+[skills guide](skills/README.md) for more.
+
+## Update agent-tasks and agent-skills
+
+Each block updates both; copy the one for your agent. Releases follow the
+[versioning and release guide](VERSIONING.md).
+
+Codex:
 
 ```sh
 codex plugin marketplace upgrade agent-tasks
+codex plugin marketplace upgrade agent-skills
 ```
 
-Update Claude Code:
+Claude Code:
 
 ```sh
 claude plugin update agent-tasks@agent-tasks
+claude plugin update agent-skills@addy-agent-skills
 ```
 
-Verify installed contents in a new session; version equality cannot prove adoption.
+OpenCode V2:
+
+```sh
+opencode plugin update agent-tasks
+npx skills add addyosmani/agent-skills --global --agent opencode --yes
+```
+
+OpenCode stable:
+
+```sh
+npx skills add orenlion1/agent-tasks --skill agent-task --global --agent opencode --yes
+npx skills add addyosmani/agent-skills --global --agent opencode --yes
+```
+
+GitHub Copilot:
+
+```sh
+npx skills add orenlion1/agent-tasks --skill agent-task --global --agent github-copilot --yes
+npx skills add addyosmani/agent-skills --global --agent github-copilot --yes
+```
+
+Rerunning `npx skills add` refreshes a per-skill install. Verify installed contents in a new
+session.
 
 ## How the native plugin is packaged
 
@@ -105,7 +148,6 @@ npx skills add orenlion1/agent-tasks --skill agent-task --global --agent opencod
 npx skills list --global --agent opencode
 ```
 
-Pin the lifecycle to release `0.2.42` with `orenlion1/agent-tasks@0.2.42`.
 For document storage, install both skills using the [setup guide](skills/README.md#document-storage).
 
 Restart the session. `agent-task init` verifies prerequisites; naming runs independently.
@@ -171,6 +213,9 @@ persistent `~/.config/agent-task/prerequisites.md` when absent.
 Edit that persistent file for your tools/checks; it survives updates.
 
 ## Customize ticket statuses
+
+The default bug tracker uses `To Do` → `In Progress` → `In Review` → `Done`; `Blocked` records an
+external dependency.
 
 `~/.config/agent-task/ticket-statuses.md` is seeded from the
 [stock file](skills/agent-task/assets/ticket-statuses.md) when absent; never overwritten. New files map
