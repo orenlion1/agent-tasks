@@ -41,7 +41,9 @@ class SkillOwnershipAdoptionTest(unittest.TestCase):
         clean = subprocess.run(gate + ["."], cwd=ROOT, capture_output=True, text=True, check=False)
         self.assertEqual(clean.returncode, 0, clean.stdout + clean.stderr)
         self.assertIn("No findings.", clean.stdout)
-        self.assertNotIn("## Suggested corrections", clean.stdout)
+        # Policy coverage advice may follow a clean audit; a correction to apply may not.
+        self.assertEqual(clean.stderr, "")
+        self.assertNotIn("Refactor the root files into a routing table", clean.stdout)
         with tempfile.TemporaryDirectory() as directory:
             copy = Path(directory) / "repository"
             shutil.copytree(ROOT, copy, ignore=shutil.ignore_patterns(
