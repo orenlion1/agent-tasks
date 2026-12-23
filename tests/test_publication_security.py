@@ -61,7 +61,7 @@ class PublicationSecurity(unittest.TestCase):
 
     def test_trusted_execution_is_separate_from_candidate(self):
         workflow = (ROOT / '.github/workflows/trusted-disclosure.yml').read_text()
-        for guard in ("github.repository_id == '1509212482'", "github.ref == 'refs/heads/main'",
+        for guard in ("github.repository_id == '1509237323'", "github.ref == 'refs/heads/main'",
                       "github.event.workflow_run.path == '.github/workflows/security.yml'",
                       'git init --quiet --bare', 'persist-credentials: false',
                       'statuses: write', 'statuses/$CANDIDATE_SHA', 'state=failure',

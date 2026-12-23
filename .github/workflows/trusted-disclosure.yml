@@ -11,7 +11,7 @@ jobs:
   scan:
     name: Scan candidate as Git data
     if: >-
-      github.repository_id == '1509212482' &&
+      github.repository_id == '1509237323' &&
       github.ref == 'refs/heads/main' &&
       github.event.workflow_run.path == '.github/workflows/security.yml' &&
       github.event.workflow_run.head_repository.id == github.repository_id &&
