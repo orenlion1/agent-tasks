@@ -41,7 +41,7 @@ Fixture Project (FX)
 
 ### Epic (Mandatory)
 
-FX-0100
+FX-1
 
 ### Blocking Tickets (Optional)
 

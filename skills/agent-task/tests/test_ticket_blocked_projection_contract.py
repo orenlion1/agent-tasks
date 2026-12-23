@@ -150,7 +150,7 @@ class TicketBlockedProjectionContractTest(unittest.TestCase):
         event_keys = {
             "external": stable_event_key(
                 "turn-1",
-                "SAMPLE-0738",
+                "DEMO-8",
                 "external approval",
                 "Review Connector",
                 "approval-42",
@@ -158,7 +158,7 @@ class TicketBlockedProjectionContractTest(unittest.TestCase):
             ),
             "already-blocked": stable_event_key(
                 "turn-1",
-                "SAMPLE-0738",
+                "DEMO-8",
                 "external approval",
                 "Review Connector",
                 "approval-42",
@@ -166,7 +166,7 @@ class TicketBlockedProjectionContractTest(unittest.TestCase):
             ),
             "failure": stable_event_key(
                 "turn-1",
-                "SAMPLE-0738",
+                "DEMO-8",
                 "failed external dependency",
                 "Jira Connector",
                 "dependency-17",
@@ -174,7 +174,7 @@ class TicketBlockedProjectionContractTest(unittest.TestCase):
             ),
             "wrong-destination": stable_event_key(
                 "turn-1",
-                "SAMPLE-0738",
+                "DEMO-8",
                 "failed external dependency",
                 "Jira Connector",
                 "dependency-18",
@@ -182,7 +182,7 @@ class TicketBlockedProjectionContractTest(unittest.TestCase):
             ),
             "unblock": stable_event_key(
                 "turn-1",
-                "SAMPLE-0738",
+                "DEMO-8",
                 "external approval",
                 "Review Connector",
                 "approval-42",
@@ -190,7 +190,7 @@ class TicketBlockedProjectionContractTest(unittest.TestCase):
             ),
             "retry": stable_event_key(
                 "turn-1",
-                "SAMPLE-0738",
+                "DEMO-8",
                 "missing credential",
                 "Secret Provider",
                 "credential-17",
@@ -198,7 +198,7 @@ class TicketBlockedProjectionContractTest(unittest.TestCase):
             ),
             "unavailable": stable_event_key(
                 "turn-1",
-                "SAMPLE-0738",
+                "DEMO-8",
                 "failed external dependency",
                 "Jira Connector",
                 "dependency-19",
@@ -207,7 +207,7 @@ class TicketBlockedProjectionContractTest(unittest.TestCase):
         }
         equivalent_event_key = stable_event_key(
             "turn-1",
-            "SAMPLE-0738",
+            "DEMO-8",
             "External\u00a0Approval",
             "review connector",
             "approval-42",
@@ -215,7 +215,7 @@ class TicketBlockedProjectionContractTest(unittest.TestCase):
         )
         changed_event_key = stable_event_key(
             "turn-1",
-            "SAMPLE-0738",
+            "DEMO-8",
             "external approval",
             "Review Connector",
             "approval-43",
@@ -227,7 +227,7 @@ class TicketBlockedProjectionContractTest(unittest.TestCase):
             event_keys["external"],
             stable_event_key(
                 "turn-2",
-                "SAMPLE-0738",
+                "DEMO-8",
                 "external approval",
                 "Review Connector",
                 "approval-42",
@@ -238,7 +238,7 @@ class TicketBlockedProjectionContractTest(unittest.TestCase):
             event_keys["external"],
             stable_event_key(
                 "turn-1",
-                "SAMPLE-0739",
+                "DEMO-9",
                 "external approval",
                 "Review Connector",
                 "approval-42",
@@ -247,7 +247,7 @@ class TicketBlockedProjectionContractTest(unittest.TestCase):
         )
         no_op_readback_key = stable_event_key(
             "turn-1",
-            "SAMPLE-0738",
+            "DEMO-8",
             "external approval",
             "Review Connector",
             "approval-42",
@@ -255,7 +255,7 @@ class TicketBlockedProjectionContractTest(unittest.TestCase):
         )
         no_op_unavailable_key = stable_event_key(
             "turn-1",
-            "SAMPLE-0738",
+            "DEMO-8",
             "external approval",
             "Review Connector",
             "approval-42",
@@ -614,7 +614,7 @@ class TicketBlockedProjectionContractTest(unittest.TestCase):
         )
         retry_mismatch_key = stable_event_key(
             "turn-1",
-            "SAMPLE-0738",
+            "DEMO-8",
             "missing credential",
             "Secret Provider",
             "credential-17",

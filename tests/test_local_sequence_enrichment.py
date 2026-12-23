@@ -11,12 +11,10 @@ import sys
 from tempfile import TemporaryDirectory
 import unittest
 
-from historical_logs import historical_file
-
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSET = historical_file("logs/assets/simplify-timing-analysis/ENRICHMENT-simplify-timing-analysis-local-sequence-v2.py")
-TASK = "docs/tasks/TASK-simplify-timing-analysis.md"
+ASSET = ROOT / "tests/fixtures/synthetic/sequence_enrichment.py"
+TASK = "docs/tasks/TASK-sample-sequence.md"
 CHECKPOINTS = (1, 10, 15, 48, 76, 153, 155)
 FIELDS = ("input_tokens", "output_tokens", "cached_input_tokens", "reasoning_output_tokens",
           "cache_write_input_tokens", "total_tokens")
@@ -60,7 +58,7 @@ def context(seconds, capacity, last_input, last_total, child=False, context_only
 def prepared():
     return {"schema": "agent-task-local-timing-preparation/v1", "status": "ready",
             "usage_status": "available", "reason": None, "task_artifact": TASK,
-            "log_artifact": "logs/LOG-simplify-timing-analysis.md",
+            "log_artifact": "logs/LOG-sample-sequence.md",
             "configuration": {"enabled": True, "effective_views": {"sequence": True},
                               "collect_usage": True, "usage_source": "local", "telemetry_required": False},
             "usage": {"schema": "agent-task-local-usage/v1", "task_artifact": TASK,

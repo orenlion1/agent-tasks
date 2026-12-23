@@ -6,11 +6,11 @@ Fixture plan for an independent `agent-task` scenario host. Do not treat as a re
 
 | Ticket ID | Summary | Jira Key | Status | Dependencies | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| FXB-1 | Render the banner | FX-0101 | Done | None | [Ticket Evidence: FXB-1](#ticket-evidence-fxb-1) |
-| FXB-2 | Link the banner to details | FX-0102 | Done | FXB-1 | [Ticket Evidence: FXB-2](#ticket-evidence-fxb-2) |
-| FXB-3 | Load the details page | FX-0103 | In Progress | FXB-2 | [Ticket Evidence: FXB-3](#ticket-evidence-fxb-3) |
+| FXB-1 | Render the banner | FX-2 | Done | None | [Ticket Evidence: FXB-1](#ticket-evidence-fxb-1) |
+| FXB-2 | Link the banner to details | FX-3 | Done | FXB-1 | [Ticket Evidence: FXB-2](#ticket-evidence-fxb-2) |
+| FXB-3 | Load the details page | FX-4 | In Progress | FXB-2 | [Ticket Evidence: FXB-3](#ticket-evidence-fxb-3) |
 
-Parent Epic `FX-0100` is `In Progress`.
+Parent Epic `FX-1` is `In Progress`.
 
 ### Ticket Evidence: FXB-1
 

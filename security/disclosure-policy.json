@@ -55,11 +55,33 @@
   "approved_binary_sha256": {
     "diagrams/DIAGRAM-delivery-routing-dark.png": "364067e4b1d55f18beb4c41f825736e91733a52277e8676773bcbcc0003ff0d5",
     "diagrams/DIAGRAM-delivery-routing-light.png": "480bcc311442884a5ae9a8c24aa2bb9dcef3cf451109ed84b47705ddd3253239",
-    "diagrams/DIAGRAM-external-docs-publication-dark.png": "03fa0f8a842c8e1d567180799d5642ed546e8511a2be4601b7a2286c0b9fbcf7",
-    "diagrams/DIAGRAM-external-docs-publication-light.png": "44c69e81708bf506b653938d495cf59bde1f8b19e7f24efde721c4526d95e83d",
+    "diagrams/DIAGRAM-external-docs-publication-dark.png": [
+      "03fa0f8a842c8e1d567180799d5642ed546e8511a2be4601b7a2286c0b9fbcf7",
+      "909776f33eb58dbe78e1fa4f14f9fae82d3db7e810ea24d1c716f82b883e1dea"
+    ],
+    "diagrams/DIAGRAM-external-docs-publication-light.png": [
+      "44c69e81708bf506b653938d495cf59bde1f8b19e7f24efde721c4526d95e83d",
+      "21f75ac68f38fd8865f76a3d6aa4200572d47de0aa822021bc868a1974935ff1"
+    ],
     "diagrams/DIAGRAM-how-a-task-flows-dark.png": "9ae78aa588cc31c74a003ac544556a6c54c6a618ef56920418451f7900ac0b79",
     "diagrams/DIAGRAM-how-a-task-flows-light.png": "523524c0a84cf927aef9b1ecffcded26ded916ebf5bcd05908b63da9e9a36966",
     "diagrams/DIAGRAM-push-and-merge-dark.png": "e8b034086237c9c9ce2b4774425911302c947ce9ab05c25d4290bde7d2fee73e",
-    "diagrams/DIAGRAM-push-and-merge-light.png": "f24d806f848f86b80824a0c3776426b1ab587a3bc06d4b760f7858ed4c39959d"
+    "diagrams/DIAGRAM-push-and-merge-light.png": "f24d806f848f86b80824a0c3776426b1ab587a3bc06d4b760f7858ed4c39959d",
+    "PUSH-AND-MERGE-DIAGRAM-dark.png": "cbdd283441d8a1df06e3da90f17072b3c3015f4b50a5aa4df0bfeef5b581e41d",
+    "PUSH-AND-MERGE-DIAGRAM-light.png": "24a79031e01d19fe6821fe0c6f3ab8b9b951c77f2f480287a7c15e7add790c85",
+    "TASK-FLOW-DIAGRAM-dark.png": [
+      "ad761523a15b604ab9a1ccf972713cd486fb1a82f6d0245314e76be8b5a8e134",
+      "baa58e43d77249f6854348f0b0fc770ccaf3996d122323ef56f6583ad583704a",
+      "dc216241b409b9645925950484760e54318db9370b85261cc7c8d6e7f439dc2b",
+      "990a0771f37178ef16adb7adc60d19a2c6392d6ee71c04263c9b832b937a7a47",
+      "a73e08739ae505c9f5b18acafe4446ac6dfc71a41be8f24c76471695e15dec80"
+    ],
+    "TASK-FLOW-DIAGRAM-light.png": [
+      "3d127ccfa512ab04c7cdecdf9a7f6333d38bbd1486ef5905bf7cae842ea8b908",
+      "5c79dcfb6810faee42871fa21c460e5cabe5877fd27025cc6d6f462f27b0ec97",
+      "48c4442221ada8e01435f6b9375077e095463f146fb13138d32aaa2e066d0efe",
+      "0b9cf9d85ec39402532878e18edc495c6c21302083b83fa454eb033e1ea95047",
+      "c25e59e3be3b6ef8cb63663c5873cd4f2d72a5c017832337a06ef1abc1b99c69"
+    ]
   }
 }

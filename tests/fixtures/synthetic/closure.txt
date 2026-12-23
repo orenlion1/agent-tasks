@@ -1,0 +1,44 @@
+# Agent Task Turn Log: sample
+Schema: agent-task-turn-log/v1
+
+## Timing Analysis
+
+### End-to-End Gantt Timeline
+
+```mermaid
+%%{init: {"themeCSS": ".grid .tick text { transform: rotate(-45deg); transform-origin: 0 0; text-anchor: end !important; }", "gantt": {"useWidth": 1200, "leftPadding": 240, "rightPadding": 90, "barHeight": 30, "barGap": 14, "topPadding": 80, "fontSize": 16, "sectionFontSize": 16, "useMaxWidth": false}}}%%
+gantt
+    dateFormat YYYY-MM-DD HH:mm:ss
+    section Local workflow
+    Phase 1 :done, phase1, 2026-01-01 00:00:00, 1m
+    Phase 2 :done, phase2, after phase1, 1m
+    Phase 3 :done, phase3, after phase2, 1m
+    Phase 4 :done, phase4, after phase3, 1m
+```
+
+| Phase | Scope |
+| --- | --- |
+| 1 | Spec / plan / Jira / pickup |
+| 2 | Implementation |
+| 3 | Verification |
+| 4 | Merge |
+
+### Five-Entity Sequence
+
+User, agent, tracker, repository and checks.
+
+### Copilot Request-to-Review Latency
+
+Unavailable.
+
+### Review Feedback Loop
+
+No review events.
+
+### Timing Totals
+
+Four minutes.
+
+## Turn: sample
+- Turn status: Completed
+- Last activity: 2026-01-01T00:04:00Z

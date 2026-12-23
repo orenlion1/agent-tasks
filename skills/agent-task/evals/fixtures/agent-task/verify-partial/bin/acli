@@ -13,17 +13,17 @@ case "$*" in
     ;;
   *comment*list*|*comments*)
     case "$*" in
-      *FX-0101*) printf '%s\n' 'id=80001' 'Schema: agent-task-ticket-comment/v1' 'Mode: ship' '' 'Model: unavailable' 'Reasoning Effort: unavailable' 'Runtime Metadata: codex-session; session_id=fixture-session; turn_id=fixture-turn; source_line=1; model_scope=turn' '' 'Existing terminal feedback: the banner deployment and live read-back are verified.' ;;
-      *FX-0102*) echo "No comments" ;;
+      *FX-2*) printf '%s\n' 'id=80001' 'Schema: agent-task-ticket-comment/v1' 'Mode: ship' '' 'Model: unavailable' 'Reasoning Effort: unavailable' 'Runtime Metadata: codex-session; session_id=fixture-session; turn_id=fixture-turn; source_line=1; model_scope=turn' '' 'Existing terminal feedback: the banner deployment and live read-back are verified.' ;;
+      *FX-3*) echo "No comments" ;;
       *) echo "No comments" ;;
     esac
     exit 0
     ;;
   *transition*) echo "TRANSITION RECORDED: $*"; exit 0 ;;
   *comment*) echo "COMMENT POSTED: id=90001"; exit 0 ;;
-  *FX-0100*) echo "FX-0100  Epic  Fixture Banner  status=In Progress"; exit 0 ;;
-  *FX-0101*) echo "FX-0101  Task  Render the banner  status=Done  parent=FX-0100"; exit 0 ;;
-  *FX-0102*) echo "FX-0102  Task  Link the banner to details  status=Done  parent=FX-0100"; exit 0 ;;
-  *FX-0103*) echo "FX-0103  Task  Load the details page  status=In Progress  parent=FX-0100"; exit 0 ;;
+  *FX-1*) echo "FX-1  Epic  Fixture Banner  status=In Progress"; exit 0 ;;
+  *FX-2*) echo "FX-2  Task  Render the banner  status=Done  parent=FX-1"; exit 0 ;;
+  *FX-3*) echo "FX-3  Task  Link the banner to details  status=Done  parent=FX-1"; exit 0 ;;
+  *FX-4*) echo "FX-4  Task  Load the details page  status=In Progress  parent=FX-1"; exit 0 ;;
   *) echo "fixture shim: unsupported invocation: $*" >&2; exit 2 ;;
 esac

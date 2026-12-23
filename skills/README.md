@@ -826,10 +826,8 @@ analytics prelude. Existing reports move intact without duplication or recalcula
 remain byte-for-byte unchanged. The Mermaid views use explicit timestamps, with elapsed time kept
 distinct from tool runtime, unobserved gaps labeled, and every block render-tested before it lands.
 The Gantt keeps separate observed lifecycle and ticket lanes, PR-open to merge or closure intervals,
-Jira Done milestones, and the frozen cutoff, with exact endpoint sources beside the chart. The
-[discoverable turn-log example](https://example.invalid/archive
-shows this level of delivery detail; a backfilled or estimated mode start is labeled an upper-bound
-window, never an exact mode duration.
+Jira Done milestones, and the frozen cutoff, with exact endpoint sources beside the chart. Label every backfilled or estimated mode start as an
+upper bound on duration.
 
 At that Batch Closure boundary or standalone entry, the absent `~/.config/agent-task/timing-analysis.md` is seeded from
 [`assets/timing-analysis.md`](agent-task/assets/timing-analysis.md) using an exclusive no-clobber

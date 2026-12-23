@@ -59,7 +59,7 @@ class Traceability(unittest.TestCase):
             with self.subTest(new=new), self.assertRaises(ValueError):
                 self.check(SPEC.replace(old, new), None)
         for old, new in [("AC-01", "AC-02"), ("EX-01", "EX-09"), ("Assert visible B.", ""),
-                         ("AC-01", "AC-099"), ("## Verification map", "## Other")]:
+                         ("AC-01", "AC-09"), ("## Verification map", "## Other")]:
             with self.subTest(new=new), self.assertRaises(ValueError):
                 self.check(plan=PLAN.replace(old, new, 1))
 

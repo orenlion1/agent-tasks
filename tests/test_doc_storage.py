@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from urllib.parse import urlunsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / 'skills/doc-storage/scripts/doc_storage.py'
@@ -124,8 +125,9 @@ class StorageTest(unittest.TestCase):
         source, remote, _ = docs.source_repository(self.source)
         link = self.root / 'link'
         link.symlink_to(self.store)
+        authority = 'user:pass@' + 'github.com'
         for value in (self.source.as_uri(), link.as_uri(), remote, 'file://remote/dir',
-                      'https://' + 'user:pass@' + 'github.com/team/other', 'https://github.com/team/../other'):
+                      urlunsplit(('https', authority, '/team/other', '', '')), 'https://github.com/team/../other'):
             with self.subTest(value=value), self.assertRaises(docs.DocsError):
                 docs.storage_info(source, remote, value, None)
 

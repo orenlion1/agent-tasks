@@ -188,8 +188,8 @@ class TimingPresentationTest(unittest.TestCase):
 
     def test_issue_labels_preserve_recorded_title_key_and_missing_title(self):
         title = "Preserve Capitalization and the complete recorded issue title"
-        label = presentation.issue_label("Task", title, "ABC-0902")
-        self.assertEqual(f"Task / {title} (ABC-0902)", label)
+        label = presentation.issue_label("Task", title, "ABC-9")
+        self.assertEqual(f"Task / {title} (ABC-9)", label)
         wrapped = presentation.mermaid_text(label, wrap=30)
         self.assertEqual(label, wrapped.replace("<br/>", " "))
         self.assertIn("<br/>", wrapped)

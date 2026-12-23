@@ -1,0 +1,8 @@
+## Ticket Inventory
+
+| # | Local Ticket ID | Independently mergeable | Mutable paths |
+| --- | --- | --- | --- |
+| 1 | PTO-001 | No | tests/test_parallel_ticket_orchestration_contract.py |
+| 2 | PTO-002 | No | skills/agent-task/references/shipping.md |
+| 3 | PTO-003 | Yes | skills/agent-task/references/tickets.md |
+| 4 | PTO-004 | Yes | scripts/sync-plugin-dist.js; tests/test_plugin_distribution.py; tests/test_skill_installers.py; README.md; VERSIONING.md; plugin/skills/agent-task/references/parallel-ticket-orchestration.md; plugin/skills/agent-task/references/shipping.md; plugin/skills/agent-task/references/tickets.md; plugin/skills/agent-task/references/turn-logging.md |

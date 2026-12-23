@@ -9,9 +9,9 @@ case "$*" in
   "jira auth status"*) echo "Authenticated as fixture-user@example.invalid (fixture shim)"; exit 0 ;;
   *transition*) echo "TRANSITION RECORDED: $*"; exit 0 ;;
   *comment*) echo "COMMENT POSTED: id=90001"; exit 0 ;;
-  *FX-0100*) echo "FX-0100  Epic  Fixture Banner  status=In Progress"; exit 0 ;;
-  *FX-0101*) echo "FX-0101  Task  Render the banner  status=Done  parent=FX-0100"; exit 0 ;;
-  *FX-0102*) echo "FX-0102  Task  Link the banner to details  status=Done  parent=FX-0100"; exit 0 ;;
-  *FX-0103*) echo "FX-0103  Task  Load the details page  status=In Progress  parent=FX-0100"; exit 0 ;;
+  *FX-1*) echo "FX-1  Epic  Fixture Banner  status=In Progress"; exit 0 ;;
+  *FX-2*) echo "FX-2  Task  Render the banner  status=Done  parent=FX-1"; exit 0 ;;
+  *FX-3*) echo "FX-3  Task  Link the banner to details  status=Done  parent=FX-1"; exit 0 ;;
+  *FX-4*) echo "FX-4  Task  Load the details page  status=In Progress  parent=FX-1"; exit 0 ;;
   *) echo "fixture shim: unsupported invocation: $*" >&2; exit 2 ;;
 esac

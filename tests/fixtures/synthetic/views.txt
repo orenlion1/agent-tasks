@@ -1,0 +1,68 @@
+# Agent Task Turn Log: sample
+Schema: agent-task-turn-log/v1
+
+## Timing Analysis
+
+### AgentO11y Telemetry Boundary
+
+**Key takeaway:** No generation data was observed.
+
+**Key suggestion:** Record local availability before drawing comparisons.
+
+### Turn-Log and AgentO11y Generation-Span Overlay
+
+**Key takeaway:** No generation data was observed.
+
+**Key suggestion:** Record local availability before drawing comparisons.
+
+### Active-Span Versus Unobserved-Gap Decomposition
+
+**Key takeaway:** No generation data was observed.
+
+**Key suggestion:** Record local availability before drawing comparisons.
+
+### Token Composition by Generation
+
+**Key takeaway:** No generation data was observed.
+
+**Key suggestion:** Record local availability before drawing comparisons.
+
+### Cumulative Context-Growth Curve
+
+**Key takeaway:** No generation data was observed.
+
+**Key suggestion:** Record local availability before drawing comparisons.
+
+### Tool-Call Pareto and Per-Generation Mix
+
+**Key takeaway:** No generation data was observed.
+
+**Key suggestion:** Record local availability before drawing comparisons.
+
+### Work Concentration by Generation
+
+**Key takeaway:** No generation data was observed.
+
+**Key suggestion:** Record local availability before drawing comparisons.
+
+### Branch-Phase Swimlane
+
+**Key takeaway:** No generation data was observed.
+
+**Key suggestion:** Record local availability before drawing comparisons.
+
+### Cross-Source Coverage Matrix
+
+**Key takeaway:** No generation data was observed.
+
+**Key suggestion:** Record local availability before drawing comparisons.
+
+### Agent-Task Mode Correlation and Model-Usage Profile
+
+**Key takeaway:** No generation data was observed.
+
+**Key suggestion:** Record local availability before drawing comparisons.
+
+## Turn: sample
+- Turn status: Completed
+- Last activity: 2026-01-01T00:04:00Z

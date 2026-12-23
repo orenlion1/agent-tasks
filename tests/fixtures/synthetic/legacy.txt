@@ -1,0 +1,10 @@
+# Agent Task Turn Log: sample
+Schema: agent-task-turn-log/v1
+
+## Timing Analysis
+
+The sample records one nested specification step.
+
+## Turn: sample
+1. 2026-01-01T00:00:00Z — Mode started: invocation `build-all`; parent `None`; lifecycle mode `build-all`.
+2. 2026-01-01T00:00:01Z — Mode started: invocation `build-all-spec`; parent `build-all`; lifecycle mode `spec`.

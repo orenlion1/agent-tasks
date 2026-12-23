@@ -227,9 +227,9 @@ try {
         `Gantt bottom padding ${evidence.bottomPadding} exceeds compact budget`);
       assert.ok(evidence.titleTaskGap >= 0 && evidence.titleTaskGap <= 35,
         `Gantt title-to-bar gap ${evidence.titleTaskGap} exceeds compact budget`);
-      assert.ok(evidence.sections.some(value => value.text.includes("DEMO-012")));
-      assert.ok(evidence.sections.some(value => value.text.includes("DEMO-013")));
-      assert.ok(evidence.sections.some(value => value.text.includes("DEMO-014")));
+      assert.ok(evidence.sections.some(value => value.text.includes("DEMO-2")));
+      assert.ok(evidence.sections.some(value => value.text.includes("DEMO-3")));
+      assert.ok(evidence.sections.some(value => value.text.includes("DEMO-4")));
       assert.ok(evidence.tasks.length && evidence.outsideTasks.length);
       for (const text of evidence.tasks) assert.equal(text.fill, ink);
       assert.ok(evidence.outsideTasks.some(value => value.className.includes("activeText")));

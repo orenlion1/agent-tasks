@@ -32,7 +32,7 @@ renderer_spec.loader.exec_module(renderer)
 def fixtures(theme, display_zone, source_theme="inherit"):
     label = presentation.mermaid_text(presentation.issue_label(
         "Task", "Preserve recorded titles and verify readable diagrams across light and dark themes",
-        "DEMO-012"), wrap=38)
+        "DEMO-2"), wrap=38)
     gantt = presentation.mermaid_init("gantt", theme=source_theme) + f"""
 gantt
     title Synthetic layout fixture - {display_zone.key}
@@ -49,10 +49,10 @@ gantt
     Jira Done read-back :milestone, done, 2026-01-01 12:19:00, 0s
     Short interval with outside label :done, short, 2026-01-01 12:19:00, 2026-01-01 12:19:10
     Short active outside on second band :active, active1, 2026-01-01 12:19:00, 2026-01-01 12:19:10
-    section Task / Third section contrast (DEMO-013)
+    section Task / Third section contrast (DEMO-3)
     Short done outside on third band :done, done2, 2026-01-01 12:08:00, 2026-01-01 12:08:10
     Short active outside on third band :active, active2, 2026-01-01 12:08:00, 2026-01-01 12:08:10
-    section Task / Fourth section contrast (DEMO-014)
+    section Task / Fourth section contrast (DEMO-4)
     Short active outside on fourth band :active, active3, 2026-01-01 12:18:00, 2026-01-01 12:18:10
     Short done outside on fourth band :done, done3, 2026-01-01 12:18:00, 2026-01-01 12:18:10
 """

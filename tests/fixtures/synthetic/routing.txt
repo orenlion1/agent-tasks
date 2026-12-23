@@ -1,0 +1,29 @@
+## Turn: sample-routing
+Last activity: 2026-01-01T00:37:20+00:00
+### Skill invocation 1: 2026-01-01T00:00:00+00:00
+$agent-tasks:agent-task
+### Skill invocation 2: 2026-01-01T00:00:00+00:00
+$agent-skills:using-agent-skills
+spec routing
+### Skill invocation 3: 2026-01-01T00:00:10+00:00
+$agent-skills:spec-driven-development
+### Skill invocation 4: 2026-01-01T00:05:03+00:00
+$agent-skills:using-agent-skills
+plan routing
+### Skill invocation 5: 2026-01-01T00:05:10+00:00
+$agent-skills:planning-and-task-breakdown
+### Skill invocation 6: 2026-01-01T00:07:22+00:00
+$agent-skills:using-agent-skills
+ship routing
+### Skill invocation 7: 2026-01-01T00:07:22+00:00
+$agent-skills:incremental-implementation
+### Skill invocation 8: 2026-01-01T00:08:20+00:00
+$agent-skills:test-driven-development
+### Skill invocation 9: 2026-01-01T00:10:50+00:00
+$agent-skills:code-review-and-quality
+### Skill invocation 10: 2026-01-01T00:15:00+00:00
+$agent-skills:git-workflow-and-versioning
+### Skill invocation 11: 2026-01-01T00:20:50+00:00
+$agent-skills:shipping-and-launch
+### Skill invocation 12: 2026-01-01T00:28:23+00:00
+$agent-tasks:release-plugin

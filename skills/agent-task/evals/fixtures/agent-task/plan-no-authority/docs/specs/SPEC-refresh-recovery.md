@@ -25,6 +25,6 @@ Fixture Project (FX)
 
 ### Epic (Mandatory)
 
-FX-0201
+FX-6
 
 ### Release (Optional)

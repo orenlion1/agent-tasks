@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Read explicitly selected Codex/Claude transcripts; emit task-bound metadata only.
 
-Adapted from Agent Tasks local-usage semantics at commit
-retired-revision: skills/agent-task/scripts/collect_local_usage.py
+Adapted from Agent Tasks local-usage semantics in
+skills/agent-task/scripts/collect_local_usage.py
 and references/analysis-processing.md. No sibling checkout or service is required.
 """
 

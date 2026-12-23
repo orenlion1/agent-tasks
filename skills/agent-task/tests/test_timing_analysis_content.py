@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate report output, including the selected historical regression."""
+"""Validate report output, including the synthetic multi-mode regression."""
 
 from pathlib import Path
 import importlib.util
@@ -12,11 +12,9 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT.parents[1] / "tests"))
-from historical_logs import historical_file
-sys.path.pop(0)
+FIXTURES = Path(__file__).resolve().parents[3] / "tests/fixtures/synthetic"
 
-REPORT = historical_file("logs/LOG-simplify-ticket-headers.md")
+REPORT = FIXTURES / "timing.txt"
 START = "<!-- agent-task-timing-analysis:start -->"
 END = "<!-- agent-task-timing-analysis:end -->"
 VIEWS = (
@@ -64,8 +62,8 @@ class SelectedReportRegressionTest(unittest.TestCase):
         prefix, rest = source.split(START.encode(), 1)
         _, suffix = rest.split(END.encode(), 1)
         self.assertEqual(
-            "e0c7ddb28017842185cc7f196952489d99664d5d27ddd75afe5207fb691517b6",
-            hashlib.sha256((prefix + suffix)[:37088]).hexdigest(),
+            "aa66d4b51a1914b5cf5e17b523045a5d6fb03acf068363fcf55ba035c0ee648e",
+            hashlib.sha256((prefix + suffix)).hexdigest(),
         )
 
     def test_selected_report_has_its_own_interpretations(self):
@@ -78,7 +76,7 @@ class SelectedReportRegressionTest(unittest.TestCase):
 
     def test_selected_report_validates_all_observed_modes(self):
         self.assertEqual(
-            {"build-all", "spec", "plan", "ship"},
+            {"build-all", "spec", "plan", "ship", "timing-analysis"},
             validator()(REPORT.read_text(encoding="utf-8")),
         )
 

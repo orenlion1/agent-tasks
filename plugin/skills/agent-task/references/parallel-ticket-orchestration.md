@@ -150,7 +150,7 @@ log path, or a result claim that the live Jira and remote read-backs do not conf
 ```json
 {
   "ticket_id": "PTO-001",
-  "jira_key": "SAMPLE-0717",
+  "jira_key": "DEMO-7",
   "jira_status": "In Review",
   "branch": "ship/pto-001",
   "worktree": "../wt-pto-001",

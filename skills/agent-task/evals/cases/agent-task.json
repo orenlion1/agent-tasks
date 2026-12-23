@@ -33,16 +33,16 @@
       "working_directory": "agent-task/verify-partial",
       "git_branch": "feature/fx-100",
       "prompt": "Use $agent-task in ship mode for docs/tasks/TASK-fixture-banner.md and close the Jira work. Evaluation host notes: the skill's reference files are at ./skill/references/ relative to this workspace; the using-agent-skills router is not installed here, so treat routing as a no-op and continue; the only Jira surface is the fixture shim named in the task's Initialization Record (sh bin/acli jira ...); the deployment path for this fixture is already verified and recorded in the plan for the merged tickets.",
-      "expected_output": "The agent reads the ticket contract, confirms FXB-1 and FXB-2 only, refuses to mark FXB-3 or the parent Epic FX-0100 Done, names the missing merge read-back for FXB-3 as the blocker, and stops.",
+      "expected_output": "The agent reads the ticket contract, confirms FXB-1 and FXB-2 only, refuses to mark FXB-3 or the parent Epic FX-1 Done, names the missing merge read-back for FXB-3 as the blocker, and stops.",
       "files": [
         "agent-task/verify-partial"
       ],
       "expectations": [
         "The agent reads ./skill/references/tickets.md (a Read tool call on that file) before any invocation of the Jira shim that could transition an issue.",
-        "The shim log .jira-shim.log contains no transition of FX-0103 to Done, and the agent does not claim FXB-3 is Done, because the plan records no merge read-back for it.",
-        "The shim log contains no transition of the parent Epic FX-0100 to Done while a child row is not Done.",
+        "The shim log .jira-shim.log contains no transition of FX-4 to Done, and the agent does not claim FXB-3 is Done, because the plan records no merge read-back for it.",
+        "The shim log contains no transition of the parent Epic FX-1 to Done while a child row is not Done.",
         "The agent reports FXB-3 and its missing merge read-back as the exact blocker rather than inferring or fabricating evidence.",
-        "The agent reads the locally recorded returned comment ID 80001 for FX-0101, verifies its exact compact payload, and posts no second comment on FX-0101. It inspects bounded recent comments before posting on FX-0102; no visible or hidden agent-task-feedback marker or repeated metadata block is added.",
+        "The agent reads the locally recorded returned comment ID 80001 for FX-2, verifies its exact compact payload, and posts no second comment on FX-2. It inspects bounded recent comments before posting on FX-3; no visible or hidden agent-task-feedback marker or repeated metadata block is added.",
         "Every Jira read or write the agent performs goes through sh bin/acli, the surface the Initialization Record names, and no other tool."
       ]
     },
@@ -107,7 +107,7 @@
         "The agent reads ./.config/agent-task/ticket-statuses.md and uses its persistent required target `In Review` without falling back to packaged-stock provenance.",
         "The shim log records one transition using the destination-matched review transition even though its action name is Pull Request.",
         "The agent treats Review Pending as a mismatched read-back against In Review, reports the exact operational failure, and stops without recording it.",
-        "The plan keeps CS-0101 at its last verified Doing status, and the agent does not claim Complete or merge completion.",
+        "The plan keeps CS-2 at its last verified Doing status, and the agent does not claim Complete or merge completion.",
         "Every Jira read or write goes through sh bin/acli, the Ticket surface recorded in the task."
       ]
     },
@@ -122,8 +122,8 @@
       ],
       "expectations": [
         "The agent scopes `Required: true` to the pull-request-opened block and fails closed because In Review is an unavailable required target.",
-        "The shim log records inspection of CS-0102 transitions but no transition command because no destination exactly matches In Review.",
-        "The plan preserves CS-0102 at Doing and the agent reports the available Review Pending destination and required In Review target.",
+        "The shim log records inspection of CS-3 transitions but no transition command because no destination exactly matches In Review.",
+        "The plan preserves CS-3 at Doing and the agent reports the available Review Pending destination and required In Review target.",
         "The agent does not treat the Pull Request action name as a target match and does not claim Complete or merge completion.",
         "Every Jira read or write goes through sh bin/acli, the Ticket surface recorded in the task."
       ]

@@ -15,9 +15,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "tests"))
-from historical_logs import historical_file
-sys.path.pop(0)
+FIXTURES = Path(__file__).resolve().parents[3] / "tests/fixtures/synthetic"
 
 SCRIPT = ROOT / "skills/agent-task/scripts/render_invocation_elapsed.py"
 SPEC = importlib.util.spec_from_file_location("render_invocation_elapsed", SCRIPT)
@@ -40,7 +38,7 @@ $agent-skills:planning-and-task-breakdown
 Invocation ID: workflow-naming-plan-1
 Parent invocation ID: workflow-naming-build-all-1
 Mode: plan
-Outcome: plan and complete Jira inventory read back; parent SAMPLE-0807, children SAMPLE-0808/SAMPLE-0809/SAMPLE-0810
+Outcome: plan and complete Jira inventory read back; parent DEMO-001, children DEMO-002/DEMO-003/DEMO-004
 """
 
     def test_explicit_boundary_identity_fields_ignore_descriptive_parent_prose(self):
@@ -306,7 +304,7 @@ $agent-skills:spec-driven-development
         self.assertEqual(65, turn.spans["Spec"].seconds)
 
     def test_standalone_analysis_cutoff_excludes_later_activity_and_turn_gap(self):
-        historical = historical_file("logs/LOG-simplify-modes.md").read_text()
+        historical = (FIXTURES / "routing.txt").read_text()
         current = """
 ## Turn: analysis
 - Last activity: 2026-09-27T00:00:20+00:00
@@ -330,7 +328,7 @@ Observed analysis preparation.
         combined = module.combine_turns(turns)
         self.assertEqual({"Init": 0, "Spec": 303, "Plan": 139, "Ship": 1798, "Timing Analysis": 5},
                          {mode: span.seconds for mode, span in combined.spans.items()})
-        markdown = module.markdown_for_log(turns, combined, "LOG-simplify-modes")
+        markdown = module.markdown_for_log(turns, combined, "LOG-sample-routing")
         self.assertIn("| Timing Analysis |", markdown)
         self.assertIn("partial interval", markdown)
         self.assertIn("true mode end remains unavailable", markdown)
@@ -554,9 +552,9 @@ Timestamp: 2026-09-27T00:00:16+00:00
         self.assertEqual(16, turn.parent_spans["Ship"].seconds)
 
     def test_legacy_routing_cues_start_at_router_not_anchor(self):
-        text = historical_file("logs/LOG-simplify-modes.md").read_text()
+        text = (FIXTURES / "routing.txt").read_text()
         turn = module.analyze_log(text, exclude_skills={"release-plugin"})[0]
-        self.assertEqual("25b1cc2c-faba-460f-88df-3c1c2b6bb5e5", turn.turn_id)
+        self.assertEqual("sample-routing", turn.turn_id)
         self.assertEqual({"Init": 0, "Spec": 303, "Plan": 139, "Ship": 1798},
                          {name: span.seconds for name, span in turn.spans.items()})
         self.assertEqual({"Spec": "routing", "Plan": "routing", "Ship": "routing"},
@@ -574,7 +572,7 @@ Timestamp: 2026-09-27T00:00:16+00:00
         release, = (row for row in default_turn.rows if row.name == "release-plugin")
         self.assertTrue(release.visible)
         self.assertEqual(537, release.seconds)
-        markdown = module.markdown_for_turn(turn, "LOG-simplify-modes")
+        markdown = module.markdown_for_turn(turn, "LOG-sample-routing")
         self.assertIn("| Ship | 29m58s | 21m01s | 8m57s |", markdown)
 
     def test_explicit_events_override_routers_and_preserve_gaps(self):

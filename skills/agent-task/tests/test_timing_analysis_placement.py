@@ -2,18 +2,15 @@
 
 from hashlib import sha256
 from pathlib import Path
-import sys
 import unittest
 
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "tests"))
-from historical_logs import historical_file
-sys.path.pop(0)
+FIXTURES = Path(__file__).resolve().parents[3] / "tests/fixtures/synthetic"
 
-LOG = historical_file("logs/LOG-agento11y-loose-coupling.md")
+LOG = FIXTURES / "legacy.txt"
 HEADER = (
-    b"# Agent Task Turn Log: agento11y-loose-coupling\n"
+    b"# Agent Task Turn Log: sample\n"
     b"Schema: agent-task-turn-log/v1\n\n"
 )
 
@@ -27,15 +24,15 @@ class TimingAnalysisPlacementTest(unittest.TestCase):
         report = content[len(HEADER):raw_start]
         raw = content[raw_start:]
 
-        self.assertEqual(len(report), 9197)
+        self.assertEqual(len(report), 71)
         self.assertEqual(
             sha256(report).hexdigest(),
-            "aff036b132bf872298480e134c7c3c763db88f0faeaaa83036b5b808346b94e6",
+            "79dd19dd395a75aeb254e186121beb6749ec5e6aff690cf4b938f9b5cd6f738c",
         )
-        self.assertEqual(len(raw), 24665)
+        self.assertEqual(len(raw), 239)
         self.assertEqual(
             sha256(raw).hexdigest(),
-            "986ee7bcf96416455e4ef6cafc7417a0da9cdd381a83fb9e2d7b850721172a25",
+            "0147784a02eb5e26809bfed7619c6b09d87b45fac4f6bef942a5455af3b050b8",
         )
 
 

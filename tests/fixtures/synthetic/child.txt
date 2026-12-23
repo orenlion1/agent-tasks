@@ -1,0 +1,8 @@
+# Agent Task Child Turn Log: sample-parallel: PTO-001
+Schema: agent-task-child-turn-log/v1
+Child Invocation ID: unavailable
+Last activity: 2026-01-01T00:02:00Z
+Turn status: Blocked
+Evidence provenance: parent-authored unavailable placeholder
+Outcome: Parent-owned no-start placeholder (not child evidence)
+Timestamp: 2026-01-01T00:02:00Z

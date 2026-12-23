@@ -3,14 +3,11 @@
 
 import importlib.util
 from pathlib import Path
-import sys
 import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT.parents[1] / "tests"))
-from historical_logs import historical_file
-sys.path.pop(0)
+FIXTURES = Path(__file__).resolve().parents[3] / "tests/fixtures/synthetic"
 
 SPEC = importlib.util.spec_from_file_location(
     "validate_timing_analysis", ROOT / "scripts" / "validate_timing_analysis.py"
@@ -351,8 +348,8 @@ Coding agent: claude-code
         rows[-1] = (rows[-1][0], "09:02:30", *rows[-1][2:])
         self.assert_invalid(sample(rows=rows))
 
-    def test_named_historical_report_uses_the_same_reusable_gate(self):
-        report = historical_file("logs/LOG-replace-target-quarter-with-optional-sprint-in-agent-tasks-ticketing.md")
+    def test_multi_mode_report_uses_the_same_reusable_gate(self):
+        report = FIXTURES / "timing.txt"
         observed = validator.validate_report(report.read_text(), sequence_coverage=True)
         self.assertIn("timing-analysis", observed)
 

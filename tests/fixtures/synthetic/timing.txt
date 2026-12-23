@@ -1,0 +1,125 @@
+# Agent Task Turn Log: sample
+Schema: agent-task-turn-log/v1
+
+<!-- agent-task-timing-analysis:start -->
+## Timing Analysis
+
+Frozen cutoff: `2026-10-02T09:05:00-04:00`.
+
+### End-to-end Gantt timeline
+
+```mermaid
+gantt
+    dateFormat YYYY-MM-DD HH:mm:ss
+    section Local workflow
+    build-all parent :active, parent, 2026-10-02 09:00:00, 5m
+    spec :done, spec, 2026-10-02 09:00:00, 1m
+    plan :done, plan, after spec, 1m
+    ship to cutoff :active, ship, after plan, 3m
+    Frozen report cutoff :milestone, endtime, 2026-10-02 09:05:00, 0m
+```
+
+**Key takeaway:** The recorded interval is 30 seconds; runtime is unavailable.
+
+**Key suggestion:** Capture runtime endpoints before comparing execution cost.
+
+### Evidence-driven sequence
+
+```mermaid
+sequenceDiagram
+    participant User
+participant Codex
+participant AgentSkills as Agent Skills
+participant LocalChecks as Local Checks
+participant Actions as GitHub Actions
+    User->>Codex: Start - task requested
+Codex->>AgentSkills: 1m 00s - invoke $agent-skills:using-agent-skills
+Codex->>AgentSkills: Same recorded time - invoke $agent-skills:using-agent-skills
+Codex->>AgentSkills: 1m 00s - invoke $agent-skills:test-driven-development
+Codex->>LocalChecks: 1m 00s - local tests passed
+Actions->>Codex: 1m 00s - GitHub Actions passed
+```
+
+| Checkpoint | Exact instant | Source | Participants | Gap from preceding timed checkpoint |
+| --- | --- | --- | --- | --- |
+| task requested | `2026-10-02T09:00:00-04:00` | turn start | `User->>Codex` | Start |
+| router invoked | `2026-10-02T09:01:00-04:00` | raw skill invocation | `Codex->>AgentSkills` | 1m 00s |
+| router invoked again | `2026-10-02T09:01:00-04:00` | raw skill invocation | `Codex->>AgentSkills` | Same recorded time |
+| test skill invoked | `2026-10-02T09:02:00-04:00` | raw skill invocation | `Codex->>AgentSkills` | 1m 00s |
+| local tests passed | `2026-10-02T09:03:00-04:00` | raw verification event | `Codex->>LocalChecks` | 1m 00s |
+| GitHub Actions passed | `2026-10-02T09:04:00-04:00` | GitHub check completedAt | `Actions->>Codex` | 1m 00s |
+
+
+**Key takeaway:** The recorded interval is 30 seconds; runtime is unavailable.
+
+**Key suggestion:** Capture runtime endpoints before comparing execution cost.
+
+### Copilot Request-to-Review Latency
+
+**Key takeaway:** The recorded interval is 30 seconds; runtime is unavailable.
+
+**Key suggestion:** Capture runtime endpoints before comparing execution cost.
+
+### Review Feedback Loop
+
+**Key takeaway:** The recorded interval is 30 seconds; runtime is unavailable.
+
+**Key suggestion:** Capture runtime endpoints before comparing execution cost.
+
+### Timing Totals
+
+**Key takeaway:** The recorded interval is 30 seconds; runtime is unavailable.
+
+**Key suggestion:** Capture runtime endpoints before comparing execution cost.
+
+### Per-Mode Model Usage
+
+**Key takeaway:** The recorded interval is 30 seconds; runtime is unavailable.
+
+**Key suggestion:** Capture runtime endpoints before comparing execution cost.
+
+| Mode | Recorded elapsed interval | Input tokens |
+| --- | --- | --- |
+| `build-all` | 30 seconds | 100 |
+| `spec` | 30 seconds | 100 |
+| `plan` | 30 seconds | 100 |
+| `ship` | 30 seconds | 100 |
+| `timing-analysis` | 30 seconds | 100 |
+
+| Mode | Metric | Value | Coverage | Limitation | Action |
+| --- | --- | --- | --- | --- | --- |
+| `build-all` | Input tokens | 100 | One local invocation | No runtime attribution | Capture exact invocation spans next run |
+| `spec` | Input tokens | 100 | One local invocation | No runtime attribution | Capture exact invocation spans next run |
+| `plan` | Input tokens | 100 | One local invocation | No runtime attribution | Capture exact invocation spans next run |
+| `ship` | Input tokens | 100 | One local invocation | No runtime attribution | Capture exact invocation spans next run |
+| `timing-analysis` | Input tokens | 100 | One local invocation | No runtime attribution | Capture exact invocation spans next run |
+
+<!-- agent-task-timing-analysis:end -->
+
+## Turn: synthetic-1
+
+- Coding agent: codex
+
+### Skill invocation 1 — 2026-10-02T09:01:00-04:00
+
+- Invocation: `$agent-skills:using-agent-skills`
+- Parent: `$agent-task`
+
+### Skill invocation 2 — 2026-10-02T09:01:00-04:00
+
+- Invocation: `$agent-skills:using-agent-skills`
+- Parent: `$agent-task`
+
+### Skill invocation 3 — 2026-10-02T09:02:00-04:00
+
+- Invocation: `$agent-skills:test-driven-development`
+- Parent: `$agent-task`
+
+
+## Analytics Prelude
+
+Turn: `sample-next`
+
+## Turn: sample-next
+
+- Coding agent: codex

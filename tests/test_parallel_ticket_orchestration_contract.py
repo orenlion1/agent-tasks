@@ -6,20 +6,17 @@ from pathlib import Path
 import re
 import unittest
 
-from historical_logs import historical_file
-
 
 ROOT = Path(__file__).resolve().parents[1]
-# Byte-identical copies of the original workflow documents, so docs/ can stay local.
-FIXTURES = ROOT / "tests" / "fixtures" / "historical-docs"
-PLAN = FIXTURES / "PLAN-parallel-ticket-orchestration-for-agent-tasks.md.txt"
-TASK = FIXTURES / "TASK-parallel-ticket-orchestration-for-agent-tasks.md.txt"
-SPEC = FIXTURES / "SPEC-parallel-ticket-orchestration-for-agent-tasks.md.txt"
+FIXTURES = ROOT / "tests" / "fixtures" / "synthetic"
+PLAN = FIXTURES / "PLAN-sample-parallel.md.txt"
+TASK = FIXTURES / "TASK-sample-parallel.md.txt"
+SPEC = FIXTURES / "SPEC-sample-parallel.md.txt"
 REFERENCE = ROOT / "skills" / "agent-task" / "references" / "parallel-ticket-orchestration.md"
 TURN_LOGGING = ROOT / "skills" / "agent-task" / "references" / "turn-logging.md"
-PARENT_LOG = historical_file("logs/LOG-parallel-ticket-orchestration-for-agent-tasks.md")
-CHILD_LOG = historical_file("logs/LOG-parallel-ticket-orchestration-for-agent-tasks-PTO-001.md")
-CURRENT_TURN_ID = "7c7d3f9a-3d8a-4e69-bc7e-0a4b4f2e8c11"
+PARENT_LOG = FIXTURES / "parent.txt"
+CHILD_LOG = FIXTURES / "child.txt"
+CURRENT_TURN_ID = "sample-continuation"
 TIMESTAMP_SOURCE = r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})"
 TIMESTAMP_RE = re.compile(rf"{TIMESTAMP_SOURCE}\Z")
 RECORD_TIMESTAMP_RE = re.compile(
@@ -152,11 +149,11 @@ class ParallelTicketOrchestrationContractTest(unittest.TestCase):
         for document in (TASK, SPEC):
             text = normalized(document)
             self.assertIn("Child logging: per-ticket", text)
-            self.assertIn("LOG-parallel-ticket-orchestration-for-agent-tasks-TICKET-001.md", text)
+            self.assertIn("LOG-sample-parallel-TICKET-001.md", text)
 
         child_log = CHILD_LOG.read_text(encoding="utf-8")
         self.assertIn(
-            "# Agent Task Child Turn Log: parallel-ticket-orchestration-for-agent-tasks: PTO-001",
+            "# Agent Task Child Turn Log: sample-parallel: PTO-001",
             child_log,
         )
         self.assertIn("Schema: agent-task-child-turn-log/v1", child_log)
@@ -333,10 +330,10 @@ class ParallelTicketOrchestrationContractTest(unittest.TestCase):
                 expected_log = (
                     "LOG-{slug}-PTO-001.md"
                     if document is REFERENCE
-                    else "LOG-parallel-ticket-orchestration-for-agent-tasks-TICKET-001.md"
+                    else "LOG-sample-parallel-TICKET-001.md"
                 )
                 self.assertIn(expected_log, text)
-        self.assertNotIn("parallel-ticket-orchestration-for-agent-tasks", REFERENCE.read_text(encoding="utf-8"))
+        self.assertNotIn("sample-parallel", REFERENCE.read_text(encoding="utf-8"))
 
     def test_reconciliation_barrier_precedes_protected_delivery(self) -> None:
         contract = normalized(REFERENCE)

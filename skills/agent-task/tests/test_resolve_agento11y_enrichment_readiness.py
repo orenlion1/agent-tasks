@@ -3,14 +3,11 @@
 
 from pathlib import Path
 from tempfile import TemporaryDirectory
-import sys
 import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT.parents[1] / "tests"))
-from historical_logs import historical_file
-sys.path.pop(0)
+FIXTURES = Path(__file__).resolve().parents[3] / "tests/fixtures/synthetic"
 
 POLICY = ROOT / "references" / "timing-analysis.md"
 LOGGING = ROOT / "references" / "turn-logging.md"
@@ -140,7 +137,7 @@ class ResolveAgentO11yReadinessTest(unittest.TestCase):
         self.require_paragraph(PROCESSING, "cwd", "branch", "timestamps", "alone cannot bind")
 
     def test_recorded_mode_fixture_preserves_canonical_parent_identity(self) -> None:
-        log = historical_file("logs/LOG-resolve-agento11y-enrichment-readiness-and-mode-attribution.md")
+        log = FIXTURES / "legacy.txt"
         text = log.read_text(encoding="utf-8")
         outer = "invocation `build-all`; parent `None`; lifecycle mode `build-all`"
         child = "invocation `build-all-spec`; parent `build-all`; lifecycle mode `spec`"

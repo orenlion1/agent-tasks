@@ -16,9 +16,7 @@ The four delivery modes in order. Each blue box says what the mode does and name
 it writes; that artifact is the next mode's input. Below it, a green box headed **agent-skills**
 names the workflows the mode invokes from the separate
 [agent-skills](https://github.com/addyosmani/agent-skills) repository, always through its
-`using-agent-skills` router. The names come from the skill invocations recorded in this
-repository's [archived task logs](https://example.invalid/archive
-and in archived delivery logs. The first group is invoked in nearly every
+`using-agent-skills` router. The first group is invoked in nearly every
 logged run of that mode, and the group under *when the work needs it* in only some. No log
 records an `init` invocation; `interview-me` runs only on request. `ship` ends with the task closed on recorded evidence. Paths are the unconfigured defaults under `docs/`; configured repositories resolve
 them through [workflow-artifact-naming](../skills/workflow-artifact-naming/SKILL.md).

@@ -17,7 +17,7 @@ Custom Status (CS)
 
 ### Epic (Mandatory)
 
-CS-0100
+CS-1
 
 ## Initialization Record
 

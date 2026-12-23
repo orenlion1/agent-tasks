@@ -5,8 +5,7 @@ Paths: apply [effective locations](workflow-artifact-naming.md); literals below 
 This agent-executed workflow serves both entry points: standalone `timing-analysis` and automatic
 `ship`/`build-all` Batch Closure. The local preparation and presentation helpers supply evidence and
 formatting; the agent stages, reviews, renders, validates, and publishes the selected report.
-Use `logs/LOG-simplify-timing-analysis.md` as a historical example of compact charts and local
-usage enrichment. Reuse its presentation principles, never its IDs, values, participants or cutoff.
+Keep charts compact and use only the selected task’s participants, local usage and cutoff.
 
 ## Analysis Invocation
 

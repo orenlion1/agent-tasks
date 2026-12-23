@@ -1,0 +1,19 @@
+# Sample parallel TASK
+
+Child logging: per-ticket
+Use LOG-sample-parallel-TICKET-001.md. A parent-authored unavailable placeholder
+must identify missing work. The parent must never treat it as child evidence.
+
+cd ../wt-ticket-001 && claude -p --add-dir . --model <pinned-model> --permission-mode acceptEdits --permission-prompts none --allowedTools "Bash(codegraph *)" "Bash(git status)" "Bash(npm pack --dry-run)"
+
+Use an atomic no-follow handoff. The parent-enforced boundary requires parent-side diff validation of exact declared `Mutable paths`.
+Check both endpoints exposed by `--no-renames` and inspect untracked and ignored files.
+
+    git -C <worktree> diff --name-status --no-renames --diff-filter=ACDMRTUXB <captured-base>...<child-head>
+    git -C <worktree> diff --cached --name-status --no-renames
+    git -C <worktree> ls-files --others --exclude-standard
+    git -C <worktree> ls-files --others --ignored --exclude-standard
+    git -C <worktree> status --porcelain=v1 --untracked-files=all --ignored
+
+If parent-side diff validation fails, the parent must not hand off, cherry-pick, push, or open a PR.
+A ready result requires parent-owned final revalidation. Require the parent to deliver every sub-agent result through a protected PR merge.

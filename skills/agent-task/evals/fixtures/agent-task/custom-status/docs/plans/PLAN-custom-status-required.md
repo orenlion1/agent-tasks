@@ -4,9 +4,9 @@
 
 | Ticket ID | Summary | Jira Key | Status | Dependencies | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| CSF-2 | Require custom review | CS-0102 | Doing | None | [Ticket Evidence: CSF-2](#ticket-evidence-csf-2) |
+| CSF-2 | Require custom review | CS-3 | Doing | None | [Ticket Evidence: CSF-2](#ticket-evidence-csf-2) |
 
-Parent Epic `CS-0100` is `Doing`.
+Parent Epic `CS-1` is `Doing`.
 
 ### Ticket Evidence: CSF-2
 

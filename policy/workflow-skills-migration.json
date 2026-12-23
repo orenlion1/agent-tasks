@@ -20,9 +20,8 @@
       "local_adaptations": []
     }
   ],
-  "previous_head": "retired-revision",
   "changed_runtime_files": [],
   "host_workflows": null,
   "local_adaptations": [],
-  "backup": "Original bytes remain recoverable in Git history."
+  "backup": "The repository owner holds the restricted migration record separately."
 }

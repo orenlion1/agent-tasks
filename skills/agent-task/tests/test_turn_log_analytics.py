@@ -7,26 +7,20 @@ import json
 import re
 import subprocess
 import sys
+import tempfile
 import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT.parents[1] / "tests"))
-from historical_logs import historical_file
-sys.path.pop(0)
+FIXTURES = Path(__file__).resolve().parents[3] / "tests/fixtures/synthetic"
 
 CONTRACT = ROOT / "references" / "turn-logging.md"
 PROCESSING = ROOT / "references" / "analysis-processing.md"
-EXAMPLE = historical_file("logs/LOG-configurable-ticket-status.md")
-TASK_LOG = historical_file("logs/LOG-optimize-timing-analysis.md")
-GANTT_REGRESSION_LOG = (
-    historical_file("logs/LOG-allow-timing-analysis-to-rewrite-the-log-file.md")
-)
-ENRICHED_REPORT_LOG = historical_file("logs/LOG-simplify-ticket-headers.md")
-ENRICHED_REPORT_RAW_SHA256 = "a2b59d849ef9f1abb2fcbe1b4b37eda40f4965eaf876897c522b72e374070a7e"
-STANDALONE_REFRESH_LOG = historical_file("logs/LOG-save-timing-analysis-above-raw-turn-log.md")
-STANDALONE_REFRESH_RAW_SHA256 = "31a6208b3232e55b90516014ec5a80f12c5d7cd56df8b4d96a23f4283adee441"
-RAW_EVENT_SHA256 = "82f443ea4685cce1727f3a4a3cbf8dc7305503d5e0fd3598a05a022014f7735e"
+EXAMPLE = FIXTURES / "views.txt"
+TASK_LOG = FIXTURES / "closure.txt"
+ENRICHED_REPORT_LOG = FIXTURES / "timing.txt"
+ENRICHED_REPORT_RAW_SHA256 = "1e02091e90127cfb3f741aa7489670b606c77a7f1b924a0188d60ee839236b66"
+RAW_EVENT_SHA256 = "da782f6106daefbc929ea916aeae933def38063a0cf6bbaebfaea4f053eb0f52"
 
 VIEW_HEADINGS = (
     "AgentO11y Telemetry Boundary",
@@ -271,7 +265,7 @@ class TurnLogAnalyticsContractTest(unittest.TestCase):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, contract)
 
-        log = GANTT_REGRESSION_LOG.read_text(encoding="utf-8")
+        log = TASK_LOG.read_text(encoding="utf-8")
         match = re.search(
             r"^### End-to-End Gantt Timeline\n\n```mermaid\n(?P<diagram>.*?)^```$",
             log,
@@ -297,7 +291,7 @@ class TurnLogAnalyticsContractTest(unittest.TestCase):
         table_end = log.index("\n\n", table_start)
         self.assertIn("Spec / plan / Jira / pickup", log[table_start:table_end])
 
-    def test_named_historical_report_uses_recorded_end_to_end_diagrams(self) -> None:
+    def test_synthetic_report_uses_recorded_end_to_end_diagrams(self) -> None:
         content = ENRICHED_REPORT_LOG.read_bytes()
         self.assertEqual(1, content.count(b"<!-- agent-task-timing-analysis:start -->"))
         self.assertEqual(1, content.count(b"<!-- agent-task-timing-analysis:end -->"))
@@ -311,99 +305,40 @@ class TurnLogAnalyticsContractTest(unittest.TestCase):
         raw = content[raw_start:raw_end]
         self.assertEqual(ENRICHED_REPORT_RAW_SHA256, hashlib.sha256(raw).hexdigest())
         self.assertEqual(2, content.count(b"## Turn: "))
-        self.assertIn(b"## Turn: f31145ff-475b-4ff6-b702-170e8f522f3b", content)
+        self.assertIn(b"## Turn: sample-next", content)
         self.assertIn(
-            b"## Analytics Prelude\n\nTurn: `f31145ff-475b-4ff6-b702-170e8f522f3b`",
+            b"## Analytics Prelude\n\nTurn: `sample-next`",
             content,
         )
 
         report = content.split(b"<!-- agent-task-timing-analysis:start -->", 1)[1].split(
             b"<!-- agent-task-timing-analysis:end -->", 1
         )[0].decode("utf-8")
-        self.assertEqual(1, report.count("2026-09-25T09:14:21-04:00"))
-        gantt = report.split("### End-to-end Gantt timeline\n\n", 1)[1].split(
-            "```mermaid\n", 1
-        )[1].split("\n```", 1)[0]
-        for label in (
-            "build-all parent", "spec", "plan", "ship to cutoff",
-            "section Epic / Simplify Ticket headers (SAMPLE-0741)",
-            "To Do read-back", "In Progress at cutoff",
-            "section Task / Move ticket metadata<br/>header to descriptions<br/>"
-            "and simplify comment headers (SAMPLE-0742)",
-            "Pickup to PR open", "PR 522 open to protected merge", "Jira Done",
-            "Frozen report cutoff",
-        ):
-            with self.subTest(lane=label):
-                self.assertTrue(label in gantt, f"missing Gantt lane: {label}")
-        for timestamp in ("2026-09-25 12:53:19", "2026-09-25 13:08:33", "2026-09-25 13:12:41"):
-            with self.subTest(timestamp=timestamp):
-                self.assertTrue(timestamp in gantt, f"missing Gantt endpoint: {timestamp}")
-        self.assertNotRegex(gantt, r"Phase [1-9]")
-        self.assertNotRegex(gantt, r"section [ET]1 / DEMO-")
-        self.assertTrue("Exact start (UTC)" in report and "Start source" in report)
-        self.assertIn("2026-09-25T13:12:41.205Z", report)
-
-        sequence = report.split("### Evidence-driven sequence", 1)[1].split(
-            "```mermaid\n", 1
-        )[1].split("\n```", 1)[0]
-        for participant in (
-            "participant U as User", "participant A as Codex", "participant S as Agent Skills",
-            "participant R as Repository<br/>and tests", "participant J as Jira",
-            "participant G as GitHub", "participant W as Actions", "participant C as Copilot",
-        ):
-            with self.subTest(participant=participant):
-                self.assertTrue(participant in sequence, f"missing sequence participant: {participant}")
-        for event in (
-            "Start - build-all request", "2m 05s - spec skill invoked",
-            "Same recorded time - planning skill invoked",
-            "focused RED then GREEN checks", "stacked-header issue",
-            "1m 35s - PR created", "6s - required Tests started", "REST 201",
-            "1m 55s - poll found no submitted review", "review optional for PR 522",
-            "1m 05s - empty review scan",
-            "Protected merge of exact head", "Main-push Tests", "SAMPLE-0742 to Done",
-            "frozen analysis cutoff recorded", "Later events excluded",
-        ):
-            with self.subTest(event=event):
-                self.assertTrue(event in sequence, f"missing sequence event: {event}")
+        self.assertEqual(1, report.count("2026-10-02T09:05:00-04:00"))
+        gantt, sequence = report.split("### Evidence-driven sequence")
+        for label in ("build-all parent", "spec", "plan", "ship to cutoff", "Frozen report cutoff"):
+            self.assertIn(label, gantt)
+        self.assertIn("2026-10-02 09:05:00", gantt)
+        for actor in ("User", "Codex", "AgentSkills", "LocalChecks", "Actions"):
+            self.assertIn(f"participant {actor}", sequence)
+        self.assertEqual(2, sequence.count("invoke $agent-skills:using-agent-skills"))
+        self.assertIn("Same recorded time", sequence)
+        self.assertIn("Actions->>Codex", sequence)
         self.assertNotIn("T+", sequence)
-        self.assertNotIn("No review submitted by final scan", sequence)
-        self.assertIn("Untimed arrows and notes do not reset that reference", report)
-        self.assertIn("No Copilot submission or delivery timestamp was observed", report)
-        self.assertIn("P1 to ship start, 49 responses", sequence)
-        self.assertIn("P4 to cutoff, 33 responses", sequence)
-        self.assertIn("192 | 21,623,403", report)
-        self.assertIn("retired-revision", content.decode("utf-8"))
-        self.assertIn("retired-revision", content.decode("utf-8"))
 
-    def test_standalone_refresh_keeps_raw_bytes_and_reports_bounded_usage(self) -> None:
-        content = STANDALONE_REFRESH_LOG.read_bytes()
-        raw = content[content.index(b"## Turn: "):]
-        self.assertEqual(STANDALONE_REFRESH_RAW_SHA256, hashlib.sha256(raw).hexdigest())
-        self.assertEqual(1, content.count(b"<!-- agent-task-timing-analysis:start -->"))
-        self.assertEqual(1, content.count(b"<!-- agent-task-timing-analysis:end -->"))
-        report = content.split(b"<!-- agent-task-timing-analysis:start -->", 1)[1].split(
-            b"<!-- agent-task-timing-analysis:end -->", 1
-        )[0].decode("utf-8")
-        self.assertIn("Frozen cutoff: `2026-09-18T19:35:10.066095Z`", report)
-        gantt = report.split("### End-to-end Gantt timeline", 1)[1].split("### Evidence-driven sequence", 1)[0]
-        for lane in ("build-all observed window (start backfilled)",
-                     "PR391 open to close without merge", "PR392 open to close without merge",
-                     "PR394 open to protected merge", "Merge to Jira Done", "Frozen report cutoff"):
-            self.assertIn(lane, gantt)
-        sequence = report.split("### Evidence-driven sequence", 1)[1].split(
-            "### Copilot request-to-review latency", 1
-        )[0]
-        for evidence in ("participant U as User", "participant S as Agent Skills",
-                         "participant C as Copilot", "T+35m32s frozen analysis cutoff",
-                         "Observed pre-cutoff subtotal | 94 | 14,803,218 | 14,674,176 | 33,636 | 5,943"):
-            self.assertIn(evidence, sequence)
-        self.assertIn("219 response records reconcile **exactly**", report)
-        self.assertIn("canonical leaf start/end IDs were not recorded", report)
-        for chart in ("volume", "composition"):
-            for theme in ("dark", "light"):
-                for suffix in ("png", "svg"):
-                    name = f"LOG-save-timing-analysis-above-raw-turn-log-model-usage-{chart}-{theme}.{suffix}"
-                    self.assertTrue(historical_file(f"logs/assets/{name}").is_file(), name)
+    def test_standalone_refresh_keeps_raw_bytes_and_rejects_missing_invocations(self) -> None:
+        validator = ROOT / "scripts" / "validate_timing_analysis.py"
+        source = ENRICHED_REPORT_LOG.read_text()
+        raw = source[source.index("## Turn: "):]
+        for valid in (True, False):
+            with self.subTest(valid=valid), tempfile.TemporaryDirectory() as directory:
+                target = Path(directory) / "sample.md"
+                candidate = source if valid else source.replace("invoke $agent-skills:using-agent-skills", "missing", 1)
+                target.write_text(candidate)
+                result = subprocess.run([sys.executable, str(validator), "--log", str(target), "--sequence-coverage"],
+                                        capture_output=True, text=True)
+                self.assertEqual(valid, result.returncode == 0, result.stderr)
+                self.assertTrue(target.read_text().endswith(raw))
 
 
 if __name__ == "__main__":

@@ -133,7 +133,7 @@ the read-only release job a token-backed Git credential helper that stores no to
 configuration. Release `0.2.1` additionally rewrites the marketplace's SSH clone URL to HTTPS so
 the existing read-only credential helper is actually used by Claude Code in GitHub Actions.
 
-**Observed failed release.** Tag `0.2.31` remains immutable at `retired-revision`.
+**Observed failed release.** Tag `0.2.31` records the failed verification.
 [Verify Release 38317462470](https://github.com/orenlion1/agent-tasks/actions/runs/38317462470)
 passed tagged-skill and native Codex/Claude checks, then failed the packed OpenCode smoke because
 its obsolete scalar captured the second registered skill while asserting only `agent-task`.

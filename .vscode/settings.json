@@ -1,0 +1,10 @@
+{
+  "workbench.editorAssociations": {
+    "*.mmd": "brainfkt.mermaidPreviewOffline"
+  },
+  "mermaidPreviewOffline.canvas.background": "white",
+  "mermaidPreviewOffline.canvas.pattern": "none",
+  "terminal.integrated.env.osx": {
+    "NO_COLOR": null
+  }
+}

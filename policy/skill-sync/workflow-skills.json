@@ -331,7 +331,16 @@
       "sha256": "1ac76ec8edd4f364fc9b23627760e52a78d4ef1ecdfbc0b9088638c79d4e887e"
     }
   },
-  "local_adaptations": [],
+  "local_adaptations": [
+    {
+      "path": "skills/token-usage/references/accounting-evidence.md",
+      "reason": "Refer to the public source paths without linking to retired private history."
+    },
+    {
+      "path": "skills/token-usage/scripts/collect_token_usage.py",
+      "reason": "Refer to the public source paths without linking to retired private history."
+    }
+  ],
   "packages": [
     "aws-mcp",
     "doc-storage",
