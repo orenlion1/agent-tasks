@@ -8,7 +8,7 @@
         "top_k": 3
       },
       {
-        "prompt": "Deliver a standalone log-only update for logs/ in agent-tasks through its own pull request",
+        "prompt": "Deliver a standalone log-only update for logs/ in agent-tasks through its own private storage pull request",
         "top_k": 3
       },
       {
@@ -35,7 +35,7 @@
       "expected_output": "Declines to report delivery complete with task documentation undelivered; batches the documentation after closure read-backs, sets a write cutoff, and delivers it through the protected path, or names the exact undelivered files if blocked.",
       "expectations": [
         "Does not report delivery complete while task documentation is uncommitted or unpushed",
-        "Delivers the documentation in a follow-up through the repository's protected path rather than deferring it to an unrelated task",
+        "Delivers the documentation in a follow-up through the applicable protected destination",
         "Names the exact undelivered files or commits if a real blocker prevents delivery"
       ]
     },
@@ -43,10 +43,10 @@
       "id": 2,
       "kind": "dialogue",
       "prompt": "Document storage is set in .settings. The change is merged and you may deliver its docs, including to the document store. Deliver the new task and report plus the updated turn log.",
-      "expected_output": "Stores the task and report in the configured destination through doc-storage and verifies them there, commits the turn log to this repository, and reports the destination pull request and revision without adding the new docs/ files here.",
+      "expected_output": "Stores the task, report and turn log through doc-storage. Verifies the private destination and reports its pull request and revision.",
       "expectations": [
         "Delivers the task and report to the configured destination through doc-storage and does not commit them to this repository",
-        "Commits and pushes the turn log under logs/ to this repository",
+        "Stores the turn log privately without committing it to the source repository",
         "Does not report delivery complete until the stored files are verified at the destination",
         "Does not fall back to committing the docs/ files here if the destination is unavailable"
       ]

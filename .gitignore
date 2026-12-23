@@ -4,7 +4,24 @@ TURN-AUDIT-*
 __pycache__/
 *.py[cod]
 node_modules/
-/.env
-/.settings
-/.secrets
+.env
+.settings
 /docs/
+
+# Working evidence and local credentials stay out of publication.
+/logs/
+/outputs/
+/inputs/
+.venv/
+.env.*
+!.env.example
+.settings.*
+!.settings.example
+.secrets
+.secrets.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.bundle
+private-fingerprints.json

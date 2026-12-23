@@ -26,22 +26,24 @@ closure read-backs, and their directly related documentation assets. Use deliver
 already given in the session; when merge is authorized, deliver through a pull request and all
 required reviews, checks, and branch protections.
 
-Where the documents go depends on whether `Document storage` is set in `.settings`:
+Keep working evidence out of the source repository, including historical records used
+as test inputs. Use synthetic fixtures for new public tests. Apply [publication
+security](../../../SECURITY.md) to source changes and proposed GitHub text.
 
-| Documents | Storage set | Storage not set |
-| --- | --- | --- |
-| Tasks, specifications, plans, reports and their assets under `docs/` | The configured destination, through [doc-storage](../../../skills/doc-storage/SKILL.md) | Commit and push here |
-| Policies, READMEs, `diagrams/`, test fixtures, and `logs/` with its assets | Commit and push here | Commit and push here |
+| Documents | Delivery |
+| --- | --- |
+| TASKs, specs, plans, reports, logs and their assets | Authorized private destination through [doc-storage](../../../skills/doc-storage/SKILL.md) |
+| Public policies, READMEs, diagrams and synthetic test fixtures | Protected source pull request |
 
 - `.settings` is untracked, so a linked worktree may lack it. Check the primary checkout before
   concluding that storage is not set.
-- With storage set, do not add new `docs/` files to this repository. Store only the files that
+- Never commit working `docs/` or `logs/` here. Store only the files that
   belong to the authorized work.
 - The setting names a destination; it does not authorize a transfer. If the session's
   authorization does not cover storing these files, ask, and report them as undelivered until then.
 - Stored documents are delivered once doc-storage has verified them at the destination. For a
   repository destination, report its pull request and verified revision, and whether it is merged.
-- If the destination is invalid or unreachable, report the undelivered files. Do not commit them
+- If the destination is unset, invalid or unreachable, report the undelivered files. Do not commit them
   here as a fallback.
 
 - Include post-merge documentation updates in a follow-up delivery. Do not leave an intentional
@@ -59,11 +61,9 @@ Where the documents go depends on whether `Document storage` is set in `.setting
 
 ## Log-only updates
 
-Standalone updates to task logs under `logs/`, including their directly related requested assets
-under `logs/assets/`, are valid repository changes. When the user authorizes delivery, they may
-have their own branch, commits, pull request, and protected merge without accompanying
-implementation changes. Use delivery authorization already given in the session without asking
-for redundant confirmation.
+Deliver standalone updates to task logs and their directly related assets through the
+private storage workflow. Keep the log-only branch and pull request in that destination.
+Apply its protections and verify stored bytes on the merged revision.
 
 - Preserve existing raw events and historical evidence byte-for-byte. Insert verified missing
   historical entries in chronological order and check for duplicate turns or events.

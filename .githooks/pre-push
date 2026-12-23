@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+bundle=$(cd -- "$(dirname -- "$0")" && pwd -P)
+test -f "$bundle/scan-institutional-data.py" || { echo 'Install the reviewed disclosure hook first.' >&2; exit 1; }
+repo=$(git rev-parse --show-toplevel)
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_COMMON_DIR
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+candidate="$scratch/candidate.git"
+git clone --quiet --mirror --shared -- "$repo" "$candidate"
+head=$(git -C "$repo" rev-parse HEAD)
+git -C "$candidate" update-ref --no-deref HEAD "$head"
+while read -r _local_ref source destination _previous; do
+  if [[ "$source" =~ ^0+$ ]]; then continue; fi
+  git check-ref-format "$destination" >/dev/null 2>&1
+  git -C "$candidate" update-ref "refs/outgoing/$destination" "$source" 2>/dev/null
+done
+bash "$bundle/scan-secrets.sh" "$candidate"
+# Private fingerprints are optional here: the required Trusted institutional data check scans
+# every pushed branch and tag with them from the protected disclosure-scan environment.
+private_file=${DISCLOSURE_PRIVATE_FINGERPRINTS_FILE:-$HOME/.config/disclosure/private-fingerprints.json}
+if [[ -z "${DISCLOSURE_PRIVATE_FINGERPRINTS:-}" && -f "$private_file" ]]; then
+  DISCLOSURE_PRIVATE_FINGERPRINTS=$(cat -- "$private_file")
+fi
+if [[ -n "${DISCLOSURE_PRIVATE_FINGERPRINTS:-}" ]]; then
+  export DISCLOSURE_PRIVATE_FINGERPRINTS
+  private_args=(--require-private-fingerprints)
+else
+  echo 'Private fingerprints not configured locally; scanning with the public policy. Require the trusted status before merging.' >&2
+  private_args=()
+fi
+python3 -I "$bundle/scan-institutional-data.py" --repository "$candidate" \
+  --policy "$bundle/security/disclosure-policy.json" ${private_args[@]+"${private_args[@]}"}

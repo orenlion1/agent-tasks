@@ -50,7 +50,10 @@ report that this is not the agent-tasks source repository.
 6. Run every validation command in release step 2 of `VERSIONING.md`. The version preparation is
    incomplete unless all repository, skill, Node, package, formatting, and skill-validation gates
    pass.
-7. Commit only release-owned files using the repository's configured GitHub identity. Push the
+7. Apply [publication security](../../../SECURITY.md) before each push and before publishing
+   release notes. Check Secret scan and Trusted institutional data on the exact head and
+   the exact tag push. Missing, skipped or stale results block publication.
+   Commit only release-owned files using the repository's configured GitHub identity. Push the
    release branch, open a pull request that records the target version and verification evidence,
    wait for the required `Tests` check, and confirm the PR is cleanly mergeable.
 8. Immediately before merging, read back the PR head SHA and use protected squash merge with

@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "blocked_fingerprints": [
+    {
+      "length": 32,
+      "sha256": "410ee9f3f3d84844b1dcf5b89fd0239fad0529fd8c77aaef0eb6ada7ac2b408e"
+    }
+  ],
+  "public_url_hosts": [
+    "agentskills.io",
+    "api.github.com",
+    "atlassian.github.io",
+    "aws-mcp.us-east-1.api.aws",
+    "aws.amazon.com",
+    "code.claude.com",
+    "d1.awsstatic.com",
+    "developer.atlassian.com",
+    "developers.openai.com",
+    "docs.aws.amazon.com",
+    "docs.github.com",
+    "docs.slack.dev",
+    "github.com",
+    "gitlab.com",
+    "grafana.com",
+    "graphviz.org",
+    "json.schemastore.org",
+    "learn.chatgpt.com",
+    "mcp.atlassian.com",
+    "mcp.slack.com",
+    "mermaid.js.org",
+    "nodejs.org",
+    "opencode.ai",
+    "platform.claude.com",
+    "playwright.dev",
+    "support.atlassian.com",
+    "www.drawio.com",
+    "www.w3.org"
+  ],
+  "public_urls": [
+    "https://bitbucket.org/example-org/observability-config/src/master/",
+    "https://www.google.com/chrome/",
+    "https://bitbucket.org/team/archive/src/stable%2Fdocs/"
+  ],
+  "public_email_domains": [
+    "users.noreply.github.com"
+  ],
+  "public_email_addresses": [
+    "noreply@github.com",
+    "noreply@anthropic.com",
+    "git@github.com",
+    "git@ssh.github.com",
+    "git@bitbucket.org",
+    "git@ssh.bitbucket.org"
+  ],
+  "approved_binary_sha256": {
+    "diagrams/DIAGRAM-delivery-routing-dark.png": "364067e4b1d55f18beb4c41f825736e91733a52277e8676773bcbcc0003ff0d5",
+    "diagrams/DIAGRAM-delivery-routing-light.png": "480bcc311442884a5ae9a8c24aa2bb9dcef3cf451109ed84b47705ddd3253239",
+    "diagrams/DIAGRAM-external-docs-publication-dark.png": "03fa0f8a842c8e1d567180799d5642ed546e8511a2be4601b7a2286c0b9fbcf7",
+    "diagrams/DIAGRAM-external-docs-publication-light.png": "44c69e81708bf506b653938d495cf59bde1f8b19e7f24efde721c4526d95e83d",
+    "diagrams/DIAGRAM-how-a-task-flows-dark.png": "9ae78aa588cc31c74a003ac544556a6c54c6a618ef56920418451f7900ac0b79",
+    "diagrams/DIAGRAM-how-a-task-flows-light.png": "523524c0a84cf927aef9b1ecffcded26ded916ebf5bcd05908b63da9e9a36966",
+    "diagrams/DIAGRAM-push-and-merge-dark.png": "e8b034086237c9c9ce2b4774425911302c947ce9ab05c25d4290bde7d2fee73e",
+    "diagrams/DIAGRAM-push-and-merge-light.png": "f24d806f848f86b80824a0c3776426b1ab587a3bc06d4b760f7858ed4c39959d"
+  }
+}

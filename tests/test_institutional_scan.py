@@ -1,0 +1,402 @@
+"""Exercise disclosure controls against real disposable Git objects."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SCANNER = ROOT / 'scripts/scan-institutional-data.py'
+POLICY = ROOT / 'security/disclosure-policy.json'
+
+
+class InstitutionalScanTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(prefix='disclosure-fixture-')
+        self.addCleanup(self.temp.cleanup)
+        self.repo = Path(self.temp.name) / 'repo'
+        self.git('init', '-q', str(self.repo), cwd=self.temp.name)
+        self.git('config', 'user.name', 'Disclosure Fixture')
+        self.git('config', 'user.email', 'fixture@example.invalid')
+        self.write('README.md', 'Public example.\n')
+        self.commit()
+
+    def git(self, *args, cwd=None):
+        return subprocess.run(
+            ['git', '-c', 'core.hooksPath=/dev/null', '-c', 'commit.gpgsign=false', *args],
+            cwd=cwd or self.repo, check=True, capture_output=True)
+
+    def write(self, name, data):
+        path = self.repo / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data if isinstance(data, bytes) else data.encode())
+
+    def commit(self, message='Public fixture'):
+        self.git('add', '-A')
+        self.git('commit', '-qm', message)
+
+    def scan(self, *args, repo=None, policy=POLICY, private=None):
+        environment = {k: v for k, v in os.environ.items() if k != 'DISCLOSURE_PRIVATE_FINGERPRINTS'}
+        if private is not None:
+            environment['DISCLOSURE_PRIVATE_FINGERPRINTS'] = private
+        return subprocess.run(
+            [sys.executable, str(SCANNER), '--repository', str(repo or self.repo),
+             '--policy', str(policy), *args], capture_output=True, text=True, timeout=30,
+            env=environment)
+
+    def test_public_source_and_reserved_examples_pass(self):
+        self.write('example.md', '\n'.join([
+            'https://docs.github.com/en/actions', 'fixture@example.invalid',
+            'https://example.atlassian.net', 'https://example.invalid/service',
+            'https://d1\\.awsstatic\\.com/icons',
+            'SHA-256 signatures and UTF-16 text',
+            '40065251+orenlion1@users.noreply.github.com']))
+        self.commit()
+        result = self.scan()
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_exact_fixture_urls_do_not_allow_other_urls_on_the_same_hosts(self):
+        approved = json.loads(POLICY.read_text())['public_urls']
+        self.write('links.json', json.dumps({'urls': approved}))
+        self.git('add', '.')
+        result = self.scan('--staged')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        for url in approved:
+            with self.subTest(url=url):
+                self.write('links.json', json.dumps({'url': url + '/unapproved'}))
+                self.git('add', '.')
+                result = self.scan('--staged')
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn('unreviewed-host', result.stdout)
+        self.write('links.json', json.dumps({'prompt': approved[0] + '\n' +
+                                           approved[1] + '/unapproved'}))
+        self.git('add', '.')
+        self.assertEqual(self.scan('--staged').returncode, 1)
+
+    def test_git_credential_config_key_does_not_approve_a_host(self):
+        key = 'credential.' + 'https://github.com' + '.helper'
+        self.write('example.txt', key)
+        self.git('add', '.')
+        self.assertEqual(self.scan('--staged').returncode, 0)
+        self.write('example.txt', key.removeprefix('credential.'))
+        self.git('add', '.')
+        self.assertIn('unreviewed-host', self.scan('--staged').stdout)
+
+    def test_private_storage_files_are_blocked_even_if_forced_into_index(self):
+        for name in ['.settings.local', '.secrets', 'private-fingerprints.json']:
+            with self.subTest(name=name):
+                self.write(name, 'fixture')
+                self.git('add', '-f', name)
+                self.assertIn('private-path', self.scan('--staged').stdout)
+                self.git('reset', '-q', 'HEAD')
+
+    def test_unborn_repository_supports_staged_preflight(self):
+        unborn = Path(self.temp.name) / 'unborn'
+        self.git('init', '-q', str(unborn))
+        (unborn / 'README.md').write_text('Public source.\n')
+        self.git('add', '.', cwd=unborn)
+        self.assertEqual(self.scan('--staged', repo=unborn).returncode, 0)
+        self.assertNotEqual(self.scan(repo=unborn).returncode, 0)
+
+    def test_private_identifiers_in_public_url_components_are_blocked(self):
+        email = 'person' + '@' + 'private-company.org'
+        base = 'https://github.com/'
+        fixtures = [
+            (base + 'search?q=' + email, 'email'),
+            (base + 'contact/' + email, 'email'),
+            (base + '#' + email, 'email'),
+            (base + 'search?q=person%40private-company.org', 'email'),
+            (base + 'contact/person%40private-company.org', 'email'),
+            (base + '?account=%31' + '23456789012', 'account-identifier'),
+            (base + '?ticket=CASE%2D' + '3471', 'ticket-identifier'),
+        ]
+        for url, rule in fixtures:
+            with self.subTest(rule=rule, url=url):
+                self.write('link.md', url)
+                self.git('add', '.')
+                result = self.scan('--staged')
+                self.assertEqual(result.returncode, 1)
+                self.assertIn('rule=' + rule, result.stdout)
+                self.assertNotIn(url, result.stdout + result.stderr)
+                self.assertNotIn(email, result.stdout + result.stderr)
+
+    def test_reserved_and_public_identifiers_in_url_components_pass(self):
+        self.write('link.md', '\n'.join([
+            'https://github.com/?q=fixture%40example.invalid',
+            'https://github.com/contact/fixture@example.invalid',
+            'https://github.com/?q=40065251%2Borenlion1%40users.noreply.github.com',
+            'https://github.com/?q=SHA%2D256',
+        ]))
+        self.commit()
+        result = self.scan()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_standalone_fingerprint_does_not_match_across_separators_or_inside_words(self):
+        alias = 'q' + 'z' + 'a'
+        digest = hashlib.sha256(alias.encode()).hexdigest()
+        token = json.dumps([{'length': 3, 'sha256': digest, 'match': 'token'}])
+        substring = json.dumps([{'length': 3, 'sha256': digest}])
+        self.write('example.md', f'prefix{alias}suffix, q-z-a, q z a\n')
+        self.git('add', '.')
+        self.assertEqual(self.scan('--staged', private=token).returncode, 0)
+        self.assertEqual(self.scan('--staged', private=substring).returncode, 1)
+        for value in (f'({alias.upper()})', 'https://example.invalid/?q=%71%7a%61'):
+            with self.subTest(value=value):
+                self.write('example.md', value)
+                self.git('add', '.')
+                result = self.scan('--staged', private=token)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn('rule=institution-fingerprint', result.stdout)
+        unknown = json.dumps([{'length': 3, 'sha256': digest, 'match': 'unknown'}])
+        self.assertEqual(self.scan('--staged', private=unknown).returncode, 2)
+
+    def test_github_merge_bot_is_allowed_without_allowing_other_github_addresses(self):
+        self.git('-c', 'user.email=noreply@github.com', 'commit', '--allow-empty', '-qm',
+                 'Public merge fixture')
+        result = self.scan()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.git('-c', 'user.email=person' + '@' + 'github.com', 'commit', '--allow-empty',
+                 '-qm', 'Unapproved identity fixture')
+        self.assertEqual(self.scan().returncode, 1)
+
+    def test_deleted_data_and_side_branch_are_not_hidden(self):
+        self.git('checkout', '-qb', 'fixture-side')
+        self.write('incident.md', 'person' + '@' + 'institution.invalid-corp.com')
+        self.commit()
+        (self.repo / 'incident.md').unlink()
+        self.commit()
+        self.git('checkout', '-')
+        result = self.scan()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('email', result.stdout)
+        self.assertNotIn('institution.invalid-corp.com', result.stdout + result.stderr)
+
+    def test_detached_head_cannot_hide_data(self):
+        self.git('checkout', '--detach')
+        self.write('note.md', 'contact' + '@' + 'private-company.org')
+        self.commit()
+        self.assertEqual(self.scan().returncode, 1)
+
+    def test_noncommit_tag_requires_review(self):
+        # A blob-only tag is not part of a commit tree; require explicit review.
+        self.write('public.txt', 'Public blob fixture.\n')
+        oid = self.git('hash-object', '-w', 'public.txt').stdout.decode().strip()
+        self.git('tag', 'blob-fixture', oid)
+        self.assertNotEqual(self.scan().returncode, 0)
+
+    def test_nested_annotations_are_scanned_without_inner_refs(self):
+        self.git('tag', '-a', 'inner', '-m', 'contact' + '@' + 'private-company.org')
+        self.git('tag', '-a', 'middle', 'inner', '-m', 'Public middle annotation')
+        self.git('tag', '-a', 'outer', 'middle', '-m', 'Public outer annotation')
+        self.git('tag', '-d', 'inner', 'middle')
+        result = self.scan()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('email', result.stdout)
+        self.assertNotIn('private-company.org', result.stdout + result.stderr)
+
+    def test_clean_nested_annotations_pass(self):
+        self.git('tag', '-a', 'inner', '-m', 'Public inner annotation')
+        self.git('tag', '-a', 'outer', 'inner', '-m', 'Public outer annotation')
+        self.git('tag', '-d', 'inner')
+        result = self.scan()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_sensitive_paths_and_unknown_hosts_and_identifiers_fail(self):
+        fixtures = [('docs/report.md', 'Public text.'), ('logs/evidence.txt', 'Public text.'),
+                    ('.env', 'PLAIN=value'), ('note.md', 'https://' + 'tenant.atlassian.net'),
+                    ('note.md', 'https://' + 'tenant.grafana.net'),
+                    ('note.md', 'https://' + 'private-company.org/api'),
+                    ('note.md', 'https://' + 'user:password' + '@' + 'github.com/private'),
+                    ('note.md', 'AWS account: ' + '123456' + '789012'),
+                    ('note.md', 'CASE-' + '3471')]
+        for path, content in fixtures:
+            with self.subTest(path=path, content=content):
+                self.write(path, content)
+                self.git('add', '-f', path)
+                result = self.scan('--staged')
+                self.assertEqual(result.returncode, 1)
+                self.assertNotIn(content, result.stdout + result.stderr)
+                self.git('reset', '-q', 'HEAD', '--', path)
+                (self.repo / path).unlink()
+
+    def test_fingerprints_catch_case_and_separator_variants_without_disclosure(self):
+        policy = json.loads(POLICY.read_text())
+        canonical = 'syntheticinstitution'
+        policy['blocked_fingerprints'] = [{
+            'length': len(canonical), 'sha256': hashlib.sha256(canonical.encode()).hexdigest()}]
+        private_policy = Path(self.temp.name) / 'policy.json'
+        private_policy.write_text(json.dumps(policy))
+        self.write('note.md', 'SYNTHETIC-Institution confidential details')
+        self.git('add', '.')
+        result = self.scan('--staged', policy=private_policy)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('institution-fingerprint', result.stdout)
+        self.assertNotIn('SYNTHETIC', result.stdout + result.stderr)
+
+    def test_private_fingerprints_come_from_the_environment(self):
+        canonical = 'syntheticinstitution'
+        private = json.dumps([{
+            'length': len(canonical), 'sha256': hashlib.sha256(canonical.encode()).hexdigest()}])
+        self.write('note.md', 'SYNTHETIC-Institution internal details')
+        self.git('add', '.')
+        self.assertEqual(self.scan('--staged').returncode, 0)
+        result = self.scan('--staged', private=private)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('institution-fingerprint', result.stdout)
+        self.assertNotIn('SYNTHETIC', result.stdout + result.stderr)
+
+    def test_text_file_scans_public_policy_unless_private_coverage_is_required(self):
+        canonical = 'syntheticinstitution'
+        private = json.dumps([{
+            'length': len(canonical), 'sha256': hashlib.sha256(canonical.encode()).hexdigest()}])
+        text = Path(self.repo) / 'proposal.txt'
+        text.write_text('SYNTHETIC-Institution internal details\n')
+        self.assertEqual(self.scan('--text-file', str(text)).returncode, 0)
+        self.assertEqual(self.scan('--text-file', str(text), private=private).returncode, 1)
+        self.assertEqual(self.scan('--text-file', str(text), '--require-private-fingerprints').returncode, 2)
+        host = '.'.join(('unreviewed-host', 'example-corp', 'com'))  # assembled, never committed
+        text.write_text('see %s://%s/x\n' % ('https', host))
+        self.assertEqual(self.scan('--text-file', str(text)).returncode, 1)
+
+    def test_required_private_fingerprints_fail_closed(self):
+        self.write('note.md', 'Public text.\n')
+        self.git('add', '.')
+        self.assertEqual(self.scan('--staged', '--require-private-fingerprints').returncode, 2)
+        for invalid in ('not json', '[]', '{}', '[{"length": 2, "sha256": "x"}]'):
+            with self.subTest(invalid=invalid):
+                result = self.scan('--staged', private=invalid)
+                self.assertEqual(result.returncode, 2)
+                self.assertNotIn(invalid, result.stdout + result.stderr)
+
+    def test_trusted_workflow_keeps_private_scan_in_main_environment(self):
+        candidate_workflow = (ROOT / '.github/workflows/security.yml').read_text()
+        trusted_workflow = (ROOT / '.github/workflows/trusted-disclosure.yml').read_text()
+        self.assertNotIn('DISCLOSURE_PRIVATE_FINGERPRINTS', candidate_workflow)
+        self.assertIn('environment: disclosure-scan', trusted_workflow)
+        self.assertIn('ref: ${{ github.sha }}', trusted_workflow)
+        self.assertIn('github.event.workflow_run.head_repository.id == github.repository_id', trusted_workflow)
+        self.assertIn("github.event.workflow_run.event != 'pull_request'", trusted_workflow)
+        self.assertIn('--require-private-fingerprints --summary-only', trusted_workflow)
+
+    def test_trusted_scan_reads_bare_candidate_with_no_checkout(self):
+        bare = Path(self.temp.name) / 'candidate.git'
+        self.git('init', '-q', '--bare', str(bare))
+        canonical = 'syntheticinstitution'
+        private = json.dumps([{'length': len(canonical),
+                               'sha256': hashlib.sha256(canonical.encode()).hexdigest()}])
+        self.write('policy.json', '{"blocked_fingerprints": []}')
+        self.write('note.md', 'SYNTHETIC-Institution')
+        self.commit()
+        sha = self.git('rev-parse', 'HEAD').stdout.decode().strip()
+        self.git('fetch', '--no-tags', str(self.repo), sha, cwd=bare)
+        self.git('update-ref', '--no-deref', 'HEAD', sha, cwd=bare)
+        self.assertFalse((bare / 'note.md').exists())
+        self.assertEqual(self.scan('--require-private-fingerprints', repo=bare).returncode, 2)
+        result = self.scan('--require-private-fingerprints', repo=bare, private=private)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn('institution-fingerprint', result.stdout)
+        self.assertNotIn('SYNTHETIC', result.stdout + result.stderr)
+        public_result = self.scan('--require-private-fingerprints', '--summary-only', repo=bare, private=private)
+        self.assertEqual(public_result.returncode, 1)
+        self.assertEqual(public_result.stdout.strip(), 'Institutional data scan blocked the candidate.')
+        self.assertEqual(public_result.stderr, '')
+
+    def test_encoded_institution_in_public_url_is_blocked(self):
+        policy = json.loads(POLICY.read_text())
+        canonical = 'syntheticinstitution'
+        policy['blocked_fingerprints'] = [{
+            'length': len(canonical), 'sha256': hashlib.sha256(canonical.encode()).hexdigest()}]
+        private_policy = Path(self.temp.name) / 'policy.json'
+        private_policy.write_text(json.dumps(policy))
+        self.write('link.md', 'https://github.com/' + '?q=%73ynthetic%69nstitution')
+        self.git('add', '.')
+        result = self.scan('--staged', policy=private_policy)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('rule=institution-fingerprint', result.stdout)
+        self.assertNotIn('synthetic', result.stdout + result.stderr)
+
+    def test_commit_and_tag_metadata_are_scanned(self):
+        self.write('note.md', 'Public text.\n')
+        self.commit('Customer ticket CASE-' + '3471')
+        self.assertEqual(self.scan().returncode, 1)
+        self.git('commit', '--amend', '-qm', 'Public fixture')
+        self.git('tag', '-a', 'fixture', '-m', 'contact' + '@' + 'private-company.org')
+        result = self.scan()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('email', result.stdout)
+
+    def test_reviewed_binary_versions_remain_path_and_hash_bound(self):
+        versions = [b'\x89PNG\x00reviewed first', b'\x89PNG\x00reviewed second']
+        for data in versions:
+            self.write('diagram.png', data)
+            self.commit()
+        policy = json.loads(POLICY.read_text())
+        policy['approved_binary_sha256']['diagram.png'] = [
+            hashlib.sha256(data).hexdigest() for data in versions]
+        policy_path = Path(self.temp.name) / 'policy.json'
+        policy_path.write_text(json.dumps(policy))
+        result = self.scan(policy=policy_path)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        for name, data in [('elsewhere.png', versions[0]),
+                           ('diagram.png', b'\x89PNG\x00unreviewed third')]:
+            with self.subTest(name=name):
+                self.write(name, data)
+                self.git('add', '.')
+                result = self.scan('--staged', policy=policy_path)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn('unreviewed-binary', result.stdout)
+                self.git('reset', '--hard', '-q', 'HEAD')
+        # Existing single-digest approvals remain supported.
+        policy['approved_binary_sha256']['diagram.png'] = hashlib.sha256(versions[1]).hexdigest()
+        policy_path.write_text(json.dumps(policy))
+        self.assertEqual(self.scan('--staged', policy=policy_path).returncode, 0)
+        self.assertEqual(self.scan(policy=policy_path).returncode, 1)
+        for invalid in [[], ['bad'], [None], [hashlib.sha256(versions[0]).hexdigest(), 1]]:
+            with self.subTest(invalid=invalid):
+                policy['approved_binary_sha256']['diagram.png'] = invalid
+                policy_path.write_text(json.dumps(policy))
+                self.assertEqual(self.scan('--staged', policy=policy_path).returncode, 2)
+
+    def test_binary_symlink_submodule_and_oversize_fail_closed(self):
+        self.write('evidence.png', b'\x89PNG\x00private payload')
+        self.git('add', '.')
+        self.assertEqual(self.scan('--staged').returncode, 1)
+        self.git('reset', '-q', 'HEAD')
+        (self.repo / 'evidence.png').unlink()
+        os.symlink('/outside/private-data', self.repo / 'link')
+        self.git('add', '.')
+        self.assertEqual(self.scan('--staged').returncode, 1)
+        self.git('reset', '-q', 'HEAD')
+        (self.repo / 'link').unlink()
+        head = self.git('rev-parse', 'HEAD').stdout.decode().strip()
+        self.git('update-index', '--add', '--cacheinfo', '160000,' + head + ',external')
+        self.assertEqual(self.scan('--staged').returncode, 1)
+        self.git('reset', '-q', 'HEAD')
+        self.write('huge.txt', b'x' * (2 * 1024 * 1024 + 1))
+        self.git('add', '.')
+        self.assertEqual(self.scan('--staged').returncode, 1)
+
+    def test_path_disclosure_is_redacted_even_for_workflow_commands(self):
+        name = '::error::person' + '@' + 'private-company.org.md'
+        self.write(name, 'Public text.\n')
+        self.git('add', '.')
+        result = self.scan('--staged')
+        self.assertEqual(result.returncode, 1)
+        self.assertNotIn(name, result.stdout + result.stderr)
+        self.assertNotIn('::error::', result.stdout + result.stderr)
+
+    def test_missing_policy_and_shallow_clone_fail_closed(self):
+        self.assertNotEqual(self.scan(policy=Path(self.temp.name) / 'missing').returncode, 0)
+        shallow = Path(self.temp.name) / 'shallow'
+        self.git('clone', '-q', '--depth', '1', self.repo.as_uri(), str(shallow))
+        result = self.scan(repo=shallow)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('complete history', result.stderr)
+
+
+if __name__ == '__main__':
+    unittest.main()

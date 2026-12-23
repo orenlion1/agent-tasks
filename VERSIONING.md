@@ -38,6 +38,11 @@ can pass only after its future tag is already reachable.
 
 ## Release workflow
 
+Follow [publication security](SECURITY.md) before pushing any release branch or tag.
+Require successful Secret scan and Trusted institutional data results for the reviewed
+head and for the tag push on its exact peeled revision. Check that the trusted workflow
+corresponds to that push. Scan the curated notes before publishing.
+
 Prepare and publish a release from a clean checkout of the protected default branch:
 
 In a Codex session rooted in this repository, the prompt `release plugin` invokes the repo-local
