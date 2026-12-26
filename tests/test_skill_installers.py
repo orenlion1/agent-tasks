@@ -2,6 +2,7 @@
 """Contract tests for installing the agent-task skill with the skills CLI."""
 
 from pathlib import Path
+import re
 import unittest
 
 
@@ -290,11 +291,12 @@ class SkillInstallersTest(unittest.TestCase):
         self.assertEqual(closing, tuple(sorted(closing)))
 
     def test_readme_does_not_use_legacy_installers(self) -> None:
-        self.assertNotIn('ln -s "$ADLC_SKILL_SOURCE"', self.readme)
+        self.assertNotRegex(self.readme, r'ln -s "\$\w*SKILL_SOURCE"')
         self.assertNotIn("/plugin marketplace add", self.readme)
 
-    def test_readme_does_not_reference_the_former_repository_name(self) -> None:
-        self.assertNotIn("orenlion1/adlc", self.readme)
+    def test_readme_references_only_the_current_repository_name(self) -> None:
+        repositories = set(re.findall(r"orenlion1/([\w-]+)", self.readme))
+        self.assertEqual({"agent-tasks"}, repositories)
 
     def test_router_invocation_is_explicit_for_every_host(self) -> None:
         section = self.readme.split("## How the router is invoked", 1)[1].split("\n## ", 1)[0]
