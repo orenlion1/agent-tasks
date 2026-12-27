@@ -93,31 +93,50 @@ const files = [
   "skills/open-edit-close-execute/references/prerequisites.md",
 ];
 
+// Check and read through one descriptor, so the file cannot be swapped in between.
+// Returns null for a symlink or anything else that is not a regular file.
+function readRegular(file) {
+  let descriptor;
+  try {
+    descriptor = fs.openSync(
+      file, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK);
+  } catch (error) {
+    if (error.code === "ELOOP") return null;
+    throw error;
+  }
+  try {
+    const info = fs.fstatSync(descriptor);
+    if (!info.isFile()) return null;
+    return { bytes: fs.readFileSync(descriptor), executable: info.mode & 0o111 };
+  } finally {
+    fs.closeSync(descriptor);
+  }
+}
+
 function snapshotDifferences(sourceRoot) {
   const drift = { missing: [], changed: [], modeChanged: [], notRegular: [] };
   for (const [source, destination] of snapshots) {
-    const canonical = path.join(sourceRoot, source);
-    const generated = path.join(sourceRoot, destination);
-    if (!fs.lstatSync(canonical).isFile()) {
+    const canonical = readRegular(path.join(sourceRoot, source));
+    if (!canonical) {
       drift.notRegular.push(source);
       continue;
     }
-    let generatedInfo;
+    let generated;
     try {
-      generatedInfo = fs.lstatSync(generated);
+      generated = readRegular(path.join(sourceRoot, destination));
     } catch (error) {
       if (error.code !== "ENOENT") throw error;
       drift.missing.push(destination);
       continue;
     }
-    if (!generatedInfo.isFile()) {
+    if (!generated) {
       drift.notRegular.push(destination);
       continue;
     }
-    if (!fs.readFileSync(canonical).equals(fs.readFileSync(generated))) {
+    if (!canonical.bytes.equals(generated.bytes)) {
       drift.changed.push(destination);
     }
-    if ((fs.statSync(canonical).mode & 0o111) !== (generatedInfo.mode & 0o111)) {
+    if (canonical.executable !== generated.executable) {
       drift.modeChanged.push(destination);
     }
   }

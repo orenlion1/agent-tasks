@@ -38,10 +38,16 @@ async function verify(packageDirectory) {
     const skillPath = path.join(root, "skills", skill.id, "SKILL.md");
     assert.equal(skill.name, skill.id, "skill name must match its ID");
     assert.equal(skill.path, skillPath, "skill must use its installed canonical path");
-    const info = fs.lstatSync(skillPath);
-    assert.ok(info.isFile() && !info.isSymbolicLink(), "skill must be a regular installed file");
     assert.equal(fs.realpathSync(skillPath), skillPath, "skill path must remain inside the package");
-    const source = fs.readFileSync(skillPath, "utf8");
+    // Check and read through one descriptor, so the file cannot be swapped in between.
+    const descriptor = fs.openSync(skillPath, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW);
+    let source;
+    try {
+      assert.ok(fs.fstatSync(descriptor).isFile(), "skill must be a regular installed file");
+      source = fs.readFileSync(descriptor, "utf8");
+    } finally {
+      fs.closeSync(descriptor);
+    }
     const canonical = fs.readFileSync(path.join(checkout, "skills", skill.id, "SKILL.md"), "utf8");
     assert.ok(source === canonical, "packed skill differs from the tagged checkout");
     const parts = source.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
