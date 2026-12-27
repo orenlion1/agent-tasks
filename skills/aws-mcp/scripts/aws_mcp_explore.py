@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Bounded AWS reads over AWS API MCP; never invokes diagnostic AWS CLI directly.
 
-Requires Python 3.11 or newer.
 Run with: uv run --with mcp==1.30.0 python skills/aws-mcp/scripts/aws_mcp_explore.py --help
 Plans are JSON lists of reviewed AWS read commands. Responses may contain private
 metadata: use an ignored evidence directory. Existing outputs are never replaced.
@@ -82,6 +81,34 @@ def verify_identity(data, account, role):
         raise ValueError("MCP identity does not match expected account and SSO role")
 
 
+def failed_read(data):
+    """The server reports service errors and policy denials without setting isError."""
+    records = (data.get("structuredContent") or {}).get("result") or []
+    if data.get("isError") or not records:
+        return True
+    return any(record.get("error") or not record.get("response") or record["response"].get("error")
+               or record["response"].get("status_code") != 200 for record in records)
+
+
+def server_environment(profile, region, environ):
+    """Build the child server's environment; refuse or ignore anything that redirects it."""
+    for key in ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN",
+                "AWS_ENDPOINT_URL", "AWS_MCP_PROXY_PROFILES"):
+        if key in environ:
+            raise ValueError("resolve credential/endpoint override before running: " + key)
+    if any(key.startswith("AWS_ENDPOINT_URL_") for key in environ):
+        raise ValueError("resolve service endpoint override before running")
+    baseline = {key: environ[key] for key in ("HOME", "PATH", "LANG", "TMPDIR",
+                "AWS_CONFIG_FILE", "AWS_SHARED_CREDENTIALS_FILE", "AWS_CA_BUNDLE") if key in environ}
+    # The shared config file can also set endpoint_url. Without the ignore flag, that endpoint
+    # could answer the identity check and every read, and its answers would look like AWS evidence.
+    return dict(baseline, AWS_API_MCP_PROFILE_NAME=profile, AWS_PROFILE=profile,
+                AWS_REGION=region, AWS_DEFAULT_REGION=region,
+                READ_OPERATIONS_ONLY="true", AWS_API_MCP_TELEMETRY="false",
+                AWS_IGNORE_CONFIGURED_ENDPOINT_URLS="true",
+                AWS_PAGER="", FASTMCP_LOG_LEVEL="ERROR")
+
+
 async def run(args):
     from mcp import ClientSession, StdioServerParameters
     from mcp.client.stdio import stdio_client
@@ -94,21 +121,10 @@ async def run(args):
     commands = [command(c, args.region) for c in requested_commands]
     # Always verify server identity before executing the supplied discovery plan.
     identity = command("aws sts get-caller-identity", args.region)
-    baseline = {key: os.environ[key] for key in ("HOME", "PATH", "LANG", "TMPDIR",
-                "AWS_CONFIG_FILE", "AWS_SHARED_CREDENTIALS_FILE", "AWS_CA_BUNDLE") if key in os.environ}
-    env = dict(baseline, AWS_API_MCP_PROFILE_NAME=args.profile, AWS_PROFILE=args.profile,
-               AWS_REGION=args.region, AWS_DEFAULT_REGION=args.region,
-               READ_OPERATIONS_ONLY="true", AWS_API_MCP_TELEMETRY="false",
-               AWS_PAGER="", FASTMCP_LOG_LEVEL="ERROR")
-    for key in ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN",
-                "AWS_ENDPOINT_URL", "AWS_MCP_PROXY_PROFILES"):
-        if key in os.environ:
-            raise ValueError("resolve credential/endpoint override before running: " + key)
-    if any(key.startswith("AWS_ENDPOINT_URL_") for key in os.environ):
-        raise ValueError("resolve service endpoint override before running")
+    env = server_environment(args.profile, args.region, os.environ)
     receipt = {"started_at": datetime.now(timezone.utc).isoformat(), "profile": args.profile,
                "region": args.region, "server_package": SERVER, "read_operations_only": True,
-               "requested_commands": requested_commands, "results": []}
+               "requested_commands": requested_commands, "results": [], "failed_reads": []}
     # Exclusive, private output reserved before any remote work.
     fd = os.open(args.output, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
     try:
@@ -134,7 +150,10 @@ async def run(args):
                         receipt["results"].append({"command": cli, "response": data})
                         if index == 0:
                             verify_identity(data, args.expected_account, args.expected_role)
-                        print("Saved result " + str(index) + (" (tool error)" if result.isError else ""), flush=True)
+                        failed = failed_read(data)
+                        if failed:
+                            receipt["failed_reads"].append(index)
+                        print("Saved result " + str(index) + (" (read failed)" if failed else ""), flush=True)
     except BaseException as exc:
         receipt["failure_type"] = type(exc).__name__
         raise
@@ -143,6 +162,7 @@ async def run(args):
         with os.fdopen(fd, "w") as out:
             json.dump(receipt, out, indent=2)
             out.write("\n")
+    return receipt["failed_reads"]
 
 
 def main():
@@ -154,7 +174,9 @@ def main():
     parser.add_argument("--expected-role", required=True)
     parser.add_argument("--plan", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
-    asyncio.run(run(parser.parse_args()))
+    failed = asyncio.run(run(parser.parse_args()))
+    if failed:
+        raise SystemExit("Failed reads: " + ", ".join(map(str, failed)) + "; inspect the saved results")
 
 
 if __name__ == "__main__":
