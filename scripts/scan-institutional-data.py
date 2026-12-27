@@ -20,6 +20,10 @@ EMAIL = re.compile(r'(?<![\w.+%-])[\w.+%-]+@([\w.-]+\.[A-Za-z]{2,})\b', re.ASCII
 URL = re.compile(r'https?://[^\s<>"\x27`]+', re.I)
 ACCOUNT = re.compile(r'(?<![\w])\d{12}(?![\w])')
 TICKET = re.compile(r'\b[A-Z][A-Z0-9]{1,9}-[1-9]\d+\b')
+# A home directory names the person who ran a command. Placeholder accounts are fine.
+HOME_PATH = re.compile(r'(?<![\w.-])/(?:Users|home)/([A-Za-z0-9][\w.-]*)'
+                       r'|\b[A-Za-z]:\\+Users\\+([A-Za-z0-9][\w.-]*)', re.ASCII)
+PLACEHOLDER_USERS = {'example-user', 'person', 'runner', 'Shared'}
 PUBLIC_STANDARDS = {'SHA-256', 'SHA-512', 'UTF-16', 'UTF-32', 'ISO-8601'}
 # Real institution fingerprints stay out of the public policy: a short, unsalted digest of a
 # guessable name confirms that guess. CI reads them from a secret; local runs from a file.
@@ -119,6 +123,10 @@ def identifier_rules(text, policy):
 
 def content_rules(text, policy):
     rules = identifier_rules(text, policy)
+    # Checked on whole text only: a URL's own path can legitimately start with /home/.
+    if any((match.group(1) or match.group(2)).rstrip('.') not in PLACEHOLDER_USERS
+           for match in HOME_PATH.finditer(text)):
+        rules.add('home-path')
     for match in URL.finditer(text):
         # Git configuration keys can contain a URL followed by a literal ".helper".
         if (match.group() == 'https://github.com' + '.helper'
