@@ -6,11 +6,11 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-test("package exposes the 0.2.46 OpenCode plugin entrypoint", () => {
+test("package exposes the 0.2.47 OpenCode plugin entrypoint", () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
 
   assert.equal(manifest.name, "agent-tasks");
-  assert.equal(manifest.version, "0.2.46");
+  assert.equal(manifest.version, "0.2.47");
   assert.equal(manifest.exports, "./opencode-plugin.mjs");
   assert.equal(manifest.dependencies, undefined);
 });
@@ -34,7 +34,7 @@ test("V2 adapter registers every canonical skill using the current Skill.Info pa
   });
 
   assert.deepEqual(registered.map(({ id }) => id), [
-    "agent-task", "workflow-artifact-naming", "open-edit-close-execute", "doc-storage", "profile-manager",
+    "agent-task", "workflow-artifact-naming", "open-edit-close-execute", "doc-storage", "config-manager",
   ]);
   for (const skill of registered) {
     assert.equal(skill.name, skill.id);
