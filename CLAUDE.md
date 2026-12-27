@@ -12,7 +12,7 @@ holds.
 | Task lifecycle modes and ticket/closure work | [agent-task](skills/agent-task/SKILL.md) |
 | Workflow document names and local locations | [workflow-artifact-naming](skills/workflow-artifact-naming/SKILL.md) |
 | Open/edit/close/execute an existing input | [open-edit-close-execute](skills/open-edit-close-execute/SKILL.md) |
-| Managing named local resource profiles using this repository's task template | [profile-manager](skills/profile-manager/SKILL.md) |
+| Managing named local resource profiles using this repository's task template | [config-manager](skills/config-manager/SKILL.md) |
 | Publishing reports as Confluence or Grafana pages | [publish-it](skills/publish-it/SKILL.md) |
 | `run release-it` under this repository's `VERSIONING.md`; `release plugin` remains with release-plugin | [release-it](skills/release-it/SKILL.md) |
 | Standalone investigation token accounting; task lifecycle analytics remain with agent-task | [token-usage](skills/token-usage/SKILL.md) |
