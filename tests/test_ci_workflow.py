@@ -3,6 +3,7 @@
 
 import json
 from pathlib import Path
+import re
 import unittest
 
 
@@ -103,6 +104,13 @@ class CiWorkflowTest(unittest.TestCase):
         self.assertIn("attached or linked", text)
         self.assertNotIn("docs/reviews/evals/", text)
         self.assertIn("reason", text.lower())
+
+    def test_workflows_use_one_python_version(self) -> None:
+        versions = {
+            version for workflow in (ROOT / ".github/workflows").glob("*.yml")
+            for version in re.findall(r"python-version: *(\S+)", workflow.read_text(encoding="utf-8"))
+        }
+        self.assertEqual(len(versions), 1, versions)
 
 
 if __name__ == "__main__":
