@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github" / "workflows" / "release.yml"
 STEP = "Verify packed OpenCode V2 adapter"
 VERIFIER = ROOT / "scripts" / "verify-packed-opencode-plugin.mjs"
-SKILLS = ("agent-task", "workflow-artifact-naming", "open-edit-close-execute", "doc-storage", "profile-manager")
+SKILLS = ("agent-task", "workflow-artifact-naming", "open-edit-close-execute", "doc-storage", "config-manager")
 REGISTRATION = "editor.add({ id: skill.name, ...skill });"
 
 

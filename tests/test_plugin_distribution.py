@@ -89,15 +89,15 @@ STORAGE_RUNTIME_FILES = {
     "skills/doc-storage/SKILL.md",
     "skills/doc-storage/references/storage.md",
     "skills/doc-storage/scripts/doc_storage.py",
-    "skills/profile-manager/LICENSE",
-    "skills/profile-manager/SKILL.md",
-    "skills/profile-manager/agents/openai.yaml",
-    "skills/profile-manager/references/profile-composition-example.md",
-    "skills/profile-manager/references/profile-store.md",
-    "skills/profile-manager/references/split-settings.md",
-    "skills/profile-manager/scripts/profile_env.py",
-    "skills/profile-manager/templates/.env.example",
-    "skills/profile-manager/templates/.settings.example",
+    "skills/config-manager/LICENSE",
+    "skills/config-manager/SKILL.md",
+    "skills/config-manager/agents/openai.yaml",
+    "skills/config-manager/references/profile-composition-example.md",
+    "skills/config-manager/references/profile-store.md",
+    "skills/config-manager/references/split-settings.md",
+    "skills/config-manager/scripts/profile_env.py",
+    "skills/config-manager/templates/.env.example",
+    "skills/config-manager/templates/.settings.example",
 }
 ALLOWED_FILES = {
     "LICENSE",
@@ -219,7 +219,7 @@ class PluginDistributionTest(unittest.TestCase):
         self.assertFalse(any(path.startswith("skills/task-open-edit-close/") for path in files))
         self.assertNotIn("skills/agent-task/references/task-open-edit-close.md", files)
         self.assertFalse(any(path.startswith("skills/external-docs/") for path in files))
-        self.assertNotIn("profile-manager.json", files)
+        self.assertNotIn("config-manager.json", files)
 
     def test_distributed_runtime_helper_captures_originating_metadata(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

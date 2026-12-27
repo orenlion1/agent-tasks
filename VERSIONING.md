@@ -222,7 +222,7 @@ Do not select historical tag `0.2.35`,
 which contains the earlier name and behavior. Compare the selected source and installed files.
 
 The installed `agent-task` version is readable in its frontmatter. On main,
-`doc-storage`, `profile-manager`, `workflow-artifact-naming` and `open-edit-close-execute`
+`doc-storage`, `config-manager`, `workflow-artifact-naming` and `open-edit-close-execute`
 ship the Workflow Skills release recorded in `policy/skill-sync/workflow-skills.json`.
 Update them only through Skill Sync. A carried skill's own metadata may differ from both
 the plugin version and the catalog version. The example below applies to `agent-task`.

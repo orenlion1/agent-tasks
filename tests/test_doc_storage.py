@@ -33,7 +33,7 @@ class StorageTest(unittest.TestCase):
         self.store.mkdir()
         self.installed = self.root / 'installed'
         shutil.copytree(ROOT / 'plugin', self.installed)
-        for relative in ['.gitignore', 'profile-manager.json', 'skills/agent-task/assets/TASK.md']:
+        for relative in ['.gitignore', 'config-manager.json', 'skills/agent-task/assets/TASK.md']:
             target = self.source / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / relative, target)
@@ -49,7 +49,7 @@ class StorageTest(unittest.TestCase):
         return result.stderr
 
     def profile(self, *args):
-        return self.run_helper('profile-manager/scripts/profile_env.py', *args)
+        return self.run_helper('config-manager/scripts/profile_env.py', *args)
 
     def storage(self, *args, **kwargs):
         return self.run_helper('doc-storage/scripts/doc_storage.py', '--profile', 'team', *args, **kwargs)
@@ -89,7 +89,7 @@ class StorageTest(unittest.TestCase):
         self.storage('resolve', success=False)
         self.configure(self.store.as_uri())
         self.assertEqual([], list(self.store.iterdir()))
-        settings = [self.source / name for name in ['.env', '.settings', 'profile-manager.json',
+        settings = [self.source / name for name in ['.env', '.settings', 'config-manager.json',
                                                     'external-docs.json']]
         before = [file.read_bytes() for file in settings]
         shutil.rmtree(self.installed)

@@ -1,5 +1,5 @@
 {
-  "skill_name": "profile-manager",
+  "skill_name": "config-manager",
   "trigger": {
     "positive": [
       {
