@@ -1,6 +1,6 @@
 {
   "catalog": "workflow-skills",
-  "commit": "9afc5fd85aa073c72bf13c5fecab9202cbd62c65",
+  "commit": "dee08995265141c33b58e7af77dfa20a8e91f7fa",
   "files": {
     "skills/aws-mcp/LICENSE": {
       "mode": 420,
@@ -24,7 +24,7 @@
     },
     "skills/aws-mcp/scripts/aws_mcp_explore.py": {
       "mode": 420,
-      "sha256": "12ae66d1c763d5279563ee5de8704945d5aecde05b8f81edfd25a66fa51d7d07"
+      "sha256": "23bc539b8d795ac85f7b7368fc8500c29367ab04168fc0bf67f42cbc9e904753"
     },
     "skills/config-manager/LICENSE": {
       "mode": 420,
@@ -68,15 +68,15 @@
     },
     "skills/doc-storage/SKILL.md": {
       "mode": 420,
-      "sha256": "d4c8920356ad3098a6b6764caf78bcc6902b8fe4791b36e9c3eb6b5d394b56f3"
+      "sha256": "226347be750a7e16d2694b10659d864d69f2b0a79b6971afda523e93a52c751f"
     },
     "skills/doc-storage/references/storage.md": {
       "mode": 420,
-      "sha256": "ae4a63769d713fb4a94c11148d9a50fe9848b3aef753907a1f1b2b7594d057fb"
+      "sha256": "505e660d02aa8f676c38e635333b94c8990f7a402b4dfc2f2c03ef689926f2e7"
     },
     "skills/doc-storage/scripts/doc_storage.py": {
       "mode": 420,
-      "sha256": "2032fcbf55b8144856cf2bbaec28d97c6d393d6b99ee20a2413f50baa8037acb"
+      "sha256": "7f9964b0b87ae414ccb7407ee610a9d47b23de0040e9cd431bb223006bc4e177"
     },
     "skills/gcx-cli/LICENSE": {
       "mode": 420,
@@ -232,7 +232,7 @@
     },
     "skills/release-it/SKILL.md": {
       "mode": 420,
-      "sha256": "29a43105260d8ce2348ae6d2419c221166912acb57064c4a809e0addebc36980"
+      "sha256": "2f7a2c6d3c3b0eb1069cf9cdccaaeb1764c07e3eab2f235a80b787a5bd822194"
     },
     "skills/release-it/references/delegated-tagging.md": {
       "mode": 420,
@@ -241,6 +241,10 @@
     "skills/release-it/references/disclosure-checks.md": {
       "mode": 420,
       "sha256": "63dbe54b05068a9088836f5d1ed2a448bda18282b53fdc459dfcbb1566523eb7"
+    },
+    "skills/release-it/references/tag-protection.md": {
+      "mode": 420,
+      "sha256": "6c5d5cffa10298338535aa9e9b3e0f9f31020bb11eab59b77e6284a4b6b882d9"
     },
     "skills/rovo-dev-mcp/LICENSE": {
       "mode": 420,
@@ -373,5 +377,5 @@
   ],
   "schema": "skill-sync-lock/v1",
   "upstream": "https://github.com/orenlion1/workflow-skills",
-  "version": "0.1.42"
+  "version": "0.1.44"
 }

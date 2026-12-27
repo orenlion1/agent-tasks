@@ -28,6 +28,15 @@ class PublicationTest(unittest.TestCase):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text('owned data: ' + name + '\n')
         (self.source / '.gitignore').write_text('logs/\n')
+        # A private store keeps the visibility check off the network and out of the other cases.
+        self.visibility = 'private'
+        provider = patch.object(docs, 'gh_json', side_effect=self.repository_metadata)
+        provider.start()
+        self.addCleanup(provider.stop)
+
+    def repository_metadata(self, *args, **kwargs):
+        self.assertEqual(('api', 'repos/example/delivery-docs'), args)
+        return {'default_branch': 'main', 'visibility': self.visibility}
 
     def prepare(self, replace_owned=False):
         return docs.prepare_snapshot(self.source, self.info, self.files, self.task,
@@ -47,6 +56,14 @@ class PublicationTest(unittest.TestCase):
             self.assertEqual((self.source / item['path']).read_bytes(), (self.archive / item['path']).read_bytes())
         self.assertEqual('preserve me', unrelated.read_text())
         docs.stage_snapshot(self.source, self.info, manifest)
+
+    def test_public_or_unknown_store_stops_before_any_destination_write(self):
+        manifest = self.prepare()
+        for visibility, message in [('public', 'repository is public'), (None, 'cannot determine')]:
+            self.visibility = visibility
+            with self.subTest(visibility=visibility), self.assertRaisesRegex(docs.DocsError, message):
+                docs.stage_snapshot(self.source, self.info, manifest)
+            self.assertFalse(self.archive.exists())
 
     def test_document_relative_spec_and_log_links_survive_publication_layout(self):
         task = self.source / self.files[0]
@@ -123,7 +140,7 @@ class PublicationTest(unittest.TestCase):
                 return copy.deepcopy(self.pr)
             endpoint = next(x for x in args[1:] if x.startswith('repos/'))
             if endpoint == 'repos/example/delivery-docs':
-                return {'default_branch': 'main'}
+                return self.repository_metadata('api', endpoint)
             if '/rules/branches/' in endpoint:
                 return copy.deepcopy(self.rules)
             if endpoint.endswith('/protection'):
