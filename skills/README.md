@@ -294,7 +294,7 @@ build-all. This is an agent-driven contract, not an executable prerequisite inte
 ## Copy or configure workflow artifact naming
 
 The [portable contract](workflow-artifact-naming/references/workflow-artifact-naming.md) and
-read-only resolver require Python 3.8+ and its standard library only. No TASK, `agent-task`, Epic,
+read-only resolver require Python 3.11+ and its standard library only. No TASK, `agent-task`, Epic,
 Jira, OAuth, telemetry, plugin cache or fixed workspace is needed. A standalone report can use
 a supplied title without creating a TASK.
 

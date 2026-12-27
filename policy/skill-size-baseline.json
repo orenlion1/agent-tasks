@@ -2,20 +2,20 @@
   "schema": "skill-size-baseline/v1",
   "skills": {
     "skills/agent-task": 6491,
-    "skills/aws-mcp": 12579,
-    "skills/config-manager": 19760,
-    "skills/doc-storage": 3278,
+    "skills/aws-mcp": 12618,
+    "skills/config-manager": 19777,
+    "skills/doc-storage": 3317,
     "skills/gcx-cli": 14453,
     "skills/hydrate-task": 4528,
-    "skills/nexus-registry-auth": 2966,
+    "skills/nexus-registry-auth": 2985,
     "skills/open-edit-close-execute": 3410,
-    "skills/publish-it": 9702,
+    "skills/publish-it": 9741,
     "skills/release-it": 4275,
-    "skills/rovo-dev-mcp": 18895,
+    "skills/rovo-dev-mcp": 18984,
     "skills/skill-ownership": 5816,
     "skills/skill-sync": 4334,
     "skills/slack-mcp": 10821,
-    "skills/token-usage": 15089,
-    "skills/workflow-artifact-naming": 3315
+    "skills/token-usage": 15123,
+    "skills/workflow-artifact-naming": 3341
   }
 }
