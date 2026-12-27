@@ -68,26 +68,11 @@ class SkillOwnershipAdoptionTest(unittest.TestCase):
             "ownership.py audit --repository . --fail-on-findings\n", workflow)
         self.assertFalse((ROOT / "scripts" / "audit-skill-ownership.py").exists())
 
-    def test_agent_fix_workflow_is_the_carried_template_with_pinned_actions(self) -> None:
-        template = (ROOT / "skills/skill-ownership/templates/workflows/skill-ownership-fix.yml"
-                    ).read_text(encoding="utf-8")
-        adopted = (ROOT / ".github/workflows/skill-ownership-fix.yml").read_text(encoding="utf-8")
-
-        def body(text: str) -> str:
-            text = text.split("name: Skill Ownership Fix", 1)[1]
-            text = re.sub(r"uses: (\S+)@\S+(?: # v[\d.]+)?", r"uses: \1", text)
-            text = re.sub(r"\n\s*# Pin each action to a full commit SHA[^\n]*", "", text)
-            return re.sub(r"python-version: '[^']+'", "python-version: X", text)
-
-        self.assertEqual(body(adopted), body(template))
-        uses = re.findall(r"uses: \S+@(\S+)", adopted)
-        self.assertEqual(len(uses), 4)
-        for reference in uses:
-            self.assertRegex(reference, r"^[0-9a-f]{40}$")
-        # Runs by default; the repository variable and the label are the two ways out.
-        self.assertIn("vars.SKILL_OWNERSHIP_AGENT_FIX != 'off'", adopted)
-        self.assertIn("'no-agent-fix'", adopted)
-        self.assertIn("head.repo.full_name == github.repository", adopted)
+    def test_no_workflow_gives_an_agent_write_access(self) -> None:
+        # The carried skill offers an agent fix workflow; this public repository does not adopt it.
+        for workflow in (ROOT / ".github/workflows").glob("*.y*ml"):
+            with self.subTest(workflow=workflow.name):
+                self.assertNotIn("claude-code-action", workflow.read_text(encoding="utf-8"))
 
     def test_root_files_open_with_the_clause_and_route_every_skill(self) -> None:
         agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
