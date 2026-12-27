@@ -11,7 +11,8 @@ exposed credentials first. Preserve restricted evidence and follow GitHub's
 Keep task documents, logs, runtime evidence and local profiles outside published
 Git objects. Use approved private document storage for authorized snapshots.
 Use synthetic test inputs. Review model output, generated assets, commit messages,
-authors, refs, tags, release notes and PR text as publication content.
+authors, refs, tags, release notes and PR text as publication content. Leave out agent
+session links and home directory paths that name a person. The scanners block both.
 
 Use a full clone, Python 3.10+, Git, Bash and Gitleaks 8.30.1. From a reviewed
 revision containing these tools, run the following commands.

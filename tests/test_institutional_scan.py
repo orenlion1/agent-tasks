@@ -135,6 +135,28 @@ class InstitutionalScanTests(unittest.TestCase):
         result = self.scan()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    def test_home_paths_that_name_a_user_are_blocked(self):
+        user = 'real' + 'name'
+        for path in (f'/Users/{user}/dev', f'cd /home/{user}', f'file:///Users/{user}/a.md',
+                     f'C:\\Users\\{user}\\dev', json.dumps(f'C:\\Users\\{user}')):
+            with self.subTest(path=path):
+                self.write('example.md', path)
+                self.git('add', '.')
+                result = self.scan('--staged')
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertIn('rule=home-path', result.stdout)
+                self.assertNotIn(user, result.stdout + result.stderr)
+
+    def test_placeholder_home_paths_and_url_paths_pass(self):
+        mac = '/' + 'Users'
+        self.write('example.md', '\n'.join([
+            f'{mac}/example-user/dev', 'See /home/person.', '/home/runner/work', f'{mac}/Shared/data',
+            '/Users/<name>', '/home/$USER', '$HOME/dev', 'https://example.org/home/page',
+            'https://example.org' + mac + '/page', 'src/home/page.md']))
+        self.commit()
+        result = self.scan()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_standalone_fingerprint_does_not_match_across_separators_or_inside_words(self):
         alias = 'q' + 'z' + 'a'
         digest = hashlib.sha256(alias.encode()).hexdigest()

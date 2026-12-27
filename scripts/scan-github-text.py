@@ -15,8 +15,8 @@ SCANNER = runpy.run_path(str(Path(__file__).resolve().parent / 'scan-institution
 PRIVATE = SCANNER['PRIVATE_FINGERPRINTS']
 # Scanning a stranger's text would let them test guesses against the private fingerprints.
 TRUSTED = {'OWNER', 'MEMBER', 'COLLABORATOR'}
-# Claude Code's standard pull request footer links; no other URL on these hosts is approved.
-FOOTER = re.compile(r'https:' r'//claude\.(?:com/claude-code|ai/code/session_[A-Za-z0-9]{1,64})(?![\w/?#%.-])')
+# Claude Code's product link in its pull request footer. Session links identify private work.
+FOOTER = re.compile(r'https:' r'//claude\.com/claude-code(?![\w/?#%.-])')
 
 
 def item(kind, value):
