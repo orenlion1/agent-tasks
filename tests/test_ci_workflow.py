@@ -4,6 +4,7 @@
 import json
 from pathlib import Path
 import re
+import subprocess
 import unittest
 
 
@@ -11,6 +12,15 @@ ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github" / "workflows" / "tests.yml"
 RELEASE_WORKFLOW = ROOT / ".github" / "workflows" / "release.yml"
 PULL_REQUEST_TEMPLATE = ROOT / ".github" / "pull_request_template.md"
+
+
+def minimum_job() -> str:
+    text = WORKFLOW.read_text(encoding="utf-8")
+    return text.split("\n  minimum:\n", 1)[1].split("\n  tests:\n", 1)[0]
+
+
+def minimum_python() -> str:
+    return re.search(r"python-version: *'([^']+)'", minimum_job()).group(1)
 
 
 class CiWorkflowTest(unittest.TestCase):
@@ -105,12 +115,40 @@ class CiWorkflowTest(unittest.TestCase):
         self.assertNotIn("docs/reviews/evals/", text)
         self.assertIn("reason", text.lower())
 
-    def test_workflows_use_one_python_version(self) -> None:
-        versions = {
+    def test_required_check_depends_on_every_test_job(self) -> None:
+        text = WORKFLOW.read_text(encoding="utf-8")
+        jobs = re.findall(r"^  ([\w-]+):$", text.split("\njobs:\n", 1)[1], re.M)
+        needs = re.search(r"^    needs: \[(.+)\]$", text, re.M).group(1).split(", ")
+        self.assertEqual(sorted(needs), sorted(set(jobs) - {"tests"}))
+        self.assertIn("    name: Tests\n    if: always()\n", text)
+        self.assertIn("= '" + " ".join(["success"] * len(needs)) + "'", text)
+
+    def test_minimum_python_runs_both_suites(self) -> None:
+        for command in ("-s tests", "-s skills/agent-task/tests"):
+            self.assertIn(f'python3 -m unittest discover {command} -p "test_*.py"', minimum_job())
+
+    def test_workflows_use_one_python_version_besides_the_minimum(self) -> None:
+        versions = [
             version for workflow in (ROOT / ".github/workflows").glob("*.yml")
-            for version in re.findall(r"python-version: *(\S+)", workflow.read_text(encoding="utf-8"))
-        }
-        self.assertEqual(len(versions), 1, versions)
+            for version in re.findall(r"python-version: *'([^']+)'", workflow.read_text(encoding="utf-8"))
+        ]
+        self.assertEqual(versions.count(minimum_python()), 1, versions)
+        self.assertEqual(len(set(versions)), 2, versions)
+
+    def test_every_stated_minimum_is_the_version_ci_runs(self) -> None:
+        minimum = minimum_python()
+        header = (ROOT / "skills/agent-task/SKILL.md").read_text(encoding="utf-8").split("\n---\n", 1)[0]
+        self.assertIn(f'compatibility: "Requires Python {minimum}+"', header.splitlines())
+        # Carried skills state their own minimum and are tested in their source catalogs.
+        carried = {path for lock in (ROOT / "policy/skill-sync").glob("*.json")
+                   for path in json.loads(lock.read_text(encoding="utf-8"))["files"]}
+        paths = subprocess.check_output(
+            ["git", "ls-files", "*.md", "*.py", "*.sh", ":!plugin", ":!tests", ":!skills/agent-task/tests"],
+            cwd=ROOT, text=True).splitlines()
+        stated = {path: found for path in paths if path not in carried
+                  if (found := set(re.findall(r"Python (3\.\d+)\+", (ROOT / path).read_text(encoding="utf-8"))))}
+        self.assertIn("SECURITY.md", stated)
+        self.assertEqual({path: found for path, found in stated.items() if found != {minimum}}, {})
 
 
 if __name__ == "__main__":

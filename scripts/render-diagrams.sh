@@ -8,7 +8,7 @@ repository_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 resolver="$repository_root/skills/workflow-artifact-naming/scripts/resolve_artifact_names.py"
 
 command -v dot >/dev/null || { printf 'Graphviz dot is required.\n' >&2; exit 1; }
-command -v python3 >/dev/null || { printf 'Python 3.8+ is required.\n' >&2; exit 1; }
+command -v python3 >/dev/null || { printf 'Python 3.11+ is required.\n' >&2; exit 1; }
 
 resolve_path() {
   python3 "$resolver" --repository-root "$repository_root" \

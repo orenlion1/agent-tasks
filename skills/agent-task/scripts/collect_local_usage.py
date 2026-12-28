@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Collect private local usage as sanitized, task-bound metadata (Python 3.8+).
+"""Collect private local usage as sanitized, task-bound metadata.
 
 collect(manifest, codex_roots=(), claude_roots=(), task_evidence=None) is the
 library entry point; claude_runtime_roots adds the Claude Code statusline

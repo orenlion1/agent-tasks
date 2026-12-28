@@ -92,7 +92,7 @@ have finished successfully. Re-initialization never enters this section.
 
 ## Resolve Identity
 
-Run `scripts/resolve_task_names.sh` from this skill with `--title`, `--epic`, `--repository`, and `--repository-root` set to the verified target root. Python 3.8+ is required by its packaged local helper. Existing callers may omit the new optional root argument, which defaults to the caller working directory; the required arguments, JSON schema and branch/worktree identities remain unchanged.
+Run `scripts/resolve_task_names.sh` from this skill with `--title`, `--epic`, `--repository`, and `--repository-root` set to the verified target root. Its packaged local helper requires Python. Existing callers may omit the new optional root argument, which defaults to the caller working directory; the required arguments, JSON schema and branch/worktree identities remain unchanged.
 The script only validates and prints; it never writes. Read its JSON output:
 
 - Branch: `feature/{epic-or-ticket-id}`

@@ -1,7 +1,7 @@
 {
   "schema": "skill-size-baseline/v1",
   "skills": {
-    "skills/agent-task": 6491,
+    "skills/agent-task": 6530,
     "skills/aws-mcp": 12618,
     "skills/config-manager": 19777,
     "skills/doc-storage": 3317,
