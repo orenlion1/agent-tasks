@@ -1,6 +1,6 @@
 {
   "name": "agent-tasks",
-  "version": "0.2.47",
+  "version": "0.2.48",
   "description": "A governed task lifecycle for agent-written software changes.",
   "license": "MIT",
   "exports": "./opencode-plugin.mjs",
