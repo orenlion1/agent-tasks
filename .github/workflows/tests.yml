@@ -12,8 +12,8 @@ permissions:
   contents: read
 
 jobs:
-  tests:
-    name: Tests
+  suite:
+    name: Test suite
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -78,3 +78,32 @@ jobs:
             > "$RUNNER_TEMP/claude-reinstall.json"
           claude_path="$(node -e 'const x=require(process.argv[1]).find(p=>p.version); process.stdout.write(x.installPath)' "$RUNNER_TEMP/claude-reinstall.json")"
           node scripts/verify-plugin-tree.js plugin "$claude_path"
+
+  # The oldest Python this repository supports; tests/test_ci_workflow.py keeps the wording in step.
+  minimum:
+    name: Minimum Python
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903 # v6.0.0
+        with:
+          node-version: "24"
+      - run: python3 -m compileall -q scripts skills tests
+      - run: python3 -m unittest discover -s tests -p "test_*.py"
+      - run: python3 -m unittest discover -s skills/agent-task/tests -p "test_*.py"
+
+  # Branch rules require "Tests". A skipped job would count as passing, so always run and compare.
+  tests:
+    name: Tests
+    if: always()
+    needs: [suite, minimum]
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: test "$RESULTS" = 'success success'

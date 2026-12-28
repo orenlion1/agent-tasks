@@ -14,7 +14,7 @@ Use synthetic test inputs. Review model output, generated assets, commit message
 authors, refs, tags, release notes and PR text as publication content. Leave out agent
 session links and home directory paths that name a person. The scanners block both.
 
-Use a full clone, Python 3.10+, Git, Bash and Gitleaks 8.30.1. From a reviewed
+Use a full clone, Python 3.11+, Git, Bash and Gitleaks 8.30.1. From a reviewed
 revision containing these tools, run the following commands.
 
 ```sh
