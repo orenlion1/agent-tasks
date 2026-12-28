@@ -1,6 +1,6 @@
 {
   "catalog": "skill-sync",
-  "commit": "12aa8affdddba410ef65b7385410a03fcf68a9c0",
+  "commit": "3394f6955c6de1bd21c1d941307444d720cf85f5",
   "files": {
     "skills/skill-sync/LICENSE": {
       "mode": 420,
@@ -8,7 +8,7 @@
     },
     "skills/skill-sync/SKILL.md": {
       "mode": 420,
-      "sha256": "77bdd894827d4918f65a67cd7b583a20c6f8c06a8f161c51cd037523b5a29211"
+      "sha256": "58094c33d6d4fb27b65944e16a674da65d9636b724476d79a6c0c332f3a3144d"
     },
     "skills/skill-sync/references/distribution.md": {
       "mode": 420,
@@ -56,5 +56,5 @@
   ],
   "schema": "skill-sync-lock/v1",
   "upstream": "https://github.com/orenlion1/skill-sync",
-  "version": "0.1.15"
+  "version": "0.1.16"
 }
