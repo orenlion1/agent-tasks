@@ -1,6 +1,6 @@
 {
   "catalog": "workflow-skills",
-  "commit": "bb4f7629175b83d10e4b73e4bd8e65560f136279",
+  "commit": "fb8066a27d588d4dd35c9698062dc163f060d256",
   "files": {
     "skills/aws-mcp/LICENSE": {
       "mode": 420,
@@ -8,7 +8,7 @@
     },
     "skills/aws-mcp/SKILL.md": {
       "mode": 420,
-      "sha256": "7d8b44afcc6cf73bf572e980eb4da37ef1b5748acc3cd63c7d4fe8f116294ab7"
+      "sha256": "348f327abad8a2e17f2b2da6ca254482b170722b2fa21b4527937da1d2c55672"
     },
     "skills/aws-mcp/agents/openai.yaml": {
       "mode": 420,
@@ -16,7 +16,7 @@
     },
     "skills/aws-mcp/references/investigation-evidence.md": {
       "mode": 420,
-      "sha256": "022deabf50c2a58ca6dcc1773181ab91adf5fc7f325c6a4331a6c40fa76c8825"
+      "sha256": "a88639cabfb174535634d7d4e07c086340eee7e9331f7665664c9771094aed59"
     },
     "skills/aws-mcp/references/mcp-connection-setup.md": {
       "mode": 420,
@@ -24,7 +24,7 @@
     },
     "skills/aws-mcp/scripts/aws_mcp_explore.py": {
       "mode": 420,
-      "sha256": "929a3bddc6c2abfb22882cb63dbe5b799846a6ee53b355f26d6890f18475d323"
+      "sha256": "83010278ae0202c22d418c21dfa20c01b4ef26208633891137e7590a270a7ebb"
     },
     "skills/config-manager/LICENSE": {
       "mode": 420,
@@ -368,5 +368,5 @@
   ],
   "schema": "skill-sync-lock/v1",
   "upstream": "https://github.com/orenlion1/workflow-skills",
-  "version": "0.1.46"
+  "version": "0.1.48"
 }
