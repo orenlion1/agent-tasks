@@ -94,8 +94,10 @@ report that this is not the agent-tasks source repository.
       placeholders, plus `isDraft: false`, `isPrerelease: false`, and a non-empty `publishedAt`.
       If a release already exists for the target tag, stop rather than overwrite it.
 12. Follow README step 6:
-    - Run `codex plugin marketplace upgrade agent-tasks`, then use `codex plugin list --json` for
-      version read-back of `agent-tasks@agent-tasks`.
+    - Run `codex plugin marketplace upgrade agent-tasks`, then use
+      `codex plugin list --json --marketplace agent-tasks` for version read-back of
+      `agent-tasks@agent-tasks`. Without the marketplace name, Codex 0.180.0 can spend minutes
+      downloading the whole remote plugin catalog.
     - Run `claude plugin update agent-tasks@agent-tasks`, then use `claude plugin list --json` for
       version read-back.
     Require both installed versions to equal the tag. If either installed host or plugin is absent,
