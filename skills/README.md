@@ -79,7 +79,7 @@ adoption.
 ```bash
 codex plugin marketplace add orenlion1/agent-tasks
 codex plugin add agent-tasks@agent-tasks
-codex plugin list --json
+codex plugin list --json --marketplace agent-tasks
 ```
 
 Check the JSON list for the source revision's version, `installed: true`, and `enabled: true`.
