@@ -43,7 +43,10 @@ the installed hook's `check-public-text FILE`. To locate a finding, run
 the private fingerprints in the environment. Never use that option in a public log.
 
 [CodeQL](.github/workflows/codeql.yml) analyzes workflows, JavaScript and Python once the
-repository is public. Until then its analysis is skipped.
+repository is public. Until then its analysis is skipped. The **Require CodeQL** ruleset blocks a
+merge to `main` until CodeQL has analyzed the change, and while it adds an error-level alert or a
+security alert rated high or critical. Dismiss a false positive on GitHub with a reason. Remove
+the ruleset before making the repository private, or it blocks every merge.
 
 ## Private policy
 
@@ -84,8 +87,8 @@ These are deployment requirements. Verify settings on GitHub before relying on t
    checkout, import or execute candidate code in that job. A missing secret blocks it.
    A new repository needs its own verified numeric repository ID in the workflow.
 4. Require Tests, Workflow Skills, Skill Quality Gate, Secret scan, Disclosure scanner tests and
-   Trusted institutional data. Verify the status producer and exact SHA, including
-   the associated trusted run. For fork contributions, review and import the
+   Trusted institutional data. Require CodeQL results on `main` with a code scanning
+   rule. Verify the status producer and exact SHA, including the associated trusted run. For fork contributions, review and import the
    proposed commit to a same-repository branch before private checks. Never send
    private inputs to a fork. Require the tag's own successful Security and trusted
    runs, plus Verify Release, before publishing.
