@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
@@ -76,3 +77,14 @@ class PublicationSecurity(unittest.TestCase):
             self.assertNotIn('DISCLOSURE_PRIVATE_FINGERPRINTS', text)
         self.assertIn('git merge-base --is-ancestor HEAD refs/remotes/origin/main',
                       (ROOT / '.github/workflows/release.yml').read_text())
+
+    def test_every_workflow_pins_actions_and_limits_job_time(self):
+        for path in (ROOT / '.github/workflows').glob('*.y*ml'):
+            with self.subTest(workflow=path.name):
+                text = path.read_text(encoding='utf-8')
+                for action in re.findall(r'^\s*(?:- )?uses:\s*(\S+)', text, re.M):
+                    self.assertRegex(action, r'^(?:actions|github)/[\w./-]+@[0-9a-f]{40}$')
+                jobs = re.split(r'^  [\w-]+:\n', text.split('\njobs:\n', 1)[1], flags=re.M)[1:]
+                self.assertTrue(jobs)
+                for job in jobs:
+                    self.assertRegex(job, r'(?m)^    timeout-minutes: \d+$')

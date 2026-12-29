@@ -157,7 +157,7 @@ Install the skill globally for Codex with the open `skills` CLI:
 ```bash
 npx skills add orenlion1/agent-tasks --skill agent-task --global --agent codex --yes
 npx skills add orenlion1/agent-tasks --skill workflow-artifact-naming --global --agent codex --yes --copy
-npx skills add orenlion1/agent-tasks@main --skill open-edit-close-execute --global --agent codex --yes --copy
+npx skills add orenlion1/agent-tasks@0.2.48 --skill open-edit-close-execute --global --agent codex --yes --copy
 ```
 
 To inspect the available skills before installing:
@@ -190,7 +190,7 @@ Install the skill globally for Claude Code with the same `skills` CLI:
 ```bash
 npx skills add orenlion1/agent-tasks --skill agent-task --global --agent claude-code --yes
 npx skills add orenlion1/agent-tasks --skill workflow-artifact-naming --global --agent claude-code --yes --copy
-npx skills add orenlion1/agent-tasks@main --skill open-edit-close-execute --global --agent claude-code --yes --copy
+npx skills add orenlion1/agent-tasks@0.2.48 --skill open-edit-close-execute --global --agent claude-code --yes --copy
 ```
 
 The installer discovers each selected folder under `skills/` and places it in Claude Code's global
@@ -212,7 +212,7 @@ Install the skill globally for GitHub Copilot with the same `skills` CLI:
 ```bash
 npx skills add orenlion1/agent-tasks --skill agent-task --global --agent github-copilot --yes
 npx skills add orenlion1/agent-tasks --skill workflow-artifact-naming --global --agent github-copilot --yes --copy
-npx skills add orenlion1/agent-tasks@main --skill open-edit-close-execute --global --agent github-copilot --yes --copy
+npx skills add orenlion1/agent-tasks@0.2.48 --skill open-edit-close-execute --global --agent github-copilot --yes --copy
 ```
 
 The installer places the skill in GitHub Copilot's global skill scope. Start a new Copilot agent
@@ -233,7 +233,7 @@ Install the skill globally for OpenCode with the same `skills` CLI:
 ```bash
 npx skills add orenlion1/agent-tasks --skill agent-task --global --agent opencode --yes
 npx skills add orenlion1/agent-tasks --skill workflow-artifact-naming --global --agent opencode --yes --copy
-npx skills add orenlion1/agent-tasks@main --skill open-edit-close-execute --global --agent opencode --yes --copy
+npx skills add orenlion1/agent-tasks@0.2.48 --skill open-edit-close-execute --global --agent opencode --yes --copy
 ```
 
 The installer places the skill in OpenCode's global skill scope. Start a new OpenCode session after
@@ -249,17 +249,17 @@ The output should show each selected skill for OpenCode.
 
 ## Copy or use open-edit-close-execute
 
-Pin to `0.2.48`, or install from `main` or a verified containing commit, choosing the required host.
+Pin to `0.2.48` or a verified containing commit, choosing the required host. `main` can change at any time.
 Historical release `0.2.35` contains `task-open-edit-close`, not `open-edit-close-execute`:
 
 ```bash
-npx skills add orenlion1/agent-tasks@main --skill open-edit-close-execute --global --agent codex --yes --copy
-npx skills add orenlion1/agent-tasks@main --skill open-edit-close-execute --global --agent claude-code --yes --copy
-npx skills add orenlion1/agent-tasks@main --skill open-edit-close-execute --global --agent github-copilot --yes --copy
-npx skills add orenlion1/agent-tasks@main --skill open-edit-close-execute --global --agent opencode --yes --copy
+npx skills add orenlion1/agent-tasks@0.2.48 --skill open-edit-close-execute --global --agent codex --yes --copy
+npx skills add orenlion1/agent-tasks@0.2.48 --skill open-edit-close-execute --global --agent claude-code --yes --copy
+npx skills add orenlion1/agent-tasks@0.2.48 --skill open-edit-close-execute --global --agent github-copilot --yes --copy
+npx skills add orenlion1/agent-tasks@0.2.48 --skill open-edit-close-execute --global --agent opencode --yes --copy
 ```
 
-For a local checkout, substitute its absolute path for `orenlion1/agent-tasks@main`.
+For a local checkout, substitute its absolute path for `orenlion1/agent-tasks@0.2.48`.
 Alternatively, copy the complete `skills/open-edit-close-execute/` folder into the target host's
 supported discovery directory, such as `.agents/skills/open-edit-close-execute/`. Its runtime is
 `SKILL.md`, `agents/openai.yaml`, `references/open-edit-close-execute.md`, and

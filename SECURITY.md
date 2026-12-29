@@ -73,7 +73,8 @@ These are deployment requirements. Verify settings on GitHub before relying on t
 
 1. Protect main against deletion and force pushes. Require up-to-date PRs, resolved
    conversations, code-owner review and linear history. Protect release tags and
-   configure read-only default workflow permissions. Restrict any credentialed
+   configure read-only default workflow permissions. Allow only GitHub-owned actions
+   and require full commit SHAs. Restrict any credentialed
    automation to reviewed, trusted inputs. Keep secret scanning, push protection
    and Dependabot alerts enabled where eligible.
 2. Restrict the `disclosure-scan` environment to the main branch only. Store
