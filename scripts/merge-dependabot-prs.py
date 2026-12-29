@@ -8,8 +8,8 @@ import sys
 
 BOT = 'app/dependabot'
 FIELDS = 'number,state,author,headRefOid,isCrossRepository,mergeStateStatus,statusCheckRollup'
-FAILED = {'FAILURE', 'ERROR', 'CANCELLED', 'TIMED_OUT', 'ACTION_REQUIRED', 'STARTUP_FAILURE'}
-FINISHED = FAILED | {'SUCCESS', 'SKIPPED', 'NEUTRAL', 'STALE'}
+FINISHED = {'SUCCESS', 'SKIPPED', 'NEUTRAL', 'STALE', 'FAILURE', 'ERROR', 'CANCELLED', 'TIMED_OUT',
+            'ACTION_REQUIRED', 'STARTUP_FAILURE'}
 
 
 def gh(*args):
@@ -32,19 +32,17 @@ def attempt(repository, number):
     if pull['author']['login'] != BOT or pull['isCrossRepository'] \
             or not only_dependabot_commits(repository, number):
         return False, 'contains commits that Dependabot did not make'
-    if pull['mergeStateStatus'] in ('CLEAN', 'UNSTABLE'):
-        # Branch rules still apply, and a head that moved since the checks ran is refused.
-        gh('pr', 'merge', str(number), '--repo', repository, '--squash',
-           '--match-head-commit', pull['headRefOid'])
-        return True, 'merged'
-    results = [check.get('conclusion') or check.get('state') or '' for check in pull['statusCheckRollup']]
-    if any(result in FAILED for result in results):
-        return False, 'a check failed'
-    if any(result not in FINISHED for result in results):
-        return True, 'checks are still running'
     if pull['mergeStateStatus'] == 'BEHIND':
         return False, 'is behind main; comment "@dependabot rebase" on it'
-    return False, f'GitHub will not merge it (state {pull["mergeStateStatus"]})'
+    results = [check.get('conclusion') or check.get('state') or '' for check in pull['statusCheckRollup']]
+    if pull['mergeStateStatus'] not in ('CLEAN', 'UNSTABLE') \
+            and any(result not in FINISHED for result in results):
+        return True, 'checks are still running'
+    # Ask GitHub instead of trusting the displayed state, which can say BLOCKED when the rules pass.
+    # Branch rules still apply, and a head that moved since the checks ran is refused.
+    gh('api', '--method', 'PUT', f'repos/{repository}/pulls/{number}/merge',
+       '-f', 'merge_method=squash', '-f', f'sha={pull["headRefOid"]}')
+    return True, 'merged'
 
 
 def main():
@@ -62,7 +60,7 @@ def main():
         try:
             settled, message = attempt(args.repository, number)
         except subprocess.CalledProcessError as error:
-            settled, message = False, 'the merge attempt failed: ' + ' '.join(error.stderr.split())[:300]
+            settled, message = False, 'the merge attempt failed: ' + ' '.join(f'{error.stderr} {error.stdout}'.split())[:300]
         print(f'{"" if settled else "::error::"}Pull request #{number}: {message}')
         unmerged |= not settled
     return int(unmerged and args.fail_on_unmerged)
