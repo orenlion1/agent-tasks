@@ -1,6 +1,6 @@
 {
   "catalog": "workflow-skills",
-  "commit": "bb1bae8d31d76a7d4d2fb2bb72b0a5014bfff526",
+  "commit": "23b7ef9434bf7bc0746d4c03a763406b23738d4b",
   "files": {
     "skills/aws-mcp/LICENSE": {
       "mode": 420,
@@ -116,11 +116,11 @@
     },
     "skills/nexus-registry-auth/SKILL.md": {
       "mode": 420,
-      "sha256": "728d989560f70af0993ab44867e579d7d1c56c56a9a000c399a07d9f1fc98cff"
+      "sha256": "9cc2ba75e5f0b457a83f7ea6a3e8f73bada4d219cb8c37c62424cbbe6536a94a"
     },
     "skills/nexus-registry-auth/scripts/nexus_auth.py": {
       "mode": 420,
-      "sha256": "e563f32c75492f2c6a634f072a6c5091ba0221e81867ca7dad1e73552208ab77"
+      "sha256": "d97d8abb86fcb6a10b068de073488e2daccfe30e220a830a8521fa1e0a5e0ceb"
     },
     "skills/open-edit-close-execute/LICENSE": {
       "mode": 420,
@@ -368,5 +368,5 @@
   ],
   "schema": "skill-sync-lock/v1",
   "upstream": "https://github.com/orenlion1/workflow-skills",
-  "version": "0.1.49"
+  "version": "0.1.50"
 }
