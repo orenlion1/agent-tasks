@@ -59,6 +59,18 @@ class InstitutionalScanTests(unittest.TestCase):
         result = self.scan()
         self.assertEqual(result.returncode, 0, result.stderr)
 
+    def test_github_addresses_pass_but_lookalike_domains_do_not(self):
+        signoff = 'Signed-off-by: dependabot[bot] <support' + '@github.com>'
+        for number, (line, status) in enumerate((
+                (signoff, 0), (signoff.replace('support', 'person'), 0),
+                (signoff.replace('github.com', 'mail.github.com'), 1),
+                (signoff.replace('github.com', 'notgithub.com'), 1))):
+            with self.subTest(line=line):
+                self.write('signoff.txt', f'{number} {line}')
+                self.git('add', '.')
+                result = self.scan('--staged')
+                self.assertEqual(result.returncode, status, result.stdout + result.stderr)
+
     def test_exact_fixture_urls_do_not_allow_other_urls_on_the_same_hosts(self):
         approved = json.loads(POLICY.read_text())['public_urls']
         self.write('links.json', json.dumps({'urls': approved}))
@@ -176,12 +188,12 @@ class InstitutionalScanTests(unittest.TestCase):
         unknown = json.dumps([{'length': 3, 'sha256': digest, 'match': 'unknown'}])
         self.assertEqual(self.scan('--staged', private=unknown).returncode, 2)
 
-    def test_github_merge_bot_is_allowed_without_allowing_other_github_addresses(self):
+    def test_github_commit_authors_are_allowed_without_allowing_other_domains(self):
         self.git('-c', 'user.email=noreply@github.com', 'commit', '--allow-empty', '-qm',
                  'Public merge fixture')
         result = self.scan()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.git('-c', 'user.email=person' + '@' + 'github.com', 'commit', '--allow-empty',
+        self.git('-c', 'user.email=person' + '@' + 'notgithub.com', 'commit', '--allow-empty',
                  '-qm', 'Unapproved identity fixture')
         self.assertEqual(self.scan().returncode, 1)
 

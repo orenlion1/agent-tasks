@@ -43,10 +43,12 @@
     "https://bitbucket.org/team/archive/src/stable%2Fdocs/"
   ],
   "public_email_domains": [
+    "github.com",
     "users.noreply.github.com"
   ],
   "public_email_addresses": [
     "noreply@github.com",
+    "support\u0040github.com",
     "noreply@anthropic.com",
     "git@github.com",
     "git@ssh.github.com",
