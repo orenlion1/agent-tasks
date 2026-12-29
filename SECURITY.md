@@ -94,7 +94,8 @@ These are deployment requirements. Verify settings on GitHub before relying on t
    private inputs to a fork. Require the tag's own successful Security and trusted
    runs, plus Verify Release, before publishing.
 5. [Merge Dependabot updates](.github/workflows/merge-dependabot.yml) merges Dependabot pull
-   requests without a review once every required check passes. `CODEOWNERS` leaves the workflow
+   requests without a review once every check passes, including checks the rules don't require.
+   Dependabot must have written every commit and GitHub signed it. `CODEOWNERS` leaves the workflow
    files and CI tool versions unowned for this. A daily run fails, and GitHub emails the owner,
    when one cannot merge. Restore those owners before giving anyone else write access.
 6. Review the actual GitHub surface separately. Include every remote ref, retained
