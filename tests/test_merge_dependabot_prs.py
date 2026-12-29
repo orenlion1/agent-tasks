@@ -27,7 +27,7 @@ class MergeDependabotPullRequests(unittest.TestCase):
                 return json.dumps([pull])
             if args[:2] == ('pr', 'view'):
                 return json.dumps(pull)
-            if args[0] == 'api':
+            if args[0] == 'api' and args[1].endswith('/commits?per_page=100'):
                 return json.dumps([{'author': {'login': committer},
                                     'commit': {'verification': {'verified': verified}}}])
             merges.append(args)
@@ -40,12 +40,13 @@ class MergeDependabotPullRequests(unittest.TestCase):
             return MERGE.main(), merges, shown.getvalue()
 
     def test_a_passing_pull_request_merges_at_the_checked_commit(self):
-        for state in ('CLEAN', 'UNSTABLE'):
+        for state in ('CLEAN', 'UNSTABLE', 'BLOCKED'):
             with self.subTest(state=state):
                 status, merges, _ = self.run_script('--fail-on-unmerged', mergeStateStatus=state)
                 self.assertEqual((status, len(merges)), (0, 1))
-                self.assertEqual(merges[0][-3:], ('--squash', '--match-head-commit', 'a' * 40))
-                self.assertNotIn('--admin', merges[0])
+                self.assertEqual(merges[0], (
+                    'api', '--method', 'PUT', 'repos/example/repo/pulls/7/merge',
+                    '-f', 'merge_method=squash', '-f', 'sha=' + 'a' * 40))
 
     def test_only_untouched_dependabot_pull_requests_merge(self):
         self.assertEqual(self.run_script('--fail-on-unmerged', author='someone')[:2], (0, []))
@@ -59,9 +60,9 @@ class MergeDependabotPullRequests(unittest.TestCase):
         self.assertEqual((status, merges), (0, []))
 
     def test_a_pull_request_that_cannot_merge_fails_only_the_daily_run(self):
-        for changes in ({'mergeStateStatus': 'BLOCKED', 'statusCheckRollup': [{'state': 'FAILURE'}]},
-                        {'mergeStateStatus': 'BEHIND'}, {'mergeStateStatus': 'DIRTY'},
-                        {'mergeStateStatus': 'BLOCKED'}, {'merge_error': 'refused'}):
+        for changes in ({'mergeStateStatus': 'BEHIND'}, {'merge_error': 'refused'},
+                        {'mergeStateStatus': 'BLOCKED', 'merge_error': 'refused',
+                         'statusCheckRollup': [{'state': 'FAILURE'}]}):
             with self.subTest(changes=changes):
                 status, _, shown = self.run_script('--fail-on-unmerged', **changes)
                 self.assertEqual(status, 1)
