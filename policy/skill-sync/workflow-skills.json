@@ -1,6 +1,6 @@
 {
   "catalog": "workflow-skills",
-  "commit": "c657092e9076f143e07d49beab52c6206a514192",
+  "commit": "074888bbf913656228d113d02d0297d3881e37e3",
   "files": {
     "skills/aws-mcp/LICENSE": {
       "mode": 420,
@@ -32,11 +32,11 @@
     },
     "skills/config-manager/SKILL.md": {
       "mode": 420,
-      "sha256": "0647ad87dc9710816e60b73d74f7ae00060d631e5404d5a926019e5328b2d079"
+      "sha256": "d69f5524c075e297d0a9d99aaad2e970d7a57096e08f3c25638fe1061b625a3b"
     },
     "skills/config-manager/agents/openai.yaml": {
       "mode": 420,
-      "sha256": "1474b1ce4bb8511da22030ad2f6271a92e2aaf13d779885968728d8caf3006a7"
+      "sha256": "4e4f9917a8b0d1763f9f51a6b4b47a4d169ce56e9d434ef085f84c06a78e6d43"
     },
     "skills/config-manager/references/profile-composition-example.md": {
       "mode": 420,
@@ -44,15 +44,15 @@
     },
     "skills/config-manager/references/profile-store.md": {
       "mode": 420,
-      "sha256": "93ead127768e2fd93e43d2047c05b947725cb5c206d40a8ad237b38ef2e06659"
+      "sha256": "33ad5ffcd9182358947d989c529a5db9865148aba887a413dd5fbd1ba9ec4dc4"
     },
     "skills/config-manager/references/split-settings.md": {
       "mode": 420,
-      "sha256": "1fc35ca28ce1eb0ef5fc4cf56044ee4d958f9db38deccfab7dec68a63cd0cc9c"
+      "sha256": "f0cec5b85af648b8e4a42d7fb466780eb0861fb3312f528735164256ad56d3bb"
     },
     "skills/config-manager/scripts/profile_env.py": {
       "mode": 420,
-      "sha256": "6225e3d3adb7a7d33ae88d3e9b05642fd98474f3540919ab1eb08437342a74ae"
+      "sha256": "55cb52d6aa1756bb69e36d58877459781f3209c8ab4e7a0f0c032e1f38224e94"
     },
     "skills/config-manager/templates/.env.example": {
       "mode": 420,
@@ -128,7 +128,7 @@
     },
     "skills/open-edit-close-execute/SKILL.md": {
       "mode": 420,
-      "sha256": "039fc58fd49acd8c7fe3bdee6425c8c606271db1464c0aa23d3e0e47f83684d9"
+      "sha256": "0dcd653cefce6fe846b14e65efe63a2b03693fda2e02218e749e6295adc2583d"
     },
     "skills/open-edit-close-execute/agents/openai.yaml": {
       "mode": 420,
@@ -372,5 +372,5 @@
   ],
   "schema": "skill-sync-lock/v1",
   "upstream": "https://github.com/orenlion1/workflow-skills",
-  "version": "0.1.55"
+  "version": "0.1.57"
 }

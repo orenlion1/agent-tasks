@@ -249,7 +249,7 @@ These standalone Codex examples use `$agent-task`; native plugins use `$agent-ta
 Use $agent-task init
 ```
 
-`init` opens a draft; save and close it to validate prerequisites and create the feature checkout
+`init` opens a draft filled from any `.settings`; save and close it to validate prerequisites and create the feature checkout
 and task record. Configured IDE launch records acceptance, with availability/read-back limits in
 the [skills guide](skills/README.md).
 The shortest complete route is:
