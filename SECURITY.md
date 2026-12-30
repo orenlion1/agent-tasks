@@ -48,6 +48,13 @@ merge to `main` until CodeQL has analyzed the change, and while it adds an error
 security alert rated high or critical. Dismiss a false positive on GitHub with a reason. Remove
 the ruleset before making the repository private, or it blocks every merge.
 
+The workflow runs `security-and-quality` for every configured language. The
+[Python queries](.github/codeql) also flag functions above 15 cognitive complexity
+points and nontrivial strings used at least three times in one file. Both report
+errors so the existing CodeQL rule blocks new alerts on pull requests. Review
+existing alerts separately. Keep default setup off while this workflow uploads
+analysis results.
+
 ## Private policy
 
 Keep approved fingerprints outside every checkout in a mode-0600 file at
