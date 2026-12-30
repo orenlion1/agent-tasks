@@ -3,7 +3,7 @@ name: agent-task
 description: "Use when running the agent-tasks workflow. Load by concatenating the catalog alias root and entire listed suffix verbatim; never deduplicate `agent-tasks/agent-tasks`."
 compatibility: "Requires Python 3.11+"
 metadata:
-  version: "0.2.49"
+  version: "0.2.50"
 ---
 
 # Agent Task
