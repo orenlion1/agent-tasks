@@ -44,7 +44,11 @@ test("V2 adapter registers every canonical skill using the current Skill.Info pa
     assert.doesNotMatch(skill.content, /^---$/m);
   }
   assert.match(registered[3].description, /Configure document storage/);
-  assert.match(registered[4].description, /Manage local \.env profiles and \.settings/);
+  const source = fs.readFileSync(registered[4].path, "utf8");
+  const description = source.match(/^description: (".*")$/m)[1];
+  assert.equal(registered[4].description, description);
+  assert.match(description, /\.env profiles/);
+  assert.match(description, /\.settings/);
   assert.match(registered[0].description, /agent-tasks workflow/);
   assert.match(registered[1].description, /TASK, SPEC, PLAN, REPORT, LOG/);
   assert.match(registered[2].description, /open task/);
