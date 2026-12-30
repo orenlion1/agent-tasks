@@ -15,7 +15,7 @@ require_value() {
   esac
 }
 
-script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+script_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 helper="$script_dir/resolve_artifact_names.py"
 
 normalize() {
