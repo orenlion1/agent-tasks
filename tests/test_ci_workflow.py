@@ -31,9 +31,12 @@ class CiWorkflowTest(unittest.TestCase):
 
     def test_ci_tools_are_exactly_pinned_and_integrity_locked(self) -> None:
         tools = ROOT / ".github" / "ci-tools"
-        dependencies = json.loads((tools / "package.json").read_text(encoding="utf-8"))["dependencies"]
+        manifest = json.loads((tools / "package.json").read_text(encoding="utf-8"))
+        dependencies = manifest["dependencies"]
         packages = json.loads((tools / "package-lock.json").read_text(encoding="utf-8"))["packages"]
-        self.assertEqual({"@anthropic-ai/claude-code", "@openai/codex", "skills"}, set(dependencies))
+        self.assertEqual({"@anthropic-ai/claude-code", "@openai/codex", "skills", "tar"}, set(dependencies))
+        # An exact override would stop Dependabot from updating tar, so it follows the dependency.
+        self.assertEqual({"tar": "$tar"}, manifest["overrides"])
         self.assertEqual(dependencies, packages[""]["dependencies"])
         for name, version in dependencies.items():
             self.assertRegex(version, r"^\d+\.\d+\.\d+$")
