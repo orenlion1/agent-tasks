@@ -1,6 +1,6 @@
 {
   "catalog": "workflow-skills",
-  "commit": "074888bbf913656228d113d02d0297d3881e37e3",
+  "commit": "b99d9dc64fe6d2f65fad7ead7a9c28a424468292",
   "files": {
     "skills/aws-mcp/LICENSE": {
       "mode": 420,
@@ -44,7 +44,7 @@
     },
     "skills/config-manager/references/profile-store.md": {
       "mode": 420,
-      "sha256": "33ad5ffcd9182358947d989c529a5db9865148aba887a413dd5fbd1ba9ec4dc4"
+      "sha256": "f55cee897bd267f2914e3d5bb9f6b29e1bd821cbb6a1bbe96fc84c5ca2b80bf3"
     },
     "skills/config-manager/references/split-settings.md": {
       "mode": 420,
@@ -52,7 +52,7 @@
     },
     "skills/config-manager/scripts/profile_env.py": {
       "mode": 420,
-      "sha256": "55cb52d6aa1756bb69e36d58877459781f3209c8ab4e7a0f0c032e1f38224e94"
+      "sha256": "463b1140030c5dc5ffc54ce84c6883cdb21479e71657bcf0cb432845b25eb5ff"
     },
     "skills/config-manager/templates/.env.example": {
       "mode": 420,
@@ -372,5 +372,5 @@
   ],
   "schema": "skill-sync-lock/v1",
   "upstream": "https://github.com/orenlion1/workflow-skills",
-  "version": "0.1.57"
+  "version": "0.1.58"
 }
