@@ -15,18 +15,20 @@ Use this reference only for `init`.
 - When the starting checkout contains unrelated work, create a task-owned temporary file named
   `TASK.md`, open that file, and later write its completed content into the resolved task worktree;
   leave the starting checkout unchanged.
+- With `.settings` or selected profiles, and `config-manager` installed beside this skill, first
+  follow Automatic TASK loading in its `references/split-settings.md` with this skill's
+  `assets/TASK.md` as `--template`. Report failures and continue. Skip it when re-initializing on drift.
 - Delegate opening the draft or resumed task to the [open/edit/close/execute contract](open-edit-close-execute.md),
   supplying that existing file as `Input` and the inputs under Prerequisite Preflight below.
   Its maintained local snapshot owns editor selection, concurrent checks, saved-file reread,
-  completion evidence and job cleanup; no sibling skill installation is needed.
+  completion evidence and job cleanup.
 - Supply the remaining initialization procedure as the caller-owned continuation. After the barrier
   succeeds, automatically proceed through Inputs, Optional Intent Interview and Resolve Identity,
-  then the remaining initialization steps; no redundant instruction to continue is needed.
+  then the remaining initialization steps.
   Preserve init-only scope: embedded Task Flow prose cannot start spec, plan, ship, or build-all.
 - Require successful barrier readiness before Inputs, Optional Intent Interview or Resolve Identity.
   On failure, preserve the saved draft and stop before identity resolution, checkout changes, or
-  placeholder replacement. Init retains ownership of draft creation, interview, identity, checkout,
-  hydration and the later optional IDE launch; a barrier result supplies no later-phase authority.
+  placeholder replacement. A barrier result supplies no later-phase authority.
 
 ## Prerequisite Preflight
 
